@@ -1,0 +1,146 @@
+{{>navbar}}
+
+<main class="app-page form-page outfit-form-page">
+  <header class="form-page__header">
+    <a
+      href="{{returnTo}}"
+      class="app-icon-button"
+      aria-label="{{t 'lang.CANCEL'}}"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke-width="2"
+        stroke="currentColor"
+        class="size-4"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"
+        />
+      </svg>
+    </a>
+    <h1 class="page-title">
+      {{#if outfit}}{{t 'lang.EDIT_OUTFIT'}}{{else}}{{t
+      'lang.BUILD_OUTFIT_TITLE'}}{{/if}}
+    </h1>
+  </header>
+
+  {{#if categoryRows.length}}
+  <form
+    method="POST"
+    action="{{#if outfit}}/outfits/{{outfit.id}}{{else}}/outfits{{/if}}"
+    class="outfit-builder"
+  >
+    <input type="hidden" name="returnTo" value="{{returnTo}}" />
+    {{#if returnToWeek}}<input type="hidden" name="returnToWeek" value="{{returnToWeek}}" />{{/if}}
+    <section class="outfit-composer">
+      <div
+        id="outfit-rows-list"
+        class="outfit-composer__rows"
+        _="init js(me) Sortable.create(me, { handle: '.drag-handle', animation: 150, ghostClass: 'opacity-40' }) end"
+      >
+        {{#each categoryRows}}{{> outfit_row row=this}}{{/each}}
+      </div>
+      <div class="outfit-composer__add">
+        <input
+          type="text"
+          id="add-row-input"
+          list="add-row-suggestions"
+          class="input input-bordered flex-1"
+          placeholder="{{t 'lang.TYPE_OR_SELECT_CATEGORY'}}"
+          autocomplete="off"
+        />
+        <datalist id="add-row-suggestions">
+          {{#each allCategoryRows}}
+          <option value="{{this.value}}"></option>
+          {{/each}}
+        </datalist>
+        <button
+          type="button"
+          class="btn btn-outline"
+          _="on click
+             set cat to the value of #add-row-input
+             if cat is not ''
+               js(cat) htmx.ajax('GET', '/outfits/row-fragment?category=' + encodeURIComponent(cat), {target: '#outfit-rows-list', swap: 'beforeend'}) end
+               set the value of #add-row-input to ''
+             end"
+        >
+          {{t 'lang.ADD_ROW'}}
+        </button>
+      </div>
+    </section>
+
+    <div class="outfit-fields">
+    <div class="form-control form-field">
+      <label class="field-label" for="outfit-name">{{t 'lang.NAME'}}</label>
+      <input
+        id="outfit-name"
+        type="text"
+        name="name"
+        class="input input-bordered w-full"
+        value="{{#if outfit}}{{outfit.name}}{{/if}}"
+        placeholder="e.g. Summer Date Night"
+      />
+    </div>
+
+    <div class="form-control form-field outfit-fields__notes">
+      <label class="field-label" for="outfit-notes">{{t 'lang.NOTES'}}</label>
+      <textarea
+        id="outfit-notes"
+        name="notes"
+        class="textarea textarea-bordered w-full"
+        rows="2"
+        placeholder="Occasion, weather, etc."
+      >{{#if outfit}}{{outfit.notes}}{{/if}}</textarea>
+    </div>
+
+    <div class="form-control form-field">
+      <label class="field-label" for="outfit-date">{{t 'lang.ADD_TO_CALENDAR'}}</label>
+      <input
+        id="outfit-date"
+        type="date"
+        name="scheduleDate"
+        class="input input-bordered w-full"
+        {{#if scheduleDate}}value="{{scheduleDate}}"{{/if}}
+      />
+    </div>
+    </div>
+
+    <div class="garment-form__actions">
+      {{#unless outfit}}
+      <a href="/outfits/new" class="btn btn-ghost">{{t 'lang.START_OVER'}}</a>
+      {{/unless}}
+      <button type="submit" class="btn btn-primary flex-1">
+        {{t 'lang.SAVE'}}
+      </button>
+    </div>
+  </form>
+
+  {{else}}
+  <div class="wardrobe-empty">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke-width="1"
+      stroke="currentColor"
+      class="size-16"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3"
+      />
+    </svg>
+    <p class="text-center text-sm px-4">{{t 'lang.NO_GARMENTS_FOR_BUILDER'}}</p>
+    <a href="/wardrobe/new" class="btn btn-primary btn-sm"
+      >{{t 'lang.NEW_GARMENT'}}</a
+    >
+  </div>
+  {{/if}}
+</main>
+
+{{>garmentModal}} {{>dock}}

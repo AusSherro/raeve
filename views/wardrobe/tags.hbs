@@ -1,0 +1,85 @@
+{{>navbar}}
+
+<main class="app-page utility-page tags-page">
+  <header class="form-page__header">
+    <a href="/wardrobe" class="app-icon-button" aria-label="{{t 'lang.WARDROBE'}}">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+        class="size-4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+      </svg>
+    </a>
+    <h1 class="page-title">{{t 'lang.MANAGE_TAGS'}}</h1>
+  </header>
+
+  <p class="text-sm text-base-content/60 mb-6">{{t 'lang.MANAGE_TAGS_DESC'}}</p>
+
+  <form method="POST" action="/wardrobe/tags" class="tag-editor" data-remove-label="{{t 'lang.DELETE'}}">
+    {{#each tagCategories}}
+    <section class="tag-editor__group">
+      <h2>
+        {{t (concat 'lang.TAG_CAT_' (toUpper this))}}
+      </h2>
+      <div class="tag-editor__tokens" data-tag-category="{{this}}">
+        {{#each (lookup ../tagSuggestions this)}}
+        <div class="tag-editor__token">
+          <input type="hidden" name="tags[{{../this}}]" value="{{this}}" data-tag-hidden="{{../this}}-{{this}}">
+          <span>{{this}}</span>
+          <button type="button" class="app-icon-button text-error" aria-label="{{t 'lang.DELETE'}} {{this}}"
+            data-remove-tag="{{../this}}-{{this}}"
+            onclick="this.parentElement.remove();">
+            &times;
+          </button>
+        </div>
+        {{/each}}
+      </div>
+      <div class="tag-editor__add">
+        <input type="text" class="input input-bordered flex-1"
+          placeholder="{{t 'lang.ADD_CUSTOM_TAG'}}" data-custom-tag-input="{{this}}" />
+        <button type="button" class="app-icon-button" data-add-tag-btn="{{this}}" aria-label="{{t 'lang.ADD_CUSTOM_TAG'}}">+</button>
+      </div>
+    </section>
+    {{/each}}
+
+    <div class="garment-form__actions">
+      <a href="/wardrobe" class="btn btn-ghost">{{t 'lang.CANCEL'}}</a>
+      <button type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
+    </div>
+  </form>
+
+  <script>
+    document.querySelectorAll('[data-add-tag-btn]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var cat = btn.getAttribute('data-add-tag-btn');
+        var input = document.querySelector('[data-custom-tag-input="' + cat + '"]');
+        var val = input.value.trim().toLowerCase().replace(/\s+/g, '-');
+        if (!val) return;
+        var container = document.querySelector('[data-tag-category="' + cat + '"]');
+        // Check if already present
+        if (container.querySelector('[data-tag-hidden="' + cat + '-' + val + '"]')) {
+          input.value = '';
+          return;
+        }
+        var wrapper = document.createElement('div');
+        wrapper.className = 'tag-editor__token';
+        var hidden = document.createElement('input');
+        hidden.type = 'hidden';
+        hidden.name = 'tags[' + cat + ']';
+        hidden.value = val;
+        hidden.dataset.tagHidden = cat + '-' + val;
+        var text = document.createElement('span');
+        text.textContent = val;
+        var remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'app-icon-button text-error';
+        remove.setAttribute('aria-label', document.querySelector('.tag-editor').dataset.removeLabel + ' ' + val);
+        remove.textContent = '×';
+        remove.addEventListener('click', function() { wrapper.remove(); });
+        wrapper.append(hidden, text, remove);
+        container.appendChild(wrapper);
+        input.value = '';
+      });
+    });
+  </script>
+</main>
+
+{{>dock}}

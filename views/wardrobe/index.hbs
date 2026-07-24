@@ -1,0 +1,240 @@
+{{>navbar}}
+
+<main class="app-page wardrobe-page">
+  <header class="page-header">
+    <div>
+      <p class="page-eyebrow">{{garments.length}} {{t 'lang.RESULTS'}}</p>
+      <h1 class="page-title">{{t 'lang.WARDROBE'}}</h1>
+    </div>
+    <div class="page-actions">
+      <a href="/wardrobe/stats" class="app-icon-button" title="{{t 'lang.STATS_TITLE'}}" aria-label="{{t 'lang.STATS_TITLE'}}">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+        </svg>
+      </a>
+      <a href="/wardrobe/data" class="app-icon-button" title="{{t 'lang.EXPORT_IMPORT'}}" aria-label="{{t 'lang.EXPORT_IMPORT'}}">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+        </svg>
+      </a>
+      {{#if garments.length}}
+      <a href="/wardrobe/new" class="btn btn-primary">+ {{t 'lang.NEW_GARMENT'}}</a>
+      {{/if}}
+    </div>
+  </header>
+
+  <section class="wardrobe-tools" aria-label="{{t 'lang.FILTER_SEARCH'}}">
+    <button type="button" _="on click call #filter-modal.showModal()" class="btn btn-ghost wardrobe-filter-button">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
+      </svg>
+      {{t 'lang.FILTERS'}}
+    </button>
+
+    <form method="get" action="/wardrobe" id="search-form" class="wardrobe-search">
+      <input type="hidden" name="category" id="active-category" value="{{search.category}}">
+      <input type="hidden" name="color" id="active-color" value="{{search.color}}">
+      <input type="hidden" name="size" id="active-size" value="{{search.size}}">
+      <input type="hidden" name="tag" id="active-tag" value="{{search.tag}}">
+      <input
+        type="search"
+        name="keyword"
+        value="{{search.keyword}}"
+        placeholder="{{t 'lang.SEARCH_PLACEHOLDER'}}"
+        aria-label="{{t 'lang.SEARCH_PLACEHOLDER'}}"
+        class="input input-bordered"
+      />
+      <button type="submit" class="btn btn-primary">{{t 'lang.SEARCH'}}</button>
+    </form>
+
+    <div class="wardrobe-active-filters" aria-live="polite">
+      {{#if search.category}}
+      <a href="/wardrobe?keyword={{search.keyword}}&color={{search.color}}&size={{search.size}}&tag={{search.tag}}"
+        class="filter-token capitalize no-underline">
+        {{search.category}} <span aria-hidden="true">&times;</span>
+      </a>
+      {{/if}}
+      {{#if search.color}}
+      <a href="/wardrobe?keyword={{search.keyword}}&category={{search.category}}&size={{search.size}}&tag={{search.tag}}"
+        class="filter-token capitalize no-underline">
+        {{search.color}} <span aria-hidden="true">&times;</span>
+      </a>
+      {{/if}}
+      {{#if search.size}}
+      <a href="/wardrobe?keyword={{search.keyword}}&category={{search.category}}&color={{search.color}}&tag={{search.tag}}"
+        class="filter-token no-underline">
+        {{search.size}} <span aria-hidden="true">&times;</span>
+      </a>
+      {{/if}}
+      {{#if search.tag}}
+      <a href="/wardrobe?keyword={{search.keyword}}&category={{search.category}}&color={{search.color}}&size={{search.size}}"
+        class="filter-token no-underline">
+        {{search.tag}} <span aria-hidden="true">&times;</span>
+      </a>
+      {{/if}}
+    </div>
+  </section>
+
+  {{#if garments.length}}
+  <div class="wardrobe-grid">
+    {{#each garments}}
+    <a href="/wardrobe/{{this.id}}" class="garment-tile">
+      <figure class="garment-tile__image">
+        {{#if this.photo}}
+        <img src="/file/thumb/{{this.photo.fileName}}" alt="{{this.name}}" loading="lazy" class="absolute inset-0 w-full h-full object-contain" />
+        {{else}}
+        <div class="flex items-center justify-center w-full h-full text-base-content/30">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-12">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3" />
+          </svg>
+        </div>
+        {{/if}}
+      </figure>
+      <div class="garment-tile__meta">
+        <h2 class="garment-tile__title">{{#if this.name}}{{this.name}}{{else}}{{this.category}}{{/if}}</h2>
+        <p class="garment-tile__category capitalize">{{this.category}}</p>
+        {{#if (allTags this.tags)}}
+        <div class="garment-tile__tags">
+          {{#each (allTags this.tags)}}
+          <span>{{this}}</span>
+          {{/each}}
+        </div>
+        {{/if}}
+      </div>
+    </a>
+    {{/each}}
+  </div>
+  {{else}}
+  <div class="wardrobe-empty">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-16">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3" />
+    </svg>
+    <p>{{t 'lang.NO_GARMENTS'}}</p>
+    <a href="/wardrobe/new" class="btn btn-primary">{{t 'lang.ADD_FIRST_GARMENT'}}</a>
+  </div>
+  {{/if}}
+</main>
+
+{{!-- Filter modal --}}
+<dialog id="filter-modal" class="modal modal-bottom sm:modal-middle">
+  <div class="modal-box">
+    <form method="dialog">
+      <button class="app-icon-button absolute right-3 top-3" aria-label="close">&times;</button>
+    </form>
+    <h3 class="app-display text-2xl mb-5">{{t 'lang.FILTERS'}}</h3>
+
+    {{!-- Garment Type --}}
+    <div class="mb-5">
+      <h4 class="font-medium text-sm text-base-content/60 uppercase tracking-wide mb-2">{{t 'lang.GARMENT_TYPE'}}</h4>
+      <div class="flex flex-wrap gap-2">
+        {{#each availableCategories}}
+        <label class="filter-choice">
+          <input type="radio" name="modal-category" value="{{this.value}}" class="sr-only peer"
+            {{#ifEquals this.value ../search.category}}checked{{/ifEquals}}>
+          <span class="capitalize select-none">{{this.label}}</span>
+        </label>
+        {{/each}}
+      </div>
+    </div>
+
+    {{!-- Color --}}
+    <div class="mb-5">
+      <h4 class="font-medium text-sm text-base-content/60 uppercase tracking-wide mb-2">{{t 'lang.COLOR'}}</h4>
+      <div class="flex flex-wrap gap-2">
+        {{#each colors}}
+        <label class="filter-choice">
+          <input type="radio" name="modal-color" value="{{this}}" class="sr-only peer"
+            {{#ifEquals this ../search.color}}checked{{/ifEquals}}>
+          <span class="capitalize select-none">{{this}}</span>
+        </label>
+        {{/each}}
+      </div>
+    </div>
+
+    {{!-- Size --}}
+    {{#if availableSizes.length}}
+    <div class="mb-5">
+      <h4 class="font-medium text-sm text-base-content/60 uppercase tracking-wide mb-2">{{t 'lang.SIZE'}}</h4>
+      <div class="flex flex-wrap gap-2">
+        {{#each availableSizes}}
+        <label class="filter-choice">
+          <input type="radio" name="modal-size" value="{{this}}" class="sr-only peer"
+            {{#ifEquals this ../search.size}}checked{{/ifEquals}}>
+          <span class="select-none">{{this}}</span>
+        </label>
+        {{/each}}
+      </div>
+    </div>
+    {{/if}}
+
+    {{!-- Tags --}}
+    {{#if availableTags.length}}
+    <div class="mb-5">
+      <h4 class="font-medium text-sm text-base-content/60 uppercase tracking-wide mb-2">{{t 'lang.TAGS'}}</h4>
+      <div class="flex flex-wrap gap-2">
+        {{#each availableTags}}
+        <label class="filter-choice">
+          <input type="radio" name="modal-tag" value="{{this}}" class="sr-only peer"
+            {{#ifEquals this ../search.tag}}checked{{/ifEquals}}>
+          <span class="select-none">{{this}}</span>
+        </label>
+        {{/each}}
+      </div>
+    </div>
+    {{/if}}
+
+    <div class="modal-action">
+      <button type="button"
+        class="btn btn-ghost btn-sm"
+        _="on click
+          for el in <input[name='modal-category']/>
+            set el.checked to false
+          end
+          for el in <input[name='modal-color']/>
+            set el.checked to false
+          end
+          for el in <input[name='modal-size']/>
+            set el.checked to false
+          end
+          for el in <input[name='modal-tag']/>
+            set el.checked to false
+          end
+          set #active-category.value to ''
+          set #active-color.value to ''
+          set #active-size.value to ''
+          set #active-tag.value to ''
+          call #filter-modal.close()
+          call #search-form.submit()">
+        {{t 'lang.CLEAR_FILTERS'}}
+      </button>
+      <button type="button"
+        class="btn btn-primary btn-sm"
+        _="on click
+          set category to ''
+          get the first <input[name='modal-category']:checked/>
+          if it then set category to it.value end
+          set color to ''
+          get the first <input[name='modal-color']:checked/>
+          if it then set color to it.value end
+          set size to ''
+          get the first <input[name='modal-size']:checked/>
+          if it then set size to it.value end
+          set tag to ''
+          get the first <input[name='modal-tag']:checked/>
+          if it then set tag to it.value end
+          set #active-category.value to category
+          set #active-color.value to color
+          set #active-size.value to size
+          set #active-tag.value to tag
+          call #filter-modal.close()
+          call #search-form.submit()">
+        {{t 'lang.APPLY_FILTERS'}}
+      </button>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop">
+    <button>close</button>
+  </form>
+</dialog>
+
+{{>dock}}

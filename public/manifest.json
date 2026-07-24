@@ -1,0 +1,49 @@
+{
+  "short_name": "Raeve",
+  "name": "Raeve",
+  "icons": [
+    {
+      "src": "/assets/raeve-icon.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    },
+    {
+      "src": "/assets/raeve-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "/wardrobe",
+  "start_url": "/wardrobe",
+  "theme_color": "#742f35",
+  "background_color": "#f7f2ea",
+  "display": "standalone",
+  "scope": "/",
+  "shortcuts": [
+    {
+      "name": "My Wardrobe",
+      "short_name": "Wardrobe",
+      "description": "Browse your clothing items",
+      "url": "/wardrobe"
+    },
+    {
+      "name": "My Outfits",
+      "short_name": "Outfits",
+      "description": "Browse your saved outfits",
+      "url": "/outfits"
+    },
+    {
+      "name": "Add Garment",
+      "short_name": "Add Garment",
+      "description": "Catalog a new clothing item",
+      "url": "/wardrobe/new"
+    }
+  ],
+  "description": "A private digital wardrobe for cataloging clothes, building outfits, and planning what to wear.",
+  "screenshots": [],
+  "categories": [
+    "lifestyle",
+    "utilities"
+  ]
+}

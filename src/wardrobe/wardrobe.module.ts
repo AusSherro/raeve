@@ -1,0 +1,47 @@
+import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { Module } from '@nestjs/common';
+import { Collection } from '../dal/entity/collection.entity';
+import { Garment } from '../dal/entity/garment.entity';
+import { Outfit } from '../dal/entity/outfit.entity';
+import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
+import { TagConfig } from '../dal/entity/tag-config.entity';
+import { User } from '../dal/entity/user.entity';
+import { FileModule } from '../file/file.module';
+import { AuthModule } from '../auth/auth.module';
+import { GarmentService } from './garment.service';
+import { OutfitService } from './outfit.service';
+import { CalendarService } from './calendar.service';
+import { CollectionService } from './collection.service';
+import { CalendarController } from './calendar.controller';
+import { CollectionController } from './collection.controller';
+import { WardrobeController } from './wardrobe.controller';
+import { OutfitController } from './outfit.controller';
+
+@Module({
+  imports: [
+    AuthModule,
+    FileModule,
+    MikroOrmModule.forFeature([
+      Garment,
+      Outfit,
+      OutfitCalendar,
+      TagConfig,
+      User,
+      Collection,
+    ]),
+  ],
+  controllers: [
+    WardrobeController,
+    OutfitController,
+    CalendarController,
+    CollectionController,
+  ],
+  providers: [
+    GarmentService,
+    OutfitService,
+    CalendarService,
+    CollectionService,
+  ],
+  exports: [GarmentService, OutfitService, CalendarService, CollectionService],
+})
+export class WardrobeModule {}

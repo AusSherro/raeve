@@ -1,0 +1,118 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('Wardrobe CRUD', () => {
+  test('can navigate to wardrobe page', async ({ page }) => {
+    await page.goto('/wardrobe');
+    await expect(page.locator('h1')).toContainText('Wardrobe');
+  });
+
+  test('can open new garment form', async ({ page }) => {
+    await page.goto('/wardrobe/new');
+    await expect(page.locator('body')).toContainText('Category');
+    await expect(page.locator('form')).toBeVisible();
+  });
+
+  test('can create a garment', async ({ page }) => {
+    await page.goto('/wardrobe/new');
+
+    // Fill in the form
+    await page.fill('input[name="name"]', 'E2E Test Shirt');
+    await page
+      .selectOption('select[name="category"], input[name="category"]', {
+        label: 'Tops',
+      })
+      .catch(async () => {
+        // If it's a text input rather than select
+        await page.fill('input[name="category"]', 'tops');
+      });
+
+    await page.click('button[type="submit"]');
+
+    // Should redirect to garment detail page
+    await page.waitForURL(/\/wardrobe\/\d+/);
+    await expect(page.locator('body')).toContainText('E2E Test Shirt');
+  });
+
+  test('can navigate to wardrobe stats', async ({ page }) => {
+    await page.goto('/wardrobe/stats');
+    await expect(page.locator('h1')).toContainText('Insights');
+  });
+
+  test('can navigate to export/import page', async ({ page }) => {
+    await page.goto('/wardrobe/data');
+    await expect(page.locator('body')).toContainText('Export');
+    await expect(page.locator('body')).toContainText('Import');
+  });
+
+  test('can download export JSON', async ({ page }) => {
+    await page.goto('/wardrobe/data');
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('a[href="/wardrobe/export"]').click(),
+    ]);
+    expect(download.suggestedFilename()).toContain('raeve-export');
+  });
+});
+
+test.describe('Outfits', () => {
+  test('can navigate to outfits page', async ({ page }) => {
+    await page.goto('/outfits');
+    await expect(page.locator('h1')).toContainText('Outfits');
+  });
+
+  test('can open outfit builder', async ({ page }) => {
+    await page.goto('/outfits/new');
+    await expect(page.locator('body')).toContainText('Build');
+  });
+});
+
+test.describe('Calendar', () => {
+  test('can navigate to calendar page', async ({ page }) => {
+    await page.goto('/calendar');
+    await expect(page.locator('h1')).toContainText('Calendar');
+  });
+
+  test('calendar shows week navigation', async ({ page }) => {
+    await page.goto('/calendar');
+    // Should have prev/next week links
+    await expect(page.locator('a[href*="week="]').first()).toBeVisible();
+  });
+});
+
+test.describe('Collections', () => {
+  test('can navigate to collections page', async ({ page }) => {
+    await page.goto('/collections');
+    await expect(page.locator('h1')).toContainText('Collections');
+  });
+
+  test('can open new collection form', async ({ page }) => {
+    await page.goto('/collections/new');
+    await expect(page.locator('input[name="name"]')).toBeVisible();
+  });
+
+  test('can create a collection', async ({ page }) => {
+    await page.goto('/collections/new');
+    await page.fill('input[name="name"]', 'E2E Test Collection');
+    await page.fill('textarea[name="description"]', 'Test description');
+    await page.click('button[type="submit"]');
+    await page.waitForURL(/\/collections\/\d+/);
+    await expect(page.locator('body')).toContainText('E2E Test Collection');
+  });
+});
+
+test.describe('Navigation', () => {
+  test('dock has all navigation links', async ({ page }) => {
+    await page.goto('/wardrobe');
+    const dock = page.locator('.dock');
+    await expect(dock.locator('a[href="/wardrobe"]')).toBeVisible();
+    await expect(dock.locator('a[href="/outfits"]')).toBeVisible();
+    await expect(dock.locator('a[href="/calendar"]')).toBeVisible();
+    await expect(dock.locator('a[href="/collections"]')).toBeVisible();
+  });
+
+  test('sidebar has all navigation links', async ({ page }) => {
+    await page.goto('/wardrobe');
+    const sidebar = page.locator('.drawer-side');
+    await expect(sidebar.locator('a[href="/collections"]')).toBeAttached();
+  });
+});

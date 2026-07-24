@@ -1,0 +1,378 @@
+import { getRepositoryToken } from '@mikro-orm/nestjs';
+import { Test, TestingModule } from '@nestjs/testing';
+import { GarmentService } from './garment.service';
+import { Garment } from '../dal/entity/garment.entity';
+import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
+import { TagConfig } from '../dal/entity/tag-config.entity';
+import { User } from '../dal/entity/user.entity';
+import { FileService } from '../file/file-service.abstract';
+import { of } from 'rxjs';
+import { Outfit } from '../dal/entity/outfit.entity';
+
+describe('GarmentService', () => {
+  let service: GarmentService;
+  let garmentRepo: any;
+  let calendarRepo: any;
+  let tagConfigRepo: any;
+  let userRepo: any;
+  let fileService: any;
+  let outfitRepo: any;
+
+  const mockEntityManager = {
+    persistAndFlush: jest.fn(),
+    flush: jest.fn(),
+    removeAndFlush: jest.fn(),
+    persist: jest.fn(),
+    getRepository: jest.fn(),
+    getReference: jest.fn((_entity, id) => ({ id })),
+  };
+
+  beforeEach(async () => {
+    garmentRepo = {
+      find: jest.fn().mockResolvedValue([]),
+      findOne: jest.fn(),
+      create: jest.fn((data) => ({ ...data, id: 1 })),
+      getEntityManager: jest.fn(() => mockEntityManager),
+    };
+    calendarRepo = {
+      find: jest.fn().mockResolvedValue([]),
+      create: jest.fn((data) => ({ ...data, id: 20 })),
+    };
+    outfitRepo = {
+      find: jest.fn().mockResolvedValue([]),
+      create: jest.fn((data) => ({
+        ...data,
+        id: 10,
+        garments: { set: jest.fn(), getItems: jest.fn(() => []) },
+      })),
+    };
+    mockEntityManager.getRepository.mockImplementation((entity) =>
+      entity === Outfit ? outfitRepo : undefined,
+    );
+    tagConfigRepo = {
+      findOne: jest.fn(),
+      create: jest.fn((data) => ({ ...data, id: 1 })),
+      getEntityManager: jest.fn(() => mockEntityManager),
+    };
+    userRepo = {
+      findOneOrFail: jest.fn().mockResolvedValue({ id: 1 }),
+      getReference: jest.fn((id) => ({ id })),
+    };
+    fileService = {
+      storeImageFromFileUpload: jest.fn(),
+      storeNobgVariantFromStream: jest.fn().mockResolvedValue(undefined),
+      delete: jest.fn(),
+      nobgFileName: jest.fn((f) => f.replace('.webp', '-nobg.webp')),
+    };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        GarmentService,
+        { provide: getRepositoryToken(Garment), useValue: garmentRepo },
+        { provide: getRepositoryToken(OutfitCalendar), useValue: calendarRepo },
+        { provide: getRepositoryToken(TagConfig), useValue: tagConfigRepo },
+        { provide: getRepositoryToken(User), useValue: userRepo },
+        { provide: FileService, useValue: fileService },
+      ],
+    }).compile();
+
+    service = module.get<GarmentService>(GarmentService);
+  });
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+
+  describe('findAll', () => {
+    it('should find garments for authenticated user', async () => {
+      garmentRepo.find.mockResolvedValue([{ id: 1, name: 'Shirt' }]);
+      const result = await service.findAll(1);
+      expect(garmentRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({ owner: { id: 1 } }),
+        expect.any(Object),
+      );
+      expect(result).toHaveLength(1);
+    });
+
+    it('should find garments with no owner when no userId', async () => {
+      garmentRepo.find.mockResolvedValue([]);
+      await service.findAll(undefined);
+      expect(garmentRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({ owner: null }),
+        expect.any(Object),
+      );
+    });
+
+    it('should filter by category', async () => {
+      garmentRepo.find.mockResolvedValue([]);
+      await service.findAll(1, { category: 'tops' });
+      expect(garmentRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({ category: 'tops', owner: { id: 1 } }),
+        expect.any(Object),
+      );
+    });
+
+    it('should filter by keyword', async () => {
+      garmentRepo.find.mockResolvedValue([]);
+      await service.findAll(1, { keyword: 'cotton' });
+      expect(garmentRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          $or: expect.arrayContaining([
+            expect.objectContaining({ name: { $like: '%cotton%' } }),
+          ]),
+        }),
+        expect.any(Object),
+      );
+    });
+
+    it('should post-filter by tag', async () => {
+      garmentRepo.find.mockResolvedValue([
+        { id: 1, tags: { style: ['casual'] } },
+        { id: 2, tags: { style: ['formal'] } },
+        { id: 3, tags: null },
+      ]);
+      const result = await service.findAll(1, { tag: 'casual' });
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe(1);
+    });
+  });
+
+  describe('findOne', () => {
+    it('should return garment for valid owner', async () => {
+      garmentRepo.findOne.mockResolvedValue({
+        id: 1,
+        owner: { id: 1 },
+      });
+      const result = await service.findOne(1, 1);
+      expect(result.id).toBe(1);
+    });
+
+    it('should throw NotFoundException for missing garment', async () => {
+      garmentRepo.findOne.mockResolvedValue(null);
+      await expect(service.findOne(999, 1)).rejects.toThrow(
+        'Garment not found',
+      );
+    });
+
+    it('should throw ForbiddenException for wrong owner', async () => {
+      garmentRepo.findOne.mockResolvedValue({
+        id: 1,
+        owner: { id: 2 },
+      });
+      await expect(service.findOne(1, 1)).rejects.toThrow();
+    });
+
+    it('should throw ForbiddenException when no-auth mode and garment has owner', async () => {
+      garmentRepo.findOne.mockResolvedValue({
+        id: 1,
+        owner: { id: 1 },
+      });
+      await expect(service.findOne(1, undefined)).rejects.toThrow();
+    });
+  });
+
+  describe('create', () => {
+    it('should create a garment without photo', async () => {
+      const dto = { category: 'tops', name: 'T-Shirt' };
+      await service.create(dto);
+      expect(garmentRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({ category: 'tops', name: 'T-Shirt' }),
+      );
+      expect(mockEntityManager.persistAndFlush).toHaveBeenCalled();
+    });
+
+    it('should create a garment with owner in auth mode', async () => {
+      const dto = { category: 'tops' };
+      await service.create(dto, 1);
+      expect(userRepo.getReference).toHaveBeenCalledWith(1, {
+        wrapped: true,
+      });
+    });
+
+    it('stores original and background-removed photos under one generated name', async () => {
+      const photo = { fileName: 'generated.webp' };
+      const photo$ = of({ original: true }) as any;
+      const nobgPhoto$ = of({ processed: true }) as any;
+      fileService.storeImageFromFileUpload.mockResolvedValue(photo);
+
+      await service.create(
+        { category: 'outerwear', photo$, nobgPhoto$ },
+        undefined,
+      );
+
+      const generatedName =
+        fileService.storeImageFromFileUpload.mock.calls[0][2];
+      expect(generatedName).toMatch(/\.webp$/);
+      expect(fileService.storeNobgVariantFromStream).toHaveBeenCalledWith(
+        { processed: true },
+        generatedName,
+      );
+      expect(garmentRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({ photo }),
+      );
+    });
+  });
+
+  describe('resolveCategoryLabel', () => {
+    const mockI18n = {
+      t: jest.fn((key: string) =>
+        key.replace('lang.CATEGORY_', '').toLowerCase(),
+      ),
+    } as any;
+
+    it('should resolve enum category label', () => {
+      service.resolveCategoryLabel('tops', mockI18n);
+      expect(mockI18n.t).toHaveBeenCalledWith('lang.CATEGORY_TOPS');
+    });
+
+    it('should return custom category as-is', () => {
+      const label = service.resolveCategoryLabel('Athleisure Wear', mockI18n);
+      expect(label).toBe('Athleisure Wear');
+    });
+  });
+
+  describe('getOrCreateTagConfig', () => {
+    it('should return existing config', async () => {
+      const existing = { id: 1, tags: { style: ['casual'] } };
+      tagConfigRepo.findOne.mockResolvedValue(existing);
+      const result = await service.getOrCreateTagConfig(1);
+      expect(result).toBe(existing);
+    });
+
+    it('should create config with defaults when not found', async () => {
+      tagConfigRepo.findOne.mockResolvedValue(null);
+      await service.getOrCreateTagConfig(1);
+      expect(tagConfigRepo.create).toHaveBeenCalled();
+      expect(mockEntityManager.persistAndFlush).toHaveBeenCalled();
+    });
+  });
+
+  describe('getWearCount', () => {
+    it('should count calendar entries where worn', async () => {
+      calendarRepo.find.mockResolvedValue([{ id: 1 }, { id: 2 }]);
+      const count = await service.getWearCount(1);
+      expect(count).toBe(2);
+    });
+
+    it('should return 0 for unworn garment', async () => {
+      calendarRepo.find.mockResolvedValue([]);
+      const count = await service.getWearCount(999);
+      expect(count).toBe(0);
+    });
+  });
+
+  describe('findAvailableFilters', () => {
+    it('should aggregate brands, sizes, categories, and tags', async () => {
+      garmentRepo.find.mockResolvedValue([
+        {
+          category: 'tops',
+          brand: 'Nike',
+          size: 'Medium',
+          color: 'blue',
+          tags: { style: ['casual'] },
+        },
+        {
+          category: 'bottoms',
+          brand: 'Adidas',
+          size: 'Large',
+          color: 'black',
+          tags: { style: ['formal'] },
+        },
+        {
+          category: 'tops',
+          brand: 'Nike',
+          size: 'Medium',
+          color: 'red',
+          tags: null,
+        },
+      ]);
+      const filters = await service.findAvailableFilters(1);
+      expect(filters.brands).toEqual(['Adidas', 'Nike']);
+      expect(filters.categories).toEqual(['bottoms', 'tops']);
+      expect(filters.tags).toContain('casual');
+      expect(filters.tags).toContain('formal');
+    });
+  });
+
+  describe('getStatistics', () => {
+    it('should return aggregate statistics', async () => {
+      garmentRepo.find.mockResolvedValue([
+        {
+          id: 1,
+          category: 'tops',
+          color: 'blue',
+          purchasePrice: 50,
+          photo: null,
+        },
+        {
+          id: 2,
+          category: 'tops',
+          color: 'red',
+          purchasePrice: 30,
+          photo: null,
+        },
+        {
+          id: 3,
+          category: 'bottoms',
+          color: 'blue',
+          purchasePrice: null,
+          photo: null,
+        },
+      ]);
+      calendarRepo.find.mockResolvedValue([]);
+
+      const stats = await service.getStatistics(1);
+      expect(stats.totalGarments).toBe(3);
+      expect(stats.totalValue).toBe(80);
+      expect(stats.categoryBreakdown).toHaveLength(2);
+      expect(stats.categoryBreakdown[0].category).toBe('tops');
+      expect(stats.categoryBreakdown[0].count).toBe(2);
+      expect(stats.colorDistribution).toHaveLength(2);
+      expect(stats.neverWorn).toBe(3);
+      expect(stats.totalWears).toBe(0);
+    });
+  });
+
+  describe('importData', () => {
+    it('restores garment links and calendar entries from a v2 backup', async () => {
+      garmentRepo.create.mockImplementation((data) => ({ ...data, id: 1 }));
+
+      const result = await service.importData(
+        {
+          version: 2,
+          exportedAt: '2026-07-12T00:00:00.000Z',
+          garments: [{ name: 'Black top', category: 'tops' }],
+          outfits: [
+            {
+              name: 'Dinner',
+              slots: [{ category: 'tops', garmentIndex: 0 }],
+            },
+          ],
+          calendarEntries: [
+            {
+              date: '2026-07-14T00:00:00.000Z',
+              outfitIndex: 0,
+              wornAt: '2026-07-14T18:00:00.000Z',
+            },
+          ],
+        },
+        1,
+      );
+
+      expect(result).toEqual({
+        garments: 1,
+        outfits: 1,
+        calendarEntries: 1,
+      });
+      const outfit = outfitRepo.create.mock.results[0].value;
+      const garment = garmentRepo.create.mock.results[0].value;
+      expect(outfit.garments.set).toHaveBeenCalledWith([garment]);
+      expect(calendarRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          date: new Date('2026-07-14T00:00:00.000Z'),
+          wornAt: new Date('2026-07-14T18:00:00.000Z'),
+        }),
+      );
+    });
+  });
+});

@@ -1,0 +1,196 @@
+import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import cookieParser from 'cookie-parser';
+import hbs from 'hbs';
+import { join } from 'path';
+import { AppModule } from './app.module';
+import { ValidationError } from '@nestjs/common';
+import { ErrorViewFilter } from './error-view.filter';
+import compression from 'compression';
+import { Logger } from 'nestjs-pino';
+import type { NextFunction, Request, Response } from 'express';
+
+interface BlockHelperOptions {
+  fn(context: unknown): string;
+  inverse(context: unknown): string;
+}
+
+async function bootstrap() {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    bufferLogs: true,
+  });
+  app.useLogger(app.get(Logger));
+
+  // https://docs.nestjs.com/security/rate-limiting#proxies
+  app.set('trust proxy', 'loopback'); // Trust requests from the loopback address
+
+  app.use(cookieParser());
+
+  // Enable cross-origin isolation so the browser grants access to SharedArrayBuffer,
+  // which is required for WebAssembly multi-threading (used by onnxruntime-web).
+  // https://web.dev/cross-origin-isolation-guide/
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+    next();
+  });
+
+  // https://docs.nestjs.com/techniques/compression
+  app.use(compression());
+
+  // Setup MVC https://docs.nestjs.com/techniques/mvc
+  app.useStaticAssets(join(__dirname, '..', 'public'));
+  app.setBaseViewsDir(join(__dirname, '..', 'views'));
+  app.setViewEngine('hbs');
+  app.set('view cache', process.env.NODE_ENV === 'production');
+  hbs.registerPartials(join(__dirname, '..', 'views', 'partials'));
+  hbs.registerHelper(
+    'filterErrors',
+    function (errors: ValidationError[], property: string) {
+      // Check if errors exists and is an array
+      if (!errors || !Array.isArray(errors)) {
+        return;
+      }
+      return errors
+        ?.filter((error) => error.property === property)
+        .flatMap((e) => Object.values(e.constraints || {}));
+    },
+  );
+  hbs.registerHelper('json', function (context: unknown) {
+    return JSON.stringify(context);
+  });
+  hbs.registerHelper('uri', (str: string) =>
+    encodeURIComponent(String(str ?? '')),
+  );
+  hbs.registerHelper(
+    'ifEquals',
+    function (
+      this: unknown,
+      arg1: unknown,
+      arg2: unknown,
+      options: BlockHelperOptions,
+    ) {
+      return arg1 == arg2 ? options.fn(this) : options.inverse(this);
+    },
+  );
+  hbs.registerHelper('join', function (arr: unknown[], separator: string) {
+    if (!Array.isArray(arr)) return '';
+    return arr.join(separator ?? ', ');
+  });
+  hbs.registerHelper('formatPrice', function (value: number) {
+    if (value == null) return '';
+    return Number(value).toFixed(2);
+  });
+  hbs.registerHelper(
+    'tagsForCategory',
+    function (tags: Record<string, string[]> | undefined, category: string) {
+      if (!tags) return [];
+      return tags[category] ?? [];
+    },
+  );
+  hbs.registerHelper(
+    'hasTag',
+    function (
+      tags: Record<string, string[]> | undefined,
+      category: string,
+      value: string,
+      options: BlockHelperOptions,
+    ) {
+      const arr = tags?.[category];
+      return Array.isArray(arr) && arr.includes(value)
+        ? options.fn(this)
+        : options.inverse(this);
+    },
+  );
+  hbs.registerHelper(
+    'allTags',
+    function (tags: Record<string, string[]> | undefined) {
+      if (!tags) return [];
+      return Object.values(tags).flat();
+    },
+  );
+  hbs.registerHelper('concat', function (...args: unknown[]) {
+    // Last arg is the Handlebars options object
+    return args.slice(0, -1).join('');
+  });
+  hbs.registerHelper('toUpper', function (str: string) {
+    return String(str ?? '').toUpperCase();
+  });
+  hbs.registerHelper(
+    'ifContains',
+    function (
+      this: unknown,
+      arr: unknown[],
+      value: unknown,
+      options: BlockHelperOptions,
+    ) {
+      if (!Array.isArray(arr)) return options.inverse(this);
+      return arr.includes(value) ? options.fn(this) : options.inverse(this);
+    },
+  );
+
+  /** Serve htmx and other libraries from node_modules
+   * https://htmx.org/docs/#installing
+   * https://blog.wesleyac.com/posts/why-not-javascript-cdn */
+  app.useStaticAssets(join(__dirname, '..', 'node_modules/htmx.org/dist'), {
+    prefix: '/modules/',
+  });
+  app.useStaticAssets(join(__dirname, '..', 'node_modules/htmx-ext-sse/'), {
+    prefix: '/modules/',
+  });
+  app.useStaticAssets(
+    join(__dirname, '..', 'node_modules/hyperscript.org/dist'),
+    {
+      prefix: '/modules/',
+    },
+  );
+  app.useStaticAssets(
+    join(__dirname, '..', 'node_modules/@khmyznikov/pwa-install/dist'),
+    {
+      prefix: '/modules/',
+    },
+  );
+  app.useStaticAssets(
+    join(__dirname, '..', 'node_modules/workbox-window/build'),
+    {
+      prefix: '/modules/',
+    },
+  );
+  app.useStaticAssets(join(__dirname, '..', 'node_modules/sortablejs'), {
+    prefix: '/modules/',
+  });
+  app.useStaticAssets(
+    join(__dirname, '..', 'node_modules/pulltorefreshjs/dist'),
+    {
+      prefix: '/modules/pulltorefresh',
+    },
+  );
+  app.useStaticAssets(
+    join(__dirname, '..', 'node_modules/@imgly/background-removal/dist'),
+    { prefix: '/modules/background-removal' },
+  );
+  app.useStaticAssets(join(__dirname, '..', 'node_modules/onnxruntime-web'), {
+    prefix: '/modules/onnxruntime-web',
+  });
+  app.useStaticAssets(
+    join(__dirname, '..', 'node_modules/@imgly/background-removal-data/dist'),
+    { prefix: '/bg-removal-models' },
+  );
+  app.useStaticAssets(
+    join(__dirname, '..', 'node_modules/@fontsource-variable/onest/files'),
+    { prefix: '/fonts/onest' },
+  );
+  app.useStaticAssets(
+    join(
+      __dirname,
+      '..',
+      'node_modules/@fontsource-variable/bodoni-moda/files',
+    ),
+    { prefix: '/fonts/bodoni-moda' },
+  );
+
+  app.useGlobalFilters(new ErrorViewFilter());
+  await app.listen(process.env.PORT ?? 3000);
+}
+// eslint-disable-next-line @typescript-eslint/no-floating-promises
+bootstrap();

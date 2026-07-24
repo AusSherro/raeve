@@ -1,0 +1,78 @@
+{{>navbar}}
+
+<main class="app-page utility-page data-page">
+  <header class="form-page__header">
+    <a href="/wardrobe" class="app-icon-button" aria-label="{{t 'lang.WARDROBE'}}">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+        class="size-4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+      </svg>
+    </a>
+    <h1 class="page-title">{{t 'lang.EXPORT_IMPORT'}}</h1>
+  </header>
+
+  <div class="data-sections">
+  {{!-- Export --}}
+  <section class="data-section">
+      <h2>{{t 'lang.EXPORT_DATA'}}</h2>
+      <p class="text-sm text-base-content/60">{{t 'lang.EXPORT_DESC'}}</p>
+      <a href="/wardrobe/export" class="btn btn-primary" download hx-boost="false">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+        </svg>
+        {{t 'lang.EXPORT_DATA'}}
+      </a>
+  </section>
+
+  {{!-- Import --}}
+  <section class="data-section">
+      <h2>{{t 'lang.IMPORT_DATA'}}</h2>
+      <p class="text-sm text-base-content/60">{{t 'lang.IMPORT_DESC'}}</p>
+      <input type="file" id="importFile" accept="application/json" class="file-input file-input-bordered w-full" />
+      <button id="importBtn" class="btn btn-outline" disabled>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+        </svg>
+        {{t 'lang.IMPORT_DATA'}}
+      </button>
+      <div id="importResult" class="hidden alert alert-success text-sm">
+        {{t 'lang.IMPORT_SUCCESS'}}
+      </div>
+  </section>
+  </div>
+</main>
+
+<script>
+  const fileInput = document.getElementById('importFile');
+  const importBtn = document.getElementById('importBtn');
+  const importResult = document.getElementById('importResult');
+
+  fileInput.addEventListener('change', () => {
+    importBtn.disabled = !fileInput.files.length;
+  });
+
+  importBtn.addEventListener('click', async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    importBtn.disabled = true;
+    importBtn.classList.add('loading');
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      const resp = await fetch('/wardrobe/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (resp.ok) {
+        importResult.classList.remove('hidden');
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      importBtn.classList.remove('loading');
+    }
+  });
+</script>
+
+{{>dock}}

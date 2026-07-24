@@ -1,0 +1,84 @@
+{{>navbar}}
+<main class="app-page files-page">
+  <header class="page-header">
+    <h1 class="page-title">{{t 'lang.FILES'}}</h1>
+  </header>
+  <section class="file-gallery">
+    {{#each files}}
+    <article class="file-item">
+      <figure class="file-item__media">
+        <img src="/file/{{this.fileName}}" alt="{{this.fileName}}" loading="lazy" />
+      </figure>
+      <div class="file-item__body">
+        <h2>{{this.fileName}}</h2>
+        <p>{{this.mimetype}}</p>
+        <div class="file-item__actions">
+          <button
+            class="btn btn-outline"
+            onclick="navigator.clipboard.writeText('{{../siteUrl}}/share?shareableId={{this.shareableId}}&type=file').then(() => showFileStatus('{{t 'lang.COPIED'}}'))"
+          >
+            {{t 'lang.COPY_TEXT'}}
+          </button>
+          <button
+            class="btn btn-primary"
+            onclick="shareFile('{{this.fileName}}', '/share?shareableId={{this.shareableId}}&type=file')"
+          >
+            {{t 'lang.SHARE'}}
+          </button>
+        </div>
+      </div>
+    </article>
+    {{/each}}
+  </section>
+
+    <form
+      id="form"
+      hx-encoding="multipart/form-data"
+      hx-post="/file/upload"
+      hx-indicator="#loading"
+      hx-target="main"
+      hx-select="main"
+      hx-swap="outerHTML"
+      class="file-upload-tool"
+    >
+      <input
+        type="file"
+        name="file"
+        class="file-input"
+        accept="image/jpeg,image/png,image/gif,image/webp"
+      />
+      <button class="btn btn-neutral">{{t 'lang.UPLOAD'}}</button>
+      <span
+        id="loading"
+        class="htmx-indicator loading loading-ring loading-sm"
+      ></span>
+    </form>
+    <p id="file-share-status" class="outfit-share-status hidden" aria-live="polite"></p>
+</main>
+{{>dock}}
+<script>
+  function showFileStatus(message) {
+    const status = document.getElementById('file-share-status');
+    status.textContent = message;
+    status.classList.remove('hidden');
+    setTimeout(() => status.classList.add('hidden'), 3000);
+  }
+
+  async function shareFile(title, url) {
+    if (!navigator.share) {
+      showFileStatus('{{t 'lang.SHARING_NOT_SUPPORTED'}}');
+      return;
+    }
+
+    try {
+      await navigator.share({
+        title,
+        url,
+      });
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        console.error('Share failed:', err);
+      }
+    }
+  }
+</script>

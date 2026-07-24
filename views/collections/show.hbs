@@ -1,0 +1,54 @@
+{{>navbar}}
+
+<main class="app-page form-page collection-show-page">
+  <header class="form-page__header">
+    <a href="/collections" class="app-icon-button" aria-label="{{t 'lang.COLLECTIONS'}}">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+        class="size-4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+      </svg>
+    </a>
+    <h1 class="page-title flex-1">{{collection.name}}</h1>
+    <a href="/collections/{{collection.id}}/edit" class="btn btn-outline">{{t 'lang.EDIT'}}</a>
+  </header>
+
+  {{#if collection.description}}
+  <p class="collection-show__description">{{collection.description}}</p>
+  {{/if}}
+
+  {{#if collection.outfits.length}}
+  <h2 class="collection-show__heading">{{t 'lang.COLLECTION_OUTFITS'}} ({{collection.outfits.length}})</h2>
+  <div class="collection-outfit-list">
+    {{#each collection.outfits}}
+    <a href="/outfits/{{this.id}}" class="collection-outfit-row">
+        <div class="collection-outfit-row__preview" aria-hidden="true">
+          {{#each this.garments}}
+          {{#if this.photo}}
+          <img src="/file/thumb/{{this.photo.fileName}}" alt="" loading="lazy" />
+          {{/if}}
+          {{/each}}
+        </div>
+        <div class="collection-outfit-row__copy">
+          <h3>{{this.name}}</h3>
+          {{#if this.notes}}
+          <p class="text-xs text-base-content/60 truncate">{{this.notes}}</p>
+          {{/if}}
+        </div>
+    </a>
+    {{/each}}
+  </div>
+  {{else}}
+  <div class="wardrobe-empty collection-show__empty">
+    <p>{{t 'lang.NO_OUTFITS'}}</p>
+  </div>
+  {{/if}}
+
+  <div class="collection-show__danger">
+    <button class="btn btn-error btn-outline" hx-delete="/collections/{{collection.id}}"
+      hx-confirm="{{t 'lang.CONFIRM_DELETE'}}" hx-indicator="#loading">
+      {{t 'lang.DELETE'}}
+    </button>
+  </div>
+</main>
+
+{{>dock}}

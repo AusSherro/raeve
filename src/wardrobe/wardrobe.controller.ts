@@ -1,0 +1,375 @@
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Logger,
+  Param,
+  ParseIntPipe,
+  Post,
+  Query,
+  Render,
+  Req,
+  Res,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { type Request, type Response } from 'express';
+import { I18n, I18nContext } from 'nestjs-i18n';
+import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
+import { GarmentCategory } from './garment-category.enum';
+import { GarmentColor } from './garment-color.enum';
+import { GarmentService } from './garment.service';
+import { TAG_CATEGORIES } from './garment-tags';
+import type { GarmentTags } from './garment-tags';
+import type { SearchGarmentDto } from './dto/search-garment.dto';
+import type { CreateGarmentDto } from './dto/create-garment.dto';
+import {
+  MultipartFields,
+  type MultipartField,
+  MultipartFiles,
+  type MultipartFileStream,
+  MultipartInterceptor,
+} from '@proventuslabs/nestjs-multipart-form';
+import { firstValueFrom, Observable, toArray } from 'rxjs';
+
+@UseGuards(ConditionalAuthGuard)
+@Controller('wardrobe')
+export class WardrobeController {
+  private readonly logger = new Logger(WardrobeController.name);
+
+  constructor(
+    @Inject()
+    private readonly garmentService: GarmentService,
+  ) {}
+
+  private userId(req: Request): number | undefined {
+    return req.user?.userId;
+  }
+
+  /**
+   * Parse tags from form body.  The form sends hidden inputs named
+   * `tags[style]`, `tags[season]`, etc.  NestJS parses these into a
+   * nested object `{ style: 'val' | ['v1','v2'], … }`.
+   */
+  private parseTags(
+    raw?: Record<string, string | string[]>,
+  ): GarmentTags | undefined {
+    if (!raw) return undefined;
+    const tags: GarmentTags = {};
+    let hasAny = false;
+    for (const cat of TAG_CATEGORIES) {
+      const v = raw[cat];
+      if (!v) continue;
+      const arr = (Array.isArray(v) ? v : [v]).filter(Boolean);
+      if (arr.length) {
+        tags[cat] = arr;
+        hasAny = true;
+      }
+    }
+    return hasAny ? tags : undefined;
+  }
+
+  private createDtoFromMultipart(fields: MultipartField[]): CreateGarmentDto {
+    const { values, rawTags } = this.collectMultipartFields(fields);
+
+    if (!values.category) {
+      throw new BadRequestException('Category is required');
+    }
+
+    const purchasePrice = this.optionalPrice(values.purchasePrice);
+    return {
+      name: values.name || undefined,
+      category: values.category,
+      brand: values.brand || undefined,
+      color: (values.color as GarmentColor) || undefined,
+      size: values.size || undefined,
+      notes: values.notes || undefined,
+      purchasePrice,
+      tags: this.parseTags(rawTags),
+    };
+  }
+
+  private collectMultipartFields(fields: MultipartField[]): {
+    values: Record<string, string>;
+    rawTags: Record<string, string[]>;
+  } {
+    const values: Record<string, string> = {};
+    const rawTags: Record<string, string[]> = {};
+
+    for (const field of fields) {
+      const tagMatch = /^tags\[([^\]]+)\]$/.exec(field.name);
+      if (tagMatch) {
+        const category = tagMatch[1];
+        rawTags[category] ??= [];
+        rawTags[category].push(field.value);
+      } else {
+        values[field.name] = field.value;
+      }
+    }
+    return { values, rawTags };
+  }
+
+  private optionalPrice(value?: string): number | undefined {
+    if (!value) return undefined;
+    const price = Number.parseFloat(value);
+    return Number.isNaN(price) ? undefined : price;
+  }
+
+  @Get()
+  @Render('wardrobe/index')
+  async index(
+    @Req() req: Request,
+    @Query() query: SearchGarmentDto,
+    @I18n() i18n: I18nContext,
+  ) {
+    const [garments, filters] = await Promise.all([
+      this.garmentService.findAll(this.userId(req), query),
+      this.garmentService.findAvailableFilters(this.userId(req)),
+    ]);
+    const availableCategories = filters.categories.map((value) => ({
+      value,
+      label: this.garmentService.resolveCategoryLabel(value, i18n),
+    }));
+    return {
+      garments,
+      availableCategories,
+      colors: Object.values(GarmentColor),
+      availableSizes: filters.sizes,
+      availableTags: filters.tags,
+      search: query,
+    };
+  }
+
+  @Get('tags')
+  @Render('wardrobe/tags')
+  async tagsPage(@Req() req: Request) {
+    const tagSuggestions = await this.garmentService.getTagSuggestions(
+      this.userId(req),
+    );
+    return {
+      tagSuggestions,
+      tagCategories: TAG_CATEGORIES,
+    };
+  }
+
+  @Post('tags')
+  async saveTags(
+    @Body() body: { tags?: Record<string, string | string[]> },
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    const tags = this.parseTags(body.tags) ?? {};
+    await this.garmentService.saveTagConfig(this.userId(req), tags);
+    return res.redirect('/wardrobe/tags');
+  }
+
+  @Get('stats')
+  @Render('wardrobe/stats')
+  async stats(@Req() req: Request, @I18n() i18n: I18nContext) {
+    const stats = await this.garmentService.getStatistics(this.userId(req));
+    const categoryBreakdown = stats.categoryBreakdown.map((item) => ({
+      ...item,
+      label: this.garmentService.resolveCategoryLabel(item.category, i18n),
+    }));
+    return { ...stats, categoryBreakdown };
+  }
+
+  @Get('export')
+  async exportData(@Req() req: Request, @Res() res: Response) {
+    const data = await this.garmentService.exportData(this.userId(req));
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="raeve-export-${new Date().toISOString().slice(0, 10)}.json"`,
+    );
+    return res.json(data);
+  }
+
+  @Get('data')
+  @Render('wardrobe/data')
+  dataPage() {
+    return {};
+  }
+
+  @Post('import')
+  async importData(
+    @Body() body: unknown,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    const result = await this.garmentService.importData(body, this.userId(req));
+    return res.json(result);
+  }
+
+  @Get('new')
+  @Render('wardrobe/form')
+  async newForm(@Req() req: Request, @I18n() i18n: I18nContext) {
+    const [filters, tagSuggestions] = await Promise.all([
+      this.garmentService.findAvailableFilters(this.userId(req)),
+      this.garmentService.getTagSuggestions(this.userId(req)),
+    ]);
+    const enumValues = Object.values(GarmentCategory) as string[];
+    const customCategories = filters.categories.filter(
+      (c) => !enumValues.includes(c),
+    );
+    const categories = [...enumValues, ...customCategories].map((value) => ({
+      value,
+      label: this.garmentService.resolveCategoryLabel(value, i18n),
+    }));
+    return {
+      categories,
+      colors: Object.values(GarmentColor),
+      tagSuggestions,
+      tagCategories: TAG_CATEGORIES,
+      garment: null,
+    };
+  }
+
+  @Post()
+  @UseInterceptors(MultipartInterceptor())
+  async create(
+    @MultipartFields() fields$: Observable<MultipartField>,
+    @MultipartFiles([['photo', false]])
+    photo$: Observable<MultipartFileStream>,
+    @MultipartFiles([['nobgPhoto', false]])
+    nobgPhoto$: Observable<MultipartFileStream>,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    const dtoPromise = firstValueFrom(fields$.pipe(toArray())).then((fields) =>
+      this.createDtoFromMultipart(fields),
+    );
+    const garment = await this.garmentService.createFromMultipart(
+      dtoPromise,
+      photo$,
+      nobgPhoto$,
+      this.userId(req),
+    );
+    return res.redirect(`/wardrobe/${garment.id}`);
+  }
+
+  @Get(':id')
+  @Render('wardrobe/show')
+  async show(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: Request,
+    @I18n() i18n: I18nContext,
+  ) {
+    const garment = await this.garmentService.findOne(id, this.userId(req));
+    const wearCount = await this.garmentService.getWearCount(id);
+    const costPerWear =
+      garment.purchasePrice && wearCount > 0
+        ? garment.purchasePrice / wearCount
+        : null;
+    return {
+      garment,
+      wearCount,
+      costPerWear,
+      categoryLabel: this.garmentService.resolveCategoryLabel(
+        garment.category,
+        i18n,
+      ),
+    };
+  }
+
+  @Get(':id/edit')
+  @Render('wardrobe/form')
+  async editForm(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: Request,
+    @I18n() i18n: I18nContext,
+  ) {
+    const [garment, filters, tagSuggestions] = await Promise.all([
+      this.garmentService.findOne(id, this.userId(req)),
+      this.garmentService.findAvailableFilters(this.userId(req)),
+      this.garmentService.getTagSuggestions(this.userId(req)),
+    ]);
+    const enumValues = Object.values(GarmentCategory) as string[];
+    const customCategories = filters.categories.filter(
+      (c) => !enumValues.includes(c),
+    );
+    const categories = [...enumValues, ...customCategories].map((value) => ({
+      value,
+      label: this.garmentService.resolveCategoryLabel(value, i18n),
+    }));
+    return {
+      garment,
+      categories,
+      colors: Object.values(GarmentColor),
+      tagSuggestions,
+      tagCategories: TAG_CATEGORIES,
+    };
+  }
+
+  @Post(':id')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body()
+    body: {
+      name?: string;
+      category?: string;
+      brand?: string;
+      color?: GarmentColor;
+      size?: string;
+      notes?: string;
+      purchasePrice?: string;
+      tags?: Record<string, string | string[]>;
+    },
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    const price = body.purchasePrice
+      ? parseFloat(body.purchasePrice)
+      : undefined;
+    await this.garmentService.update(
+      id,
+      {
+        name: body.name,
+        category: body.category,
+        brand: body.brand,
+        color: body.color,
+        size: body.size,
+        notes: body.notes,
+        purchasePrice: price && !isNaN(price) ? price : undefined,
+        tags: this.parseTags(body.tags),
+      },
+      this.userId(req),
+    );
+    return res.redirect(`/wardrobe/${id}`);
+  }
+
+  @Post(':id/photo')
+  @UseInterceptors(MultipartInterceptor())
+  async uploadPhoto(
+    @Param('id', ParseIntPipe) id: number,
+    @MultipartFiles('photo') photo$: Observable<MultipartFileStream>,
+    @MultipartFiles([['nobgPhoto', false]])
+    nobgPhoto$: Observable<MultipartFileStream>,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    await this.garmentService.update(
+      id,
+      { photo$, nobgPhoto$ },
+      this.userId(req),
+    );
+    res.setHeader('HX-Redirect', `/wardrobe/${id}`);
+    return res.send();
+  }
+
+  @Delete(':id')
+  @HttpCode(200)
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    await this.garmentService.remove(id, this.userId(req));
+    res.setHeader('HX-Redirect', '/wardrobe');
+    return res.send();
+  }
+}

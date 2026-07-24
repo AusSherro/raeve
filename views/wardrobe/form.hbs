@@ -1,0 +1,179 @@
+{{>navbar}}
+
+<main class="app-page form-page">
+  <header class="form-page__header">
+    <a href="{{#if garment}}/wardrobe/{{garment.id}}{{else}}/wardrobe{{/if}}" class="app-icon-button" aria-label="{{t 'lang.CANCEL'}}">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+        class="size-5" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+      </svg>
+    </a>
+    <h1 class="page-title">
+      {{#if garment}}{{t 'lang.EDIT_GARMENT'}}{{else}}{{t 'lang.NEW_GARMENT'}}{{/if}}
+    </h1>
+  </header>
+
+  <form method="POST" action="{{#if garment}}/wardrobe/{{garment.id}}{{else}}/wardrobe{{/if}}"
+    enctype="{{#unless garment}}multipart/form-data{{/unless}}" class="garment-form">
+
+    {{#unless garment}}
+    <section class="garment-form__photo" aria-labelledby="photo-label">
+      <div class="garment-form__photo-preview" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-16">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3" />
+        </svg>
+      </div>
+      <div class="garment-form__photo-control">
+        <label id="photo-label" for="photoInput" class="field-label">{{t 'lang.PHOTO'}}</label>
+        <input type="file" id="photoInput" name="photo" class="file-input file-input-bordered w-full"
+          accept="image/jpeg,image/png,image/gif,image/webp" />
+        <input type="file" id="nobgPhotoInput" name="nobgPhoto" class="hidden" accept="image/webp" />
+        <div id="bgStatus" class="hidden bg-removal-status"
+          data-text-default="{{t 'lang.REMOVING_BACKGROUND'}}" data-text-downloading="{{t 'lang.BG_STAGE_DOWNLOADING'}}"
+          data-text-decoding="{{t 'lang.BG_STAGE_DECODING'}}" data-text-inference="{{t 'lang.BG_STAGE_INFERENCE'}}"
+          data-text-mask="{{t 'lang.BG_STAGE_MASK'}}" data-text-encoding="{{t 'lang.BG_STAGE_ENCODING'}}"
+          data-text-hint-typical="{{t 'lang.BG_HINT_TYPICAL_DURATION'}}"
+          data-text-hint-slow="{{t 'lang.BG_HINT_STILL_WORKING'}}">
+          <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+          <span id="bgStatusText">{{t 'lang.REMOVING_BACKGROUND'}}</span>
+          <span id="bgStatusHint" class="text-xs">{{t 'lang.BG_HINT_TYPICAL_DURATION'}}</span>
+        </div>
+      </div>
+    </section>
+    {{/unless}}
+
+    <div class="garment-form__grid">
+    <div class="form-control form-field">
+      <label class="field-label" for="garment-name">{{t 'lang.NAME'}}</label>
+      <input id="garment-name" type="text" name="name" class="input input-bordered w-full" value="{{#if garment}}{{garment.name}}{{/if}}"
+        placeholder="e.g. Black Linen Blazer" />
+    </div>
+
+    <div class="form-control form-field">
+      <label class="field-label" for="garment-category">{{t 'lang.CATEGORY'}} *</label>
+      <input id="garment-category" type="text" name="category" list="category-suggestions" class="input input-bordered w-full"
+        value="{{#if garment}}{{garment.category}}{{/if}}" required placeholder="{{t 'lang.TYPE_OR_SELECT_CATEGORY'}}"
+        autocomplete="off" />
+      <datalist id="category-suggestions">
+        {{#each categories}}
+        <option value="{{this.value}}"></option>
+        {{/each}}
+      </datalist>
+    </div>
+
+    <div class="form-control form-field">
+      <label class="field-label" for="garment-brand">{{t 'lang.BRAND'}}</label>
+      <input id="garment-brand" type="text" name="brand" class="input input-bordered w-full" value="{{#if garment}}{{garment.brand}}{{/if}}"
+        placeholder="e.g. Levi's" />
+    </div>
+
+    <div class="form-control form-field">
+      <label class="field-label" for="garment-color">{{t 'lang.COLOR'}}</label>
+      <select id="garment-color" name="color" class="select select-bordered w-full">
+        <option value="">{{t 'lang.SELECT_COLOR'}}</option>
+        {{#each colors}}
+        {{#ifEquals this ../garment.color}}
+        <option value="{{this}}" class="capitalize" selected>{{this}}</option>
+        {{else}}
+        <option value="{{this}}" class="capitalize">{{this}}</option>
+        {{/ifEquals}}
+        {{/each}}
+      </select>
+    </div>
+
+    <div class="form-control form-field">
+      <label class="field-label" for="garment-size">{{t 'lang.SIZE'}}</label>
+      <input id="garment-size" type="text" name="size" class="input input-bordered w-full" value="{{#if garment}}{{garment.size}}{{/if}}"
+        placeholder="M, 32, One Size…" />
+    </div>
+
+    <div class="form-control form-field">
+      <label class="field-label" for="garment-price">{{t 'lang.PURCHASE_PRICE'}}</label>
+      <input id="garment-price" type="number" name="purchasePrice" class="input input-bordered w-full"
+        value="{{#if garment}}{{garment.purchasePrice}}{{/if}}" placeholder="0.00" step="0.01" min="0" />
+    </div>
+
+    <div class="form-control form-field garment-form__notes">
+      <label class="field-label" for="garment-notes">{{t 'lang.NOTES'}}</label>
+      <textarea id="garment-notes" name="notes" class="textarea textarea-bordered w-full" rows="3"
+        placeholder="Any notes about this garment…">{{#if garment}}{{garment.notes}}{{/if}}</textarea>
+    </div>
+    </div>
+
+    {{!-- Tags --}}
+    {{#if tagCategories}}
+    <details class="garment-tags-disclosure">
+      <summary>{{t 'lang.TAGS'}}</summary>
+      <div class="garment-tags-disclosure__body">
+        <a href="/wardrobe/tags" class="link link-primary text-sm">{{t 'lang.MANAGE_TAGS'}}</a>
+        {{#each tagCategories}}
+        <div class="garment-tag-group">
+          <p class="field-label">
+            {{t (concat 'lang.TAG_CAT_' (toUpper this))}}
+          </p>
+          <div class="garment-tag-options" data-tag-category="{{this}}">
+            {{#each (lookup ../tagSuggestions this)}}
+            <label class="tag-choice">
+              {{#hasTag ../../garment.tags ../this this}}
+              <input type="checkbox" name="tags[{{../this}}]" value="{{this}}" class="sr-only peer" checked>
+              {{else}}
+              <input type="checkbox" name="tags[{{../this}}]" value="{{this}}" class="sr-only peer">
+              {{/hasTag}}
+              <span>{{this}}</span>
+            </label>
+            {{/each}}
+          </div>
+          <div class="garment-custom-tag">
+            <input type="text" class="input input-bordered flex-1" placeholder="{{t 'lang.ADD_CUSTOM_TAG'}}"
+              aria-label="{{t 'lang.ADD_CUSTOM_TAG'}}" data-custom-tag-input="{{this}}" />
+            <button type="button" class="app-icon-button" data-add-tag-btn="{{this}}" aria-label="{{t 'lang.ADD_CUSTOM_TAG'}}">+</button>
+          </div>
+        </div>
+        {{/each}}
+      </div>
+    </details>
+    {{/if}}
+
+    <div class="garment-form__actions">
+      <a href="{{#if garment}}/wardrobe/{{garment.id}}{{else}}/wardrobe{{/if}}" class="btn btn-ghost">{{t 'lang.CANCEL'}}</a>
+      <button id="photoBtn" type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
+    </div>
+  </form>
+
+  <script>
+    // Custom tag addition
+    document.querySelectorAll('[data-add-tag-btn]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var cat = btn.getAttribute('data-add-tag-btn');
+        var input = document.querySelector('[data-custom-tag-input="' + cat + '"]');
+        var val = input.value.trim().toLowerCase().replace(/\s+/g, '-');
+        if (!val) return;
+        var container = document.querySelector('[data-tag-category="' + cat + '"]');
+        // Check if tag already exists
+        var exists = container.querySelector('input[value="' + val + '"]');
+        if (exists) { exists.checked = true; input.value = ''; return; }
+        var label = document.createElement('label');
+        label.className = 'tag-choice';
+        var checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.name = 'tags[' + cat + ']';
+        checkbox.value = val;
+        checkbox.className = 'sr-only peer';
+        checkbox.checked = true;
+        var text = document.createElement('span');
+        text.textContent = val;
+        label.append(checkbox, text);
+        container.appendChild(label);
+        input.value = '';
+      });
+    });
+  </script>
+  {{#unless garment}}
+  <script type="module">
+    import { wireUpPhotoInput } from '/js/background-removal.js';
+    wireUpPhotoInput();
+  </script>
+  {{/unless}}
+</main>
+
+{{>dock}}

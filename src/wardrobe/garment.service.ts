@@ -1,0 +1,720 @@
+import { EntityRepository, FilterQuery } from '@mikro-orm/core';
+import { InjectRepository } from '@mikro-orm/nestjs';
+import { lastValueFrom, mergeMap, Observable, of } from 'rxjs';
+import { randomUUID } from 'node:crypto';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { I18nContext } from 'nestjs-i18n';
+import { Garment } from '../dal/entity/garment.entity';
+import { Outfit } from '../dal/entity/outfit.entity';
+import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
+import { TagConfig } from '../dal/entity/tag-config.entity';
+import { File } from '../dal/entity/file.entity';
+import { User } from '../dal/entity/user.entity';
+import { FileService } from '../file/file-service.abstract';
+import { CreateGarmentDto } from './dto/create-garment.dto';
+import { UpdateGarmentDto } from './dto/update-garment.dto';
+import { SearchGarmentDto } from './dto/search-garment.dto';
+import { GarmentCategory } from './garment-category.enum';
+import { type GarmentTags, TAG_CATEGORIES, DEFAULT_TAGS } from './garment-tags';
+import type { MultipartFileStream } from '@proventuslabs/nestjs-multipart-form';
+import { parseWardrobeBackup, type WardrobeBackup } from './wardrobe-backup';
+
+const CANONICAL_SIZES = [
+  'XX-Small',
+  'X-Small',
+  'Small',
+  'Medium',
+  'Large',
+  'X-Large',
+  'XX-Large',
+  '3X-Large',
+  '4X-Large',
+  '5X-Large',
+];
+
+const SIZE_ALIASES: Record<string, string> = {
+  xxxxxl: '5X-Large',
+  '5xl': '5X-Large',
+  '5xlarge': '5X-Large',
+  xxxxxlarge: '5X-Large',
+  xxxxl: '4X-Large',
+  '4xl': '4X-Large',
+  '4xlarge': '4X-Large',
+  xxxxlarge: '4X-Large',
+  xxxl: '3X-Large',
+  '3xl': '3X-Large',
+  '3xlarge': '3X-Large',
+  xxxlarge: '3X-Large',
+  xxl: 'XX-Large',
+  '2xl': 'XX-Large',
+  '2xlarge': 'XX-Large',
+  xxlarge: 'XX-Large',
+  xl: 'X-Large',
+  xlarge: 'X-Large',
+  l: 'Large',
+  large: 'Large',
+  m: 'Medium',
+  medium: 'Medium',
+  s: 'Small',
+  small: 'Small',
+  xs: 'X-Small',
+  xsmall: 'X-Small',
+  xxs: 'XX-Small',
+  '2xs': 'XX-Small',
+  '2xsmall': 'XX-Small',
+  xxsmall: 'XX-Small',
+};
+
+@Injectable()
+export class GarmentService {
+  private readonly logger = new Logger(GarmentService.name);
+
+  constructor(
+    @InjectRepository(Garment)
+    private readonly garmentRepository: EntityRepository<Garment>,
+    @InjectRepository(OutfitCalendar)
+    private readonly calendarRepository: EntityRepository<OutfitCalendar>,
+    @InjectRepository(TagConfig)
+    private readonly tagConfigRepository: EntityRepository<TagConfig>,
+    @InjectRepository(User)
+    private readonly userRepository: EntityRepository<User>,
+    private readonly fileService: FileService,
+  ) {}
+
+  resolveCategoryLabel(value: string, i18n: I18nContext): string {
+    const normalized = value.toLowerCase();
+    if ((Object.values(GarmentCategory) as string[]).includes(normalized)) {
+      return i18n.t(`lang.CATEGORY_${normalized.toUpperCase()}`);
+    }
+    return value;
+  }
+
+  async findAll(
+    userId?: number,
+    dto: SearchGarmentDto = {},
+  ): Promise<Garment[]> {
+    const normalizedSize = this.normalizeSize(dto.size);
+    const searchConditions: FilterQuery<Garment> = {
+      ...(dto.category ? { category: dto.category } : {}),
+      ...(dto.color ? { color: dto.color } : {}),
+      ...(normalizedSize ? { size: normalizedSize } : {}),
+      ...(dto.keyword
+        ? {
+            $or: [
+              { name: { $like: `%${dto.keyword}%` } },
+              { notes: { $like: `%${dto.keyword}%` } },
+              { brand: { $like: `%${dto.keyword}%` } },
+            ],
+          }
+        : {}),
+    };
+    let garments: Garment[];
+    if (userId != null) {
+      garments = await this.garmentRepository.find(
+        { owner: { id: userId }, ...searchConditions },
+        { populate: ['photo'], orderBy: { id: 'DESC' } },
+      );
+    } else {
+      // AUTH_ENABLED=false: only return garments that belong to no user
+      garments = await this.garmentRepository.find(
+        { owner: null, ...searchConditions },
+        { populate: ['photo'], orderBy: { id: 'DESC' } },
+      );
+    }
+
+    // Post-filter by tag (JSON column — can't query directly)
+    if (dto.tag) {
+      const tagFilter = dto.tag;
+      garments = garments.filter((g) => {
+        if (!g.tags) return false;
+        return TAG_CATEGORIES.some((cat) => g.tags?.[cat]?.includes(tagFilter));
+      });
+    }
+
+    return garments;
+  }
+
+  async findOne(id: number, userId?: number): Promise<Garment> {
+    const garment = await this.garmentRepository.findOne(id, {
+      populate: ['photo', 'outfits'],
+    });
+    if (!garment) throw new NotFoundException('Garment not found');
+    if (userId != null) {
+      // auth mode: must be the owner
+      if (garment.owner?.id !== userId) throw new ForbiddenException();
+    } else {
+      // no-auth mode: only allow ownerless garments
+      if (garment.owner != null) throw new ForbiddenException();
+    }
+    return garment;
+  }
+
+  async findOneByShareableId(shareableId: string): Promise<Garment> {
+    const garment = await this.garmentRepository.findOne(
+      { shareableId },
+      { populate: ['photo'] },
+    );
+    if (!garment) throw new NotFoundException('Garment not found');
+    return garment;
+  }
+
+  async create(dto: CreateGarmentDto, userId?: number): Promise<Garment> {
+    let photo: File | undefined = undefined;
+    if (dto.photo$) {
+      const photoFileName = `${randomUUID()}.webp`;
+      const photoPromise = this.fileService.storeImageFromFileUpload(
+        dto.photo$,
+        userId,
+        photoFileName,
+      );
+      const nobgPromise = this.streamNobgIfPresent(
+        dto.nobgPhoto$,
+        photoFileName,
+      );
+
+      [photo] = await Promise.all([photoPromise, nobgPromise]);
+    }
+
+    return this.persistCreatedGarment(dto, userId, photo);
+  }
+
+  async createFromMultipart(
+    dtoPromise: Promise<CreateGarmentDto>,
+    photo$: Observable<MultipartFileStream>,
+    nobgPhoto$: Observable<MultipartFileStream>,
+    userId?: number,
+  ): Promise<Garment> {
+    const photoFileName = `${randomUUID()}.webp`;
+    const photoPromise = lastValueFrom(
+      photo$.pipe(
+        mergeMap((fileStream) =>
+          this.fileService.storeImageFromFileUpload(
+            of(fileStream),
+            userId,
+            photoFileName,
+          ),
+        ),
+      ),
+      { defaultValue: undefined },
+    );
+    const nobgPromise = this.streamNobgIfPresent(nobgPhoto$, photoFileName);
+
+    const [dto, photo] = await Promise.all([
+      dtoPromise,
+      photoPromise,
+      nobgPromise,
+    ]);
+    return this.persistCreatedGarment(dto, userId, photo);
+  }
+
+  private async persistCreatedGarment(
+    dto: CreateGarmentDto,
+    userId: number | undefined,
+    photo?: File,
+  ): Promise<Garment> {
+    const garment = this.garmentRepository.create({
+      name: dto.name,
+      category: dto.category,
+      brand: dto.brand,
+      color: dto.color,
+      size: this.normalizeSize(dto.size),
+      notes: dto.notes,
+      purchasePrice: dto.purchasePrice,
+      tags: dto.tags,
+      photo: photo ?? undefined,
+    });
+
+    if (userId != null) {
+      garment.owner = this.userRepository.getReference(userId, {
+        wrapped: true,
+      });
+    }
+
+    await this.garmentRepository.getEntityManager().persistAndFlush(garment);
+    return garment;
+  }
+
+  async findAvailableFilters(userId?: number): Promise<{
+    brands: string[];
+    sizes: string[];
+    categories: string[];
+    tags: string[];
+  }> {
+    const where = userId != null ? { owner: { id: userId } } : { owner: null };
+    const garments = await this.garmentRepository.find(where);
+
+    const brands = [
+      ...new Set(garments.map((g) => g.brand).filter(Boolean) as string[]),
+    ].sort();
+    const allSizes = [
+      ...new Set(garments.map((g) => g.size).filter(Boolean) as string[]),
+    ];
+    const sizes = allSizes.sort((a, b) => {
+      const ai = CANONICAL_SIZES.indexOf(a);
+      const bi = CANONICAL_SIZES.indexOf(b);
+      if (ai === -1 && bi === -1) return a.localeCompare(b);
+      if (ai === -1) return 1;
+      if (bi === -1) return -1;
+      return ai - bi;
+    });
+
+    const categories = [
+      ...new Set(garments.map((g) => g.category).filter(Boolean)),
+    ].sort();
+
+    // Collect all tags in use across garments
+    const tagSet = new Set<string>();
+    for (const g of garments) {
+      if (!g.tags) continue;
+      for (const cat of TAG_CATEGORIES) {
+        for (const t of g.tags[cat] ?? []) tagSet.add(t);
+      }
+    }
+    const tags = [...tagSet].sort();
+
+    return { brands, sizes, categories, tags };
+  }
+
+  async update(
+    id: number,
+    dto: UpdateGarmentDto,
+    userId?: number,
+  ): Promise<Garment> {
+    // Process the file upload BEFORE any async DB operations.
+    // The multipart interceptor calls stream.resume() on all file streams before
+    // the controller runs. With Postgres, the async findOne() yields the event
+    // loop long enough for a resume()'d stream to drain/discard its data. By
+    // piping the stream to disk first (synchronous from the stream's perspective)
+    // we consume it before any Postgres round-trip can drain it.
+    //
+    // IMPORTANT: photo$ and nobgPhoto$ must be subscribed concurrently, not
+    // sequentially. Both come from the same hot Subject in the multipart
+    // interceptor.
+    let photo: File | undefined;
+    if (dto.photo$) {
+      const photoFileName = `${randomUUID()}.webp`;
+      const photoPromise = this.fileService.storeImageFromFileUpload(
+        dto.photo$,
+        userId,
+        photoFileName,
+      );
+      const nobgPromise = this.streamNobgIfPresent(
+        dto.nobgPhoto$,
+        photoFileName,
+      );
+
+      [photo] = await Promise.all([photoPromise, nobgPromise]);
+    }
+
+    const garment = await this.findOne(id, userId);
+
+    if (photo) {
+      await this.deleteOldPhoto(garment);
+      garment.photo = photo;
+    }
+
+    this.applyGarmentUpdates(garment, dto);
+
+    await this.garmentRepository.getEntityManager().flush();
+    return garment;
+  }
+
+  private applyGarmentUpdates(garment: Garment, dto: UpdateGarmentDto): void {
+    garment.name = dto.name ?? garment.name;
+    garment.category = dto.category ?? garment.category;
+    if ('brand' in dto) garment.brand = dto.brand;
+    if ('color' in dto) garment.color = dto.color;
+    if ('size' in dto) garment.size = this.normalizeSize(dto.size);
+    if ('notes' in dto) garment.notes = dto.notes;
+    if ('purchasePrice' in dto) garment.purchasePrice = dto.purchasePrice;
+    if ('tags' in dto) garment.tags = dto.tags;
+  }
+
+  private async deleteOldPhoto(garment: Garment) {
+    const oldFileName = garment.photo?.fileName;
+    if (oldFileName) {
+      await this.fileService
+        .delete(oldFileName)
+        .catch((err) => this.logger.warn(err));
+      const nobgFileName = this.fileService.nobgFileName(oldFileName);
+      await this.fileService
+        .delete(nobgFileName)
+        .catch((err) => this.logger.warn(err));
+    }
+  }
+
+  private streamNobgIfPresent(
+    nobgPhoto$: UpdateGarmentDto['nobgPhoto$'],
+    photoFileName: string,
+  ): Promise<void> {
+    if (!nobgPhoto$) return Promise.resolve();
+
+    return lastValueFrom(
+      nobgPhoto$.pipe(
+        mergeMap((fileStream) =>
+          this.fileService.storeNobgVariantFromStream(
+            fileStream,
+            photoFileName,
+          ),
+        ),
+      ),
+      { defaultValue: undefined },
+    );
+  }
+
+  /**
+   * Get or create the user's tag configuration.
+   * Seeded with DEFAULT_TAGS on first access.
+   */
+  async getOrCreateTagConfig(userId?: number): Promise<TagConfig> {
+    const where = userId != null ? { owner: { id: userId } } : { owner: null };
+    let config = await this.tagConfigRepository.findOne(where);
+    if (!config) {
+      const tags: GarmentTags = {};
+      for (const cat of TAG_CATEGORIES) {
+        tags[cat] = [...DEFAULT_TAGS[cat]];
+      }
+      config = this.tagConfigRepository.create({ tags });
+      if (userId != null) {
+        config.owner = this.userRepository.getReference(userId, {
+          wrapped: true,
+        });
+      }
+      await this.tagConfigRepository.getEntityManager().persistAndFlush(config);
+    }
+    return config;
+  }
+
+  /**
+   * Save updated tag configuration.
+   */
+  async saveTagConfig(userId?: number, tags?: GarmentTags): Promise<TagConfig> {
+    const config = await this.getOrCreateTagConfig(userId);
+    if (tags) config.tags = tags;
+    await this.tagConfigRepository.getEntityManager().flush();
+    return config;
+  }
+
+  /**
+   * Get tag suggestions per category from the user's saved config.
+   */
+  async getTagSuggestions(userId?: number): Promise<Record<string, string[]>> {
+    const config = await this.getOrCreateTagConfig(userId);
+    const result: Record<string, string[]> = {};
+    for (const cat of TAG_CATEGORIES) {
+      result[cat] = [...(config.tags?.[cat] ?? [])].sort();
+    }
+    return result;
+  }
+
+  /**
+   * Count how many times a garment has been worn by looking at
+   * OutfitCalendar entries where wornAt is set and the outfit
+   * contains this garment.
+   */
+  async getWearCount(garmentId: number): Promise<number> {
+    const entries = await this.calendarRepository.find(
+      { wornAt: { $ne: null }, outfit: { garments: { id: garmentId } } },
+      { populate: ['outfit'] },
+    );
+    return entries.length;
+  }
+
+  /**
+   * Aggregate wardrobe statistics for the insights dashboard.
+   */
+  async getStatistics(userId?: number) {
+    const where = userId != null ? { owner: { id: userId } } : { owner: null };
+    const garments = await this.garmentRepository.find(where, {
+      populate: ['photo'],
+    });
+
+    const totalGarments = garments.length;
+    const totalValue = garments.reduce(
+      (sum, g) => sum + (g.purchasePrice ?? 0),
+      0,
+    );
+
+    // Category breakdown
+    const categoryMap = this.countGarmentValues(garments, (g) => g.category);
+    const categoryBreakdown = [...categoryMap.entries()]
+      .map(([category, count]) => ({ category, count }))
+      .sort((a, b) => b.count - a.count);
+
+    // Color distribution
+    const colorMap = this.countGarmentValues(garments, (g) => g.color);
+    const colorDistribution = [...colorMap.entries()]
+      .map(([color, count]) => ({ color, count }))
+      .sort((a, b) => b.count - a.count);
+
+    // Worn data from calendar
+    const calWhere =
+      userId != null ? { owner: { id: userId } } : { owner: null };
+    const calEntries = await this.calendarRepository.find(
+      { ...calWhere, wornAt: { $ne: null } },
+      { populate: ['outfit', 'outfit.garments'] },
+    );
+
+    // Count wears per garment
+    const garmentWearMap = this.garmentWearCounts(calEntries);
+
+    // Most worn garments (top 5)
+    const mostWorn = [...garmentWearMap.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([id, wearCount]) => {
+        const g = garments.find((g) => g.id === id);
+        return {
+          id,
+          name: g?.name ?? 'Unknown',
+          category: g?.category ?? '',
+          wearCount,
+          photo: g?.photo?.fileName ?? null,
+        };
+      });
+
+    // Never worn garments
+    const wornGarmentIds = new Set(garmentWearMap.keys());
+    const neverWorn = garments.filter((g) => !wornGarmentIds.has(g.id)).length;
+
+    // Cost per wear (top 5 best value)
+    const costPerWearItems = garments
+      .filter((g) => g.purchasePrice && garmentWearMap.has(g.id))
+      .map((g) => ({
+        id: g.id,
+        name: g.name ?? 'Unknown',
+        costPerWear: g.purchasePrice! / garmentWearMap.get(g.id)!,
+        wearCount: garmentWearMap.get(g.id)!,
+        purchasePrice: g.purchasePrice!,
+        photo: g.photo?.fileName ?? null,
+      }))
+      .sort((a, b) => a.costPerWear - b.costPerWear)
+      .slice(0, 5);
+
+    // Wears this month
+    const now = new Date();
+    const monthStart = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
+    );
+    const wearsThisMonth = calEntries.filter(
+      (e) => e.wornAt! >= monthStart,
+    ).length;
+
+    return {
+      totalGarments,
+      totalValue,
+      categoryBreakdown,
+      colorDistribution,
+      mostWorn,
+      neverWorn,
+      costPerWearItems,
+      wearsThisMonth,
+      totalWears: calEntries.length,
+    };
+  }
+
+  private countGarmentValues(
+    garments: Garment[],
+    getValue: (garment: Garment) => string | undefined,
+  ): Map<string, number> {
+    const counts = new Map<string, number>();
+    for (const garment of garments) {
+      const value = getValue(garment);
+      if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
+    return counts;
+  }
+
+  private garmentWearCounts(entries: OutfitCalendar[]): Map<number, number> {
+    const counts = new Map<number, number>();
+    for (const entry of entries) {
+      for (const garment of entry.outfit.unwrap().garments.getItems()) {
+        counts.set(garment.id, (counts.get(garment.id) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }
+
+  async remove(id: number, userId?: number): Promise<void> {
+    const garment = await this.findOne(id, userId);
+    await this.garmentRepository.getEntityManager().removeAndFlush(garment);
+  }
+
+  /**
+   * Export all wardrobe data (garments, outfits, calendar entries) as JSON.
+   */
+  async exportData(userId?: number): Promise<WardrobeBackup> {
+    const where = userId != null ? { owner: { id: userId } } : { owner: null };
+
+    const garments = await this.garmentRepository.find(where, {
+      populate: ['photo'],
+    });
+    const outfits = await this.garmentRepository
+      .getEntityManager()
+      .getRepository(Outfit)
+      .find(where, { populate: ['garments'] });
+
+    const calEntries = await this.calendarRepository.find(where, {
+      populate: ['outfit'],
+    });
+
+    const garmentIndexById = new Map(
+      garments.map((garment, index) => [garment.id, index]),
+    );
+    const outfitIndexById = new Map(
+      outfits.map((outfit, index) => [outfit.id, index]),
+    );
+
+    return {
+      exportedAt: new Date().toISOString(),
+      version: 2,
+      garments: garments.map((g) => ({
+        name: g.name,
+        category: g.category,
+        color: g.color,
+        brand: g.brand,
+        size: g.size,
+        notes: g.notes,
+        purchasePrice: g.purchasePrice,
+        tags: g.tags,
+        photoFileName: g.photo?.fileName,
+      })),
+      outfits: outfits.map((o) => ({
+        name: o.name,
+        notes: o.notes,
+        slots: (o.slots ?? []).map((slot) => ({
+          category: slot.category,
+          garmentIndex:
+            slot.garmentId == null
+              ? null
+              : (garmentIndexById.get(slot.garmentId) ?? null),
+        })),
+      })),
+      calendarEntries: calEntries.flatMap((entry) => {
+        const outfitIndex = outfitIndexById.get(entry.outfit.unwrap().id);
+        if (outfitIndex == null) return [];
+        return [
+          {
+            date: entry.date.toISOString(),
+            outfitIndex,
+            wornAt: entry.wornAt?.toISOString() ?? null,
+            notes: entry.notes,
+          },
+        ];
+      }),
+    };
+  }
+
+  /**
+   * Import wardrobe data from a previously exported JSON payload.
+   * Creates new garments and outfits (does not merge/deduplicate).
+   */
+  async importData(
+    data: unknown,
+    userId?: number,
+  ): Promise<{ garments: number; outfits: number; calendarEntries: number }> {
+    const backup = parseWardrobeBackup(data);
+    const em = this.garmentRepository.getEntityManager();
+    const owner =
+      userId != null
+        ? this.userRepository.getReference(userId, { wrapped: true })
+        : undefined;
+
+    // Import garments — track old index → new entity for outfit re-linking
+    const garmentMap = new Map<number, Garment>();
+    for (const [index, garmentData] of backup.garments.entries()) {
+      const garment = this.garmentRepository.create({
+        name: garmentData.name,
+        category: garmentData.category,
+        color: garmentData.color,
+        brand: garmentData.brand,
+        size: garmentData.size,
+        notes: garmentData.notes,
+        purchasePrice: garmentData.purchasePrice,
+        tags: garmentData.tags,
+        owner,
+      });
+      em.persist(garment);
+      garmentMap.set(index, garment);
+    }
+    await em.flush();
+
+    // Import outfits
+    const outfitRepository = em.getRepository(Outfit);
+    const outfitMap = new Map<number, Outfit>();
+    for (const [index, outfitData] of backup.outfits.entries()) {
+      const linkedGarments: Garment[] = [];
+      const slots = outfitData.slots?.map((slot) => {
+        const garment =
+          slot.garmentIndex == null
+            ? undefined
+            : garmentMap.get(slot.garmentIndex);
+        if (slot.garmentIndex != null && !garment) {
+          throw new BadRequestException(
+            `Outfit references missing garment index ${slot.garmentIndex}`,
+          );
+        }
+        if (garment && !linkedGarments.includes(garment)) {
+          linkedGarments.push(garment);
+        }
+        return {
+          category: slot.category,
+          garmentId: garment?.id ?? null,
+        };
+      });
+
+      const outfit = outfitRepository.create({
+        name: outfitData.name,
+        notes: outfitData.notes,
+        slots,
+        owner,
+      });
+      outfit.garments.set(linkedGarments);
+      em.persist(outfit);
+      outfitMap.set(index, outfit);
+    }
+    await em.flush();
+
+    let calendarEntryCount = 0;
+    for (const entryData of backup.calendarEntries) {
+      const outfit = outfitMap.get(entryData.outfitIndex);
+      if (!outfit) {
+        throw new BadRequestException(
+          `Calendar entry references missing outfit index ${entryData.outfitIndex}`,
+        );
+      }
+
+      const entry = this.calendarRepository.create({
+        date: new Date(entryData.date),
+        outfit: em.getReference(Outfit, outfit.id, { wrapped: true }),
+        owner,
+        wornAt: entryData.wornAt ? new Date(entryData.wornAt) : undefined,
+        notes: entryData.notes,
+      });
+      em.persist(entry);
+      calendarEntryCount++;
+    }
+    await em.flush();
+
+    return {
+      garments: garmentMap.size,
+      outfits: outfitMap.size,
+      calendarEntries: calendarEntryCount,
+    };
+  }
+
+  private normalizeSize(input?: string): string | undefined {
+    if (!input) return undefined;
+    const normalized = input
+      .trim()
+      .toLowerCase()
+      .replace(/[\s-]+/g, '');
+    return SIZE_ALIASES[normalized] ?? input.trim();
+  }
+}

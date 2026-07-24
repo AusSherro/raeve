@@ -1,0 +1,151 @@
+{{>navbar}}
+
+<main class="app-page garment-detail-page">
+  <header class="garment-detail-header">
+    <a href="/wardrobe" class="app-icon-button" aria-label="{{t 'lang.WARDROBE'}}">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+        class="size-5" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+      </svg>
+    </a>
+    <div class="garment-detail-heading">
+      <p class="page-eyebrow">{{categoryLabel}}</p>
+      <h1 class="page-title">{{#if garment.name}}{{garment.name}}{{else}}{{categoryLabel}}{{/if}}</h1>
+    </div>
+    <a href="/wardrobe/{{garment.id}}/edit" class="btn btn-ghost">{{t 'lang.EDIT'}}</a>
+  </header>
+
+  <div class="garment-detail-layout">
+  <section class="garment-detail-media">
+
+  {{#if garment.photo}}
+  <figure class="garment-detail-image">
+    <img src="/file/nobg/{{garment.photo.fileName}}" alt="{{garment.name}}"
+      class="absolute inset-0 w-full h-full object-contain" />
+  </figure>
+  {{else}}
+  <div class="garment-detail-image garment-detail-image--empty">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor"
+      class="size-20" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3" />
+    </svg>
+  </div>
+  {{/if}}
+
+  {{!-- Photo upload --}}
+  <form hx-post="/wardrobe/{{garment.id}}/photo" hx-encoding="multipart/form-data" hx-indicator="#loading"
+    hx-target="main" hx-select="main" hx-swap="outerHTML" class="garment-photo-update">
+    <input type="file" id="nobgPhotoInput" name="nobgPhoto" class="hidden" accept="image/webp" />
+    <div class="garment-photo-update__controls">
+      <input type="file" id="photoInput" name="photo" class="file-input file-input-bordered flex-1"
+        accept="image/jpeg,image/png,image/gif,image/webp" />
+      <button id="photoBtn" type="submit" class="btn btn-neutral" disabled>
+        {{#if garment.photo}}{{t 'lang.UPDATE_PHOTO'}}{{else}}{{t
+        'lang.ADD_PHOTO'}}{{/if}}
+      </button>
+      <span id="loading" class="htmx-indicator loading loading-ring loading-sm"></span>
+    </div>
+    <div id="bgStatus" class="hidden bg-removal-status"
+      data-text-default="{{t 'lang.REMOVING_BACKGROUND'}}" data-text-downloading="{{t 'lang.BG_STAGE_DOWNLOADING'}}"
+      data-text-decoding="{{t 'lang.BG_STAGE_DECODING'}}" data-text-inference="{{t 'lang.BG_STAGE_INFERENCE'}}"
+      data-text-mask="{{t 'lang.BG_STAGE_MASK'}}" data-text-encoding="{{t 'lang.BG_STAGE_ENCODING'}}"
+      data-text-hint-typical="{{t 'lang.BG_HINT_TYPICAL_DURATION'}}"
+      data-text-hint-slow="{{t 'lang.BG_HINT_STILL_WORKING'}}">
+      <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+      <span id="bgStatusText">{{t 'lang.REMOVING_BACKGROUND'}}</span>
+      <span id="bgStatusHint" class="text-xs opacity-80">{{t 'lang.BG_HINT_TYPICAL_DURATION'}}</span>
+    </div>
+  </form>
+  <script type="module">
+    import { wireUpPhotoInput } from '/js/background-removal.js';
+    wireUpPhotoInput();
+  </script>
+  </section>
+
+  <section class="garment-detail-info">
+    <dl class="garment-facts">
+      <div>
+        <dt>{{t 'lang.CATEGORY'}}</dt>
+        <dd class="capitalize">{{categoryLabel}}</dd>
+      </div>
+      {{#if garment.brand}}
+      <div>
+        <dt>{{t 'lang.BRAND'}}</dt>
+        <dd>{{garment.brand}}</dd>
+      </div>
+      {{/if}}
+      {{#if garment.size}}
+      <div>
+        <dt>{{t 'lang.SIZE'}}</dt>
+        <dd>{{garment.size}}</dd>
+      </div>
+      {{/if}}
+      {{#if garment.color}}
+      <div>
+        <dt>{{t 'lang.COLOR'}}</dt>
+        <dd class="capitalize">{{garment.color}}</dd>
+      </div>
+      {{/if}}
+      {{#if garment.purchasePrice}}
+      <div>
+        <dt>{{t 'lang.PURCHASE_PRICE'}}</dt>
+        <dd>{{formatPrice garment.purchasePrice}}</dd>
+      </div>
+      {{/if}}
+    </dl>
+
+    {{#if garment.notes}}
+    <div class="garment-notes">
+      <h2>{{t 'lang.NOTES'}}</h2>
+      <p>{{garment.notes}}</p>
+    </div>
+    {{/if}}
+
+    {{#if (allTags garment.tags)}}
+    <div class="garment-detail-tags" aria-label="{{t 'lang.TAGS'}}">
+      {{#each (allTags garment.tags)}}
+      <span>{{this}}</span>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if garment.purchasePrice}}
+    <aside class="garment-wear">
+      <h2>{{t 'lang.COST_PER_WEAR'}}</h2>
+      <div>
+        <span>{{t 'lang.TIMES_WORN'}}</span>
+        <strong>{{wearCount}}</strong>
+      </div>
+      {{#if costPerWear}}
+      <div>
+        <span>{{t 'lang.COST_PER_WEAR'}}</span>
+        <strong>{{formatPrice costPerWear}}</strong>
+      </div>
+      {{else}}
+      <p>{{t 'lang.COST_PER_WEAR_NO_WEARS'}}</p>
+      {{/if}}
+    </aside>
+    {{/if}}
+
+    <div class="garment-detail-actions">
+    <button class="btn btn-outline"
+      onclick="navigator.clipboard.writeText('{{siteUrl}}/share?shareableId={{garment.shareableId}}&type=garment').then(() => { const status = document.getElementById('garment-share-status'); status.classList.remove('hidden'); setTimeout(() => status.classList.add('hidden'), 3000); })">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+        class="size-4">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.935-2.185 2.25 2.25 0 0 0-3.935 2.185Z" />
+      </svg>
+      {{t 'lang.SHARE'}}
+    </button>
+    <button class="btn btn-error btn-outline" hx-delete="/wardrobe/{{garment.id}}"
+    hx-confirm="{{t 'lang.CONFIRM_DELETE'}}" hx-indicator="#loading">
+    {{t 'lang.DELETE'}}
+    </button>
+    </div>
+    <p id="garment-share-status" class="outfit-share-status hidden" aria-live="polite">{{t 'lang.COPIED'}}</p>
+  </section>
+  </div>
+</main>
+
+{{>dock}}
