@@ -2005,6 +2005,23 @@ body > main {
   gap: 1.5rem;
 }
 
+.garment-form__duplicate {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in oklch, var(--color-warning) 55%, transparent);
+  border-radius: var(--radius-box);
+  background: color-mix(in oklch, var(--color-warning) 14%, transparent);
+  color: color-mix(in oklch, var(--color-base-content) 88%, transparent);
+  font-size: 0.9rem;
+}
+
+.garment-form__duplicate svg {
+  flex-shrink: 0;
+  color: color-mix(in oklch, var(--color-warning) 80%, var(--color-base-content));
+}
+
 .garment-form__photo {
   display: grid;
   grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr);

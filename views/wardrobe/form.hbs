@@ -17,6 +17,18 @@
     enctype="{{#unless garment}}multipart/form-data{{/unless}}" class="garment-form">
 
     {{#unless garment}}
+    <input type="hidden" name="confirmDuplicate" value="{{#if duplicateName}}true{{else}}false{{/if}}" />
+    {{#if duplicateName}}
+    <div class="garment-form__duplicate" role="alert">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+      </svg>
+      <span>{{t 'lang.POSSIBLE_DUPLICATE'}} <strong>{{duplicateName}}</strong> — {{t 'lang.SAVE_ANYWAY_HINT'}}</span>
+    </div>
+    {{/if}}
+    {{/unless}}
+
+    {{#unless garment}}
     <section class="garment-form__photo" aria-labelledby="photo-label">
       <div class="garment-form__photo-preview" aria-hidden="true">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-16">
@@ -46,14 +58,14 @@
     <div class="garment-form__grid">
     <div class="form-control form-field">
       <label class="field-label" for="garment-name">{{t 'lang.NAME'}}</label>
-      <input id="garment-name" type="text" name="name" class="input input-bordered w-full" value="{{#if garment}}{{garment.name}}{{/if}}"
+      <input id="garment-name" type="text" name="name" class="input input-bordered w-full" value="{{values.name}}"
         placeholder="e.g. Black Linen Blazer" />
     </div>
 
     <div class="form-control form-field">
       <label class="field-label" for="garment-category">{{t 'lang.CATEGORY'}} *</label>
       <input id="garment-category" type="text" name="category" list="category-suggestions" class="input input-bordered w-full"
-        value="{{#if garment}}{{garment.category}}{{/if}}" required placeholder="{{t 'lang.TYPE_OR_SELECT_CATEGORY'}}"
+        value="{{values.category}}" required placeholder="{{t 'lang.TYPE_OR_SELECT_CATEGORY'}}"
         autocomplete="off" />
       <datalist id="category-suggestions">
         {{#each categories}}
@@ -64,7 +76,7 @@
 
     <div class="form-control form-field">
       <label class="field-label" for="garment-brand">{{t 'lang.BRAND'}}</label>
-      <input id="garment-brand" type="text" name="brand" class="input input-bordered w-full" value="{{#if garment}}{{garment.brand}}{{/if}}"
+      <input id="garment-brand" type="text" name="brand" class="input input-bordered w-full" value="{{values.brand}}"
         placeholder="e.g. Levi's" />
     </div>
 
@@ -73,7 +85,7 @@
       <select id="garment-color" name="color" class="select select-bordered w-full">
         <option value="">{{t 'lang.SELECT_COLOR'}}</option>
         {{#each colors}}
-        {{#ifEquals this ../garment.color}}
+        {{#ifEquals this ../values.color}}
         <option value="{{this}}" class="capitalize" selected>{{this}}</option>
         {{else}}
         <option value="{{this}}" class="capitalize">{{this}}</option>
@@ -84,21 +96,21 @@
 
     <div class="form-control form-field">
       <label class="field-label" for="garment-size">{{t 'lang.SIZE'}}</label>
-      <input id="garment-size" type="text" name="size" class="input input-bordered w-full" value="{{#if garment}}{{garment.size}}{{/if}}"
+      <input id="garment-size" type="text" name="size" class="input input-bordered w-full" value="{{values.size}}"
         placeholder="M, 32, One Size…" />
     </div>
 
     <div class="form-control form-field">
       <label class="field-label" for="garment-price">{{t 'lang.PURCHASE_PRICE'}}</label>
       <input id="garment-price" type="number" name="purchasePrice" class="input input-bordered w-full"
-        value="{{#if garment}}{{garment.purchasePrice}}{{/if}}" placeholder="0.00" step="0.01" min="0" />
+        value="{{values.purchasePrice}}" placeholder="0.00" step="0.01" min="0" />
     </div>
 
     <div class="form-control form-field">
       <label class="field-label" for="garment-status">{{t 'lang.STATUS'}}</label>
       <select id="garment-status" name="status" class="select select-bordered w-full">
         {{#each statuses}}
-        {{#ifEquals this ../garment.status}}
+        {{#ifEquals this ../values.status}}
         <option value="{{this}}" selected>{{t (concat 'lang.STATUS_' (toUpper this))}}</option>
         {{else}}
         <option value="{{this}}">{{t (concat 'lang.STATUS_' (toUpper this))}}</option>
@@ -110,12 +122,12 @@
     <div class="form-control form-field garment-form__notes">
       <label class="field-label" for="garment-notes">{{t 'lang.NOTES'}}</label>
       <textarea id="garment-notes" name="notes" class="textarea textarea-bordered w-full" rows="3"
-        placeholder="Any notes about this garment…">{{#if garment}}{{garment.notes}}{{/if}}</textarea>
+        placeholder="Any notes about this garment…">{{values.notes}}</textarea>
     </div>
     </div>
 
     <label class="garment-form__wishlist">
-      <input type="checkbox" name="wishlist" value="true" class="checkbox checkbox-sm" {{#if garment.wishlist}}checked{{/if}} />
+      <input type="checkbox" name="wishlist" value="true" class="checkbox checkbox-sm" {{#if values.wishlist}}checked{{/if}} />
       <span>{{t 'lang.ADD_TO_WISHLIST'}}</span>
     </label>
 
@@ -133,7 +145,7 @@
           <div class="garment-tag-options" data-tag-category="{{this}}">
             {{#each (lookup ../tagSuggestions this)}}
             <label class="tag-choice">
-              {{#hasTag ../../garment.tags ../this this}}
+              {{#hasTag ../../values.tags ../this this}}
               <input type="checkbox" name="tags[{{../this}}]" value="{{this}}" class="sr-only peer" checked>
               {{else}}
               <input type="checkbox" name="tags[{{../this}}]" value="{{this}}" class="sr-only peer">

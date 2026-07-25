@@ -301,6 +301,114 @@ export class GarmentService {
   }
 
   /**
+   * Create a garment from a multipart upload, but first check for a likely
+   * duplicate in the user's wardrobe.  When one is found and the user hasn't
+   * confirmed, the freshly uploaded photos are rolled back and the matched
+   * garment is returned so the caller can re-prompt instead of saving.
+   */
+  async createFromMultipartWithDedup(
+    parsedPromise: Promise<{
+      dto: CreateGarmentDto;
+      confirmDuplicate: boolean;
+    }>,
+    files$: Observable<MultipartFileStream>,
+    userId?: number,
+  ): Promise<{
+    garment?: Garment;
+    duplicate?: Garment;
+    dto: CreateGarmentDto;
+  }> {
+    const photosPromise = this.storePhotosFromFiles(files$, userId);
+    const [{ dto, confirmDuplicate }, photos] = await Promise.all([
+      parsedPromise,
+      photosPromise,
+    ]);
+
+    if (!confirmDuplicate) {
+      const duplicate = await this.findDuplicate(dto, userId);
+      if (duplicate) {
+        await this.deleteStoredPhotos(photos);
+        return { duplicate, dto };
+      }
+    }
+
+    const garment = await this.persistCreatedGarment(dto, userId, photos);
+    return { garment, dto };
+  }
+
+  /**
+   * Find an existing garment that looks like a duplicate of the given draft:
+   * either the same category + brand + colour + size, or a very similar name.
+   * Metadata only — no image comparison.
+   */
+  async findDuplicate(
+    dto: CreateGarmentDto,
+    userId?: number,
+  ): Promise<Garment | null> {
+    const where = userId != null ? { owner: { id: userId } } : { owner: null };
+    const garments = await this.garmentRepository.find(where);
+    return (
+      garments.find(
+        (garment) =>
+          this.isMetadataMatch(garment, dto) || this.isNameMatch(garment, dto),
+      ) ?? null
+    );
+  }
+
+  private isMetadataMatch(garment: Garment, dto: CreateGarmentDto): boolean {
+    const norm = (value?: string) => (value ?? '').trim().toLowerCase();
+    if (!norm(dto.category) || norm(garment.category) !== norm(dto.category)) {
+      return false;
+    }
+    // Require at least one distinguishing detail so we don't flag every item
+    // that merely shares a category.
+    const hasDetail = !!(norm(dto.brand) || norm(dto.color) || norm(dto.size));
+    return (
+      hasDetail &&
+      norm(garment.brand) === norm(dto.brand) &&
+      norm(garment.color) === norm(dto.color) &&
+      norm(this.normalizeSize(garment.size)) ===
+        norm(this.normalizeSize(dto.size))
+    );
+  }
+
+  private isNameMatch(garment: Garment, dto: CreateGarmentDto): boolean {
+    const clean = (value?: string) =>
+      (value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const a = clean(dto.name);
+    const b = clean(garment.name);
+    if (!a || !b) return false;
+    if (a === b) return true;
+    const maxLen = Math.max(a.length, b.length);
+    return maxLen >= 4 && this.levenshtein(a, b) / maxLen <= 0.2;
+  }
+
+  /** Levenshtein edit distance between two strings (row-rolled DP). */
+  private levenshtein(a: string, b: string): number {
+    const dp = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = dp[0];
+      dp[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const temp = dp[j];
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+        prev = temp;
+      }
+    }
+    return dp[b.length];
+  }
+
+  /** Delete freshly-stored (not yet garment-linked) photo files after a rollback. */
+  private async deleteStoredPhotos(photos: File[]): Promise<void> {
+    if (!photos.length) return;
+    const em = this.garmentRepository.getEntityManager();
+    for (const photo of photos) em.remove(photo);
+    await em.flush();
+    await this.deletePhysicalVariants(photos.map((photo) => photo.fileName));
+  }
+
+  /**
    * Append newly uploaded photos to an existing garment.  If the garment has no
    * cover yet, the first uploaded photo becomes the cover.
    */

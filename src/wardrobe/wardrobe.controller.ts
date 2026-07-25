@@ -214,6 +214,15 @@ export class WardrobeController {
   @Get('new')
   @Render('wardrobe/form')
   async newForm(@Req() req: Request, @I18n() i18n: I18nContext) {
+    return {
+      ...(await this.newFormViewModel(req, i18n)),
+      garment: null,
+      values: {},
+    };
+  }
+
+  /** Shared view-model (categories, colours, statuses, tags) for the garment form. */
+  private async newFormViewModel(req: Request, i18n: I18nContext) {
     const [filters, tagSuggestions] = await Promise.all([
       this.garmentService.findAvailableFilters(this.userId(req)),
       this.garmentService.getTagSuggestions(this.userId(req)),
@@ -232,7 +241,6 @@ export class WardrobeController {
       statuses: GARMENT_STATUSES,
       tagSuggestions,
       tagCategories: TAG_CATEGORIES,
-      garment: null,
     };
   }
 
@@ -243,16 +251,35 @@ export class WardrobeController {
     @MultipartFiles() files$: Observable<MultipartFileStream>,
     @Req() req: Request,
     @Res() res: Response,
+    @I18n() i18n: I18nContext,
   ) {
-    const dtoPromise = firstValueFrom(fields$.pipe(toArray())).then((fields) =>
-      this.createDtoFromMultipart(fields),
+    const parsedPromise = firstValueFrom(fields$.pipe(toArray())).then(
+      (fields) => ({
+        dto: this.createDtoFromMultipart(fields),
+        confirmDuplicate: this.multipartFlag(fields, 'confirmDuplicate'),
+      }),
     );
-    const garment = await this.garmentService.createFromMultipart(
-      dtoPromise,
+    const result = await this.garmentService.createFromMultipartWithDedup(
+      parsedPromise,
       files$,
       this.userId(req),
     );
-    return res.redirect(`/wardrobe/${garment.id}`);
+
+    if (result.duplicate) {
+      return res.render('wardrobe/form', {
+        ...(await this.newFormViewModel(req, i18n)),
+        garment: null,
+        values: result.dto,
+        duplicateName: result.duplicate.name ?? result.duplicate.category,
+      });
+    }
+    return res.redirect(`/wardrobe/${result.garment!.id}`);
+  }
+
+  private multipartFlag(fields: MultipartField[], name: string): boolean {
+    return fields.some(
+      (field) => field.name === name && field.value === 'true',
+    );
   }
 
   @Post('bulk')
@@ -339,26 +366,14 @@ export class WardrobeController {
     @Req() req: Request,
     @I18n() i18n: I18nContext,
   ) {
-    const [garment, filters, tagSuggestions] = await Promise.all([
+    const [garment, viewModel] = await Promise.all([
       this.garmentService.findOne(id, this.userId(req)),
-      this.garmentService.findAvailableFilters(this.userId(req)),
-      this.garmentService.getTagSuggestions(this.userId(req)),
+      this.newFormViewModel(req, i18n),
     ]);
-    const enumValues = Object.values(GarmentCategory) as string[];
-    const customCategories = filters.categories.filter(
-      (c) => !enumValues.includes(c),
-    );
-    const categories = [...enumValues, ...customCategories].map((value) => ({
-      value,
-      label: this.garmentService.resolveCategoryLabel(value, i18n),
-    }));
     return {
+      ...viewModel,
       garment,
-      categories,
-      colors: Object.values(GarmentColor),
-      statuses: GARMENT_STATUSES,
-      tagSuggestions,
-      tagCategories: TAG_CATEGORIES,
+      values: garment,
     };
   }
 

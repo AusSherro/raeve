@@ -491,6 +491,126 @@ describe('GarmentService', () => {
     });
   });
 
+  describe('duplicate detection', () => {
+    it('flags a garment with the same category, brand, colour and size', async () => {
+      garmentRepo.find.mockResolvedValue([
+        {
+          id: 9,
+          category: 'tops',
+          brand: 'Nike',
+          color: 'black',
+          size: 'Medium',
+          name: 'Tee',
+        },
+      ]);
+      const dup = await service.findDuplicate(
+        { category: 'Tops', brand: 'nike', color: 'black', size: 'M' },
+        undefined,
+      );
+      expect(dup?.id).toBe(9);
+    });
+
+    it('does not flag a merely-shared category', async () => {
+      garmentRepo.find.mockResolvedValue([{ id: 9, category: 'tops' }]);
+      const dup = await service.findDuplicate({ category: 'tops' }, undefined);
+      expect(dup).toBeNull();
+    });
+
+    it('flags a very similar name across categories', async () => {
+      garmentRepo.find.mockResolvedValue([
+        { id: 9, category: 'tops', name: 'Black Linen Blazer' },
+      ]);
+      const dup = await service.findDuplicate(
+        { category: 'outerwear', name: 'black linen blazer' },
+        undefined,
+      );
+      expect(dup?.id).toBe(9);
+    });
+
+    it('does not flag clearly different names', async () => {
+      garmentRepo.find.mockResolvedValue([
+        { id: 9, category: 'tops', name: 'Red Hoodie' },
+      ]);
+      const dup = await service.findDuplicate(
+        { category: 'tops', name: 'Blue Jeans' },
+        undefined,
+      );
+      expect(dup).toBeNull();
+    });
+  });
+
+  describe('createFromMultipartWithDedup', () => {
+    const makeStream = (fieldname: string) => ({
+      fieldname,
+      resume: jest.fn(),
+    });
+
+    it('rolls back photos and returns the duplicate when unconfirmed', async () => {
+      const stored = { id: 50, fileName: 'p.webp' };
+      fileService.storeImageFromFileUpload.mockResolvedValue(stored);
+      garmentRepo.find.mockResolvedValue([
+        { id: 9, category: 'tops', name: 'Tee' },
+      ]);
+
+      const result = await service.createFromMultipartWithDedup(
+        Promise.resolve({
+          dto: { category: 'tops', name: 'tee' },
+          confirmDuplicate: false,
+        }),
+        of(makeStream('photo0')) as any,
+        undefined,
+      );
+
+      expect(result.duplicate?.id).toBe(9);
+      expect(result.garment).toBeUndefined();
+      expect(mockEntityManager.remove).toHaveBeenCalledWith(stored);
+      expect(fileService.delete).toHaveBeenCalledWith('p.webp');
+    });
+
+    it('creates the garment when the duplicate is confirmed', async () => {
+      fileService.storeImageFromFileUpload.mockResolvedValue({
+        id: 51,
+        fileName: 'q.webp',
+      });
+      garmentRepo.find.mockResolvedValue([
+        { id: 9, category: 'tops', name: 'Tee' },
+      ]);
+
+      const result = await service.createFromMultipartWithDedup(
+        Promise.resolve({
+          dto: { category: 'tops', name: 'tee' },
+          confirmDuplicate: true,
+        }),
+        of(makeStream('photo0')) as any,
+        undefined,
+      );
+
+      expect(result.garment).toBeDefined();
+      expect(result.duplicate).toBeUndefined();
+      expect(garmentRepo.create).toHaveBeenCalled();
+    });
+
+    it('creates the garment when there is no duplicate', async () => {
+      fileService.storeImageFromFileUpload.mockResolvedValue({
+        id: 52,
+        fileName: 'r.webp',
+      });
+      garmentRepo.find.mockResolvedValue([]);
+
+      const result = await service.createFromMultipartWithDedup(
+        Promise.resolve({
+          dto: { category: 'shoes' },
+          confirmDuplicate: false,
+        }),
+        of(makeStream('photo0')) as any,
+        undefined,
+      );
+
+      expect(result.garment).toBeDefined();
+      expect(result.duplicate).toBeUndefined();
+    });
+  });
+
   describe('resolveCategoryLabel', () => {
     const mockI18n = {
       t: jest.fn((key: string) =>

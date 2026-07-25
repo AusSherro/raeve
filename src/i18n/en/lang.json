@@ -99,6 +99,8 @@
   "REMOVE_TAG": "Remove tag",
   "TAG_PLACEHOLDER": "tag",
   "CONFIRM_BULK_DELETE": "Delete the selected garments? This cannot be undone.",
+  "POSSIBLE_DUPLICATE": "Possible duplicate:",
+  "SAVE_ANYWAY_HINT": "Save anyway?",
   "REMOVING_BACKGROUND": "Removing background…",
   "BG_STAGE_DOWNLOADING": "Downloading assets…",
   "BG_STAGE_DECODING": "Decoding image…",
