@@ -44,6 +44,17 @@
         aria-label="{{t 'lang.SEARCH_PLACEHOLDER'}}"
         class="input input-bordered"
       />
+      <select name="sort" class="select select-bordered wardrobe-sort"
+        aria-label="{{t 'lang.SORT_LABEL'}}" onchange="this.form.requestSubmit()">
+        <option value="newest" {{#ifEquals search.sort 'newest'}}selected{{/ifEquals}}>{{t 'lang.SORT_NEWEST'}}</option>
+        <option value="oldest" {{#ifEquals search.sort 'oldest'}}selected{{/ifEquals}}>{{t 'lang.SORT_OLDEST'}}</option>
+        <option value="name" {{#ifEquals search.sort 'name'}}selected{{/ifEquals}}>{{t 'lang.SORT_NAME'}}</option>
+        <option value="price_high" {{#ifEquals search.sort 'price_high'}}selected{{/ifEquals}}>{{t 'lang.SORT_PRICE_HIGH'}}</option>
+        <option value="price_low" {{#ifEquals search.sort 'price_low'}}selected{{/ifEquals}}>{{t 'lang.SORT_PRICE_LOW'}}</option>
+        <option value="most_worn" {{#ifEquals search.sort 'most_worn'}}selected{{/ifEquals}}>{{t 'lang.SORT_MOST_WORN'}}</option>
+        <option value="least_worn" {{#ifEquals search.sort 'least_worn'}}selected{{/ifEquals}}>{{t 'lang.SORT_LEAST_WORN'}}</option>
+        <option value="never_worn" {{#ifEquals search.sort 'never_worn'}}selected{{/ifEquals}}>{{t 'lang.SORT_NEVER_WORN'}}</option>
+      </select>
       <button type="submit" class="btn btn-primary">{{t 'lang.SEARCH'}}</button>
     </form>
 

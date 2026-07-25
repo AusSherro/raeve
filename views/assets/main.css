@@ -564,13 +564,19 @@ body > main {
 }
 
 .wardrobe-search {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
 .wardrobe-search .input {
-  width: 100%;
+  flex: 1 1 12rem;
+  min-width: 0;
+  background: color-mix(in oklch, var(--color-base-100) 88%, transparent);
+}
+
+.wardrobe-search .wardrobe-sort {
+  flex: 0 1 auto;
   background: color-mix(in oklch, var(--color-base-100) 88%, transparent);
 }
 

@@ -20,7 +20,7 @@ import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileService } from '../file/file-service.abstract';
 import { CreateGarmentDto } from './dto/create-garment.dto';
 import { UpdateGarmentDto } from './dto/update-garment.dto';
-import { SearchGarmentDto } from './dto/search-garment.dto';
+import { SearchGarmentDto, GarmentSort } from './dto/search-garment.dto';
 import { GarmentCategory } from './garment-category.enum';
 import { type GarmentTags, TAG_CATEGORIES, DEFAULT_TAGS } from './garment-tags';
 import type { MultipartFileStream } from '@proventuslabs/nestjs-multipart-form';
@@ -140,7 +140,80 @@ export class GarmentService {
       });
     }
 
-    return garments;
+    const sort = dto.sort ?? 'newest';
+    return this.applyGarmentSort(garments, sort, userId);
+  }
+
+  private async applyGarmentSort(
+    garments: Garment[],
+    sort: GarmentSort,
+    userId?: number,
+  ): Promise<Garment[]> {
+    if (
+      sort !== 'never_worn' &&
+      sort !== 'most_worn' &&
+      sort !== 'least_worn'
+    ) {
+      return this.sortGarments(garments, sort);
+    }
+    const wearMap = await this.getWearCountsMap(userId);
+    const filtered =
+      sort === 'never_worn'
+        ? garments.filter((g) => (wearMap.get(g.id) ?? 0) === 0)
+        : garments;
+    return this.sortGarments(filtered, sort, wearMap);
+  }
+
+  /** Combined wear count per garment (calendar wears + ad-hoc logs). */
+  async getWearCountsMap(userId?: number): Promise<Map<number, number>> {
+    const where = userId != null ? { owner: { id: userId } } : { owner: null };
+    const [calEntries, wearLogs] = await Promise.all([
+      this.calendarRepository.find(
+        { ...where, wornAt: { $ne: null } },
+        { populate: ['outfit', 'outfit.garments'] },
+      ),
+      this.wearLogRepository.find(where),
+    ]);
+    const map = this.garmentWearCounts(calEntries);
+    for (const log of wearLogs) {
+      const gid = log.garment.id;
+      map.set(gid, (map.get(gid) ?? 0) + 1);
+    }
+    return map;
+  }
+
+  private sortGarments(
+    garments: Garment[],
+    sort: GarmentSort,
+    wearMap?: Map<number, number>,
+  ): Garment[] {
+    const wear = (g: Garment) => wearMap?.get(g.id) ?? 0;
+    const byNewest = (a: Garment, b: Garment) => b.id - a.id;
+    const sorted = [...garments];
+    switch (sort) {
+      case 'oldest':
+        return sorted.sort((a, b) => a.id - b.id);
+      case 'name':
+        return sorted.sort((a, b) =>
+          (a.name ?? a.category).localeCompare(b.name ?? b.category),
+        );
+      case 'price_high':
+        return sorted.sort(
+          (a, b) => (b.purchasePrice ?? 0) - (a.purchasePrice ?? 0),
+        );
+      case 'price_low':
+        return sorted.sort(
+          (a, b) => (a.purchasePrice ?? 0) - (b.purchasePrice ?? 0),
+        );
+      case 'most_worn':
+        return sorted.sort((a, b) => wear(b) - wear(a) || byNewest(a, b));
+      case 'least_worn':
+      case 'never_worn':
+        return sorted.sort((a, b) => wear(a) - wear(b) || byNewest(a, b));
+      case 'newest':
+      default:
+        return sorted.sort(byNewest);
+    }
   }
 
   async findOne(id: number, userId?: number): Promise<Garment> {
