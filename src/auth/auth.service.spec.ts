@@ -24,7 +24,7 @@ describe('AuthService', () => {
   };
 
   const resetDetails: ResetPasswordDto = {
-    email: 'rachel@example.com',
+    email: 'user@example.com',
     resetCode: '123456',
     password: 'NewPassword1',
     confirmPassword: 'NewPassword1',

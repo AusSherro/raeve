@@ -70,7 +70,7 @@ describe('AuthController', () => {
     } as unknown as Response;
 
     await controller.postLogin(
-      { email: 'rachel@example.com', password: 'Password1' },
+      { email: 'user@example.com', password: 'Password1' },
       response,
     );
 
