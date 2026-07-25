@@ -92,6 +92,36 @@ describe('GarmentService', () => {
     expect(service).toBeDefined();
   });
 
+  describe('wear logging', () => {
+    it('logs a wear when none exists today', async () => {
+      garmentRepo.findOne.mockResolvedValue({ id: 1, owner: null });
+      wearLogRepo.findOne.mockResolvedValue(null);
+      const result = await service.logWear(1);
+      expect(result).toBe(true);
+      expect(wearLogRepo.create).toHaveBeenCalled();
+      expect(mockEntityManager.persistAndFlush).toHaveBeenCalled();
+    });
+
+    it('is idempotent per day', async () => {
+      garmentRepo.findOne.mockResolvedValue({ id: 1, owner: null });
+      wearLogRepo.findOne.mockResolvedValue({ id: 99 });
+      const result = await service.logWear(1);
+      expect(result).toBe(false);
+      expect(wearLogRepo.create).not.toHaveBeenCalled();
+    });
+
+    it('sums calendar and ad-hoc wears in getWearInfo', async () => {
+      calendarRepo.find.mockResolvedValue([{ wornAt: new Date('2026-01-01') }]);
+      wearLogRepo.find.mockResolvedValue([
+        { date: new Date('2026-02-01') },
+        { date: new Date('2026-03-01') },
+      ]);
+      const info = await service.getWearInfo(1);
+      expect(info.count).toBe(3);
+      expect(info.lastWornAt).toEqual(new Date('2026-03-01'));
+    });
+  });
+
   describe('findAll', () => {
     it('should find garments for authenticated user', async () => {
       garmentRepo.find.mockResolvedValue([{ id: 1, name: 'Shirt' }]);
