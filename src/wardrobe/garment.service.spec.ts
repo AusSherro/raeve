@@ -5,6 +5,7 @@ import { Garment } from '../dal/entity/garment.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
+import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileService } from '../file/file-service.abstract';
 import { of } from 'rxjs';
 import { Outfit } from '../dal/entity/outfit.entity';
@@ -15,6 +16,7 @@ describe('GarmentService', () => {
   let calendarRepo: any;
   let tagConfigRepo: any;
   let userRepo: any;
+  let wearLogRepo: any;
   let fileService: any;
   let outfitRepo: any;
 
@@ -58,6 +60,12 @@ describe('GarmentService', () => {
       findOneOrFail: jest.fn().mockResolvedValue({ id: 1 }),
       getReference: jest.fn((id) => ({ id })),
     };
+    wearLogRepo = {
+      find: jest.fn().mockResolvedValue([]),
+      findOne: jest.fn().mockResolvedValue(null),
+      create: jest.fn((data) => ({ ...data, id: 30 })),
+      getEntityManager: jest.fn(() => mockEntityManager),
+    };
     fileService = {
       storeImageFromFileUpload: jest.fn(),
       storeNobgVariantFromStream: jest.fn().mockResolvedValue(undefined),
@@ -72,6 +80,7 @@ describe('GarmentService', () => {
         { provide: getRepositoryToken(OutfitCalendar), useValue: calendarRepo },
         { provide: getRepositoryToken(TagConfig), useValue: tagConfigRepo },
         { provide: getRepositoryToken(User), useValue: userRepo },
+        { provide: getRepositoryToken(WearLog), useValue: wearLogRepo },
         { provide: FileService, useValue: fileService },
       ],
     }).compile();

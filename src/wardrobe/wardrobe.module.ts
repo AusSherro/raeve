@@ -6,6 +6,7 @@ import { Outfit } from '../dal/entity/outfit.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
+import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileModule } from '../file/file.module';
 import { AuthModule } from '../auth/auth.module';
 import { GarmentService } from './garment.service';
@@ -28,6 +29,7 @@ import { OutfitController } from './outfit.controller';
       TagConfig,
       User,
       Collection,
+      WearLog,
     ]),
   ],
   controllers: [

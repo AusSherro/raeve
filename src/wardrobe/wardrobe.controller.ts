@@ -260,7 +260,8 @@ export class WardrobeController {
     @I18n() i18n: I18nContext,
   ) {
     const garment = await this.garmentService.findOne(id, this.userId(req));
-    const wearCount = await this.garmentService.getWearCount(id);
+    const { count: wearCount, lastWornAt } =
+      await this.garmentService.getWearInfo(id);
     const costPerWear =
       garment.purchasePrice && wearCount > 0
         ? garment.purchasePrice / wearCount
@@ -268,6 +269,7 @@ export class WardrobeController {
     return {
       garment,
       wearCount,
+      lastWornAt,
       costPerWear,
       categoryLabel: this.garmentService.resolveCategoryLabel(
         garment.category,
@@ -371,5 +373,15 @@ export class WardrobeController {
     await this.garmentService.remove(id, this.userId(req));
     res.setHeader('HX-Redirect', '/wardrobe');
     return res.send();
+  }
+
+  @Post(':id/wear')
+  async logWear(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    await this.garmentService.logWear(id, this.userId(req));
+    return res.redirect(`/wardrobe/${id}`);
   }
 }

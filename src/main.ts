@@ -81,6 +81,16 @@ async function bootstrap() {
     if (value == null) return '';
     return Number(value).toFixed(2);
   });
+  hbs.registerHelper('formatDate', function (value: unknown) {
+    if (!value) return '';
+    const date = value instanceof Date ? value : new Date(value as string);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  });
   hbs.registerHelper(
     'tagsForCategory',
     function (tags: Record<string, string[]> | undefined, category: string) {

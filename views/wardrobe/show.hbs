@@ -117,23 +117,36 @@
     </div>
     {{/if}}
 
-    {{#if garment.purchasePrice}}
     <aside class="garment-wear">
-      <h2>{{t 'lang.COST_PER_WEAR'}}</h2>
+      <h2>{{t 'lang.WEAR'}}</h2>
       <div>
         <span>{{t 'lang.TIMES_WORN'}}</span>
         <strong>{{wearCount}}</strong>
       </div>
-      {{#if costPerWear}}
       <div>
-        <span>{{t 'lang.COST_PER_WEAR'}}</span>
-        <strong>{{formatPrice costPerWear}}</strong>
+        <span>{{t 'lang.LAST_WORN'}}</span>
+        <strong>{{#if lastWornAt}}{{formatDate lastWornAt}}{{else}}{{t 'lang.NEVER_WORN'}}{{/if}}</strong>
       </div>
-      {{else}}
-      <p>{{t 'lang.COST_PER_WEAR_NO_WEARS'}}</p>
+      {{#if garment.purchasePrice}}
+        {{#if costPerWear}}
+        <div>
+          <span>{{t 'lang.COST_PER_WEAR'}}</span>
+          <strong>{{formatPrice costPerWear}}</strong>
+        </div>
+        {{else}}
+        <p>{{t 'lang.COST_PER_WEAR_NO_WEARS'}}</p>
+        {{/if}}
       {{/if}}
+      <form method="POST" action="/wardrobe/{{garment.id}}/wear" class="garment-wear__log">
+        <button type="submit" class="btn btn-primary btn-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+            class="size-4" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          {{t 'lang.WORE_TODAY'}}
+        </button>
+      </form>
     </aside>
-    {{/if}}
 
     <div class="garment-detail-actions">
     <button type="button" class="btn btn-outline" data-share

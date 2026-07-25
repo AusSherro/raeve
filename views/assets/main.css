@@ -1133,6 +1133,10 @@ body > main {
   font-weight: 650;
 }
 
+.garment-wear__log {
+  margin-top: 0.35rem;
+}
+
 .garment-detail-actions {
   display: flex;
   flex-wrap: wrap;

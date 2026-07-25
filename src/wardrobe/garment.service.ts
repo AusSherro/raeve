@@ -16,6 +16,7 @@ import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { File } from '../dal/entity/file.entity';
 import { User } from '../dal/entity/user.entity';
+import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileService } from '../file/file-service.abstract';
 import { CreateGarmentDto } from './dto/create-garment.dto';
 import { UpdateGarmentDto } from './dto/update-garment.dto';
@@ -84,6 +85,8 @@ export class GarmentService {
     private readonly tagConfigRepository: EntityRepository<TagConfig>,
     @InjectRepository(User)
     private readonly userRepository: EntityRepository<User>,
+    @InjectRepository(WearLog)
+    private readonly wearLogRepository: EntityRepository<WearLog>,
     private readonly fileService: FileService,
   ) {}
 
@@ -414,16 +417,81 @@ export class GarmentService {
   }
 
   /**
-   * Count how many times a garment has been worn by looking at
-   * OutfitCalendar entries where wornAt is set and the outfit
-   * contains this garment.
+   * Count how many times a garment has been worn, summing scheduled wears
+   * (OutfitCalendar with wornAt set) and ad-hoc wear logs.
    */
   async getWearCount(garmentId: number): Promise<number> {
-    const entries = await this.calendarRepository.find(
-      { wornAt: { $ne: null }, outfit: { garments: { id: garmentId } } },
-      { populate: ['outfit'] },
+    const { count } = await this.getWearInfo(garmentId);
+    return count;
+  }
+
+  /**
+   * Combined wear info for a garment: total wear count and most recent wear
+   * date, across scheduled calendar wears and ad-hoc wear logs.
+   */
+  async getWearInfo(
+    garmentId: number,
+  ): Promise<{ count: number; lastWornAt: Date | null }> {
+    const [calEntries, logs] = await Promise.all([
+      this.calendarRepository.find({
+        wornAt: { $ne: null },
+        outfit: { garments: { id: garmentId } },
+      }),
+      this.wearLogRepository.find({ garment: garmentId }),
+    ]);
+    const dates: Date[] = [
+      ...calEntries.map((e) => e.wornAt).filter((d): d is Date => d != null),
+      ...logs.map((l) => l.date),
+    ];
+    const lastWornAt = dates.reduce<Date | null>(
+      (max, d) => (max == null || d > max ? d : max),
+      null,
     );
-    return entries.length;
+    return { count: calEntries.length + logs.length, lastWornAt };
+  }
+
+  /**
+   * Log that a garment was worn today. Returns true if a new wear was recorded.
+   */
+  async logWear(garmentId: number, userId?: number): Promise<boolean> {
+    const garment = await this.findOne(garmentId, userId);
+    return this.recordWear(garment, undefined, userId);
+  }
+
+  /**
+   * Record a wear for a garment on today's date. Idempotent per calendar day so
+   * a double-tap (or the same garment logged via two outfits) won't double-count.
+   */
+  async recordWear(
+    garment: Garment,
+    outfit: Outfit | undefined,
+    userId?: number,
+  ): Promise<boolean> {
+    const { start, end } = this.dayRange(new Date());
+    const existing = await this.wearLogRepository.findOne({
+      garment: garment.id,
+      date: { $gte: start, $lt: end },
+    });
+    if (existing) return false;
+    const em = this.wearLogRepository.getEntityManager();
+    const log = this.wearLogRepository.create({
+      garment,
+      outfit,
+      date: new Date(),
+      owner:
+        userId == null
+          ? undefined
+          : em.getReference(User, userId, { wrapped: true }),
+    });
+    await em.persistAndFlush(log);
+    return true;
+  }
+
+  private dayRange(day: Date): { start: Date; end: Date } {
+    const start = new Date(day.getFullYear(), day.getMonth(), day.getDate());
+    const end = new Date(start);
+    end.setDate(end.getDate() + 1);
+    return { start, end };
   }
 
   /**
@@ -464,6 +532,13 @@ export class GarmentService {
     // Count wears per garment
     const garmentWearMap = this.garmentWearCounts(calEntries);
 
+    // Fold in ad-hoc wear logs (garment/outfit wears not on the calendar)
+    const wearLogs = await this.wearLogRepository.find(calWhere);
+    for (const log of wearLogs) {
+      const gid = log.garment.id;
+      garmentWearMap.set(gid, (garmentWearMap.get(gid) ?? 0) + 1);
+    }
+
     // Most worn garments (top 5)
     const mostWorn = [...garmentWearMap.entries()]
       .sort((a, b) => b[1] - a[1])
@@ -502,9 +577,9 @@ export class GarmentService {
     const monthStart = new Date(
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
     );
-    const wearsThisMonth = calEntries.filter(
-      (e) => e.wornAt! >= monthStart,
-    ).length;
+    const wearsThisMonth =
+      calEntries.filter((e) => e.wornAt! >= monthStart).length +
+      wearLogs.filter((l) => l.date >= monthStart).length;
 
     return {
       totalGarments,
@@ -515,7 +590,7 @@ export class GarmentService {
       neverWorn,
       costPerWearItems,
       wearsThisMonth,
-      totalWears: calEntries.length,
+      totalWears: calEntries.length + wearLogs.length,
     };
   }
 

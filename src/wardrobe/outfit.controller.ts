@@ -206,4 +206,14 @@ export class OutfitController {
     res.setHeader('HX-Redirect', '/outfits');
     return res.send();
   }
+
+  @Post(':id/wear')
+  async logWear(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    await this.outfitService.logWear(id, this.userId(req));
+    return res.redirect(`/outfits/${id}`);
+  }
 }

@@ -66,6 +66,21 @@ export class OutfitService {
     return outfit;
   }
 
+  /**
+   * Log that this outfit was worn today, recording a wear for each of its
+   * garments. Idempotent per day. Returns the number of garments newly logged.
+   */
+  async logWear(id: number, userId?: number): Promise<number> {
+    const outfit = await this.findOne(id, userId);
+    let logged = 0;
+    for (const garment of outfit.garments.getItems()) {
+      if (await this.garmentService.recordWear(garment, outfit, userId)) {
+        logged++;
+      }
+    }
+    return logged;
+  }
+
   async create(dto: CreateOutfitDto, userId?: number): Promise<Outfit> {
     const outfit = this.outfitRepository.create({
       name: dto.name,
