@@ -12,7 +12,14 @@
       <p class="page-eyebrow">{{categoryLabel}}</p>
       <h1 class="page-title">{{#if garment.name}}{{garment.name}}{{else}}{{categoryLabel}}{{/if}}</h1>
     </div>
-    <a href="/wardrobe/{{garment.id}}/edit" class="btn btn-ghost">{{t 'lang.EDIT'}}</a>
+    <a href="/wardrobe/{{garment.id}}/edit" class="btn btn-outline btn-sm">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+        class="size-4" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
+      </svg>
+      {{t 'lang.EDIT'}}
+    </a>
   </header>
 
   <div class="garment-detail-layout">
@@ -129,8 +136,12 @@
     {{/if}}
 
     <div class="garment-detail-actions">
-    <button class="btn btn-outline"
-      onclick="navigator.clipboard.writeText('{{siteUrl}}/share?shareableId={{garment.shareableId}}&type=garment').then(() => { const status = document.getElementById('garment-share-status'); status.classList.remove('hidden'); setTimeout(() => status.classList.add('hidden'), 3000); })">
+    <button type="button" class="btn btn-outline" data-share
+      data-title="{{#if garment.name}}{{garment.name}}{{else}}{{categoryLabel}}{{/if}}"
+      data-text="{{#if garment.name}}{{garment.name}}{{else}}{{categoryLabel}}{{/if}} · {{appName}}"
+      data-share-path="/share?shareableId={{garment.shareableId}}&amp;type=garment"
+      data-card-url="/share/card?shareableId={{garment.shareableId}}&amp;type=garment"
+      data-status-id="garment-share-status">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
         class="size-4">
         <path stroke-linecap="round" stroke-linejoin="round"

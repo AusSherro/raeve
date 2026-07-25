@@ -288,4 +288,221 @@ export abstract class FileService
         .composite([{ input: watermark, gravity: 'southwest' }]),
     );
   }
+
+  /** Collect a readable stream into a single Buffer. */
+  protected async streamToBuffer(stream: Readable): Promise<Buffer> {
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) {
+      chunks.push(Buffer.from(chunk as Uint8Array));
+    }
+    return Buffer.concat(chunks);
+  }
+
+  /**
+   * Return an image as a Buffer, preferring the transparent (nobg) variant so
+   * it composites cleanly onto a share card. Falls back to the original file.
+   */
+  async getBufferPreferNobg(fileName: string): Promise<Buffer | undefined> {
+    for (const name of [this.nobgFileName(fileName), fileName]) {
+      const stream = await this.get(name).catch(() => undefined);
+      if (stream) {
+        try {
+          return await this.streamToBuffer(stream);
+        } catch (err) {
+          this.logger.warn(`Failed reading ${name} for share card`, err);
+        }
+      }
+    }
+    return undefined;
+  }
+
+  private escapeXml(value: string): string {
+    return (value ?? '').replace(
+      /[<>&'"]/g,
+      (char) =>
+        ({
+          '<': '&lt;',
+          '>': '&gt;',
+          '&': '&amp;',
+          "'": '&apos;',
+          '"': '&quot;',
+        })[char] ?? char,
+    );
+  }
+
+  /** Greedy word-wrap into at most `maxLines` lines, adding an ellipsis if truncated. */
+  private wrapText(text: string, maxChars: number, maxLines: number): string[] {
+    const words = (text ?? '').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    const lines: string[] = [];
+    let line = '';
+    for (const word of words) {
+      if (!line) {
+        line = word;
+        continue;
+      }
+      const candidate = `${line} ${word}`;
+      if (candidate.length <= maxChars) {
+        line = candidate;
+        continue;
+      }
+      lines.push(line);
+      line = word;
+      if (lines.length === maxLines) break;
+    }
+    return this.finalizeWrappedLines(
+      lines,
+      line,
+      words.length,
+      maxChars,
+      maxLines,
+    );
+  }
+
+  private finalizeWrappedLines(
+    lines: string[],
+    pending: string,
+    totalWords: number,
+    maxChars: number,
+    maxLines: number,
+  ): string[] {
+    if (lines.length < maxLines && pending) lines.push(pending);
+    const usedWords = lines.join(' ').split(/\s+/).filter(Boolean).length;
+    if (usedWords < totalWords && lines.length) {
+      const last = lines[lines.length - 1];
+      const trimmed =
+        last.length > maxChars - 1
+          ? last.slice(0, maxChars - 1).trimEnd()
+          : last;
+      lines[lines.length - 1] = `${trimmed}…`;
+    }
+    return lines;
+  }
+
+  /**
+   * Render a shareable, editorial "poster" card (1080×1350 PNG) that composites
+   * garment cut-outs onto a branded gradient with the item name and metadata.
+   * Used by the Share action so users get a good-looking image, not just a link.
+   */
+  async composeShareCard(opts: {
+    title?: string;
+    eyebrow?: string;
+    subtitle?: string;
+    images: Buffer[];
+  }): Promise<Buffer> {
+    const layout = { width: 1080, height: 1350, margin: 96 };
+    const brandName = this.configService.get<string>('APP_NAME', 'Raeve');
+    const title = (opts.title ?? '').trim() || brandName;
+    const images = (opts.images ?? []).filter(Boolean).slice(0, 4);
+
+    const composites = await this.layoutShareCardImages(images, layout);
+    const svg = this.buildShareCardSvg({
+      ...layout,
+      brandName,
+      title,
+      eyebrow: (opts.eyebrow ?? '').trim(),
+      subtitle: (opts.subtitle ?? '').trim(),
+      hasImage: images.length > 0,
+    });
+
+    return sharp(Buffer.from(svg)).composite(composites).png().toBuffer();
+  }
+
+  private async layoutShareCardImages(
+    images: Buffer[],
+    layout: { width: number; margin: number },
+  ): Promise<sharp.OverlayOptions[]> {
+    if (!images.length) return [];
+    const areaX = layout.margin;
+    const areaY = 140;
+    const areaW = layout.width - layout.margin * 2;
+    const areaH = 760;
+    const cols = images.length === 1 ? 1 : 2;
+    const rows = Math.ceil(images.length / cols);
+    const gap = images.length === 1 ? 0 : 24;
+    const cellW = Math.floor((areaW - gap * (cols - 1)) / cols);
+    const cellH = Math.floor((areaH - gap * (rows - 1)) / rows);
+    const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
+
+    const composites: sharp.OverlayOptions[] = [];
+    for (let i = 0; i < images.length; i++) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const buf = await sharp(images[i])
+        .resize(cellW, cellH, {
+          fit: sharp.fit.inside,
+          background: transparent,
+        })
+        .toBuffer();
+      const meta = await sharp(buf).metadata();
+      const cellX = areaX + col * (cellW + gap);
+      const cellY = areaY + row * (cellH + gap);
+      composites.push({
+        input: buf,
+        left: Math.round(cellX + (cellW - (meta.width ?? cellW)) / 2),
+        top: Math.round(cellY + (cellH - (meta.height ?? cellH)) / 2),
+      });
+    }
+    return composites;
+  }
+
+  private buildShareCardSvg(opts: {
+    width: number;
+    height: number;
+    margin: number;
+    brandName: string;
+    title: string;
+    eyebrow: string;
+    subtitle: string;
+    hasImage: boolean;
+  }): string {
+    const { width: W, height: H, margin: M } = opts;
+    const { brandName, title, eyebrow, subtitle, hasImage } = opts;
+
+    const titleLines = this.wrapText(title, 20, 2);
+    const titleSize = titleLines.length > 1 ? 56 : 72;
+    const titleLineHeight = titleSize + 6;
+    const titleBaseY = 1052;
+    const titleTspans = titleLines
+      .map(
+        (line, i) =>
+          `<tspan x="${M}" y="${titleBaseY + i * titleLineHeight}">${this.escapeXml(line)}</tspan>`,
+      )
+      .join('');
+    const subtitleY =
+      titleBaseY + (titleLines.length - 1) * titleLineHeight + 52;
+    const monogram = (title[0] || brandName[0] || 'R').toUpperCase();
+
+    const monogramEl = hasImage
+      ? ''
+      : `<text x="${W / 2}" y="640" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="360" fill="#b26a4d" fill-opacity="0.16">${this.escapeXml(monogram)}</text>`;
+    const eyebrowEl = eyebrow
+      ? `<text x="${M}" y="972" font-family="'Helvetica Neue', Arial, sans-serif" font-size="24" letter-spacing="6" fill="#b26a4d">${this.escapeXml(eyebrow.toUpperCase())}</text>`
+      : '';
+    const subtitleEl = subtitle
+      ? `<text x="${M}" y="${subtitleY}" font-family="'Helvetica Neue', Arial, sans-serif" font-size="30" fill="#8c7d6b">${this.escapeXml(subtitle)}</text>`
+      : '';
+
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5efe6"/>
+      <stop offset="1" stop-color="#e3d6c4"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="36%" r="58%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="${W}" height="${H}" fill="url(#bg)"/>
+  <rect width="${W}" height="${H}" fill="url(#halo)"/>
+  <rect x="40" y="40" width="${W - 80}" height="${H - 80}" fill="none" stroke="#b26a4d" stroke-opacity="0.35" stroke-width="2"/>
+  ${monogramEl}
+  ${eyebrowEl}
+  <text font-family="Georgia, 'Times New Roman', serif" font-size="${titleSize}" font-weight="600" fill="#2b2320">${titleTspans}</text>
+  ${subtitleEl}
+  <line x1="${M}" y1="1244" x2="${W - M}" y2="1244" stroke="#b26a4d" stroke-opacity="0.4" stroke-width="1.5"/>
+  <text x="${W / 2}" y="1300" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" letter-spacing="10" fill="#2b2320">${this.escapeXml(brandName.toUpperCase())}</text>
+</svg>`;
+  }
 }

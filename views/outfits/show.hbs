@@ -87,8 +87,14 @@
     </a>
 
     <button
-      onclick="navigator.clipboard.writeText('{{siteUrl}}/share?shareableId={{outfit.shareableId}}&type=outfit').then(() => { const status = document.getElementById('outfit-share-status'); status.classList.remove('hidden'); setTimeout(() => status.classList.add('hidden'), 3000); })"
+      type="button"
       class="btn btn-outline"
+      data-share
+      data-title="{{outfit.name}}"
+      data-text="{{outfit.name}} · {{appName}}"
+      data-share-path="/share?shareableId={{outfit.shareableId}}&amp;type=outfit"
+      data-card-url="/share/card?shareableId={{outfit.shareableId}}&amp;type=outfit"
+      data-status-id="outfit-share-status"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

@@ -978,6 +978,179 @@ body > main {
   text-align: right;
 }
 
+.garment-detail-page {
+  max-width: 72rem;
+}
+
+.garment-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 2rem;
+}
+
+.garment-detail-heading {
+  min-width: 0;
+  flex: 1;
+}
+
+.garment-detail-heading .page-title {
+  overflow-wrap: anywhere;
+}
+
+.garment-detail-header .btn {
+  flex-shrink: 0;
+}
+
+.garment-detail-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+}
+
+.garment-detail-media {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.garment-detail-image {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid
+    color-mix(in oklch, var(--color-base-content) 10%, transparent);
+  background: var(--color-base-200);
+}
+
+.garment-detail-image--empty {
+  display: grid;
+  place-items: center;
+  color: color-mix(in oklch, var(--color-base-content) 28%, transparent);
+}
+
+.garment-photo-update {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.garment-photo-update__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.garment-detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.garment-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 1.5rem;
+}
+
+.garment-facts > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.garment-facts dt {
+  color: color-mix(in oklch, var(--color-base-content) 55%, transparent);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.garment-facts dd {
+  overflow-wrap: anywhere;
+  font-size: 1.05rem;
+}
+
+.garment-notes h2,
+.garment-wear h2 {
+  margin-bottom: 0.5rem;
+  color: color-mix(in oklch, var(--color-base-content) 62%, transparent);
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.garment-notes p {
+  max-width: 60ch;
+  color: color-mix(in oklch, var(--color-base-content) 80%, transparent);
+  line-height: 1.6;
+}
+
+.garment-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.garment-detail-tags span {
+  padding: 0.25rem 0.7rem;
+  border: 1px solid
+    color-mix(in oklch, var(--color-base-content) 14%, transparent);
+  border-radius: 999px;
+  color: color-mix(in oklch, var(--color-base-content) 75%, transparent);
+  font-size: 0.78rem;
+}
+
+.garment-wear {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--color-base-300);
+  background: color-mix(in oklch, var(--color-base-200) 55%, transparent);
+}
+
+.garment-wear > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.garment-wear > div span {
+  color: color-mix(in oklch, var(--color-base-content) 62%, transparent);
+  font-size: 0.85rem;
+}
+
+.garment-wear strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 650;
+}
+
+.garment-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-base-300);
+}
+
+.garment-detail-actions .btn {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 768px) {
+  .garment-detail-layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+}
+
 .public-share-page {
   display: flex;
   max-width: 58rem;

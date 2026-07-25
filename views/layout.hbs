@@ -88,6 +88,9 @@ https://nestjs-i18n.com/quick-start --}}
     (Progressive Web App) functionality. This script tag uses JavaScript
     modules, so the proper `type` attribute value is required.
     https://developer.chrome.com/docs/workbox/handling-service-worker-updates }}
+    {{! Progressive Share handler for [data-share] buttons — shares the
+    generated poster image via the Web Share API with link/clipboard fallbacks. }}
+    <script type="module" src="/js/share.js"></script>
     {{#if pwaEnabled}}
     <script type="module">
       // This code sample uses features introduced in Workbox v6.

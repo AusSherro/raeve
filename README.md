@@ -1,23 +1,71 @@
-# Raeve
+<p align="center">
+  <img src="public/assets/raeve-icon.png" alt="Raeve" width="92" height="92" />
+</p>
 
-A private digital wardrobe for Rachel. Raeve catalogs garments with photos, builds outfits, organizes collections, and plans what to wear in an offline-ready PWA.
+<h1 align="center">Raeve</h1>
 
-This repository is private. It has no public demo, package registry, container registry, release feed, contribution process, or community support channel.
+<p align="center"><em>Your wardrobe. Your data.</em></p>
 
-## Features
+<p align="center">
+  A private, offline-ready digital wardrobe for cataloging clothes,<br />
+  composing outfits, and planning what to wear.
+</p>
 
-- Garment catalog with photos, categories, colors, sizes, notes, prices, and tags
-- Client-side background removal with a server-side fallback
-- Visual outfit builder and outfit collections
-- Weekly outfit calendar and wear tracking
-- Wardrobe statistics, import, and export
-- Offline-ready PWA
-- Optional authentication
-- SQLite or PostgreSQL
-- Local filesystem or S3-compatible object storage
-- English, Italian, French, Russian, German, and Spanish interfaces
+<p align="center">
+  <img alt="Node 22" src="https://img.shields.io/badge/Node-22-3c873a" />
+  <img alt="NestJS" src="https://img.shields.io/badge/NestJS-11-e0234e" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178c6" />
+  <img alt="PWA" src="https://img.shields.io/badge/PWA-offline--ready-5a0fc8" />
+  <img alt="License AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-2b2320" />
+</p>
 
-## Local Setup
+<p align="center">
+  <img src="public/assets/home-wardrobe-desktop-1280.webp" alt="The Raeve wardrobe grid" width="880" />
+</p>
+
+---
+
+Raeve is a calm, image-led home for everything you own to wear. Photograph a
+garment, let the background drop away, and watch your closet become a clean,
+searchable grid. Build outfits from real pieces, plan your week, and keep track
+of what actually earns its place — all in a fast, installable app that works
+offline and keeps your data on infrastructure you control.
+
+It's a personal project, self-hosted by design. There's no hosted demo and no
+account to sign up for elsewhere: you run your own instance, and your wardrobe
+stays yours.
+
+## Highlights
+
+**Catalog**
+
+- A photo-first grid with categories, colors, sizes, brands, prices, notes, and custom tags
+- One-tap background removal in the browser, with a server-side fallback
+- Full-text search and filtering across your whole closet
+
+**Compose**
+
+- A visual outfit builder that snaps together pieces you actually own
+- Collections to group outfits by season, trip, capsule, or mood
+
+**Plan**
+
+- A weekly outfit calendar for deciding ahead of time
+- Wear tracking and cost-per-wear, so you can see what's worth it
+
+**Share**
+
+- Per-garment and per-outfit links, plus generated poster images made for the
+  share sheet — not just a bare URL
+
+**Yours to run**
+
+- Installable, offline-ready PWA with a mobile-first design
+- Optional accounts, or a single-user setup with no login at all
+- SQLite or PostgreSQL, local filesystem or S3-compatible storage
+- English, Italian, French, Russian, German, and Spanish
+
+## Quick Start
 
 Requirements:
 
@@ -27,26 +75,26 @@ Requirements:
 
 ```bash
 npm install
-Copy-Item .env.example .env.local
+cp .env.example .env.local        # Windows PowerShell: Copy-Item .env.example .env.local
 npm run build
 npm run start:prod
 ```
 
-Open `http://localhost:3000`.
+Then open <http://localhost:3000>.
 
-For development:
+Prefer a live-reloading dev server?
 
 ```bash
 npm run start:dev
 ```
 
-Private configuration belongs in `.env.local`, which is ignored by Git. The
-tracked `.env.example` contains placeholders only.
+Private values belong in `.env.local`, which Git ignores. The tracked
+`.env.example` contains placeholders only.
 
 ## Configuration
 
-Application defaults are defined in code. Copy `.env.example` to `.env.local`
-and replace its placeholders for private deployment values.
+Sensible defaults are baked into the code, so Raeve runs with zero configuration.
+Copy `.env.example` to `.env.local` and override only what you need.
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
@@ -87,7 +135,17 @@ openssl rand -base64 60
 npx web-push generate-vapid-keys
 ```
 
-## Validation
+## Tech Stack
+
+- **Backend** — NestJS 11 on Node.js 22, TypeScript
+- **Views** — Handlebars, htmx, and Tailwind CSS with daisyUI
+- **Data** — MikroORM with SQLite or PostgreSQL
+- **Images** — sharp for processing, in-browser background removal with a server fallback
+- **App shell** — Workbox-powered service worker for an installable, offline PWA
+
+## Development
+
+Run the same checks CI does:
 
 ```bash
 npm run format:check
@@ -100,11 +158,12 @@ npm run lighthouse
 npm audit --omit=dev
 ```
 
-Browser tests create records. Set `DATA_PATH` to a disposable directory when running them manually.
+Browser tests create records, so point `DATA_PATH` at a disposable directory
+when running them by hand.
 
-## Database Migrations
+### Database migrations
 
-All official MikroORM packages must remain on the exact same version.
+All official MikroORM packages must stay pinned to the same exact version.
 
 ```bash
 npm run build
@@ -112,9 +171,9 @@ npx mikro-orm migration:create --config mikro-orm.sqlite.cli-config.ts
 npx mikro-orm migration:create --config mikro-orm.postgres.cli-config.ts
 ```
 
-## Private Docker Build
+### Docker
 
-Build the image locally; no external registry is configured.
+Build the production image locally — no external registry required.
 
 ```bash
 docker build --no-cache -f docker/Dockerfile . -t raeve:latest
@@ -142,8 +201,8 @@ volumes:
   wardrobe_data:
 ```
 
-## Project Notes
+## Notes
 
-- Product and architecture decisions are recorded in `docs/`.
-- Design context is recorded in `.impeccable.md`.
-- The legal provenance retained in `LICENSE` is separate from this repository's private status.
+- Product and architecture decisions live in [`docs/`](docs/).
+- Design context lives in `.impeccable.md`.
+- Raeve is released under AGPL-3.0; see [`LICENSE`](LICENSE).
