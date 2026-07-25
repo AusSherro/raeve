@@ -1143,6 +1143,58 @@ body > main {
   margin-top: 0.35rem;
 }
 
+.garment-badges,
+.garment-tile__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.garment-badges:empty {
+  display: none;
+}
+
+.garment-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--color-base-content) 12%, transparent);
+  color: color-mix(in oklch, var(--color-base-content) 80%, transparent);
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.garment-badge--laundry {
+  background: color-mix(in oklch, var(--color-info) 22%, transparent);
+  color: color-mix(in oklch, var(--color-info) 90%, black 10%);
+}
+
+.garment-badge--packed {
+  background: color-mix(in oklch, var(--color-warning) 26%, transparent);
+  color: color-mix(in oklch, var(--color-warning) 90%, black 25%);
+}
+
+.garment-badge--lent {
+  background: color-mix(in oklch, var(--color-accent) 22%, transparent);
+  color: color-mix(in oklch, var(--color-accent) 90%, black 10%);
+}
+
+.garment-badge--wishlist {
+  background: color-mix(in oklch, var(--color-primary) 16%, transparent);
+  color: var(--color-primary);
+}
+
+.garment-form__wishlist {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+}
+
 .garment-detail-actions {
   display: flex;
   flex-wrap: wrap;

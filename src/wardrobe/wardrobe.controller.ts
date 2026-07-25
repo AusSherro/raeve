@@ -22,6 +22,7 @@ import { I18n, I18nContext } from 'nestjs-i18n';
 import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import { GarmentCategory } from './garment-category.enum';
 import { GarmentColor } from './garment-color.enum';
+import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import { GarmentService } from './garment.service';
 import { TAG_CATEGORIES } from './garment-tags';
 import type { GarmentTags } from './garment-tags';
@@ -89,6 +90,8 @@ export class WardrobeController {
       size: values.size || undefined,
       notes: values.notes || undefined,
       purchasePrice,
+      status: (values.status as GarmentStatus) || undefined,
+      wishlist: values.wishlist === 'true',
       tags: this.parseTags(rawTags),
     };
   }
@@ -138,6 +141,7 @@ export class WardrobeController {
       garments,
       availableCategories,
       colors: Object.values(GarmentColor),
+      statuses: GARMENT_STATUSES,
       availableSizes: filters.sizes,
       availableTags: filters.tags,
       search: query,
@@ -223,6 +227,7 @@ export class WardrobeController {
     return {
       categories,
       colors: Object.values(GarmentColor),
+      statuses: GARMENT_STATUSES,
       tagSuggestions,
       tagCategories: TAG_CATEGORIES,
       garment: null,
@@ -302,6 +307,7 @@ export class WardrobeController {
       garment,
       categories,
       colors: Object.values(GarmentColor),
+      statuses: GARMENT_STATUSES,
       tagSuggestions,
       tagCategories: TAG_CATEGORIES,
     };
@@ -319,6 +325,8 @@ export class WardrobeController {
       size?: string;
       notes?: string;
       purchasePrice?: string;
+      status?: GarmentStatus;
+      wishlist?: string;
       tags?: Record<string, string | string[]>;
     },
     @Req() req: Request,
@@ -337,6 +345,8 @@ export class WardrobeController {
         size: body.size,
         notes: body.notes,
         purchasePrice: price && !isNaN(price) ? price : undefined,
+        status: body.status || undefined,
+        wishlist: body.wishlist === 'true',
         tags: this.parseTags(body.tags),
       },
       this.userId(req),

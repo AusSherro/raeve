@@ -22,6 +22,7 @@ import { CreateGarmentDto } from './dto/create-garment.dto';
 import { UpdateGarmentDto } from './dto/update-garment.dto';
 import { SearchGarmentDto, GarmentSort } from './dto/search-garment.dto';
 import { GarmentCategory } from './garment-category.enum';
+import { GarmentStatus } from './garment-status.enum';
 import { type GarmentTags, TAG_CATEGORIES, DEFAULT_TAGS } from './garment-tags';
 import type { MultipartFileStream } from '@proventuslabs/nestjs-multipart-form';
 import { parseWardrobeBackup, type WardrobeBackup } from './wardrobe-backup';
@@ -98,15 +99,18 @@ export class GarmentService {
     return value;
   }
 
-  async findAll(
+  private buildSearchConditions(
+    dto: SearchGarmentDto,
     userId?: number,
-    dto: SearchGarmentDto = {},
-  ): Promise<Garment[]> {
+  ): FilterQuery<Garment> {
     const normalizedSize = this.normalizeSize(dto.size);
-    const searchConditions: FilterQuery<Garment> = {
+    return {
+      owner: userId != null ? { id: userId } : null,
+      wishlist: dto.wishlist === 'true' || dto.wishlist === '1',
       ...(dto.category ? { category: dto.category } : {}),
       ...(dto.color ? { color: dto.color } : {}),
       ...(normalizedSize ? { size: normalizedSize } : {}),
+      ...(dto.status ? { status: dto.status } : {}),
       ...(dto.keyword
         ? {
             $or: [
@@ -117,19 +121,16 @@ export class GarmentService {
           }
         : {}),
     };
-    let garments: Garment[];
-    if (userId != null) {
-      garments = await this.garmentRepository.find(
-        { owner: { id: userId }, ...searchConditions },
-        { populate: ['photo'], orderBy: { id: 'DESC' } },
-      );
-    } else {
-      // AUTH_ENABLED=false: only return garments that belong to no user
-      garments = await this.garmentRepository.find(
-        { owner: null, ...searchConditions },
-        { populate: ['photo'], orderBy: { id: 'DESC' } },
-      );
-    }
+  }
+
+  async findAll(
+    userId?: number,
+    dto: SearchGarmentDto = {},
+  ): Promise<Garment[]> {
+    let garments = await this.garmentRepository.find(
+      this.buildSearchConditions(dto, userId),
+      { populate: ['photo'], orderBy: { id: 'DESC' } },
+    );
 
     // Post-filter by tag (JSON column — can't query directly)
     if (dto.tag) {
@@ -302,6 +303,8 @@ export class GarmentService {
       size: this.normalizeSize(dto.size),
       notes: dto.notes,
       purchasePrice: dto.purchasePrice,
+      status: dto.status ?? GarmentStatus.AVAILABLE,
+      wishlist: dto.wishlist ?? false,
       tags: dto.tags,
       photo: photo ?? undefined,
     });
@@ -404,6 +407,12 @@ export class GarmentService {
   private applyGarmentUpdates(garment: Garment, dto: UpdateGarmentDto): void {
     garment.name = dto.name ?? garment.name;
     garment.category = dto.category ?? garment.category;
+    if (dto.status) garment.status = dto.status;
+    if ('wishlist' in dto) garment.wishlist = dto.wishlist ?? false;
+    this.applyClearableFields(garment, dto);
+  }
+
+  private applyClearableFields(garment: Garment, dto: UpdateGarmentDto): void {
     if ('brand' in dto) garment.brand = dto.brand;
     if ('color' in dto) garment.color = dto.color;
     if ('size' in dto) garment.size = this.normalizeSize(dto.size);
@@ -785,6 +794,8 @@ export class GarmentService {
         size: garmentData.size,
         notes: garmentData.notes,
         purchasePrice: garmentData.purchasePrice,
+        status: GarmentStatus.AVAILABLE,
+        wishlist: false,
         tags: garmentData.tags,
         owner,
       });

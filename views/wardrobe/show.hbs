@@ -11,6 +11,14 @@
     <div class="garment-detail-heading">
       <p class="page-eyebrow">{{categoryLabel}}</p>
       <h1 class="page-title">{{#if garment.name}}{{garment.name}}{{else}}{{categoryLabel}}{{/if}}</h1>
+      <div class="garment-badges">
+        {{#ifEquals garment.status 'available'}}{{else}}
+        <span class="garment-badge garment-badge--{{garment.status}}">{{t (concat 'lang.STATUS_' (toUpper garment.status))}}</span>
+        {{/ifEquals}}
+        {{#if garment.wishlist}}
+        <span class="garment-badge garment-badge--wishlist">{{t 'lang.WISHLIST_BADGE'}}</span>
+        {{/if}}
+      </div>
     </div>
     <a href="/wardrobe/{{garment.id}}/edit" class="btn btn-outline btn-sm">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"

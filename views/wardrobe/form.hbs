@@ -93,12 +93,30 @@
         value="{{#if garment}}{{garment.purchasePrice}}{{/if}}" placeholder="0.00" step="0.01" min="0" />
     </div>
 
+    <div class="form-control form-field">
+      <label class="field-label" for="garment-status">{{t 'lang.STATUS'}}</label>
+      <select id="garment-status" name="status" class="select select-bordered w-full">
+        {{#each statuses}}
+        {{#ifEquals this ../garment.status}}
+        <option value="{{this}}" selected>{{t (concat 'lang.STATUS_' (toUpper this))}}</option>
+        {{else}}
+        <option value="{{this}}">{{t (concat 'lang.STATUS_' (toUpper this))}}</option>
+        {{/ifEquals}}
+        {{/each}}
+      </select>
+    </div>
+
     <div class="form-control form-field garment-form__notes">
       <label class="field-label" for="garment-notes">{{t 'lang.NOTES'}}</label>
       <textarea id="garment-notes" name="notes" class="textarea textarea-bordered w-full" rows="3"
         placeholder="Any notes about this garment…">{{#if garment}}{{garment.notes}}{{/if}}</textarea>
     </div>
     </div>
+
+    <label class="garment-form__wishlist">
+      <input type="checkbox" name="wishlist" value="true" class="checkbox checkbox-sm" {{#if garment.wishlist}}checked{{/if}} />
+      <span>{{t 'lang.ADD_TO_WISHLIST'}}</span>
+    </label>
 
     {{!-- Tags --}}
     {{#if tagCategories}}

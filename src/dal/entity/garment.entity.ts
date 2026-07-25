@@ -13,6 +13,7 @@ import { Outfit } from './outfit.entity';
 import { ShareableId } from './shareableId.entity';
 import { User } from './user.entity';
 import { GarmentColor } from '../../wardrobe/garment-color.enum';
+import { GarmentStatus } from '../../wardrobe/garment-status.enum';
 import type { GarmentTags } from '../../wardrobe/garment-tags';
 
 export { GarmentColor };
@@ -42,6 +43,14 @@ export class Garment extends ShareableId {
 
   @Property({ type: 'float', nullable: true })
   public purchasePrice?: number;
+
+  /** Availability of an owned garment (available / in wash / packed / lent out). */
+  @Property({ default: GarmentStatus.AVAILABLE })
+  public status: GarmentStatus = GarmentStatus.AVAILABLE;
+
+  /** True for items on the wishlist (considering, not yet owned). */
+  @Property({ default: false })
+  public wishlist: boolean = false;
 
   @Property({ type: 'json', nullable: true })
   public tags?: GarmentTags;

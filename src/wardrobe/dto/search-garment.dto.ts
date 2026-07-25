@@ -1,4 +1,5 @@
 import { GarmentColor } from '../garment-color.enum';
+import { GarmentStatus } from '../garment-status.enum';
 
 export type GarmentSort =
   | 'newest'
@@ -17,5 +18,7 @@ export interface SearchGarmentDto {
   brand?: string;
   size?: string;
   tag?: string;
+  status?: GarmentStatus;
+  wishlist?: string;
   sort?: GarmentSort;
 }
