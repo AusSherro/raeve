@@ -984,6 +984,29 @@ body > main {
   text-align: right;
 }
 
+.outfit-shuffle__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-base-300);
+}
+
+.outfit-shuffle__save {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.outfit-shuffle__save .input {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
 .garment-detail-page {
   max-width: 72rem;
 }

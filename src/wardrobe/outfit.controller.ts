@@ -121,6 +121,13 @@ export class OutfitController {
     return res.render('partials/outfit_row', { layout: false, row });
   }
 
+  @Get('shuffle')
+  @Render('outfits/shuffle')
+  async shuffle(@Req() req: Request) {
+    const garments = await this.outfitService.shuffleGarments(this.userId(req));
+    return { garments };
+  }
+
   @Get(':id')
   @Render('outfits/show')
   async show(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
