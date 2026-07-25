@@ -35,7 +35,7 @@
 
   {{#if garment.photo}}
   <figure class="garment-detail-image">
-    <img src="/file/nobg/{{garment.photo.fileName}}" alt="{{garment.name}}"
+    <img id="garment-main-image" src="/file/nobg/{{garment.photo.fileName}}" alt="{{garment.name}}"
       class="absolute inset-0 w-full h-full object-contain" />
   </figure>
   {{else}}
@@ -48,16 +48,45 @@
   </div>
   {{/if}}
 
-  {{!-- Photo upload --}}
+  {{!-- Photo gallery (all angles) --}}
+  {{#if gallery.length}}
+  <div class="garment-gallery" role="list" aria-label="{{t 'lang.PHOTOS'}}">
+    {{#each gallery}}
+    <div class="garment-gallery__item{{#if this.isCover}} is-cover{{/if}}" role="listitem">
+      <button type="button" class="garment-gallery__thumb{{#if this.isCover}} is-active{{/if}}"
+        aria-label="{{t 'lang.VIEW_PHOTO'}}"
+        _="on click set @src of #garment-main-image to '/file/nobg/{{this.fileName}}'
+          then remove .is-active from .garment-gallery__thumb then add .is-active to me">
+        <img src="/file/thumb/{{this.fileName}}" alt="" loading="lazy" />
+        {{#if this.isCover}}<span class="garment-gallery__badge">{{t 'lang.COVER'}}</span>{{/if}}
+      </button>
+      <div class="garment-gallery__actions">
+        {{#unless this.isCover}}
+        <button type="button" class="garment-gallery__action"
+          hx-post="/wardrobe/{{../garment.id}}/photo/{{this.id}}/cover" hx-indicator="#loading">
+          {{t 'lang.SET_AS_COVER'}}
+        </button>
+        {{/unless}}
+        <button type="button" class="garment-gallery__action garment-gallery__action--danger"
+          hx-delete="/wardrobe/{{../garment.id}}/photo/{{this.id}}"
+          hx-confirm="{{t 'lang.CONFIRM_DELETE_PHOTO'}}" hx-indicator="#loading">
+          {{t 'lang.DELETE'}}
+        </button>
+      </div>
+    </div>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  {{!-- Photo upload (one or more angles) --}}
   <form hx-post="/wardrobe/{{garment.id}}/photo" hx-encoding="multipart/form-data" hx-indicator="#loading"
     hx-target="main" hx-select="main" hx-swap="outerHTML" class="garment-photo-update">
-    <input type="file" id="nobgPhotoInput" name="nobgPhoto" class="hidden" accept="image/webp" />
+    <div id="photoUploadFields" hidden></div>
     <div class="garment-photo-update__controls">
-      <input type="file" id="photoInput" name="photo" class="file-input file-input-bordered flex-1"
+      <input type="file" id="photoInput" class="file-input file-input-bordered flex-1" multiple
         accept="image/jpeg,image/png,image/gif,image/webp" />
-      <button id="photoBtn" type="submit" class="btn btn-neutral" disabled>
-        {{#if garment.photo}}{{t 'lang.UPDATE_PHOTO'}}{{else}}{{t
-        'lang.ADD_PHOTO'}}{{/if}}
+      <button id="photoBtn" type="submit" class="btn btn-neutral">
+        {{#if garment.photo}}{{t 'lang.ADD_PHOTOS'}}{{else}}{{t 'lang.ADD_PHOTO'}}{{/if}}
       </button>
       <span id="loading" class="htmx-indicator loading loading-ring loading-sm"></span>
     </div>

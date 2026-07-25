@@ -1,6 +1,6 @@
-import { EntityRepository, FilterQuery } from '@mikro-orm/core';
+import { EntityManager, EntityRepository, FilterQuery } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
-import { lastValueFrom, mergeMap, Observable, of } from 'rxjs';
+import { from, lastValueFrom, mergeMap, Observable, of } from 'rxjs';
 import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
@@ -26,6 +26,7 @@ import { GarmentStatus } from './garment-status.enum';
 import { type GarmentTags, TAG_CATEGORIES, DEFAULT_TAGS } from './garment-tags';
 import type { MultipartFileStream } from '@proventuslabs/nestjs-multipart-form';
 import { parseWardrobeBackup, type WardrobeBackup } from './wardrobe-backup';
+import type { BackupGarment } from './wardrobe-backup';
 
 const CANONICAL_SIZES = [
   'XX-Small',
@@ -39,6 +40,15 @@ const CANONICAL_SIZES = [
   '4X-Large',
   '5X-Large',
 ];
+
+/** Maximum number of photos accepted per garment upload request. */
+const MAX_PHOTOS_PER_GARMENT = 8;
+
+/** A parsed photo upload field: which slot it targets and whether it is the nobg variant. */
+interface ParsedPhotoField {
+  index: number;
+  isNobg: boolean;
+}
 
 const SIZE_ALIASES: Record<string, string> = {
   xxxxxl: '5X-Large',
@@ -219,7 +229,7 @@ export class GarmentService {
 
   async findOne(id: number, userId?: number): Promise<Garment> {
     const garment = await this.garmentRepository.findOne(id, {
-      populate: ['photo', 'outfits'],
+      populate: ['photo', 'photos', 'outfits'],
     });
     if (!garment) throw new NotFoundException('Garment not found');
     if (userId != null) {
@@ -258,43 +268,109 @@ export class GarmentService {
       [photo] = await Promise.all([photoPromise, nobgPromise]);
     }
 
-    return this.persistCreatedGarment(dto, userId, photo);
+    return this.persistCreatedGarment(dto, userId, photo ? [photo] : []);
   }
 
   async createFromMultipart(
     dtoPromise: Promise<CreateGarmentDto>,
-    photo$: Observable<MultipartFileStream>,
-    nobgPhoto$: Observable<MultipartFileStream>,
+    files$: Observable<MultipartFileStream>,
     userId?: number,
   ): Promise<Garment> {
-    const photoFileName = `${randomUUID()}.webp`;
-    const photoPromise = lastValueFrom(
-      photo$.pipe(
-        mergeMap((fileStream) =>
-          this.fileService.storeImageFromFileUpload(
-            of(fileStream),
+    // Subscribe to the file stream synchronously (before awaiting the DTO) so
+    // busboy parts are consumed as they arrive and never drained mid-await.
+    const photosPromise = this.storePhotosFromFiles(files$, userId);
+    const [dto, photos] = await Promise.all([dtoPromise, photosPromise]);
+    return this.persistCreatedGarment(dto, userId, photos);
+  }
+
+  /**
+   * Append newly uploaded photos to an existing garment.  If the garment has no
+   * cover yet, the first uploaded photo becomes the cover.
+   */
+  async addPhotos(
+    id: number,
+    files$: Observable<MultipartFileStream>,
+    userId?: number,
+  ): Promise<Garment> {
+    // Start consuming the upload BEFORE the findOne round-trip (see update()).
+    const photosPromise = this.storePhotosFromFiles(files$, userId);
+    const garment = await this.findOne(id, userId);
+    const photos = await photosPromise;
+    for (const photo of photos) photo.garment = garment;
+    if (!garment.photo && photos[0]) garment.photo = photos[0];
+    await this.garmentRepository.getEntityManager().flush();
+    return garment;
+  }
+
+  /**
+   * Consume a multipart file stream that may contain several photos, each an
+   * original (`photo`/`photo<i>`) optionally paired with a client-generated
+   * background-removed variant (`nobgPhoto`/`nobgPhoto<i>`).  Streams are
+   * consumed in arrival order; every emitted stream is drained to avoid a
+   * busboy deadlock.  Returns the stored cover-capable File rows in slot order.
+   */
+  private async storePhotosFromFiles(
+    files$: Observable<MultipartFileStream>,
+    userId?: number,
+  ): Promise<File[]> {
+    const uuidByIndex = new Map<number, string>();
+    const originalByIndex = new Map<number, Promise<File>>();
+
+    const nameForIndex = (index: number): string => {
+      let name = uuidByIndex.get(index);
+      if (!name) {
+        name = `${randomUUID()}.webp`;
+        uuidByIndex.set(index, name);
+      }
+      return name;
+    };
+
+    await lastValueFrom(
+      files$.pipe(
+        mergeMap((stream) => {
+          const parsed = this.parsePhotoField(stream.fieldname);
+          if (!parsed || parsed.index >= MAX_PHOTOS_PER_GARMENT) {
+            stream.resume(); // drain ignored parts so busboy can continue
+            return of(undefined);
+          }
+          const name = nameForIndex(parsed.index);
+          if (parsed.isNobg) {
+            return from(
+              this.fileService.storeNobgVariantFromStream(stream, name),
+            );
+          }
+          const filePromise = this.fileService.storeImageFromFileUpload(
+            of(stream),
             userId,
-            photoFileName,
-          ),
-        ),
+            name,
+          );
+          originalByIndex.set(parsed.index, filePromise);
+          return from(filePromise);
+        }),
       ),
       { defaultValue: undefined },
     );
-    const nobgPromise = this.streamNobgIfPresent(nobgPhoto$, photoFileName);
 
-    const [dto, photo] = await Promise.all([
-      dtoPromise,
-      photoPromise,
-      nobgPromise,
-    ]);
-    return this.persistCreatedGarment(dto, userId, photo);
+    const orderedIndexes = [...originalByIndex.keys()].sort((a, b) => a - b);
+    return Promise.all(orderedIndexes.map((i) => originalByIndex.get(i)!));
+  }
+
+  /** Parse an upload field name into its photo slot and variant role. */
+  private parsePhotoField(fieldname: string): ParsedPhotoField | null {
+    const match = /^(nobgPhoto|photo)(\d*)$/.exec(fieldname);
+    if (!match) return null;
+    return {
+      isNobg: match[1] === 'nobgPhoto',
+      index: match[2] === '' ? 0 : Number.parseInt(match[2], 10),
+    };
   }
 
   private async persistCreatedGarment(
     dto: CreateGarmentDto,
     userId: number | undefined,
-    photo?: File,
+    photos: File[] = [],
   ): Promise<Garment> {
+    const cover = photos[0];
     const garment = this.garmentRepository.create({
       name: dto.name,
       category: dto.category,
@@ -306,7 +382,7 @@ export class GarmentService {
       status: dto.status ?? GarmentStatus.AVAILABLE,
       wishlist: dto.wishlist ?? false,
       tags: dto.tags,
-      photo: photo ?? undefined,
+      photo: cover ?? undefined,
     });
 
     if (userId != null) {
@@ -314,6 +390,10 @@ export class GarmentService {
         wrapped: true,
       });
     }
+
+    // Owning side of the OneToMany lives on File; set it so every uploaded
+    // photo joins the garment's gallery collection.
+    for (const photo of photos) photo.garment = garment;
 
     await this.garmentRepository.getEntityManager().persistAndFlush(garment);
     return garment;
@@ -700,7 +780,100 @@ export class GarmentService {
 
   async remove(id: number, userId?: number): Promise<void> {
     const garment = await this.findOne(id, userId);
-    await this.garmentRepository.getEntityManager().removeAndFlush(garment);
+    const files = this.collectGarmentFiles(garment);
+    const fileNames = files.map((file) => file.fileName);
+    const em = this.garmentRepository.getEntityManager();
+
+    // Break the garment -> cover FK first so the circular reference between
+    // garment.photo_id and file.garment_id doesn't block the delete ordering.
+    garment.photo = undefined;
+    await em.flush();
+
+    for (const file of files) em.remove(file);
+    await em.removeAndFlush(garment);
+
+    await this.deletePhysicalVariants(fileNames);
+  }
+
+  /** All distinct File rows attached to a garment (cover + gallery photos). */
+  private collectGarmentFiles(garment: Garment): File[] {
+    const files: File[] = [];
+    const seen = new Set<number>();
+    const add = (file?: File) => {
+      if (file && !seen.has(file.id)) {
+        seen.add(file.id);
+        files.push(file);
+      }
+    };
+    add(garment.photo);
+    if (garment.photos.isInitialized()) {
+      for (const file of garment.photos.getItems()) add(file);
+    }
+    return files;
+  }
+
+  /**
+   * The garment's gallery: every distinct photo with the cover first, so the
+   * detail view can render a carousel and mark the current cover.
+   */
+  buildGallery(garment: Garment): File[] {
+    return this.collectGarmentFiles(garment);
+  }
+
+  /** Delete a stored image plus its derived nobg and thumbnail variants. */
+  private async deletePhysicalVariants(fileNames: string[]): Promise<void> {
+    for (const fileName of fileNames) {
+      for (const name of [
+        fileName,
+        this.fileService.nobgFileName(fileName),
+        this.fileService.thumbFileName(fileName),
+      ]) {
+        await this.fileService
+          .delete(name)
+          .catch((err) => this.logger.warn(err));
+      }
+    }
+  }
+
+  /** Promote one of a garment's photos to be the cover/primary image. */
+  async setCoverPhoto(
+    garmentId: number,
+    fileId: number,
+    userId?: number,
+  ): Promise<Garment> {
+    const garment = await this.findOne(garmentId, userId);
+    const target = this.collectGarmentFiles(garment).find(
+      (file) => file.id === fileId,
+    );
+    if (!target) throw new NotFoundException('Photo not found');
+    garment.photo = target;
+    await this.garmentRepository.getEntityManager().flush();
+    return garment;
+  }
+
+  /** Remove a single photo from a garment, reassigning the cover if needed. */
+  async deletePhoto(
+    garmentId: number,
+    fileId: number,
+    userId?: number,
+  ): Promise<Garment> {
+    const garment = await this.findOne(garmentId, userId);
+    const files = this.collectGarmentFiles(garment);
+    const target = files.find((file) => file.id === fileId);
+    if (!target) throw new NotFoundException('Photo not found');
+
+    if (garment.photo?.id === fileId) {
+      garment.photo = files.find((file) => file.id !== fileId) ?? undefined;
+    }
+    if (garment.photos.isInitialized()) garment.photos.remove(target);
+
+    const em = this.garmentRepository.getEntityManager();
+    await em.flush(); // persist cover change before deleting the row
+    em.remove(target);
+    await em.flush();
+
+    await this.deletePhysicalVariants([target.fileName]);
+    return garment;
   }
 
   /**
@@ -710,7 +883,7 @@ export class GarmentService {
     const where = userId != null ? { owner: { id: userId } } : { owner: null };
 
     const garments = await this.garmentRepository.find(where, {
-      populate: ['photo'],
+      populate: ['photo', 'photos'],
     });
     const outfits = await this.garmentRepository
       .getEntityManager()
@@ -730,7 +903,7 @@ export class GarmentService {
 
     return {
       exportedAt: new Date().toISOString(),
-      version: 2,
+      version: 3,
       garments: garments.map((g) => ({
         name: g.name,
         category: g.category,
@@ -741,6 +914,7 @@ export class GarmentService {
         purchasePrice: g.purchasePrice,
         tags: g.tags,
         photoFileName: g.photo?.fileName,
+        photoFileNames: this.buildGallery(g).map((file) => file.fileName),
       })),
       outfits: outfits.map((o) => ({
         name: o.name,
@@ -804,6 +978,8 @@ export class GarmentService {
     }
     await em.flush();
 
+    await this.relinkImportedPhotos(em, backup, garmentMap);
+
     // Import outfits
     const outfitRepository = em.getRepository(Outfit);
     const outfitMap = new Map<number, Outfit>();
@@ -866,6 +1042,52 @@ export class GarmentService {
       outfits: outfitMap.size,
       calendarEntries: calendarEntryCount,
     };
+  }
+
+  /**
+   * Re-attach photos to freshly imported garments by matching the exported
+   * filenames against File rows that already exist and are not yet owned by a
+   * garment.  Cross-instance imports (no matching files) are silently skipped.
+   */
+  private async relinkImportedPhotos(
+    em: EntityManager,
+    backup: WardrobeBackup,
+    garmentMap: Map<number, Garment>,
+  ): Promise<void> {
+    const wanted = new Set<string>();
+    for (const garmentData of backup.garments) {
+      for (const name of this.backupPhotoNames(garmentData)) wanted.add(name);
+    }
+    if (wanted.size === 0) return;
+
+    const rows = await em.getRepository(File).find({
+      fileName: { $in: [...wanted] },
+      garment: null,
+    });
+    const byName = new Map(rows.map((file) => [file.fileName, file]));
+    if (byName.size === 0) return;
+
+    for (const [index, garmentData] of backup.garments.entries()) {
+      const garment = garmentMap.get(index);
+      if (!garment) continue;
+      const files = this.backupPhotoNames(garmentData)
+        .map((name) => byName.get(name))
+        .filter((file): file is File => file != null);
+      for (const file of files) file.garment = garment;
+      garment.photo =
+        files.find((file) => file.fileName === garmentData.photoFileName) ??
+        files[0] ??
+        garment.photo;
+    }
+    await em.flush();
+  }
+
+  /** All distinct photo filenames referenced by a backup garment. */
+  private backupPhotoNames(garmentData: BackupGarment): string[] {
+    const names = new Set<string>();
+    if (garmentData.photoFileName) names.add(garmentData.photoFileName);
+    for (const name of garmentData.photoFileNames ?? []) names.add(name);
+    return [...names];
   }
 
   private normalizeSize(input?: string): string | undefined {

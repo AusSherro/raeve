@@ -34,6 +34,29 @@ describe('parseWardrobeBackup', () => {
     expect(backup.calendarEntries[0].outfitIndex).toBe(0);
   });
 
+  it('accepts a v3 backup with multiple photos per garment', () => {
+    const backup = parseWardrobeBackup({
+      version: 3,
+      exportedAt: '2026-07-25T00:00:00.000Z',
+      garments: [
+        {
+          category: 'tops',
+          photoFileName: 'cover.webp',
+          photoFileNames: ['cover.webp', 'back.webp', 'detail.webp'],
+        },
+      ],
+      outfits: [],
+      calendarEntries: [],
+    });
+
+    expect(backup.version).toBe(3);
+    expect(backup.garments[0].photoFileNames).toEqual([
+      'cover.webp',
+      'back.webp',
+      'detail.webp',
+    ]);
+  });
+
   it('rejects malformed garment and tag data', () => {
     expect(() =>
       parseWardrobeBackup({

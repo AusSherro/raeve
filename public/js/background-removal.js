@@ -76,79 +76,126 @@ export const initBackgroundRemoval = async () => {
   }
 };
 
+/** Build a hidden file input carrying a single File under the given name. */
+const makeFileInput = (name, file) => {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.name = name;
+  input.classList.add('hidden');
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  input.files = dt.files;
+  return input;
+};
+
+/**
+ * Kick off the "still working / staged" status timers for a single photo.
+ * Returns a cleanup function that clears every timer.
+ */
+const startStatusTimeline = (bgStatus, bgStatusText, bgStatusHint) => {
+  if (bgStatusText && bgStatus?.dataset.textDefault) {
+    bgStatusText.textContent = bgStatus.dataset.textDefault;
+  }
+  if (bgStatusHint && bgStatus?.dataset.textHintTypical) {
+    bgStatusHint.textContent = bgStatus.dataset.textHintTypical;
+  }
+
+  const stillWorkingTimer = setTimeout(() => {
+    if (bgStatusHint && bgStatus?.dataset.textHintSlow) {
+      bgStatusHint.textContent = bgStatus.dataset.textHintSlow;
+    }
+  }, 5000);
+
+  const fallbackStages = [
+    { delayMs: 700, textKey: 'textDownloading' },
+    { delayMs: 1800, textKey: 'textDecoding' },
+    { delayMs: 3200, textKey: 'textInference' },
+    { delayMs: 5600, textKey: 'textMask' },
+    { delayMs: 7600, textKey: 'textEncoding' },
+  ];
+  let latestProgressEventAt = Date.now();
+  const fallbackTimers = fallbackStages.map(({ delayMs, textKey }) =>
+    setTimeout(() => {
+      if (Date.now() - latestProgressEventAt < 1500) return;
+      const stageText = bgStatus?.dataset[textKey];
+      if (stageText && bgStatusText) bgStatusText.textContent = stageText;
+    }, delayMs),
+  );
+
+  activeProgressHandler = (key) => {
+    latestProgressEventAt = Date.now();
+    updateStatusText(bgStatus, bgStatusText, key);
+  };
+
+  return () => {
+    clearTimeout(stillWorkingTimer);
+    fallbackTimers.forEach(clearTimeout);
+    activeProgressHandler = null;
+  };
+};
+
+/**
+ * Background-remove one original and, on success, append a paired hidden
+ * `nobgPhoto<index>` input.  Failures are swallowed so the server fallback can
+ * regenerate the variant lazily.
+ */
+const processOnePhoto = async (file, index, container, ui) => {
+  const cleanup = startStatusTimeline(
+    ui.bgStatus,
+    ui.bgStatusText,
+    ui.bgStatusHint,
+  );
+  try {
+    const { removeBackground } = await loadBackgroundRemoval();
+    const blob = await removeBackground(file, config);
+    container.appendChild(
+      makeFileInput(
+        'nobgPhoto' + index,
+        new File([blob], 'nobg.webp', { type: 'image/webp' }),
+      ),
+    );
+  } catch (err) {
+    console.warn('[bg-removal] Processing failed, using server fallback:', err);
+  } finally {
+    cleanup();
+  }
+};
+
 export const wireUpPhotoInput = async () => {
   const photoInput = document.getElementById('photoInput');
-  const nobgInput = document.getElementById('nobgPhotoInput');
+  const container = document.getElementById('photoUploadFields');
   const submitBtn = document.getElementById('photoBtn');
   const bgStatus = document.getElementById('bgStatus');
   const bgStatusText = document.getElementById('bgStatusText');
   const bgStatusHint = document.getElementById('bgStatusHint');
 
-  if (!photoInput || !nobgInput) return;
+  if (!photoInput || !container) return;
 
   photoInput.addEventListener('change', async function () {
-    // Re-enable submit for the "no file" case; it will be gated by html required
-    nobgInput.value = '';
+    container.replaceChildren();
 
-    const file = photoInput.files?.[0];
-    if (!file) return;
+    const files = Array.from(photoInput.files ?? []);
+    if (!files.length) return;
+
+    // Mirror each chosen original into an indexed hidden input so multiple
+    // photos submit as photo0, photo1, … (the visible picker carries no name).
+    files.forEach((file, index) => {
+      container.appendChild(makeFileInput('photo' + index, file));
+    });
 
     if (submitBtn) submitBtn.disabled = true;
     if (bgStatus) bgStatus.classList.remove('hidden');
 
-    if (bgStatusText && bgStatus?.dataset.textDefault) {
-      bgStatusText.textContent = bgStatus.dataset.textDefault;
-    }
-    if (bgStatusHint && bgStatus?.dataset.textHintTypical) {
-      bgStatusHint.textContent = bgStatus.dataset.textHintTypical;
-    }
-
-    const stillWorkingTimer = setTimeout(() => {
-      if (bgStatusHint && bgStatus?.dataset.textHintSlow) {
-        bgStatusHint.textContent = bgStatus.dataset.textHintSlow;
-      }
-    }, 5000);
-
-    // Fallback timeline when progress events are sparse.
-    const fallbackStages = [
-      { delayMs: 700, textKey: 'textDownloading' },
-      { delayMs: 1800, textKey: 'textDecoding' },
-      { delayMs: 3200, textKey: 'textInference' },
-      { delayMs: 5600, textKey: 'textMask' },
-      { delayMs: 7600, textKey: 'textEncoding' },
-    ];
-    let latestProgressEventAt = Date.now();
-    const fallbackTimers = fallbackStages.map(({ delayMs, textKey }) =>
-      setTimeout(() => {
-        if (Date.now() - latestProgressEventAt < 1500) return;
-        const stageText = bgStatus?.dataset[textKey];
-        if (stageText && bgStatusText) bgStatusText.textContent = stageText;
-      }, delayMs),
-    );
-
-    activeProgressHandler = (key) => {
-      latestProgressEventAt = Date.now();
-      updateStatusText(bgStatus, bgStatusText, key);
-    };
-
     try {
-      const { removeBackground } = await loadBackgroundRemoval();
-      const blob = await removeBackground(file, config);
-
-      const dt = new DataTransfer();
-      dt.items.add(new File([blob], 'nobg.webp', { type: 'image/webp' }));
-      nobgInput.files = dt.files;
-    } catch (err) {
-      // Processing failed — clear any partial result and let server fallback run
-      console.warn(
-        '[bg-removal] Processing failed, using server fallback:',
-        err,
-      );
-      nobgInput.value = '';
+      // Process sequentially to bound memory/CPU on multi-photo uploads.
+      for (let index = 0; index < files.length; index++) {
+        await processOnePhoto(files[index], index, container, {
+          bgStatus,
+          bgStatusText,
+          bgStatusHint,
+        });
+      }
     } finally {
-      clearTimeout(stillWorkingTimer);
-      fallbackTimers.forEach(clearTimeout);
-      activeProgressHandler = null;
       if (bgStatus) bgStatus.classList.add('hidden');
       if (submitBtn) submitBtn.disabled = false;
     }

@@ -24,6 +24,7 @@ describe('GarmentService', () => {
     persistAndFlush: jest.fn(),
     flush: jest.fn(),
     removeAndFlush: jest.fn(),
+    remove: jest.fn(),
     persist: jest.fn(),
     getRepository: jest.fn(),
     getReference: jest.fn((_entity, id) => ({ id })),
@@ -69,8 +70,9 @@ describe('GarmentService', () => {
     fileService = {
       storeImageFromFileUpload: jest.fn(),
       storeNobgVariantFromStream: jest.fn().mockResolvedValue(undefined),
-      delete: jest.fn(),
+      delete: jest.fn().mockResolvedValue(undefined),
       nobgFileName: jest.fn((f) => f.replace('.webp', '-nobg.webp')),
+      thumbFileName: jest.fn((f) => f.replace('.webp', '-thumb.webp')),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -249,6 +251,151 @@ describe('GarmentService', () => {
       expect(garmentRepo.create).toHaveBeenCalledWith(
         expect.objectContaining({ photo }),
       );
+    });
+  });
+
+  describe('multi-photo upload', () => {
+    const makeStream = (fieldname: string) => ({
+      fieldname,
+      resume: jest.fn(),
+    });
+
+    it('stores several photos and pairs each nobg with its original', async () => {
+      let counter = 0;
+      fileService.storeImageFromFileUpload.mockImplementation(
+        (_obs: any, _userId: any, name: string) =>
+          Promise.resolve({ id: ++counter, fileName: name }),
+      );
+      const files$ = of(
+        makeStream('photo0'),
+        makeStream('nobgPhoto0'),
+        makeStream('photo1'),
+      ) as any;
+
+      await service.createFromMultipart(
+        Promise.resolve({ category: 'tops' }),
+        files$,
+        undefined,
+      );
+
+      expect(fileService.storeImageFromFileUpload).toHaveBeenCalledTimes(2);
+      const photo0Name = fileService.storeImageFromFileUpload.mock.calls[0][2];
+      expect(fileService.storeNobgVariantFromStream).toHaveBeenCalledWith(
+        expect.anything(),
+        photo0Name,
+      );
+      expect(garmentRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          photo: expect.objectContaining({ id: 1, fileName: photo0Name }),
+        }),
+      );
+    });
+
+    it('drains unknown upload fields so busboy does not deadlock', async () => {
+      const junk = makeStream('avatar');
+      await service.createFromMultipart(
+        Promise.resolve({ category: 'tops' }),
+        of(junk) as any,
+        undefined,
+      );
+      expect(junk.resume).toHaveBeenCalled();
+      expect(fileService.storeImageFromFileUpload).not.toHaveBeenCalled();
+    });
+
+    it('treats unindexed photo/nobgPhoto fields as slot 0', async () => {
+      fileService.storeImageFromFileUpload.mockImplementation(
+        (_o: any, _u: any, name: string) =>
+          Promise.resolve({ id: 1, fileName: name }),
+      );
+      await service.createFromMultipart(
+        Promise.resolve({ category: 'tops' }),
+        of(makeStream('photo'), makeStream('nobgPhoto')) as any,
+        undefined,
+      );
+      expect(fileService.storeImageFromFileUpload).toHaveBeenCalledTimes(1);
+      const name = fileService.storeImageFromFileUpload.mock.calls[0][2];
+      expect(fileService.storeNobgVariantFromStream).toHaveBeenCalledWith(
+        expect.anything(),
+        name,
+      );
+    });
+
+    it('appends uploaded photos to a garment and fills a missing cover', async () => {
+      const garment = {
+        id: 5,
+        owner: null,
+        photo: undefined as any,
+        photos: { getItems: () => [], isInitialized: () => true },
+      };
+      garmentRepo.findOne.mockResolvedValue(garment);
+      fileService.storeImageFromFileUpload.mockImplementation(
+        (_o: any, _u: any, name: string) =>
+          Promise.resolve({ id: 7, fileName: name }),
+      );
+
+      await service.addPhotos(5, of(makeStream('photo0')) as any, undefined);
+
+      expect(garment.photo).toEqual(expect.objectContaining({ id: 7 }));
+      expect(mockEntityManager.flush).toHaveBeenCalled();
+    });
+  });
+
+  describe('gallery + photo management', () => {
+    const buildGarment = (photo: any, extra: any[]) => ({
+      id: 3,
+      owner: null,
+      photo,
+      photos: {
+        isInitialized: () => true,
+        getItems: () => extra,
+        remove: jest.fn(),
+      },
+    });
+
+    it('buildGallery lists the cover first and dedupes', () => {
+      const cover = { id: 1, fileName: 'a.webp' };
+      const back = { id: 2, fileName: 'b.webp' };
+      const gallery = service.buildGallery(
+        buildGarment(cover, [cover, back]) as any,
+      );
+      expect(gallery.map((f) => f.id)).toEqual([1, 2]);
+    });
+
+    it('setCoverPhoto promotes a gallery photo to cover', async () => {
+      const cover = { id: 1, fileName: 'a.webp' };
+      const back = { id: 2, fileName: 'b.webp' };
+      const garment = buildGarment(cover, [cover, back]);
+      garmentRepo.findOne.mockResolvedValue(garment);
+      await service.setCoverPhoto(3, 2, undefined);
+      expect(garment.photo).toBe(back);
+      expect(mockEntityManager.flush).toHaveBeenCalled();
+    });
+
+    it('deletePhoto reassigns the cover and deletes its file variants', async () => {
+      const cover = { id: 1, fileName: 'a.webp' };
+      const back = { id: 2, fileName: 'b.webp' };
+      const garment = buildGarment(cover, [cover, back]);
+      garmentRepo.findOne.mockResolvedValue(garment);
+      await service.deletePhoto(3, 1, undefined);
+      expect(garment.photo).toBe(back);
+      expect(mockEntityManager.remove).toHaveBeenCalledWith(cover);
+      expect(fileService.delete).toHaveBeenCalledWith('a.webp');
+      expect(fileService.delete).toHaveBeenCalledWith('a-nobg.webp');
+      expect(fileService.delete).toHaveBeenCalledWith('a-thumb.webp');
+    });
+
+    it('remove deletes the garment and every photo file', async () => {
+      const cover = { id: 1, fileName: 'a.webp' };
+      const back = { id: 2, fileName: 'b.webp' };
+      const garment = buildGarment(cover, [cover, back]);
+      garmentRepo.findOne.mockResolvedValue(garment);
+      await service.remove(3, undefined);
+      expect(garment.photo).toBeUndefined();
+      expect(mockEntityManager.remove).toHaveBeenCalledWith(cover);
+      expect(mockEntityManager.remove).toHaveBeenCalledWith(back);
+      expect(mockEntityManager.removeAndFlush).toHaveBeenCalledWith(garment);
+      expect(fileService.delete).toHaveBeenCalledWith('a.webp');
+      expect(fileService.delete).toHaveBeenCalledWith('b.webp');
     });
   });
 

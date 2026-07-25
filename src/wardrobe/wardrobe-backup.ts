@@ -13,6 +13,7 @@ export interface BackupGarment {
   purchasePrice?: number;
   tags?: GarmentTags;
   photoFileName?: string;
+  photoFileNames?: string[];
 }
 
 export interface BackupOutfitSlot {
@@ -34,7 +35,7 @@ export interface BackupCalendarEntry {
 }
 
 export interface WardrobeBackup {
-  version: 2;
+  version: 2 | 3;
   exportedAt: string;
   garments: BackupGarment[];
   outfits: BackupOutfit[];
@@ -91,6 +92,10 @@ const garment = Joi.object({
   photoFileName: shortText,
 }).unknown(false);
 
+const garmentV3 = garment.keys({
+  photoFileNames: Joi.array().items(Joi.string().max(255)).max(50),
+});
+
 const v2Slot = Joi.object({
   category: Joi.string().min(1).max(255).required(),
   garmentIndex: Joi.number().integer().min(0).allow(null).required(),
@@ -106,30 +111,42 @@ const outfitFields = {
   notes,
 };
 
+const indexedOutfits = Joi.array()
+  .items(
+    Joi.object({
+      ...outfitFields,
+      slots: Joi.array().items(v2Slot).max(100),
+    }).unknown(false),
+  )
+  .max(10_000)
+  .required();
+
+const indexedCalendarEntries = Joi.array()
+  .items(
+    Joi.object({
+      date: Joi.string().isoDate().required(),
+      outfitIndex: Joi.number().integer().min(0).required(),
+      wornAt: Joi.string().isoDate().allow(null).required(),
+      notes,
+    }).unknown(false),
+  )
+  .max(50_000)
+  .required();
+
 const v2Schema = Joi.object({
   version: Joi.number().valid(2).required(),
   exportedAt: Joi.string().isoDate().required(),
   garments: Joi.array().items(garment).max(10_000).required(),
-  outfits: Joi.array()
-    .items(
-      Joi.object({
-        ...outfitFields,
-        slots: Joi.array().items(v2Slot).max(100),
-      }).unknown(false),
-    )
-    .max(10_000)
-    .required(),
-  calendarEntries: Joi.array()
-    .items(
-      Joi.object({
-        date: Joi.string().isoDate().required(),
-        outfitIndex: Joi.number().integer().min(0).required(),
-        wornAt: Joi.string().isoDate().allow(null).required(),
-        notes,
-      }).unknown(false),
-    )
-    .max(50_000)
-    .required(),
+  outfits: indexedOutfits,
+  calendarEntries: indexedCalendarEntries,
+}).unknown(false);
+
+const v3Schema = Joi.object({
+  version: Joi.number().valid(3).required(),
+  exportedAt: Joi.string().isoDate().required(),
+  garments: Joi.array().items(garmentV3).max(10_000).required(),
+  outfits: indexedOutfits,
+  calendarEntries: indexedCalendarEntries,
 }).unknown(false);
 
 const v1Schema = Joi.object({
@@ -159,7 +176,7 @@ const v1Schema = Joi.object({
     .required(),
 }).unknown(false);
 
-const schema = Joi.alternatives().try(v2Schema, v1Schema);
+const schema = Joi.alternatives().try(v3Schema, v2Schema, v1Schema);
 
 export function parseWardrobeBackup(data: unknown): WardrobeBackup {
   const validationResult: unknown = schema.validate(data, {
@@ -181,7 +198,7 @@ export function parseWardrobeBackup(data: unknown): WardrobeBackup {
   }
 
   const parsed = result.value as WardrobeBackup | LegacyBackup;
-  if (parsed.version === 2) {
+  if (parsed.version === 2 || parsed.version === 3) {
     return parsed;
   }
 

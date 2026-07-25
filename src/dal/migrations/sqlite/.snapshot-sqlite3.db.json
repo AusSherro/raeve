@@ -839,6 +839,22 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "integer"
+        },
+        "garment_id": {
+          "name": "garment_id",
+          "type": "integer",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
         }
       },
       "name": "file",
@@ -859,6 +875,16 @@
           ],
           "composite": false,
           "keyName": "file_created_by_id_index",
+          "constraint": false,
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": [
+            "garment_id"
+          ],
+          "composite": false,
+          "keyName": "file_garment_id_index",
           "constraint": false,
           "primary": false,
           "unique": false
@@ -886,6 +912,19 @@
             "id"
           ],
           "referencedTableName": "user",
+          "deleteRule": "cascade",
+          "updateRule": "cascade"
+        },
+        "file_garment_id_foreign": {
+          "constraintName": "file_garment_id_foreign",
+          "columnNames": [
+            "garment_id"
+          ],
+          "localTableName": "file",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "garment",
           "deleteRule": "cascade",
           "updateRule": "cascade"
         }

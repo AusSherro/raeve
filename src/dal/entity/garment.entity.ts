@@ -3,6 +3,7 @@ import {
   Entity,
   ManyToMany,
   ManyToOne,
+  OneToMany,
   OneToOne,
   PrimaryKey,
   Property,
@@ -60,6 +61,17 @@ export class Garment extends ShareableId {
     nullable: true,
   })
   public photo?: File;
+
+  /**
+   * Additional photos for this garment (extra angles: front/back/detail).
+   * `photo` remains the primary/cover used by tiles, thumbnails and the share
+   * card.  New uploads add their file here so the gallery can show every angle.
+   */
+  @OneToMany({
+    entity: () => File,
+    mappedBy: 'garment',
+  })
+  public photos = new Collection<File>(this);
 
   @ManyToOne({
     entity: () => User,

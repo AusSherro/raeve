@@ -238,10 +238,7 @@ export class WardrobeController {
   @UseInterceptors(MultipartInterceptor())
   async create(
     @MultipartFields() fields$: Observable<MultipartField>,
-    @MultipartFiles([['photo', false]])
-    photo$: Observable<MultipartFileStream>,
-    @MultipartFiles([['nobgPhoto', false]])
-    nobgPhoto$: Observable<MultipartFileStream>,
+    @MultipartFiles() files$: Observable<MultipartFileStream>,
     @Req() req: Request,
     @Res() res: Response,
   ) {
@@ -250,8 +247,7 @@ export class WardrobeController {
     );
     const garment = await this.garmentService.createFromMultipart(
       dtoPromise,
-      photo$,
-      nobgPhoto$,
+      files$,
       this.userId(req),
     );
     return res.redirect(`/wardrobe/${garment.id}`);
@@ -271,8 +267,14 @@ export class WardrobeController {
       garment.purchasePrice && wearCount > 0
         ? garment.purchasePrice / wearCount
         : null;
+    const gallery = this.garmentService.buildGallery(garment).map((file) => ({
+      id: file.id,
+      fileName: file.fileName,
+      isCover: file.id === garment.photo?.id,
+    }));
     return {
       garment,
+      gallery,
       wearCount,
       lastWornAt,
       costPerWear,
@@ -358,17 +360,36 @@ export class WardrobeController {
   @UseInterceptors(MultipartInterceptor())
   async uploadPhoto(
     @Param('id', ParseIntPipe) id: number,
-    @MultipartFiles('photo') photo$: Observable<MultipartFileStream>,
-    @MultipartFiles([['nobgPhoto', false]])
-    nobgPhoto$: Observable<MultipartFileStream>,
+    @MultipartFiles() files$: Observable<MultipartFileStream>,
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    await this.garmentService.update(
-      id,
-      { photo$, nobgPhoto$ },
-      this.userId(req),
-    );
+    await this.garmentService.addPhotos(id, files$, this.userId(req));
+    res.setHeader('HX-Redirect', `/wardrobe/${id}`);
+    return res.send();
+  }
+
+  @Post(':id/photo/:fileId/cover')
+  async setCoverPhoto(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('fileId', ParseIntPipe) fileId: number,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    await this.garmentService.setCoverPhoto(id, fileId, this.userId(req));
+    res.setHeader('HX-Redirect', `/wardrobe/${id}`);
+    return res.send();
+  }
+
+  @Delete(':id/photo/:fileId')
+  @HttpCode(200)
+  async removePhoto(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('fileId', ParseIntPipe) fileId: number,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    await this.garmentService.deletePhoto(id, fileId, this.userId(req));
     res.setHeader('HX-Redirect', `/wardrobe/${id}`);
     return res.send();
   }

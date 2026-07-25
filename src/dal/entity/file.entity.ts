@@ -6,6 +6,7 @@ import {
   type Ref,
   Unique,
 } from '@mikro-orm/core';
+import { Garment } from './garment.entity';
 import { ShareableId } from './shareableId.entity';
 import { User } from './user.entity';
 
@@ -31,4 +32,16 @@ export class File extends ShareableId {
     nullable: true,
   })
   public createdBy?: Ref<User>;
+
+  /**
+   * Owning garment when this file is one of the garment's photos (extra
+   * angles).  Nullable because files may be general uploads or legacy cover
+   * photos.  DB-level cascade deletes the row when the garment is removed.
+   */
+  @ManyToOne({
+    entity: () => Garment,
+    deleteRule: 'cascade',
+    nullable: true,
+  })
+  public garment?: Garment;
 }

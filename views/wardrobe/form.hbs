@@ -24,10 +24,11 @@
         </svg>
       </div>
       <div class="garment-form__photo-control">
-        <label id="photo-label" for="photoInput" class="field-label">{{t 'lang.PHOTO'}}</label>
-        <input type="file" id="photoInput" name="photo" class="file-input file-input-bordered w-full"
+        <label id="photo-label" for="photoInput" class="field-label">{{t 'lang.PHOTOS'}}</label>
+        <input type="file" id="photoInput" class="file-input file-input-bordered w-full" multiple
           accept="image/jpeg,image/png,image/gif,image/webp" />
-        <input type="file" id="nobgPhotoInput" name="nobgPhoto" class="hidden" accept="image/webp" />
+        <p class="garment-form__photo-hint">{{t 'lang.PHOTOS_HINT'}}</p>
+        <div id="photoUploadFields" hidden></div>
         <div id="bgStatus" class="hidden bg-removal-status"
           data-text-default="{{t 'lang.REMOVING_BACKGROUND'}}" data-text-downloading="{{t 'lang.BG_STAGE_DOWNLOADING'}}"
           data-text-decoding="{{t 'lang.BG_STAGE_DECODING'}}" data-text-inference="{{t 'lang.BG_STAGE_INFERENCE'}}"
