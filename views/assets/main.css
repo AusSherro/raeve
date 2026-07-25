@@ -2357,7 +2357,7 @@ body > main {
   }
 
   .app-dock::before {
-    content: 'LC';
+    content: var(--brand-monogram, 'R');
     position: absolute;
     top: 0;
     left: 0;

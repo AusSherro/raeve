@@ -116,6 +116,12 @@ async function bootstrap() {
   hbs.registerHelper('toUpper', function (str: string) {
     return String(str ?? '').toUpperCase();
   });
+  hbs.registerHelper('initial', function (str: string) {
+    return String(str ?? '')
+      .trim()
+      .charAt(0)
+      .toUpperCase();
+  });
   hbs.registerHelper(
     'ifContains',
     function (
