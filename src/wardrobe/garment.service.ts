@@ -22,8 +22,9 @@ import { CreateGarmentDto } from './dto/create-garment.dto';
 import { UpdateGarmentDto } from './dto/update-garment.dto';
 import { SearchGarmentDto, GarmentSort } from './dto/search-garment.dto';
 import { GarmentCategory } from './garment-category.enum';
-import { GarmentStatus } from './garment-status.enum';
+import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import { type GarmentTags, TAG_CATEGORIES, DEFAULT_TAGS } from './garment-tags';
+import type { TagCategory } from './garment-tags';
 import type { MultipartFileStream } from '@proventuslabs/nestjs-multipart-form';
 import { parseWardrobeBackup, type WardrobeBackup } from './wardrobe-backup';
 import type { BackupGarment } from './wardrobe-backup';
@@ -48,6 +49,22 @@ const MAX_PHOTOS_PER_GARMENT = 8;
 interface ParsedPhotoField {
   index: number;
   isNobg: boolean;
+}
+
+/** Supported bulk operations on a selection of garments. */
+export type BulkAction =
+  | 'delete'
+  | 'status'
+  | 'wishlist_add'
+  | 'wishlist_remove'
+  | 'tag_add'
+  | 'tag_remove';
+
+/** Extra parameters for a bulk operation (status value, tag category/value). */
+export interface BulkActionOptions {
+  value?: string;
+  tagCategory?: string;
+  tagValue?: string;
 }
 
 const SIZE_ALIASES: Record<string, string> = {
@@ -874,6 +891,109 @@ export class GarmentService {
 
     await this.deletePhysicalVariants([target.fileName]);
     return garment;
+  }
+
+  /**
+   * Apply a bulk operation to a selection of garments, scoped to the caller's
+   * ownership (auth user, or ownerless garments in no-auth mode).  Returns how
+   * many garments were affected.
+   */
+  async bulkAction(
+    ids: number[],
+    action: string,
+    userId?: number,
+    options: BulkActionOptions = {},
+  ): Promise<{ affected: number }> {
+    if (!ids.length) return { affected: 0 };
+
+    const garments = await this.garmentRepository.find(
+      {
+        id: { $in: ids },
+        owner: userId != null ? { id: userId } : null,
+      },
+      { populate: ['photo', 'photos'] },
+    );
+    if (!garments.length) return { affected: 0 };
+
+    await this.applyBulkAction(garments, action, options);
+    return { affected: garments.length };
+  }
+
+  private async applyBulkAction(
+    garments: Garment[],
+    action: string,
+    options: BulkActionOptions,
+  ): Promise<void> {
+    switch (action) {
+      case 'delete':
+        await this.bulkDelete(garments);
+        return;
+      case 'status':
+        this.bulkSetStatus(garments, options.value);
+        break;
+      case 'wishlist_add':
+        for (const garment of garments) garment.wishlist = true;
+        break;
+      case 'wishlist_remove':
+        for (const garment of garments) garment.wishlist = false;
+        break;
+      case 'tag_add':
+        this.bulkTag(garments, options, true);
+        break;
+      case 'tag_remove':
+        this.bulkTag(garments, options, false);
+        break;
+      default:
+        throw new BadRequestException(`Unknown bulk action: ${action}`);
+    }
+    await this.garmentRepository.getEntityManager().flush();
+  }
+
+  private bulkSetStatus(garments: Garment[], value?: string): void {
+    if (!value || !GARMENT_STATUSES.includes(value as GarmentStatus)) {
+      throw new BadRequestException('Invalid status');
+    }
+    for (const garment of garments) garment.status = value as GarmentStatus;
+  }
+
+  private bulkTag(
+    garments: Garment[],
+    options: BulkActionOptions,
+    add: boolean,
+  ): void {
+    const category = options.tagCategory as TagCategory | undefined;
+    const tag = this.normalizeTag(options.tagValue);
+    if (!category || !TAG_CATEGORIES.includes(category) || !tag) {
+      throw new BadRequestException('Invalid tag');
+    }
+    for (const garment of garments) {
+      const tags: GarmentTags = { ...(garment.tags ?? {}) };
+      const current = new Set(tags[category] ?? []);
+      if (add) current.add(tag);
+      else current.delete(tag);
+      if (current.size) tags[category] = [...current];
+      else delete tags[category];
+      garment.tags = Object.keys(tags).length ? tags : undefined;
+    }
+  }
+
+  private normalizeTag(value?: string): string | undefined {
+    const tag = value?.trim().toLowerCase().replace(/\s+/g, '-');
+    return tag ? tag : undefined;
+  }
+
+  private async bulkDelete(garments: Garment[]): Promise<void> {
+    const em = this.garmentRepository.getEntityManager();
+    const files: File[] = [];
+    for (const garment of garments) {
+      files.push(...this.collectGarmentFiles(garment));
+      garment.photo = undefined;
+    }
+    await em.flush(); // clear cover FKs before deleting file rows
+    for (const file of files) em.remove(file);
+    for (const garment of garments) em.remove(garment);
+    await em.flush();
+    await this.deletePhysicalVariants(files.map((file) => file.fileName));
   }
 
   /**

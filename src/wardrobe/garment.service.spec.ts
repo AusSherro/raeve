@@ -399,6 +399,98 @@ describe('GarmentService', () => {
     });
   });
 
+  describe('bulkAction', () => {
+    it('returns 0 and skips the query when no ids are given', async () => {
+      const res = await service.bulkAction([], 'status', undefined, {
+        value: 'laundry',
+      });
+      expect(res.affected).toBe(0);
+      expect(garmentRepo.find).not.toHaveBeenCalled();
+    });
+
+    it('scopes the selection to the owner', async () => {
+      garmentRepo.find.mockResolvedValue([{ id: 1, wishlist: false }]);
+      await service.bulkAction([1, 2], 'wishlist_add', 7, {});
+      expect(garmentRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({ id: { $in: [1, 2] }, owner: { id: 7 } }),
+        expect.any(Object),
+      );
+    });
+
+    it('sets status on every selected garment', async () => {
+      const gs = [
+        { id: 1, status: 'available' },
+        { id: 2, status: 'available' },
+      ];
+      garmentRepo.find.mockResolvedValue(gs);
+      const res = await service.bulkAction([1, 2], 'status', undefined, {
+        value: 'laundry',
+      });
+      expect(gs.every((g) => g.status === 'laundry')).toBe(true);
+      expect(res.affected).toBe(2);
+      expect(mockEntityManager.flush).toHaveBeenCalled();
+    });
+
+    it('rejects an invalid status value', async () => {
+      garmentRepo.find.mockResolvedValue([{ id: 1, status: 'available' }]);
+      await expect(
+        service.bulkAction([1], 'status', undefined, { value: 'nope' }),
+      ).rejects.toThrow();
+    });
+
+    it('adds and removes the wishlist flag in bulk', async () => {
+      const gs = [{ id: 1, wishlist: false }];
+      garmentRepo.find.mockResolvedValue(gs);
+      await service.bulkAction([1], 'wishlist_add', undefined, {});
+      expect(gs[0].wishlist).toBe(true);
+      await service.bulkAction([1], 'wishlist_remove', undefined, {});
+      expect(gs[0].wishlist).toBe(false);
+    });
+
+    it('adds a normalized tag under a category', async () => {
+      const gs: any[] = [{ id: 1, tags: { style: ['casual'] } }];
+      garmentRepo.find.mockResolvedValue(gs);
+      await service.bulkAction([1], 'tag_add', undefined, {
+        tagCategory: 'style',
+        tagValue: 'Smart Casual',
+      });
+      expect(gs[0].tags.style).toContain('smart-casual');
+      expect(gs[0].tags.style).toContain('casual');
+    });
+
+    it('removes a tag and clears the category when empty', async () => {
+      const gs: any[] = [{ id: 1, tags: { style: ['casual'] } }];
+      garmentRepo.find.mockResolvedValue(gs);
+      await service.bulkAction([1], 'tag_remove', undefined, {
+        tagCategory: 'style',
+        tagValue: 'casual',
+      });
+      expect(gs[0].tags).toBeUndefined();
+    });
+
+    it('rejects an unknown action', async () => {
+      garmentRepo.find.mockResolvedValue([{ id: 1 }]);
+      await expect(
+        service.bulkAction([1], 'explode', undefined, {}),
+      ).rejects.toThrow();
+    });
+
+    it('bulk deletes garments and their photo files', async () => {
+      const cover = { id: 10, fileName: 'x.webp' };
+      const g: any = {
+        id: 1,
+        photo: cover,
+        photos: { isInitialized: () => true, getItems: () => [cover] },
+      };
+      garmentRepo.find.mockResolvedValue([g]);
+      await service.bulkAction([1], 'delete', undefined, {});
+      expect(g.photo).toBeUndefined();
+      expect(mockEntityManager.remove).toHaveBeenCalledWith(cover);
+      expect(mockEntityManager.remove).toHaveBeenCalledWith(g);
+      expect(fileService.delete).toHaveBeenCalledWith('x.webp');
+    });
+  });
+
   describe('resolveCategoryLabel', () => {
     const mockI18n = {
       t: jest.fn((key: string) =>

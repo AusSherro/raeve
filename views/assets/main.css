@@ -616,6 +616,88 @@ body > main {
   gap: 1.75rem 0.8rem;
 }
 
+.garment-tile-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.garment-tile__check {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  cursor: pointer;
+}
+
+.garment-tile__check input {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  width: 1.35rem;
+  height: 1.35rem;
+  cursor: pointer;
+  border-radius: var(--radius-field);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-base-100) 70%, transparent);
+}
+
+/* Selection mode: a full-tile overlay label captures clicks so they toggle
+   the checkbox instead of following the tile link. */
+.wardrobe-page.selecting .garment-tile__check {
+  display: block;
+}
+
+.wardrobe-page.selecting .garment-tile {
+  cursor: pointer;
+}
+
+.wardrobe-page.selecting .garment-tile-wrap:has(.bulk-check:checked) .garment-tile__image {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.wardrobe-select-toggle.is-active,
+.wardrobe-page.selecting .wardrobe-select-toggle {
+  color: var(--color-primary);
+}
+
+.bulk-bar {
+  position: sticky;
+  inset-block-end: 1rem;
+  z-index: 20;
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-block-start: 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid
+    color-mix(in oklch, var(--color-base-content) 12%, transparent);
+  border-radius: var(--radius-box);
+  background: color-mix(in oklch, var(--color-base-100) 92%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 30px color-mix(in oklch, var(--color-base-content) 14%, transparent);
+}
+
+.wardrobe-page.selecting .bulk-bar {
+  display: flex;
+}
+
+.bulk-bar__info {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.bulk-bar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.bulk-bar__tag-input {
+  width: 8rem;
+}
+
 .garment-tile {
   display: flex;
   min-width: 0;

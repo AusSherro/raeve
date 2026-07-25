@@ -31,6 +31,13 @@
         </svg>
       </a>
       {{#if garments.length}}
+      <button type="button" class="app-icon-button wardrobe-select-toggle" title="{{t 'lang.SELECT'}}"
+        aria-label="{{t 'lang.SELECT'}}"
+        _="on click toggle .selecting on the closest .wardrobe-page">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+        </svg>
+      </button>
       <a href="/wardrobe/new" class="btn btn-primary">+ {{t 'lang.NEW_GARMENT'}}</a>
       {{/if}}
     </div>
@@ -104,36 +111,107 @@
   {{#if garments.length}}
   <div class="wardrobe-grid">
     {{#each garments}}
-    <a href="/wardrobe/{{this.id}}" class="garment-tile">
-      <figure class="garment-tile__image">
-        {{#if this.photo}}
-        <img src="/file/thumb/{{this.photo.fileName}}" alt="{{this.name}}" loading="lazy" class="absolute inset-0 w-full h-full object-contain" />
-        {{else}}
-        <div class="flex items-center justify-center w-full h-full text-base-content/30">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-12">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3" />
-          </svg>
+    <div class="garment-tile-wrap">
+      <a href="/wardrobe/{{this.id}}" class="garment-tile">
+        <figure class="garment-tile__image">
+          {{#if this.photo}}
+          <img src="/file/thumb/{{this.photo.fileName}}" alt="{{this.name}}" loading="lazy" class="absolute inset-0 w-full h-full object-contain" />
+          {{else}}
+          <div class="flex items-center justify-center w-full h-full text-base-content/30">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-12">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3" />
+            </svg>
+          </div>
+          {{/if}}
+        </figure>
+        <div class="garment-tile__meta">
+          <h2 class="garment-tile__title">{{#if this.name}}{{this.name}}{{else}}{{this.category}}{{/if}}</h2>
+          <p class="garment-tile__category capitalize">{{this.category}}</p>
+          {{#ifEquals this.status 'available'}}{{else}}
+          <div class="garment-tile__badges">
+            <span class="garment-badge garment-badge--{{this.status}}">{{t (concat 'lang.STATUS_' (toUpper this.status))}}</span>
+          </div>
+          {{/ifEquals}}
+          {{#if (allTags this.tags)}}
+          <div class="garment-tile__tags">
+            {{#each (allTags this.tags)}}
+            <span>{{this}}</span>
+            {{/each}}
+          </div>
+          {{/if}}
         </div>
-        {{/if}}
-      </figure>
-      <div class="garment-tile__meta">
-        <h2 class="garment-tile__title">{{#if this.name}}{{this.name}}{{else}}{{this.category}}{{/if}}</h2>
-        <p class="garment-tile__category capitalize">{{this.category}}</p>
-        {{#ifEquals this.status 'available'}}{{else}}
-        <div class="garment-tile__badges">
-          <span class="garment-badge garment-badge--{{this.status}}">{{t (concat 'lang.STATUS_' (toUpper this.status))}}</span>
-        </div>
-        {{/ifEquals}}
-        {{#if (allTags this.tags)}}
-        <div class="garment-tile__tags">
-          {{#each (allTags this.tags)}}
-          <span>{{this}}</span>
-          {{/each}}
-        </div>
-        {{/if}}
-      </div>
-    </a>
+      </a>
+      <label class="garment-tile__check" aria-label="{{t 'lang.SELECT'}}">
+        <input type="checkbox" class="bulk-check" name="ids" value="{{this.id}}"
+          _="on change send selectionchanged to #bulk-bar" />
+      </label>
+    </div>
     {{/each}}
+  </div>
+
+  {{!-- Bulk action bar (visible in selection mode) --}}
+  <div id="bulk-bar" class="bulk-bar"
+    _="on change from .bulk-check or selectionchanged
+         set #bulk-count.textContent to the length of <.bulk-check:checked/>">
+    <input type="hidden" id="bulk-returnTo" name="returnTo" value="{{returnTo}}" />
+    <div class="bulk-bar__info">
+      <strong id="bulk-count">0</strong> {{t 'lang.SELECTED'}}
+    </div>
+    <div class="bulk-bar__group">
+      <button type="button" class="btn btn-ghost btn-sm"
+        _="on click for el in <.bulk-check/> set el.checked to true end then send selectionchanged to #bulk-bar">
+        {{t 'lang.SELECT_ALL'}}
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm"
+        _="on click for el in <.bulk-check/> set el.checked to false end then send selectionchanged to #bulk-bar">
+        {{t 'lang.CLEAR'}}
+      </button>
+    </div>
+    <div class="bulk-bar__group">
+      <select id="bulk-status" name="value" class="select select-bordered select-sm" aria-label="{{t 'lang.STATUS'}}">
+        {{#each statuses}}
+        <option value="{{this}}">{{t (concat 'lang.STATUS_' (toUpper this))}}</option>
+        {{/each}}
+      </select>
+      <button type="button" class="btn btn-sm" hx-post="/wardrobe/bulk"
+        hx-include=".bulk-check:checked, #bulk-status, #bulk-returnTo" hx-vals='{"action":"status"}' hx-swap="none">
+        {{t 'lang.SET_STATUS'}}
+      </button>
+    </div>
+    <div class="bulk-bar__group">
+      <button type="button" class="btn btn-sm" hx-post="/wardrobe/bulk"
+        hx-include=".bulk-check:checked, #bulk-returnTo" hx-vals='{"action":"wishlist_add"}' hx-swap="none">
+        {{t 'lang.ADD_TO_WISHLIST'}}
+      </button>
+      <button type="button" class="btn btn-sm" hx-post="/wardrobe/bulk"
+        hx-include=".bulk-check:checked, #bulk-returnTo" hx-vals='{"action":"wishlist_remove"}' hx-swap="none">
+        {{t 'lang.REMOVE_FROM_WISHLIST'}}
+      </button>
+    </div>
+    <div class="bulk-bar__group">
+      <select id="bulk-tag-cat" name="tagCategory" class="select select-bordered select-sm" aria-label="{{t 'lang.TAGS'}}">
+        {{#each tagCategories}}
+        <option value="{{this}}">{{t (concat 'lang.TAG_CAT_' (toUpper this))}}</option>
+        {{/each}}
+      </select>
+      <input id="bulk-tag-val" name="tagValue" type="text" class="input input-bordered input-sm bulk-bar__tag-input"
+        placeholder="{{t 'lang.TAG_PLACEHOLDER'}}" aria-label="{{t 'lang.TAG_PLACEHOLDER'}}" />
+      <button type="button" class="btn btn-sm" hx-post="/wardrobe/bulk"
+        hx-include=".bulk-check:checked, #bulk-tag-cat, #bulk-tag-val, #bulk-returnTo" hx-vals='{"action":"tag_add"}' hx-swap="none">
+        {{t 'lang.ADD_TAG'}}
+      </button>
+      <button type="button" class="btn btn-sm" hx-post="/wardrobe/bulk"
+        hx-include=".bulk-check:checked, #bulk-tag-cat, #bulk-tag-val, #bulk-returnTo" hx-vals='{"action":"tag_remove"}' hx-swap="none">
+        {{t 'lang.REMOVE_TAG'}}
+      </button>
+    </div>
+    <div class="bulk-bar__group">
+      <button type="button" class="btn btn-error btn-sm" hx-post="/wardrobe/bulk"
+        hx-include=".bulk-check:checked, #bulk-returnTo" hx-vals='{"action":"delete"}'
+        hx-confirm="{{t 'lang.CONFIRM_BULK_DELETE'}}" hx-swap="none">
+        {{t 'lang.DELETE'}}
+      </button>
+    </div>
   </div>
   {{else}}
   <div class="wardrobe-empty">

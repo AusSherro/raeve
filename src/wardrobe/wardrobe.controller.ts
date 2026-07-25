@@ -142,9 +142,11 @@ export class WardrobeController {
       availableCategories,
       colors: Object.values(GarmentColor),
       statuses: GARMENT_STATUSES,
+      tagCategories: TAG_CATEGORIES,
       availableSizes: filters.sizes,
       availableTags: filters.tags,
       search: query,
+      returnTo: req.originalUrl,
     };
   }
 
@@ -251,6 +253,51 @@ export class WardrobeController {
       this.userId(req),
     );
     return res.redirect(`/wardrobe/${garment.id}`);
+  }
+
+  @Post('bulk')
+  @HttpCode(200)
+  async bulk(
+    @Body()
+    body: {
+      ids?: string | string[];
+      action?: string;
+      value?: string;
+      tagCategory?: string;
+      tagValue?: string;
+      returnTo?: string;
+    },
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    const ids = this.normalizeIds(body.ids);
+    await this.garmentService.bulkAction(
+      ids,
+      body.action ?? '',
+      this.userId(req),
+      {
+        value: body.value,
+        tagCategory: body.tagCategory,
+        tagValue: body.tagValue,
+      },
+    );
+    res.setHeader('HX-Redirect', this.safeReturnTo(body.returnTo));
+    return res.send();
+  }
+
+  private normalizeIds(raw?: string | string[]): number[] {
+    if (raw == null) return [];
+    const arr = Array.isArray(raw) ? raw : [raw];
+    return arr
+      .map((value) => Number.parseInt(value, 10))
+      .filter((value) => Number.isInteger(value));
+  }
+
+  /** Only allow redirects back into the wardrobe to avoid open-redirects. */
+  private safeReturnTo(returnTo?: string): string {
+    return returnTo && returnTo.startsWith('/wardrobe')
+      ? returnTo
+      : '/wardrobe';
   }
 
   @Get(':id')
