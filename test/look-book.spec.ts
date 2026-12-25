@@ -40,7 +40,10 @@ test('saves an outfit and a collection as a look book', async ({ page }) => {
 
   const download = page.waitForEvent('download');
   await page.locator('.look-book__actions a').click();
-  expect((await download).suggestedFilename()).toBe(`Look ${id}.jpg`);
+  // Safari puts an underscore where the space was
+  expect((await download).suggestedFilename()).toMatch(
+    new RegExp(`^Look[ _]${id}\\.jpg$`),
+  );
 
   const collection = await page.request.post('/collections', {
     form: { name: `Trip ${id}`, outfitIds: outfit.url().split('/').pop()! },
