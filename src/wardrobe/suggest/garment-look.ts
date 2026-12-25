@@ -84,7 +84,7 @@ export const LOOK_PROMPT = `Describe the garment in this photo so an app can mat
 - waterproof: true only if it is clearly made for rain.
 - description: up to eight plain words, such as "cropped navy wool cardigan".`;
 
-const lookSchema = Joi.object<GarmentLookData>({
+export const lookSchema = Joi.object<GarmentLookData>({
   slot: Joi.string()
     .valid(...SLOTS)
     .required(),

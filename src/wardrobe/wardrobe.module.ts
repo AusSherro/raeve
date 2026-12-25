@@ -9,6 +9,9 @@ import { User } from '../dal/entity/user.entity';
 import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileModule } from '../file/file.module';
 import { AuthModule } from '../auth/auth.module';
+import { BackupModule } from '../backup/backup.module';
+import { BackupController } from './backup.controller';
+import { WardrobeArchiveService } from './wardrobe-archive.service';
 import { BulkAddController } from './bulk-add.controller';
 import { BulkAddService } from './bulk-add.service';
 import { GarmentService } from './garment.service';
@@ -31,6 +34,7 @@ import { WeatherService } from './suggest/weather.service';
 @Module({
   imports: [
     AuthModule,
+    BackupModule,
     FileModule,
     MikroOrmModule.forFeature([
       Garment,
@@ -45,6 +49,7 @@ import { WeatherService } from './suggest/weather.service';
     ]),
   ],
   controllers: [
+    BackupController,
     WardrobeController,
     BulkAddController,
     OutfitController,
@@ -63,6 +68,7 @@ import { WeatherService } from './suggest/weather.service';
     OutfitSuggestionService,
     SuggestionSettingsService,
     WeatherService,
+    WardrobeArchiveService,
   ],
   exports: [GarmentService, OutfitService, CalendarService, CollectionService],
 })

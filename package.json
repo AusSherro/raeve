@@ -79,7 +79,9 @@
     "sortablejs": "^1.15.7",
     "tailwindcss": "^4.3.5",
     "web-push": "^3.6.7",
-    "workbox-window": "^7.4.1"
+    "workbox-window": "^7.4.1",
+    "yauzl": "^3.4.0",
+    "yazl": "^3.3.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -98,8 +100,10 @@
     "@types/nodemailer": "^8.0.2",
     "@types/nodemailer-mailgun-transport": "^1.4.6",
     "@types/web-push": "^3.6.4",
-    "concurrently": "^9.2.5",
+    "@types/yauzl": "^3.4.0",
+    "@types/yazl": "^3.3.1",
     "chrome-launcher": "^1.2.3",
+    "concurrently": "^9.2.5",
     "daisyui": "^5.8.3",
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",

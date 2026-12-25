@@ -100,6 +100,21 @@ Ollama doesn't have to run on the same computer as Raeve, and an older laptop wi
 
 Forecasts come from [Open-Meteo](https://open-meteo.com), which receives your town's position rounded to about 10 km.
 
+## Backups
+
+**Export / Import** (`/wardrobe/data`) downloads one `.zip` with everything in your wardrobe, photos included, along with what an AI service noted about each photo. Outfit suggestion settings are left out, so an AI key never ends up in that file; enter it again after moving to a new computer. Restoring only adds what is missing: garments and outfits you still have are left as they are. Older `.json` exports can still be imported.
+
+With SQLite, Raeve also keeps its own copies in `DATA_PATH/backups`: one a day for the last seven days, and one before any upgrade that changes the database. These sit on the same drive as the originals, so set `BACKUP_PATH` to another drive to survive a disk failure. `DAILY_BACKUP_ENABLED=false` turns the daily copies off. Postgres needs its own backups, such as `pg_dump`.
+
+The copies are complete databases, saved AI keys included, so treat the folder as privately as `DATA_PATH` itself.
+
+To go back to one of those copies:
+
+1. Stop Raeve, and keep a copy of your current data folder.
+2. Delete `sqlite3.db`, `sqlite3.db-wal` and `sqlite3.db-shm` from `DATA_PATH`.
+3. Copy `sqlite3.db` from the dated folder, and everything in `backups/photos`, into `DATA_PATH`.
+4. Start Raeve.
+
 ## Tech stack
 
 NestJS 11 · TypeScript · Handlebars + htmx · Tailwind CSS + daisyUI · MikroORM (SQLite/PostgreSQL) · sharp · Workbox PWA

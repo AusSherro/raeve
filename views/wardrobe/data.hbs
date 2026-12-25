@@ -14,29 +14,40 @@
   <div class="data-sections">
   {{!-- Export --}}
   <section class="data-section">
-      <h2>{{t 'lang.EXPORT_DATA'}}</h2>
-      <p class="text-sm text-base-content/60">{{t 'lang.EXPORT_DESC'}}</p>
-      <a href="/wardrobe/export" class="btn btn-primary" download hx-boost="false">
+      <h2>{{t 'lang.BACKUP_DOWNLOAD'}}</h2>
+      <p class="text-sm text-base-content/60">{{t 'lang.BACKUP_DOWNLOAD_DESC'}}</p>
+      <a href="/backup/download" class="btn btn-primary" download hx-boost="false">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
         </svg>
-        {{t 'lang.EXPORT_DATA'}}
+        {{t 'lang.BACKUP_DOWNLOAD'}}
       </a>
+      <a href="/wardrobe/export" class="link text-sm" download hx-boost="false">{{t 'lang.BACKUP_DATA_ONLY'}}</a>
+      {{#if latestCopy}}
+      <p class="text-sm text-base-content/60">{{t 'lang.BACKUP_AUTOMATIC'}} {{latestCopy}}</p>
+      {{/if}}
   </section>
 
   {{!-- Import --}}
   <section class="data-section">
-      <h2>{{t 'lang.IMPORT_DATA'}}</h2>
-      <p class="text-sm text-base-content/60">{{t 'lang.IMPORT_DESC'}}</p>
-      <input type="file" id="importFile" accept="application/json" class="file-input file-input-bordered w-full" />
+      <h2>{{t 'lang.BACKUP_RESTORE'}}</h2>
+      <p class="text-sm text-base-content/60">{{t 'lang.BACKUP_RESTORE_DESC'}}</p>
+      <input type="file" id="importFile" accept=".zip,.json,application/zip,application/json" aria-label="{{t 'lang.BACKUP_RESTORE'}}" class="file-input file-input-bordered w-full" />
       <button id="importBtn" class="btn btn-outline" disabled>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
         </svg>
-        {{t 'lang.IMPORT_DATA'}}
+        {{t 'lang.BACKUP_RESTORE'}}
       </button>
       <div id="importResult" class="hidden alert alert-success text-sm">
-        {{t 'lang.IMPORT_SUCCESS'}}
+        <ul>
+          <li>{{t 'lang.IMPORT_SUCCESS'}}</li>
+          <li>{{t 'lang.BACKUP_ADDED_GARMENTS'}}: <span data-count="garments"></span></li>
+          <li>{{t 'lang.BACKUP_ADDED_OUTFITS'}}: <span data-count="outfits"></span></li>
+          <li>{{t 'lang.BACKUP_ADDED_PHOTOS'}}: <span data-count="photos"></span></li>
+          <li>{{t 'lang.BACKUP_ALREADY_PRESENT'}}: <span data-count="alreadyPresent"></span></li>
+          <li>{{t 'lang.BACKUP_MISSING_PHOTOS'}}: <span data-count="missingPhotos"></span></li>
+        </ul>
       </div>
       <div id="importError" class="hidden alert alert-error text-sm" role="alert">
         {{t 'lang.ERROR'}}: <span id="importErrorMessage"></span>
@@ -72,19 +83,26 @@
       importBtn.disabled = true;
       importBtn.classList.add('loading');
       try {
-        const data = JSON.parse(await file.text());
-        const resp = await fetch('/wardrobe/import', {
+        // Zip files start with "PK"; anything else is treated as a JSON export
+        const isZip = (await file.slice(0, 2).text()) === 'PK';
+        const resp = await fetch(isZip ? '/backup/restore' : '/wardrobe/import', {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': isZip ? 'application/zip' : 'application/json',
             Accept: 'application/json',
           },
-          body: JSON.stringify(data),
+          body: file,
         });
         if (!resp.ok) {
           const body = await resp.json().catch(() => null);
           throw new Error(body?.message ?? `HTTP ${resp.status}`);
         }
+        const counts = await resp.json();
+        importResult.querySelectorAll('[data-count]').forEach((element) => {
+          const count = counts[element.dataset.count];
+          element.textContent = count;
+          element.parentElement.classList.toggle('hidden', !count);
+        });
         importResult.classList.remove('hidden');
       } catch (e) {
         importErrorMessage.textContent = e.message;
