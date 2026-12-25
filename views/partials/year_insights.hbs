@@ -1,4 +1,4 @@
-<section class="insight-section">
+<section class="insight-section year-section">
   <h2>{{t 'lang.YEAR_TITLE'}}</h2>
   <div class="insight-summary">
     <div class="insight-summary__item">
@@ -31,7 +31,7 @@
   </ol>
   <h3 class="year-heading">{{t 'lang.YEAR_MOST_WORN'}}</h3>
   {{#each mostWorn}}
-  <a href="/wardrobe/{{this.id}}" class="insight-garment">
+  <a href="/wardrobe/{{this.id}}" class="extras-row">
     <span class="extras-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="" loading="lazy" />{{/if}}</span>
     <span class="flex-1 truncate">{{this.name}}</span>
     <span class="badge badge-primary badge-sm">{{this.wearCount}}×</span>
@@ -40,10 +40,10 @@
   {{/if}}
 </section>
 
-<section class="insight-section">
+<section class="insight-section year-section">
   <h2>{{t 'lang.YEAR_UNWORN'}}</h2>
   {{#each unworn}}
-  <a href="/wardrobe/{{this.id}}" class="insight-garment">
+  <a href="/wardrobe/{{this.id}}" class="extras-row">
     <span class="extras-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="" loading="lazy" />{{/if}}</span>
     <span class="flex-1 truncate">{{this.name}}</span>
     <span class="text-xs">{{#if this.lastWornAt}}{{t 'lang.LAST_WORN'}}: {{formatDate this.lastWornAt}}{{else}}{{t 'lang.NEVER_WORN'}}{{/if}}</span>

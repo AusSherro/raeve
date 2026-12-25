@@ -45,6 +45,12 @@
   max-width: 46rem;
 }
 
+/* Trip names are free text, so keep them small enough not to split words */
+.packing-page .page-title.page-title {
+  font-size: clamp(1.6rem, 7vw, 3rem);
+  line-height: 1.1;
+}
+
 .packing-page > section {
   margin-bottom: 2rem;
 }
@@ -257,6 +263,16 @@
   margin-top: 1rem;
 }
 
+.extras-row {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.4rem;
+  border-bottom: 1px solid var(--color-base-300);
+  color: inherit;
+}
+
 .extras-thumb {
   width: 2.75rem;
   height: 2.75rem;
@@ -305,6 +321,10 @@
 
 .bought-form__fields {
   width: 100%;
+}
+
+.year-section {
+  grid-column: 1 / -1;
 }
 
 .year-heading {
@@ -366,10 +386,27 @@
 
 .outfit-reminder__time {
   display: grid;
+  min-width: 9.5rem;
   gap: 0.25rem;
+}
+
+.outfit-reminder__time > input {
+  width: 100%;
 }
 
 .outfit-reminder__error {
   width: 100%;
   color: var(--color-error);
+}
+
+/* The header buttons no longer fit on one line on a phone */
+@media (max-width: 40rem) {
+  .wardrobe-page .page-header {
+    flex-wrap: wrap;
+  }
+
+  .wardrobe-page .page-actions {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
 }

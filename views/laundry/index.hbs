@@ -20,7 +20,7 @@
   <ul class="laundry-list">
     {{#each garments}}
     <li>
-      <a href="/wardrobe/{{this.id}}" class="insight-garment">
+      <a href="/wardrobe/{{this.id}}" class="extras-row">
         <span class="extras-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" loading="lazy" />{{/if}}</span>
         <span class="flex-1 truncate">{{#if this.name}}{{this.name}}{{else}}{{this.category}}{{/if}}</span>
       </a>
