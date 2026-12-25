@@ -11,6 +11,7 @@ import { User } from '../dal/entity/user.entity';
 import { WardrobeSettings } from '../dal/entity/wardrobe-settings.entity';
 import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileModule } from '../file/file.module';
+import { LookBookModule } from '../look-book/look-book.module';
 import { AuthModule } from '../auth/auth.module';
 import { NotificationModule } from '../notification/notification.module';
 import { BackupModule } from '../backup/backup.module';
@@ -27,6 +28,7 @@ import { CollectionController } from './collection.controller';
 import { WardrobeController } from './wardrobe.controller';
 import { ProfileController } from './profile.controller';
 import { OutfitController } from './outfit.controller';
+import { LookBookController } from './look-book.controller';
 import { PackingController } from './packing.controller';
 import { PackingService } from './packing.service';
 import { ReminderController } from './reminder.controller';
@@ -54,6 +56,7 @@ import { ShopLinkService } from './shop-link/shop-link.service';
     AuthModule,
     BackupModule,
     FileModule,
+    LookBookModule,
     NotificationModule,
     MikroOrmModule.forFeature([
       Garment,
@@ -80,6 +83,7 @@ import { ShopLinkService } from './shop-link/shop-link.service';
     CollectionController,
     PhotoLookController,
     PhotoDetailsController,
+    LookBookController,
     PackingController,
     ReminderController,
     SettingsController,

@@ -25,7 +25,6 @@ export class OpenGraphController {
   }
 
   @Get('card')
-  @Header('Content-Type', 'image/png')
   @Header('Cache-Control', 'public, max-age=86400')
   async card(
     @Query('shareableId') shareableId: string,
@@ -33,6 +32,7 @@ export class OpenGraphController {
     @Res() res: Response,
   ) {
     const image = await this.openGraphService.getShareCard(shareableId, type);
-    res.send(image);
+    // Outfits come as a JPEG, single items as a PNG
+    res.type(image[0] === 0xff ? 'jpeg' : 'png').send(image);
   }
 }

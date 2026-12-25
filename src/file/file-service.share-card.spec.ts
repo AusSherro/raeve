@@ -62,7 +62,7 @@ describe('FileService.composeShareCard', () => {
       title: 'Black Linen Blazer',
       eyebrow: 'Outerwear',
       subtitle: "Levi's",
-      images: [image],
+      image,
     });
     const meta = await sharp(card).metadata();
     expect(meta.format).toBe('png');
@@ -70,22 +70,9 @@ describe('FileService.composeShareCard', () => {
     expect(meta.height).toBe(1350);
   });
 
-  it('renders a collage for multiple garments', async () => {
-    const image = await sampleImage();
-    const card = await service.composeShareCard({
-      title: 'Autumn Layers',
-      eyebrow: 'Outfit',
-      images: [image, image, image],
-    });
-    const meta = await sharp(card).metadata();
-    expect(meta.width).toBe(1080);
-    expect(meta.height).toBe(1350);
-  });
-
   it('renders a monogram fallback and escapes XML in the title', async () => {
     const card = await service.composeShareCard({
       title: 'A & B <cool> "tee"',
-      images: [],
     });
     const meta = await sharp(card).metadata();
     expect(meta.format).toBe('png');

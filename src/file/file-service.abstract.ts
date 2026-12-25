@@ -385,6 +385,16 @@ export abstract class FileService
     );
   }
 
+  /**
+   * The photo as it was taken, to stand in for a bad cut-out in a picture that
+   * may be shared. Left out if it shows whoever was wearing the clothes.
+   */
+  async getUncutPhoto(fileName: string): Promise<Buffer | undefined> {
+    const shown = await this.describeShown(fileName);
+    if (shown?.person || shown?.piece) return undefined;
+    return this.readImage(fileName);
+  }
+
   /** Choose which version of a photo the app shows. */
   async setPhotoStyle(fileName: string, style: PhotoStyle): Promise<void> {
     // Otherwise a clean-up still running would undo the choice.
@@ -783,75 +793,52 @@ export abstract class FileService
   }
 
   /**
-   * Render a shareable "poster" card (1080×1350 PNG): garment cut-outs hanging
-   * below a clothes rail, above a paper tag with the item name and metadata.
-   * Used by the Share action so users get a good-looking image, not just a link.
+   * Render a shareable "poster" card (1080×1350 PNG): one garment hanging from
+   * a clothes rail, above a paper tag with its name and metadata. Outfits have
+   * look book pages instead.
    */
   async composeShareCard(opts: {
     title?: string;
     eyebrow?: string;
     subtitle?: string;
-    images: Buffer[];
+    image?: Buffer;
   }): Promise<Buffer> {
     const layout = { width: 1080, height: 1350, margin: 96 };
     const brandName = this.configService.get<string>('APP_NAME', 'Raeve');
     const title = (opts.title ?? '').trim() || brandName;
-    const images = (opts.images ?? []).filter(Boolean).slice(0, 4);
 
-    const composites = await this.layoutShareCardImages(images, layout);
+    const composites = opts.image
+      ? [await this.placeShareCardImage(opts.image, layout)]
+      : [];
     const svg = this.buildShareCardSvg({
       ...layout,
       brandName,
       title,
       eyebrow: (opts.eyebrow ?? '').trim(),
       subtitle: (opts.subtitle ?? '').trim(),
-      hasImage: images.length > 0,
-      hasHanger: images.length === 1,
+      hasImage: composites.length > 0,
     });
 
     return sharp(Buffer.from(svg)).composite(composites).png().toBuffer();
   }
 
-  private async layoutShareCardImages(
-    images: Buffer[],
+  /** Hang a garment from the hanger, as large as it fits. */
+  private async placeShareCardImage(
+    image: Buffer,
     layout: { width: number; margin: number },
-  ): Promise<sharp.OverlayOptions[]> {
-    if (!images.length) return [];
-    const areaX = layout.margin;
-    const single = images.length === 1;
-    const areaY = single ? 176 : 150;
-    const areaW = layout.width - layout.margin * 2;
-    const areaH = 900 - areaY;
-    const cols = images.length === 1 ? 1 : 2;
-    const rows = Math.ceil(images.length / cols);
-    const gap = images.length === 1 ? 0 : 24;
-    const cellW = Math.floor((areaW - gap * (cols - 1)) / cols);
-    const cellH = Math.floor((areaH - gap * (rows - 1)) / rows);
-    const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
-
-    const composites: sharp.OverlayOptions[] = [];
-    for (let i = 0; i < images.length; i++) {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      const buf = await sharp(await this.trimCutOut(images[i]))
-        .resize(cellW, cellH, {
-          fit: sharp.fit.inside,
-          background: transparent,
-        })
-        .toBuffer();
-      const meta = await sharp(buf).metadata();
-      const cellX = areaX + col * (cellW + gap);
-      const cellY = areaY + row * (cellH + gap);
-      composites.push({
-        input: buf,
-        left: Math.round(cellX + (cellW - (meta.width ?? cellW)) / 2),
-        // A single garment hangs from its hanger; several are laid out centred.
-        top: single
-          ? cellY
-          : Math.round(cellY + (cellH - (meta.height ?? cellH)) / 2),
-      });
-    }
-    return composites;
+  ): Promise<sharp.OverlayOptions> {
+    const top = 176;
+    const { data, info } = await sharp(await this.trimCutOut(image))
+      .resize(layout.width - layout.margin * 2, 900 - top, {
+        fit: sharp.fit.inside,
+      })
+      .png()
+      .toBuffer({ resolveWithObject: true });
+    return {
+      input: data,
+      left: Math.round((layout.width - info.width) / 2),
+      top,
+    };
   }
 
   /** Drop the empty margin around a cut-out; leave ordinary photos alone. */
@@ -876,10 +863,9 @@ export abstract class FileService
     eyebrow: string;
     subtitle: string;
     hasImage: boolean;
-    hasHanger: boolean;
   }): string {
     const { width: W, height: H, margin: M } = opts;
-    const { brandName, title, eyebrow, subtitle, hasImage, hasHanger } = opts;
+    const { brandName, title, eyebrow, subtitle, hasImage } = opts;
 
     const display =
       "'Sofia Sans Extra Condensed', 'Arial Narrow', 'Liberation Sans Narrow', Arial, sans-serif";
@@ -903,7 +889,7 @@ export abstract class FileService
     const monogramEl = hasImage
       ? ''
       : `<text x="${W / 2}" y="660" text-anchor="middle" font-family="${display}" font-weight="800" font-size="480" fill="${ink}" fill-opacity="0.12">${this.escapeXml(monogram)}</text>`;
-    const hangerEl = hasHanger
+    const hangerEl = hasImage
       ? `<g transform="translate(${W / 2 - 200} 58) scale(2.5)" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M69 13a11 11 0 1 1 15 10c-3 1.200-4 3-4 6v5M80 34 14 58h132Z"/></g>`
       : '';
     const eyebrowEl = eyebrow
