@@ -150,6 +150,7 @@ export class PackingController {
     @Body() body: { packed?: string },
     @Req() req: Request,
     @Res() res: Response,
+    @I18n() i18n: I18nContext,
   ) {
     const list = await this.packingService.setPacked(
       id,
@@ -164,7 +165,7 @@ export class PackingController {
     return res.render('partials/packing_row_update', {
       layout: false,
       list,
-      row: this.toRow(item),
+      row: this.toRow(item, i18n),
       ...this.progress(list),
     });
   }
@@ -215,25 +216,28 @@ export class PackingController {
       i18n,
     ).map((group) => ({
       label: group.label,
-      items: group.items.map((item) => this.toRow(item)),
+      items: group.items.map((item) => this.toRow(item, i18n)),
     }));
     if (extras.length) {
       groups.push({
         label: i18n.t('lang.PACKING_EXTRAS'),
-        items: extras.map((item) => this.toRow(item)),
+        items: extras.map((item) => this.toRow(item, i18n)),
       });
     }
     return { list, groups, ...this.progress(list) };
   }
 
-  private toRow(item: PackingItem) {
+  private toRow(item: PackingItem, i18n: I18nContext) {
     const { garment } = item;
     return {
       id: item.id,
       listId: item.list.id,
       packed: item.packed,
       garmentId: garment?.id,
-      name: garment ? garment.name || garment.category : item.label,
+      name: garment
+        ? garment.name ||
+          this.garmentService.resolveCategoryLabel(garment.category, i18n)
+        : item.label,
       photo: garment?.photo?.fileName,
       // Worth a warning while it still has to be found and packed.
       status:
@@ -260,8 +264,12 @@ export class PackingController {
     }
     return [...groups]
       .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
-      .map(([category, grouped]) => ({
-        label: this.garmentService.resolveCategoryLabel(category, i18n),
+      .map(([, grouped]) => ({
+        // Spelled as the person typed it, not as the lower-case grouping key
+        label: this.garmentService.resolveCategoryLabel(
+          categoryOf(grouped[0]),
+          i18n,
+        ),
         items: grouped,
       }));
   }

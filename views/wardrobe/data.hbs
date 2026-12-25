@@ -34,7 +34,7 @@
         </svg>
         {{t 'lang.BACKUP_RESTORE'}}
       </button>
-      <div id="importResult" class="hidden alert alert-success text-sm">
+      <div id="importResult" class="hidden alert alert-success text-sm" role="status">
         <ul>
           <li>{{t 'lang.IMPORT_SUCCESS'}}</li>
           <li>{{t 'lang.BACKUP_ADDED_GARMENTS'}}: <span data-count="garments"></span></li>
@@ -99,9 +99,11 @@
           element.parentElement.classList.toggle('hidden', !count);
         });
         importResult.classList.remove('hidden');
+        importResult.scrollIntoView({ block: 'center' });
       } catch (e) {
         importErrorMessage.textContent = e.message;
         importError.classList.remove('hidden');
+        importError.scrollIntoView({ block: 'center' });
         importBtn.disabled = false;
       } finally {
         importBtn.classList.remove('loading');

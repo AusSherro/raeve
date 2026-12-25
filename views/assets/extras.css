@@ -384,3 +384,18 @@
     flex-wrap: wrap;
   }
 }
+
+/* Shown in place of the "Wore it" button once today is logged */
+.worn-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 3.5rem;
+  font-weight: 600;
+}
+
+form.worn-today .btn {
+  width: auto;
+}

@@ -55,7 +55,8 @@
   <button
     type="button"
     class="app-icon-button outfit-row__arrow"
-    aria-label="{{row.label}} &#8249;"
+    aria-label="{{t 'lang.PREVIOUS_GARMENT'}}: {{row.label}}"
+    data-step="previous"
     hx-get="/outfits/row-fragment?category={{uri row.value}}&index={{row.prevIndex}}"
     hx-target="closest .outfit-row"
     hx-swap="outerHTML"
@@ -67,7 +68,7 @@
     type="button"
     class="outfit-row__selection"
     data-garment-href="/wardrobe/{{row.currentGarment.id}}"
-    data-garment-name="{{row.currentGarment.name}}"
+    data-garment-name="{{garmentName row.currentGarment}}"
     data-garment-photo="{{#if row.currentGarment.photo}}{{row.currentGarment.photo}}{{/if}}"
     data-garment-brand="{{#if row.currentGarment.brand}}{{row.currentGarment.brand}}{{/if}}"
     data-garment-color="{{#if row.currentGarment.color}}{{t (concat 'lang.COLOR_' (toUpper row.currentGarment.color))}}{{/if}}"
@@ -91,10 +92,10 @@
       {{#if row.currentGarment.photo}}
       <img src="{{row.currentGarment.photo}}" alt="" data-cloth="center" />
       {{else}}
-      <span class="look__blank">{{row.currentGarment.name}}</span>
+      <span class="look__blank">{{garmentName row.currentGarment}}</span>
       {{/if}}
     </span>
-    <span class="outfit-name">{{row.currentGarment.name}}</span>
+    <span class="outfit-name">{{garmentName row.currentGarment}}</span>
   </button>
   {{else}}
   <div class="outfit-row__selection outfit-row__selection--empty"></div>
@@ -102,7 +103,8 @@
   <button
     type="button"
     class="app-icon-button outfit-row__arrow"
-    aria-label="{{row.label}} &#8250;"
+    aria-label="{{t 'lang.NEXT_GARMENT'}}: {{row.label}}"
+    data-step="next"
     hx-get="/outfits/row-fragment?category={{uri row.value}}&index={{row.nextIndex}}"
     hx-target="closest .outfit-row"
     hx-swap="outerHTML"

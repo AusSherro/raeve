@@ -3,9 +3,9 @@
   <span class="hang__hook" aria-hidden="true"></span>
   <span class="hang__box">
     {{#if photo}}
-    <img src="/file/{{#if full}}nobg{{else}}thumb{{/if}}/{{photo}}" alt="{{name}}" data-cloth {{#unless full}}loading="lazy"{{/unless}} />
+    <img src="/file/{{#if full}}nobg{{else}}thumb{{/if}}/{{photo}}" alt="{{garmentName this}}" data-cloth {{#unless full}}loading="lazy"{{/unless}} />
     {{else}}
-    <span class="hang__cover">{{name}}</span>
+    <span class="hang__cover">{{garmentName this}}</span>
     {{/if}}
   </span>
 </span>

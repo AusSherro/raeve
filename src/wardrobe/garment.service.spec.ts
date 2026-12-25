@@ -134,6 +134,16 @@ describe('GarmentService', () => {
       expect(wearLogRepo.create).not.toHaveBeenCalled();
     });
 
+    it('takes back only the wears that person logged today', async () => {
+      garmentRepo.findOne.mockResolvedValue({ id: 1, owner: { id: 7 } });
+      wearLogRepo.nativeDelete = jest.fn();
+      await service.undoWear(1, 7);
+      const [where] = wearLogRepo.nativeDelete.mock.calls[0];
+      expect(where).toMatchObject({ garment: 1, owner: 7 });
+      expect(where.date.$gte.getTime()).toBeLessThanOrEqual(Date.now());
+      expect(where.date.$lt.getTime()).toBeGreaterThan(Date.now());
+    });
+
     it('sums calendar and ad-hoc wears in getWearInfo', async () => {
       calendarRepo.find.mockResolvedValue([{ wornAt: new Date('2026-01-01') }]);
       wearLogRepo.find.mockResolvedValue([
