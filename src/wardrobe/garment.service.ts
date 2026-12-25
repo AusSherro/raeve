@@ -185,15 +185,6 @@ export class GarmentService {
       ...(dto.color ? { color: dto.color } : {}),
       ...(normalizedSize ? { size: normalizedSize } : {}),
       ...(dto.status ? { status: dto.status } : {}),
-      ...(dto.keyword
-        ? {
-            $or: [
-              { name: { $like: `%${dto.keyword}%` } },
-              { notes: { $like: `%${dto.keyword}%` } },
-              { brand: { $like: `%${dto.keyword}%` } },
-            ],
-          }
-        : {}),
     };
     return this.withVisibility(filters, userId);
   }
@@ -216,8 +207,26 @@ export class GarmentService {
       });
     }
 
+    const words = dto.keyword?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
+    if (words.length) {
+      garments = garments.filter((garment) => {
+        const text = this.searchText(garment);
+        return words.every((word) => text.includes(word));
+      });
+    }
+
     const sort = dto.sort ?? 'newest';
     return this.applyGarmentSort(garments, sort, userId);
+  }
+
+  /** Everything about a garment that a search may match, in lower case. */
+  private searchText(garment: Garment): string {
+    const { name, brand, category, color, size, notes, tags } = garment;
+    return [name, brand, category, color, size, notes]
+      .concat(Object.values(tags ?? {}).flat())
+      .filter(Boolean)
+      .join('\n')
+      .toLowerCase();
   }
 
   private async applyGarmentSort(

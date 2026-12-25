@@ -53,7 +53,7 @@
     </form>
 
     {{#if garmentGroups.length}}
-    <form method="post" action="/packing/{{list.id}}/items">
+    <form method="post" action="/packing/{{list.id}}/items" onchange="this.querySelector('.packing-add__submit').disabled = !this.querySelector(':checked')">
       {{#if outfits.length}}
       <details class="packing-choices">
         <summary>{{t 'lang.OUTFITS'}}</summary>
@@ -96,7 +96,7 @@
         </div>
       </details>
       {{/each}}
-      <button type="submit" class="btn btn-primary packing-add__submit">{{t 'lang.PACKING_ADD_SELECTED'}}</button>
+      <button type="submit" class="btn btn-primary packing-add__submit" disabled>{{t 'lang.PACKING_ADD_SELECTED'}}</button>
     </form>
     {{/if}}
   </section>

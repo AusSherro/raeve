@@ -1722,6 +1722,12 @@ img[data-cloth] {
   justify-content: center;
 }
 
+.look--empty {
+  align-items: center;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
 .look__body,
 .look__side {
   display: flex;

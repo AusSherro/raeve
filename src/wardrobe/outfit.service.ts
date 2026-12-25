@@ -9,7 +9,7 @@ import { I18nContext } from 'nestjs-i18n';
 import { Garment } from '../dal/entity/garment.entity';
 import { Outfit, OutfitSlot } from '../dal/entity/outfit.entity';
 import { User } from '../dal/entity/user.entity';
-import { GarmentCategory } from './garment-category.enum';
+import { GarmentCategory, normalizeCategory } from './garment-category.enum';
 import { GarmentService } from './garment.service';
 import { CreateOutfitDto } from './dto/create-outfit.dto';
 import { UpdateOutfitDto } from './dto/update-outfit.dto';
@@ -181,6 +181,10 @@ export class OutfitService {
     // Slot-based path: preserves saved order and duplicate categories
     if (slots?.length) {
       return slots
+        .map((slot) => ({
+          ...slot,
+          category: normalizeCategory(slot.category),
+        }))
         .filter((slot) => grouped[slot.category]?.length)
         .map((slot) => {
           const items = grouped[slot.category]!;

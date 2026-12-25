@@ -67,3 +67,29 @@ test('Enter adds a custom tag instead of saving the form', async ({ page }) => {
   ).toBeVisible();
   await expect(input).toHaveValue('');
 });
+
+test('a capital letter does not make a second category', async ({ page }) => {
+  const url = await addGarment(page, `Capital ${randomUUID()}`, 'Tops');
+  await page.goto('/wardrobe');
+  await expect(
+    page.locator('.category-strip a', { hasText: /^Tops$/i }),
+  ).toHaveCount(1);
+  await page.goto(`${url}/edit`);
+  await page.fill('input[name="category"]', 'Bottoms');
+  await page.click('.garment-form [type="submit"]');
+  await page.waitForURL(url);
+  await page.goto(`${url}/edit`);
+  await expect(page.locator('input[name="category"]')).toHaveValue('bottoms');
+});
+
+test('search covers colour and category', async ({ page }) => {
+  const id = randomUUID();
+  await page.goto('/wardrobe/new');
+  await page.fill('input[name="name"]', id);
+  await page.fill('input[name="category"]', 'bags');
+  await page.selectOption('select[name="color"]', 'silver');
+  await page.click('#photoBtn');
+  await page.waitForURL(/\/wardrobe\/\d+$/);
+  await page.goto(`/wardrobe?keyword=silver+BAGS+${id}`);
+  await expect(page.locator('.garment-tile')).toHaveCount(1);
+});
