@@ -36,7 +36,7 @@
         </svg>
       </button>
       <a href="/bulk-add" class="btn btn-outline">{{t 'lang.BULK_ADD_TITLE'}}</a>
-      <a href="/wardrobe/new" class="btn btn-primary">+ {{t 'lang.NEW_GARMENT'}}</a>
+      <a href="/wardrobe/new{{#if search.wishlist}}?wishlist=true{{/if}}" class="btn btn-primary">+ {{t 'lang.NEW_GARMENT'}}</a>
       {{else}}
       <a href="/bulk-add" class="btn btn-outline">{{t 'lang.BULK_ADD_TITLE'}}</a>
       {{/if}}
@@ -200,7 +200,7 @@
   <div class="wardrobe-empty on-rail">
     <span class="hang hang--hanger" data-hang aria-hidden="true"><span class="hang__hook"></span></span>
     <p>{{t 'lang.NO_GARMENTS'}}</p>
-    <a href="/wardrobe/new" class="btn btn-primary">{{t 'lang.ADD_FIRST_GARMENT'}}</a>
+    <a href="/wardrobe/new{{#if search.wishlist}}?wishlist=true{{/if}}" class="btn btn-primary">{{t 'lang.ADD_FIRST_GARMENT'}}</a>
   </div>
   {{/if}}
 </main>

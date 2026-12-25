@@ -13,7 +13,8 @@
   </header>
 
   <form method="POST" action="{{#if garment}}/wardrobe/{{garment.id}}{{else}}/wardrobe{{/if}}"
-    enctype="{{#unless garment}}multipart/form-data{{/unless}}" class="garment-form">
+    enctype="{{#unless garment}}multipart/form-data{{/unless}}" class="garment-form"
+    data-from-link="{{t 'lang.FROM_LINK'}}">
 
     {{#unless garment}}
     <input type="hidden" name="confirmDuplicate" value="{{#if duplicateName}}true{{else}}false{{/if}}" />
@@ -28,6 +29,7 @@
     {{/unless}}
 
     {{#unless garment}}
+    {{> shop_link}}
     <section class="garment-form__photo on-rail" aria-labelledby="photo-label">
       <span class="hang hang--hanger" data-hang aria-hidden="true">
         <span class="hang__hook"></span>
@@ -191,7 +193,8 @@
   {{#unless garment}}
   <script type="module">
     import { wireUpPhotoPicker } from '/js/photo-picker.js';
-    wireUpPhotoPicker();
+    import { wireUpShopLink } from '/js/shop-link.js';
+    wireUpShopLink(wireUpPhotoPicker());
   </script>
   {{/unless}}
 </main>
