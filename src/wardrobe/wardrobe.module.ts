@@ -46,6 +46,8 @@ import { PhotoLookController } from './photo-look.controller';
 import { WeekPlanService } from './suggest/week-plan.service';
 import { WeekPlanController } from './week-plan.controller';
 import { WeatherService } from './suggest/weather.service';
+import { ShopLinkController } from './shop-link/shop-link.controller';
+import { ShopLinkService } from './shop-link/shop-link.service';
 
 @Module({
   imports: [
@@ -82,6 +84,7 @@ import { WeatherService } from './suggest/weather.service';
     ReminderController,
     SettingsController,
     ProfileController,
+    ShopLinkController,
   ],
   providers: [
     GarmentService,
@@ -101,6 +104,7 @@ import { WeatherService } from './suggest/weather.service';
     PhotoPressService,
     PhotoDetailsService,
     WardrobeArchiveService,
+    ShopLinkService,
   ],
   exports: [GarmentService, OutfitService, CalendarService, CollectionService],
 })
