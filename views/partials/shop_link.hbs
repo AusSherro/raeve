@@ -1,0 +1,17 @@
+{{!-- Fill in the add form from a shop's product page. --}}
+<div class="shop-link" id="shopLink"
+  data-text-reading="{{t 'lang.SHOP_LINK_READING'}}"
+  data-text-missing="{{t 'lang.SHOP_LINK_MISSING'}}"
+  data-text-photo="{{t 'lang.PHOTOS'}}"
+  data-text-no-photo="{{t 'lang.SHOP_LINK_NO_PHOTO'}}"
+  data-text-failed="{{t 'lang.SHOP_LINK_FAILED'}}"
+  data-text-fallback="{{t 'lang.SHOP_LINK_FALLBACK'}}">
+  <label class="field-label" for="shop-link-input">{{t 'lang.SHOP_LINK'}}</label>
+  <div class="shop-link__row">
+    <input id="shop-link-input" type="text" name="shopLink" inputmode="url" autocomplete="off" autocapitalize="none"
+      spellcheck="false" enterkeyhint="go" class="input input-bordered" value="{{values.shopLink}}"
+      placeholder="https://" aria-describedby="shop-link-status" />
+    <button type="button" id="shop-link-fill" class="btn btn-neutral">{{t 'lang.SHOP_LINK_FILL'}}</button>
+  </div>
+  <p id="shop-link-status" class="shop-link__status" role="status">{{t 'lang.SHOP_LINK_HINT'}}</p>
+</div>
