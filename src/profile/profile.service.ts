@@ -10,6 +10,7 @@ import type { Request } from 'express';
 import { mkdir } from 'node:fs/promises';
 import * as path from 'node:path';
 import { File } from '../dal/entity/file.entity';
+import { SuggestionSettings } from '../dal/entity/suggestion-settings.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
 
@@ -30,6 +31,9 @@ const UNUSABLE_PASSWORD = '!';
 
 /** Settings kept once per person, so they are not merged into another profile. */
 const ONE_PER_PERSON: unknown[] = [TagConfig];
+
+/** Shared by every profile, so the ownerless row must never get an owner. */
+const HOUSEHOLD: unknown[] = [SuggestionSettings];
 
 export interface ProfileView {
   id: number;
@@ -155,11 +159,15 @@ export class ProfileService {
     return user;
   }
 
-  /** Every entity with an `owner`, so new tables are covered automatically. */
+  /**
+   * Every entity with an `owner`, so new tables are covered automatically.
+   * Household settings are left out: they belong to no single profile.
+   */
   private ownedEntities(): EntityClass<{ owner?: Ref<User> | null }>[] {
     return Object.values(this.em.getMetadata().getAll())
       .filter((meta) => meta.class && meta.properties.owner?.type === 'User')
-      .map((meta) => meta.class as EntityClass<{ owner?: Ref<User> | null }>);
+      .map((meta) => meta.class as EntityClass<{ owner?: Ref<User> | null }>)
+      .filter((entity) => !HOUSEHOLD.includes(entity));
   }
 
   private assertEnabled(): void {
