@@ -3,7 +3,6 @@ import { InjectRepository } from '@mikro-orm/nestjs';
 import {
   ForbiddenException,
   Injectable,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { I18nContext } from 'nestjs-i18n';
@@ -17,8 +16,6 @@ import { CreateOutfitDto } from './dto/create-outfit.dto';
 import { UpdateOutfitDto } from './dto/update-outfit.dto';
 @Injectable()
 export class OutfitService {
-  private readonly logger = new Logger(OutfitService.name);
-
   constructor(
     @InjectRepository(Outfit)
     private readonly outfitRepository: EntityRepository<Outfit>,
@@ -55,15 +52,6 @@ export class OutfitService {
       // no-auth mode: only allow ownerless outfits
       if (outfit.owner != null) throw new ForbiddenException();
     }
-    return outfit;
-  }
-
-  async findOneByShareableId(shareableId: string): Promise<Outfit> {
-    const outfit = await this.outfitRepository.findOne(
-      { shareableId },
-      { populate: ['garments', 'garments.photo'] },
-    );
-    if (!outfit) throw new NotFoundException('Outfit not found');
     return outfit;
   }
 
@@ -138,6 +126,7 @@ export class OutfitService {
     if (garmentIds.length) {
       const garments = await this.garmentRepository.find({
         id: { $in: garmentIds },
+        owner: userId != null ? { id: userId } : null,
       });
       outfit.garments.set(garments);
     }
@@ -171,6 +160,7 @@ export class OutfitService {
         .filter((id): id is number => id !== null);
       const garments = await this.garmentRepository.find({
         id: { $in: garmentIds },
+        owner: userId != null ? { id: userId } : null,
       });
       outfit.garments.set(garments);
     }

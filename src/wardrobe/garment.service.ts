@@ -10,6 +10,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { I18nContext } from 'nestjs-i18n';
+import { Collection } from '../dal/entity/collection.entity';
 import { Garment } from '../dal/entity/garment.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
@@ -227,7 +228,7 @@ export class GarmentService {
         return sorted.sort((a, b) => a.id - b.id);
       case 'name':
         return sorted.sort((a, b) =>
-          (a.name ?? a.category).localeCompare(b.name ?? b.category),
+          (a.name || a.category).localeCompare(b.name || b.category),
         );
       case 'price_high':
         return sorted.sort(
@@ -263,15 +264,6 @@ export class GarmentService {
     return garment;
   }
 
-  async findOneByShareableId(shareableId: string): Promise<Garment> {
-    const garment = await this.garmentRepository.findOne(
-      { shareableId },
-      { populate: ['photo'] },
-    );
-    if (!garment) throw new NotFoundException('Garment not found');
-    return garment;
-  }
-
   async create(dto: CreateGarmentDto, userId?: number): Promise<Garment> {
     let photo: File | undefined = undefined;
     if (dto.photo$) {
@@ -300,7 +292,7 @@ export class GarmentService {
     // Subscribe to the file stream synchronously (before awaiting the DTO) so
     // busboy parts are consumed as they arrive and never drained mid-await.
     const photosPromise = this.storePhotosFromFiles(files$, userId);
-    const [dto, photos] = await Promise.all([dtoPromise, photosPromise]);
+    const [dto, photos] = await this.withPhotos(dtoPromise, photosPromise);
     return this.persistCreatedGarment(dto, userId, photos);
   }
 
@@ -323,10 +315,10 @@ export class GarmentService {
     dto: CreateGarmentDto;
   }> {
     const photosPromise = this.storePhotosFromFiles(files$, userId);
-    const [{ dto, confirmDuplicate }, photos] = await Promise.all([
+    const [{ dto, confirmDuplicate }, photos] = await this.withPhotos(
       parsedPromise,
       photosPromise,
-    ]);
+    );
 
     if (!confirmDuplicate) {
       const duplicate = await this.findDuplicate(dto, userId);
@@ -403,6 +395,28 @@ export class GarmentService {
     return dp[b.length];
   }
 
+  /**
+   * Await something alongside a photo upload that has already started. Both are
+   * always settled, and photos stored for a request that fails are removed.
+   */
+  private async withPhotos<T>(
+    other: Promise<T>,
+    photosPromise: Promise<File[]>,
+  ): Promise<[T, File[]]> {
+    const [otherResult, photosResult] = await Promise.allSettled([
+      other,
+      photosPromise,
+    ]);
+    if (otherResult.status === 'rejected') {
+      if (photosResult.status === 'fulfilled') {
+        await this.deleteStoredPhotos(photosResult.value);
+      }
+      throw otherResult.reason;
+    }
+    if (photosResult.status === 'rejected') throw photosResult.reason;
+    return [otherResult.value, photosResult.value];
+  }
+
   /** Delete freshly-stored (not yet garment-linked) photo files after a rollback. */
   private async deleteStoredPhotos(photos: File[]): Promise<void> {
     if (!photos.length) return;
@@ -423,8 +437,10 @@ export class GarmentService {
   ): Promise<Garment> {
     // Start consuming the upload BEFORE the findOne round-trip (see update()).
     const photosPromise = this.storePhotosFromFiles(files$, userId);
-    const garment = await this.findOne(id, userId);
-    const photos = await photosPromise;
+    const [garment, photos] = await this.withPhotos(
+      this.findOne(id, userId),
+      photosPromise,
+    );
     for (const photo of photos) photo.garment = garment;
     if (!garment.photo && photos[0]) garment.photo = photos[0];
     await this.garmentRepository.getEntityManager().flush();
@@ -478,7 +494,14 @@ export class GarmentService {
         }),
       ),
       { defaultValue: undefined },
-    );
+    ).catch(async (err) => {
+      // One photo failed: don't leave the others behind without a garment.
+      const settled = await Promise.allSettled(originalByIndex.values());
+      await this.deleteStoredPhotos(
+        settled.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : [])),
+      );
+      throw err;
+    });
 
     const orderedIndexes = [...originalByIndex.keys()].sort((a, b) => a - b);
     return Promise.all(orderedIndexes.map((i) => originalByIndex.get(i)!));
@@ -615,8 +638,9 @@ export class GarmentService {
   }
 
   private applyGarmentUpdates(garment: Garment, dto: UpdateGarmentDto): void {
-    garment.name = dto.name ?? garment.name;
+    if ('name' in dto) garment.name = dto.name;
     garment.category = dto.category ?? garment.category;
+    garment.needsDetails = false;
     if (dto.status) changeStatus(garment, dto.status);
     if ('wishlist' in dto) garment.wishlist = dto.wishlist ?? false;
     this.applyClearableFields(garment, dto);
@@ -814,9 +838,12 @@ export class GarmentService {
    */
   async getStatistics(userId?: number) {
     const where = userId != null ? { owner: { id: userId } } : { owner: null };
-    const garments = await this.garmentRepository.find(where, {
-      populate: ['photo'],
-    });
+    // Wishlist items aren't owned yet, so they have no value or wear history.
+    const garments = await this.garmentRepository.find(
+      { ...where, wishlist: false },
+      { populate: ['photo'] },
+    );
+    const garmentById = new Map(garments.map((g) => [g.id, g]));
 
     const totalGarments = garments.length;
     const totalValue = garments.reduce(
@@ -856,13 +883,14 @@ export class GarmentService {
 
     // Most worn garments (top 5)
     const mostWorn = [...garmentWearMap.entries()]
+      .filter(([id]) => garmentById.has(id))
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5)
       .map(([id, wearCount]) => {
-        const g = garments.find((g) => g.id === id);
+        const g = garmentById.get(id);
         return {
           id,
-          name: g?.name ?? 'Unknown',
+          name: g?.name || g?.category,
           category: g?.category ?? '',
           wearCount,
           photo: g?.photo?.fileName ?? null,
@@ -878,7 +906,7 @@ export class GarmentService {
       .filter((g) => g.purchasePrice && garmentWearMap.has(g.id))
       .map((g) => ({
         id: g.id,
-        name: g.name ?? 'Unknown',
+        name: g.name || g.category,
         costPerWear: g.purchasePrice! / garmentWearMap.get(g.id)!,
         wearCount: garmentWearMap.get(g.id)!,
         purchasePrice: g.purchasePrice!,
@@ -889,9 +917,7 @@ export class GarmentService {
 
     // Wears this month
     const now = new Date();
-    const monthStart = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
-    );
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const wearsThisMonth =
       calEntries.filter((e) => e.wornAt! >= monthStart).length +
       wearLogs.filter((l) => l.date >= monthStart).length;
@@ -1152,6 +1178,12 @@ export class GarmentService {
       populate: ['outfit'],
     });
 
+    const collections = await this.garmentRepository
+      .getEntityManager()
+      .getRepository(Collection)
+      .find(where, { populate: ['outfits'] });
+    const wearLogs = await this.wearLogRepository.find(where);
+
     const garmentIndexById = new Map(
       garments.map((garment, index) => [garment.id, index]),
     );
@@ -1170,6 +1202,8 @@ export class GarmentService {
         size: g.size,
         notes: g.notes,
         purchasePrice: g.purchasePrice,
+        status: g.status,
+        wishlist: g.wishlist,
         tags: g.tags,
         photoFileName: g.photo?.fileName,
         photoFileNames: this.buildGallery(g).map((file) => file.fileName),
@@ -1194,6 +1228,27 @@ export class GarmentService {
             outfitIndex,
             wornAt: entry.wornAt?.toISOString() ?? null,
             notes: entry.notes,
+          },
+        ];
+      }),
+      collections: collections.map((collection) => ({
+        name: collection.name,
+        description: collection.description,
+        outfitIndexes: collection.outfits
+          .getItems()
+          .map((outfit) => outfitIndexById.get(outfit.id))
+          .filter((index): index is number => index != null),
+      })),
+      wearLogs: wearLogs.flatMap((log) => {
+        const garmentIndex = garmentIndexById.get(log.garment.id);
+        if (garmentIndex == null) return [];
+        return [
+          {
+            date: log.date.toISOString(),
+            garmentIndex,
+            outfitIndex: log.outfit
+              ? (outfitIndexById.get(log.outfit.id) ?? null)
+              : null,
           },
         ];
       }),
@@ -1226,8 +1281,8 @@ export class GarmentService {
         size: garmentData.size,
         notes: garmentData.notes,
         purchasePrice: garmentData.purchasePrice,
-        status: GarmentStatus.AVAILABLE,
-        wishlist: false,
+        status: garmentData.status ?? GarmentStatus.AVAILABLE,
+        wishlist: garmentData.wishlist ?? false,
         tags: garmentData.tags,
         owner,
       });
@@ -1236,7 +1291,7 @@ export class GarmentService {
     }
     await em.flush();
 
-    await this.relinkImportedPhotos(em, backup, garmentMap);
+    await this.relinkImportedPhotos(em, backup, garmentMap, userId);
 
     // Import outfits
     const outfitRepository = em.getRepository(Outfit);
@@ -1293,6 +1348,32 @@ export class GarmentService {
       em.persist(entry);
       calendarEntryCount++;
     }
+
+    for (const data of backup.collections ?? []) {
+      const collection = em.getRepository(Collection).create({
+        name: data.name,
+        description: data.description,
+        owner,
+      });
+      collection.outfits.set(
+        data.outfitIndexes.map((index) => outfitMap.get(index)!),
+      );
+      em.persist(collection);
+    }
+
+    for (const data of backup.wearLogs ?? []) {
+      em.persist(
+        this.wearLogRepository.create({
+          date: new Date(data.date),
+          garment: garmentMap.get(data.garmentIndex)!,
+          outfit:
+            data.outfitIndex == null
+              ? undefined
+              : outfitMap.get(data.outfitIndex),
+          owner,
+        }),
+      );
+    }
     await em.flush();
 
     return {
@@ -1311,6 +1392,7 @@ export class GarmentService {
     em: EntityManager,
     backup: WardrobeBackup,
     garmentMap: Map<number, Garment>,
+    userId?: number,
   ): Promise<void> {
     const wanted = new Set<string>();
     for (const garmentData of backup.garments) {
@@ -1321,8 +1403,22 @@ export class GarmentService {
     const rows = await em.getRepository(File).find({
       fileName: { $in: [...wanted] },
       garment: null,
+      createdBy: userId ?? null,
     });
-    const byName = new Map(rows.map((file) => [file.fileName, file]));
+    // Covers from before multi-photo support have no owning garment recorded,
+    // but are still in use and can't be the cover of a second garment.
+    const inUse = new Set(
+      (
+        await this.garmentRepository.find({
+          photo: { $in: rows.map((file) => file.id) },
+        })
+      ).map((garment) => garment.photo?.id),
+    );
+    const byName = new Map(
+      rows
+        .filter((file) => !inUse.has(file.id))
+        .map((file) => [file.fileName, file]),
+    );
     if (byName.size === 0) return;
 
     for (const [index, garmentData] of backup.garments.entries()) {
@@ -1331,7 +1427,10 @@ export class GarmentService {
       const files = this.backupPhotoNames(garmentData)
         .map((name) => byName.get(name))
         .filter((file): file is File => file != null);
-      for (const file of files) file.garment = garment;
+      for (const file of files) {
+        file.garment = garment;
+        byName.delete(file.fileName); // a photo belongs to one garment only
+      }
       garment.photo =
         files.find((file) => file.fileName === garmentData.photoFileName) ??
         files[0] ??

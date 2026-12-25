@@ -5,9 +5,9 @@ import {
   ManyToOne,
   OneToMany,
   OneToOne,
+  type Opt,
   PrimaryKey,
   Property,
-  type Opt,
   type Ref,
 } from '@mikro-orm/core';
 import { File } from './file.entity';
@@ -61,6 +61,13 @@ export class Garment extends ShareableId {
   /** True for items on the wishlist (considering, not yet owned). */
   @Property({ default: false })
   public wishlist: boolean = false;
+
+  /**
+   * True for a garment created from a bulk photo upload whose name and category
+   * have not been reviewed yet.  It behaves like any other garment meanwhile.
+   */
+  @Property({ default: false })
+  public needsDetails: Opt<boolean> = false;
 
   @Property({ type: 'json', nullable: true })
   public tags?: GarmentTags;

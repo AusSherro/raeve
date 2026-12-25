@@ -30,14 +30,14 @@ const webPush = {
     let subscription = await registration.pushManager.getSubscription();
     if (subscription) return;
 
+    const keyResponse = await fetch('/notification/vapid-public-key');
+    if (!keyResponse.ok) return; // web push isn't configured on this server
+    const publicKey = await keyResponse.text();
+
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') {
       throw new Error('Permission denied');
     }
-
-    const publicKey = await fetch('/notification/vapid-public-key').then((r) =>
-      r.text(),
-    );
 
     subscription = await registration.pushManager.subscribe({
       userVisibleOnly: true,

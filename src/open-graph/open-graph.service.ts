@@ -10,7 +10,7 @@ import { InjectRepository } from '@mikro-orm/nestjs';
 import { File } from '../dal/entity/file.entity';
 import { Garment } from '../dal/entity/garment.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
-import { EntityManager, EntityRepository } from '@mikro-orm/core';
+import { EntityRepository } from '@mikro-orm/core';
 
 export interface OpenGraphTagValues {
   ogUrl: string;
@@ -30,7 +30,6 @@ export class OpenGraphService {
     private readonly garmentRepository: EntityRepository<Garment>,
     @InjectRepository(Outfit)
     private readonly outfitRepository: EntityRepository<Outfit>,
-    private readonly em: EntityManager,
   ) {}
 
   /**
@@ -130,11 +129,12 @@ export class OpenGraphService {
         populate: ['createdBy'],
       },
     );
-    const createdBy = await file?.createdBy?.load();
+    if (!file) throw new NotFoundException('File not found');
+    const createdBy = await file.createdBy?.load();
     return {
-      ogUrl: `${req.protocol}://${req.get('host')}/file/${shareableId}`,
-      ogTitle: file?.fileName,
-      ogDescription: `From ${createdBy?.email}`,
+      ogUrl: `${req.protocol}://${req.get('host')}/share?shareableId=${shareableId}&type=file`,
+      ogTitle: file.fileName,
+      ...(createdBy && { ogDescription: `From ${createdBy.email}` }),
       ogImage: this.fileUrlService.getWatermarkedFileUrl(shareableId, req),
       file,
       createdBy,
@@ -146,8 +146,9 @@ export class OpenGraphService {
       { shareableId },
       { populate: ['owner', 'photo'] },
     );
-    const createdBy = await garment?.owner?.load();
-    const ogImage = garment?.photo
+    if (!garment) throw new NotFoundException('Garment not found');
+    const createdBy = await garment.owner?.load();
+    const ogImage = garment.photo
       ? this.fileUrlService.getWatermarkedFileUrl(
           garment.photo.shareableId!,
           req,
@@ -155,9 +156,9 @@ export class OpenGraphService {
       : undefined;
     return {
       ogUrl: `${req.protocol}://${req.get('host')}/share?shareableId=${shareableId}&type=garment`,
-      ogTitle: garment?.name,
-      ogDescription: `From ${createdBy?.email}`,
-      ogImage,
+      ogTitle: garment.name || garment.category,
+      ...(createdBy && { ogDescription: `From ${createdBy.email}` }),
+      ...(ogImage && { ogImage }),
       garment,
       createdBy,
     };
@@ -168,8 +169,9 @@ export class OpenGraphService {
       { shareableId },
       { populate: ['owner', 'garments', 'garments.photo'] },
     );
-    const createdBy = await outfit?.owner?.load();
-    const firstPhotoGarment = outfit?.garments.getItems().find((g) => g.photo);
+    if (!outfit) throw new NotFoundException('Outfit not found');
+    const createdBy = await outfit.owner?.load();
+    const firstPhotoGarment = outfit.garments.getItems().find((g) => g.photo);
     const ogImage = firstPhotoGarment?.photo
       ? this.fileUrlService.getWatermarkedFileUrl(
           firstPhotoGarment.photo.shareableId!,
@@ -178,9 +180,9 @@ export class OpenGraphService {
       : undefined;
     return {
       ogUrl: `${req.protocol}://${req.get('host')}/share?shareableId=${shareableId}&type=outfit`,
-      ogTitle: outfit?.name,
-      ogDescription: `From ${createdBy?.email}`,
-      ogImage,
+      ogTitle: outfit.name || 'Outfit',
+      ...(createdBy && { ogDescription: `From ${createdBy.email}` }),
+      ...(ogImage && { ogImage }),
       outfit,
       createdBy,
     };

@@ -1,6 +1,11 @@
 import { EntityManager, EntityRepository } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MultipartFileStream } from '@proventuslabs/nestjs-multipart-form';
 import { randomUUID } from 'crypto';
@@ -8,8 +13,7 @@ import { Upload } from '@aws-sdk/lib-storage';
 import { InjectS3, type S3 } from 'nestjs-s3';
 import { lastValueFrom, mergeMap, Observable, tap } from 'rxjs';
 import sharp from 'sharp';
-import Stream, { Readable } from 'stream';
-import { pipeline } from 'stream/promises';
+import { Readable } from 'stream';
 import { File } from '../../dal/entity/file.entity';
 import { User } from '../../dal/entity/user.entity';
 import { FileService } from '../file-service.abstract';
@@ -39,48 +43,24 @@ export class S3FileService extends FileService {
       .autoOrient()
       .webp({ quality: 100 })
       .resize(1080, 1080, { fit: sharp.fit.inside });
-    const passThrough = new Stream.PassThrough();
-
-    const s3Upload = new Upload({
-      client: this.s3,
-      params: {
-        Bucket: this.bucketName,
-        Key: storedFileName,
-        Body: passThrough,
-        ContentType: 'image/webp',
-      },
-    });
 
     try {
-      // Run the S3 upload and the inbound pipeline concurrently.
-      // pipeline() ends the destination stream when done, which signals Upload
-      // that the body is complete. Both must be awaited together so Upload sees
-      // the end-of-stream before done() resolves.
-      await Promise.all([
-        s3Upload.done(),
-        lastValueFrom(
-          upload$.pipe(
-            // https://rxjs.dev/api/operators/tap
-            tap((fileStream: MultipartFileStream) => {
-              if (!fileStream.mimetype?.startsWith('image/')) {
-                throw new HttpException(
-                  'Wrong filetype',
-                  HttpStatus.BAD_REQUEST,
-                );
-              }
-            }),
-            // transform and write using node stream pipeline which returns a Promise
-            // https://rxjs.dev/api/operators/mergeMap
-            mergeMap((fileStream: MultipartFileStream) =>
-              // https://stackoverflow.com/questions/58875655/whats-the-difference-between-pipe-and-pipeline-on-streams
-              pipeline(fileStream, transformer, passThrough),
-            ),
+      await lastValueFrom(
+        upload$.pipe(
+          // https://rxjs.dev/api/operators/tap
+          tap((fileStream: MultipartFileStream) => {
+            if (!fileStream.mimetype?.startsWith('image/')) {
+              throw new HttpException('Wrong filetype', HttpStatus.BAD_REQUEST);
+            }
+          }),
+          // https://rxjs.dev/api/operators/mergeMap
+          mergeMap((fileStream: MultipartFileStream) =>
+            this.storeTransformed(fileStream, transformer, storedFileName),
           ),
         ),
-      ]);
+      );
     } catch (error) {
-      passThrough.destroy();
-      throw error;
+      throw this.toUploadError(error);
     }
 
     const file = this.fileRepository.create({
@@ -119,20 +99,25 @@ export class S3FileService extends FileService {
   }
 
   async get(fileName: string): Promise<Readable | undefined> {
-    const result = await this.s3.getObject({
-      Bucket: this.bucketName,
-      Key: fileName,
-    });
-    return result.Body as Readable;
+    this.assertStoredImageName(fileName);
+    try {
+      const result = await this.s3.getObject({
+        Bucket: this.bucketName,
+        Key: fileName,
+      });
+      return result.Body as Readable;
+    } catch (error) {
+      if (error instanceof Error && error.name === 'NoSuchKey') {
+        throw new NotFoundException('File not found');
+      }
+      throw error;
+    }
   }
 
   async getByShareableId(shareableId: string): Promise<Readable | undefined> {
-    const file = await this.fileRepository.findOneOrFail({ shareableId });
-    const result = await this.s3.getObject({
-      Bucket: this.bucketName,
-      Key: file.fileName,
-    });
-    return result.Body as Readable;
+    const file = await this.fileRepository.findOne({ shareableId });
+    if (!file) throw new NotFoundException('File not found');
+    return this.get(file.fileName);
   }
 
   protected async store(fileName: string, stream: Readable): Promise<void> {

@@ -3,7 +3,6 @@ import { InjectRepository } from '@mikro-orm/nestjs';
 import {
   ForbiddenException,
   Injectable,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { Collection } from '../dal/entity/collection.entity';
@@ -12,8 +11,6 @@ import { User } from '../dal/entity/user.entity';
 
 @Injectable()
 export class CollectionService {
-  private readonly logger = new Logger(CollectionService.name);
-
   constructor(
     @InjectRepository(Collection)
     private readonly collectionRepository: EntityRepository<Collection>,
@@ -55,6 +52,7 @@ export class CollectionService {
     if (dto.outfitIds?.length) {
       const outfits = await this.outfitRepository.find({
         id: { $in: dto.outfitIds },
+        owner: userId != null ? { id: userId } : null,
       });
       collection.outfits.set(outfits);
     }
@@ -86,6 +84,7 @@ export class CollectionService {
     if (dto.outfitIds !== undefined) {
       const outfits = await this.outfitRepository.find({
         id: { $in: dto.outfitIds },
+        owner: userId != null ? { id: userId } : null,
       });
       collection.outfits.set(outfits);
     }

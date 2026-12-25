@@ -1,6 +1,6 @@
 import { Migration } from '@mikro-orm/migrations';
 
-export class Migration20261225014452 extends Migration {
+export class Migration20261225015055 extends Migration {
 
   override async up(): Promise<void> {
     this.addSql(`create table "packing_list" ("id" serial primary key, "name" varchar(255) not null, "start_date" date null, "end_date" date null, "notes" text null, "owner_id" int null);`);

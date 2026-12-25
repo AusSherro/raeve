@@ -6,7 +6,6 @@ import {
   Get,
   HttpCode,
   Inject,
-  Logger,
   Param,
   ParseIntPipe,
   Post,
@@ -42,8 +41,6 @@ import { firstValueFrom, Observable, toArray } from 'rxjs';
 @UseGuards(ConditionalAuthGuard)
 @Controller('wardrobe')
 export class WardrobeController {
-  private readonly logger = new Logger(WardrobeController.name);
-
   constructor(
     @Inject()
     private readonly garmentService: GarmentService,
@@ -155,7 +152,28 @@ export class WardrobeController {
       availableTags: filters.tags,
       search: query,
       returnTo: req.originalUrl,
+      activeFilters: this.activeFilters(query, i18n),
     };
+  }
+
+  /** Active filters, each with a link that removes it and keeps the rest. */
+  private activeFilters(query: SearchGarmentDto, i18n: I18nContext) {
+    const keys = ['category', 'color', 'size', 'tag', 'status'] as const;
+    return keys.flatMap((key) => {
+      const value = query[key];
+      if (typeof value !== 'string' || !value) return [];
+      const rest = Object.entries(query).filter(
+        (entry): entry is [string, string] =>
+          entry[0] !== key && typeof entry[1] === 'string' && entry[1] !== '',
+      );
+      let label: string = value;
+      if (key === 'category') {
+        label = this.garmentService.resolveCategoryLabel(value, i18n);
+      } else if (key === 'status') {
+        label = i18n.t(`lang.STATUS_${value.toUpperCase()}`);
+      }
+      return [{ label, href: `/wardrobe?${new URLSearchParams(rest)}` }];
+    });
   }
 
   @Get('tags')
@@ -408,19 +426,16 @@ export class WardrobeController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    const price = body.purchasePrice
-      ? parseFloat(body.purchasePrice)
-      : undefined;
     await this.garmentService.update(
       id,
       {
-        name: body.name,
+        name: body.name || undefined,
         category: body.category,
-        brand: body.brand,
-        color: body.color,
-        size: body.size,
-        notes: body.notes,
-        purchasePrice: price && !isNaN(price) ? price : undefined,
+        brand: body.brand || undefined,
+        color: body.color || undefined,
+        size: body.size || undefined,
+        notes: body.notes || undefined,
+        purchasePrice: this.optionalPrice(body.purchasePrice),
         ...(body.purchasedAt === undefined
           ? {}
           : { purchasedAt: this.optionalDate(body.purchasedAt) }),

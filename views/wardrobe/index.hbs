@@ -41,6 +41,7 @@
       </button>
       <a href="/wardrobe/new" class="btn btn-primary">+ {{t 'lang.NEW_GARMENT'}}</a>
       {{/if}}
+      <a href="/bulk-add" class="btn btn-ghost">{{t 'lang.BULK_ADD_TITLE'}}</a>
     </div>
   </header>
 
@@ -82,30 +83,11 @@
     </form>
 
     <div class="wardrobe-active-filters" aria-live="polite">
-      {{#if search.category}}
-      <a href="/wardrobe?keyword={{search.keyword}}&color={{search.color}}&size={{search.size}}&tag={{search.tag}}"
-        class="filter-token capitalize no-underline">
-        {{search.category}} <span aria-hidden="true">&times;</span>
+      {{#each activeFilters}}
+      <a href="{{this.href}}" class="filter-token capitalize no-underline">
+        {{this.label}} <span aria-hidden="true">&times;</span>
       </a>
-      {{/if}}
-      {{#if search.color}}
-      <a href="/wardrobe?keyword={{search.keyword}}&category={{search.category}}&size={{search.size}}&tag={{search.tag}}"
-        class="filter-token capitalize no-underline">
-        {{search.color}} <span aria-hidden="true">&times;</span>
-      </a>
-      {{/if}}
-      {{#if search.size}}
-      <a href="/wardrobe?keyword={{search.keyword}}&category={{search.category}}&color={{search.color}}&tag={{search.tag}}"
-        class="filter-token no-underline">
-        {{search.size}} <span aria-hidden="true">&times;</span>
-      </a>
-      {{/if}}
-      {{#if search.tag}}
-      <a href="/wardrobe?keyword={{search.keyword}}&category={{search.category}}&color={{search.color}}&size={{search.size}}"
-        class="filter-token no-underline">
-        {{search.tag}} <span aria-hidden="true">&times;</span>
-      </a>
-      {{/if}}
+      {{/each}}
     </div>
   </section>
 

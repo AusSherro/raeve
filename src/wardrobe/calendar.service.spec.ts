@@ -1,6 +1,8 @@
+import { BadRequestException } from '@nestjs/common';
 import { getRepositoryToken } from '@mikro-orm/nestjs';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CalendarService } from './calendar.service';
+import { todayAsUtcDate } from './local-date';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
 import { User } from '../dal/entity/user.entity';
@@ -155,5 +157,32 @@ describe('CalendarService', () => {
         expect.any(Object),
       );
     });
+  });
+
+  it('rejects an invalid date', async () => {
+    await expect(
+      service.create({ date: new Date('nope'), outfitId: 1 }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it("uses the server's local date for today", () => {
+    // 8am on 26 December in Sydney, when UTC is still on the 25th
+    const morning = new Date('2026-12-25T21:00:00Z');
+    jest.spyOn(morning, 'getFullYear').mockReturnValue(2026);
+    jest.spyOn(morning, 'getMonth').mockReturnValue(11);
+    jest.spyOn(morning, 'getDate').mockReturnValue(26);
+    expect(todayAsUtcDate(morning).toISOString().slice(0, 10)).toBe(
+      '2026-12-26',
+    );
+  });
+
+  // Run with TZ=America/New_York to exercise the clock change on 8 March.
+  it('gives each day of the week a UTC midnight', async () => {
+    const week = await service.findWeek(new Date('2026-03-10'), 1);
+    expect(week.days.map((d) => d.date.toISOString())).toEqual(
+      ['08', '09', '10', '11', '12', '13', '14'].map(
+        (day) => `2026-03-${day}T00:00:00.000Z`,
+      ),
+    );
   });
 });

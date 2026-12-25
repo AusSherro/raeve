@@ -1,6 +1,6 @@
 import { Migration } from '@mikro-orm/migrations';
 
-export class Migration20261225014505 extends Migration {
+export class Migration20261225015054 extends Migration {
 
   override async up(): Promise<void> {
     this.addSql(`create table \`packing_list\` (\`id\` integer not null primary key autoincrement, \`name\` text not null, \`start_date\` date null, \`end_date\` date null, \`notes\` text null, \`owner_id\` integer null, constraint \`packing_list_owner_id_foreign\` foreign key(\`owner_id\`) references \`user\`(\`id\`) on delete cascade on update cascade);`);

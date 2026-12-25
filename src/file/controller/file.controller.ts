@@ -6,6 +6,7 @@ import {
   Header,
   Inject,
   Logger,
+  NotFoundException,
   Param,
   Post,
   Query,
@@ -20,7 +21,10 @@ import {
   MultipartInterceptor,
 } from '@proventuslabs/nestjs-multipart-form';
 import { type Response } from 'express';
+import { extname } from 'path';
 import { Observable } from 'rxjs';
+import type { Readable } from 'stream';
+import { pipeline } from 'stream/promises';
 import { AuthGuard } from '../../auth/auth.guard';
 import { Payload } from '../../auth/dto/payload.dto';
 import { User } from '../../auth/user.decorator';
@@ -36,6 +40,22 @@ export class FileController {
     @InjectRepository(UserEntity)
     private readonly userRepository: EntityRepository<UserEntity>,
   ) {}
+
+  /** Stream an image to the client, handling failures on either side. */
+  private async sendImage(
+    readable: Readable | undefined,
+    response: Response,
+  ): Promise<void> {
+    if (!readable) throw new NotFoundException('File not found');
+    try {
+      await pipeline(readable, response);
+    } catch (err) {
+      // The browser navigating away mid-download is not a server error.
+      if ((err as NodeJS.ErrnoException).code === 'ERR_STREAM_PREMATURE_CLOSE')
+        return;
+      this.logger.error(err);
+    }
+  }
 
   @UseGuards(AuthGuard)
   @Get('files')
@@ -75,10 +95,8 @@ export class FileController {
     @Res() response: Response,
   ) {
     const readable = await this.fileService.get(fileName);
-    readable?.pipe(response).on('error', (err) => {
-      this.logger.error(err);
-      response.status(500).send(err);
-    });
+    response.type(extname(fileName));
+    await this.sendImage(readable, response);
   }
 
   @Get('watermark/:shareableId')
@@ -90,10 +108,7 @@ export class FileController {
   ) {
     const fileStream = await this.fileService.getByShareableId(shareableId);
     const readable = await this.fileService.watermarkImage(fileStream);
-    readable?.pipe(response).on('error', (err) => {
-      this.logger.error(err);
-      response.status(500).send(err);
-    });
+    await this.sendImage(readable, response);
   }
 
   @Get('nobg/:fileName')
@@ -113,10 +128,7 @@ export class FileController {
         .redirect(302, `/file/${fileName}`);
     }
     response.setHeader('Cache-Control', 'public, max-age=86400');
-    stream.pipe(response).on('error', (err) => {
-      this.logger.error(err);
-      response.status(500).send(err);
-    });
+    await this.sendImage(stream, response);
   }
 
   @Get('thumb/:fileName')
@@ -129,9 +141,6 @@ export class FileController {
         .redirect(302, `/file/nobg/${fileName}`);
     }
     response.setHeader('Cache-Control', 'public, max-age=86400');
-    stream.pipe(response).on('error', (err) => {
-      this.logger.error(err);
-      response.status(500).send(err);
-    });
+    await this.sendImage(stream, response);
   }
 }

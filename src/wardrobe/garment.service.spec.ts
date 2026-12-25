@@ -778,4 +778,16 @@ describe('GarmentService', () => {
       );
     });
   });
+
+  it('removes uploaded photos when the garment is not found', async () => {
+    fileService.storeImageFromFileUpload.mockResolvedValue({
+      id: 5,
+      fileName: 'a.webp',
+    });
+    garmentRepo.findOne.mockResolvedValue(null);
+    await expect(
+      service.addPhotos(99, of({ fieldname: 'photo0' } as any)),
+    ).rejects.toThrow('Garment not found');
+    expect(fileService.delete).toHaveBeenCalledWith('a.webp');
+  });
 });

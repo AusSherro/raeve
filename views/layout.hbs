@@ -44,7 +44,7 @@ https://nestjs-i18n.com/quick-start --}}
 
     {{!-- https://htmx.org/reference/#config --}} {{!--
     https://htmx.org/attributes/hx-swap/#modifiers --}}
-    <meta name="htmx-config" content='{"globalViewTransitions": "true"}' />
+    <meta name="htmx-config" content='{"globalViewTransitions": "true", "responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "[45]..", "swap": true, "error": true, "target": "body", "swapOverride": "innerHTML", "select": "unset"}]}' />
 
     <title>{{#if pageTitle}}{{pageTitle}}{{else}}{{appName}}{{/if}}</title>
     {{! Used inconjunction with service worker sw.js to enable PWA (Progressive
@@ -56,7 +56,6 @@ https://nestjs-i18n.com/quick-start --}}
     <script src="/modules/htmx.min.js"></script>
     <script src="/modules/_hyperscript.min.js"></script>
     <script src="/modules/Sortable.min.js"></script>
-    <script src="/modules/sse.js"></script>
     <script type="importmap">
       {
         "imports": {
@@ -77,7 +76,7 @@ https://nestjs-i18n.com/quick-start --}}
   user experience where the body gets swapped out without a full page reload
   similar to a SPA. https://htmx.org/attributes/hx-boost/
   https://htmx.org/quirks/#some-people-don-t-like-hx-boost }}
-  <body hx-boost="true" hx-ext="sse" class="app-body min-h-screen flex flex-col">
+  <body hx-boost="true" class="app-body min-h-screen flex flex-col">
     {{! Caution: Triple brackets in handlebarsjs disables auto-escaping and may
     pose a XSS risk with HTMX. However the exception to this rule is when
     loading hbs rendered content which is pre-santized by the handlebars
@@ -132,12 +131,9 @@ https://nestjs-i18n.com/quick-start --}}
         wb.register().then(() => {
           console.log('Service Worker registered');
 
-          // Check for access_token cookie first
-          if (
-            document.cookie
-              .split('; ')
-              .find((row) => row.startsWith('access_token='))
-          ) {
+          // The access_token cookie is HTTP-only, so the server says whether
+          // the visitor is signed in.
+          if ({{#if user}}true{{else}}false{{/if}}) {
             // If authenticated set up web push notifications
             import('/js/webPush.js').then((module) => {
               module.default

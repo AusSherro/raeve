@@ -1,6 +1,7 @@
 import { EntityRepository } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -14,6 +15,7 @@ import { CalendarDay } from './view-models/calendar-day.view-model';
 import { WeekSchedule } from './view-models/week-schedule.view-model';
 import { I18nContext } from 'nestjs-i18n';
 import { LaundryService } from './laundry.service';
+import { todayAsUtcDate } from './local-date';
 import { WeekNavBoundaries } from './view-models/week-nav-boundaries';
 
 @Injectable()
@@ -65,7 +67,7 @@ export class CalendarService {
   async findWeek(anchorDate: Date, userId?: number): Promise<WeekSchedule> {
     const weekStart = startOfWeek(anchorDate);
     const weekEnd = new Date(weekStart);
-    weekEnd.setDate(weekEnd.getDate() + 7);
+    weekEnd.setUTCDate(weekEnd.getUTCDate() + 7);
 
     const ownerFilter =
       userId != null ? { owner: { id: userId } } : { owner: null };
@@ -77,7 +79,7 @@ export class CalendarService {
 
     const days: CalendarDay[] = Array.from({ length: 7 }, (_, i) => {
       const date = new Date(weekStart);
-      date.setDate(date.getDate() + i);
+      date.setUTCDate(date.getUTCDate() + i);
       return { date, entries: [] };
     });
 
@@ -95,6 +97,12 @@ export class CalendarService {
     dto: CreateCalendarEntryDto,
     userId?: number,
   ): Promise<OutfitCalendar> {
+    if (Number.isNaN(dto.date.getTime())) {
+      throw new BadRequestException('Invalid date');
+    }
+    if (!Number.isInteger(dto.outfitId)) {
+      throw new BadRequestException('Invalid outfit');
+    }
     const outfit = await this.outfitRepository.findOne(
       userId != null
         ? { id: dto.outfitId, owner: { id: userId } }
@@ -223,9 +231,9 @@ export class CalendarService {
   // ---------------------------------------------------------------------------
   /** Parses a YYYY-MM-DD query param into a Date, defaulting to today. */
   private parseWeekParam(param: string | undefined): Date {
-    if (!param) return new Date();
+    if (!param) return todayAsUtcDate();
     const d = new Date(param);
-    return isNaN(d.getTime()) ? new Date() : d;
+    return isNaN(d.getTime()) ? todayAsUtcDate() : d;
   }
 
   /** Formats a Date as YYYY-MM-DD for use in query params and hidden inputs. */
@@ -352,7 +360,7 @@ export class CalendarService {
     const prevMonthParam = `${prevMonthDate.getUTCFullYear()}-${String(prevMonthDate.getUTCMonth() + 1).padStart(2, '0')}`;
     const nextMonthParam = `${nextMonthDate.getUTCFullYear()}-${String(nextMonthDate.getUTCMonth() + 1).padStart(2, '0')}`;
 
-    const todayDate = new Date();
+    const todayDate = todayAsUtcDate();
     const todayWeekStart = new Date(
       Date.UTC(
         todayDate.getUTCFullYear(),
@@ -413,7 +421,7 @@ export class CalendarService {
     const weekEndDate = new Date(weekSchedule.weekStart);
     weekEndDate.setUTCDate(weekEndDate.getUTCDate() + 6);
 
-    const todayStr = this.toWeekParam(new Date());
+    const todayStr = this.toWeekParam(todayAsUtcDate());
     const weekStartStr = this.toWeekParam(weekSchedule.weekStart);
     const weekEndStr = this.toWeekParam(weekEndDate);
     return {
