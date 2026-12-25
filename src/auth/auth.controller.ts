@@ -135,7 +135,9 @@ export class AuthController {
   async postReset(@Body() emailDto: EmailDto, @Res() response: Response) {
     try {
       await this.authService.sendPasswordResetEmail(emailDto.email);
-      return response.redirect(`/auth/reset-code?email=${emailDto.email}`);
+      return response.redirect(
+        `/auth/reset-code?email=${encodeURIComponent(emailDto.email)}`,
+      );
     } catch (error) {
       this.logger.warn(error);
       return response.render('auth/reset', {
@@ -155,7 +157,7 @@ export class AuthController {
     };
   }
 
-  @Throttle({ default: { limit: 5, ttl: minutes(10) } })
+  // Runs on every field change and never checks the code, so it isn't throttled.
   @Render('auth/reset-code')
   @Post('validate/reset-code')
   async postResetCodeValidate(
@@ -217,7 +219,11 @@ export class AuthController {
     @Res() response: Response,
   ) {
     try {
-      await this.authService.signIn(loginDto.email, loginDto.password);
+      await this.authService.verifyCredentials(
+        payload.userId,
+        loginDto.email,
+        loginDto.password,
+      );
       await this.authService.deleteUser(payload.userId);
       response.clearCookie(
         'access_token',

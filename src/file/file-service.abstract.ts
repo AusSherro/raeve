@@ -1,17 +1,20 @@
 import {
+  BadRequestException,
+  HttpException,
   Injectable,
   Logger,
+  NotFoundException,
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { type Response } from 'express';
 import { join } from 'path';
 import sharp from 'sharp';
 import { File } from 'src/dal/entity/file.entity';
-import Stream, { Readable } from 'stream';
+import Stream, { Readable, type Duplex } from 'stream';
+import { pipeline } from 'stream/promises';
 import { FileServiceInterface } from './file-service.interface';
-import { Observable, Subject, mergeMap } from 'rxjs';
+import { EmptyError, Observable, Subject, mergeMap } from 'rxjs';
 import { MultipartFileStream } from '@proventuslabs/nestjs-multipart-form';
 
 type BgJob = {
@@ -20,6 +23,13 @@ type BgJob = {
   resolve: (result: Readable) => void;
   reject: (err: unknown) => void;
 };
+
+/**
+ * Names this app gives stored images: a single path segment with an image
+ * extension. DATA_PATH also holds the database and logs, and file names reach
+ * the storage layer straight from public URLs, so anything else is refused.
+ */
+const STORED_IMAGE_NAME = /^[\w-][\w.-]*\.(?:webp|png|jpe?g|gif|avif)$/i;
 
 @Injectable()
 export abstract class FileService
@@ -60,7 +70,7 @@ export abstract class FileService
               const input = await inputFn();
               const { format } = await sharp(input).metadata();
               const mimeType = `image/${format}`;
-              const inputBlob = new Blob([input.buffer as ArrayBuffer], {
+              const inputBlob = new Blob([new Uint8Array(input)], {
                 type: mimeType,
               });
               const model = this.configService.get<string>(
@@ -105,6 +115,7 @@ export abstract class FileService
   protected async processBackground(
     key: string,
     inputFn: () => Promise<Buffer>,
+    thumbName: string,
   ): Promise<void> {
     if (!this.removeBackgroundFn) {
       this.logger.warn(
@@ -127,6 +138,9 @@ export abstract class FileService
         this.bgQueue$.next({ key, inputFn, resolve, reject });
       });
       await this.store(key, outputStream);
+      // Any existing thumbnail was made from the original photo; drop it so the
+      // next request rebuilds it from the cut-out.
+      await this.delete(thumbName).catch((err) => this.logger.warn(err));
       this.bgPendingJobs.delete(key);
       this.logger.log(
         `Background removal job completed. Queue depth: ${this.bgPendingJobs.size}`,
@@ -171,9 +185,12 @@ export abstract class FileService
       .resize(300, 300, { fit: sharp.fit.inside })
       .webp({ quality: 75 });
 
-    const passThrough = new Stream.PassThrough();
-    source.pipe(transformer).pipe(passThrough);
-    await this.store(thumbName, passThrough);
+    try {
+      await this.storeTransformed(source, transformer, thumbName);
+    } catch (err) {
+      this.logger.warn(`Failed to create thumbnail for ${fileName}`, err);
+      return null;
+    }
 
     return (await this.get(thumbName).catch(() => undefined)) ?? null;
   }
@@ -205,12 +222,29 @@ export abstract class FileService
     };
 
     if (mode === 'eager') {
-      await this.processBackground(nobgName, inputFn);
+      try {
+        await this.processBackground(
+          nobgName,
+          inputFn,
+          this.thumbFileName(fileName),
+        );
+      } catch (err) {
+        // Fall back to the original photo rather than a broken image.
+        this.logger.error(
+          `Failed to generate nobg variant for ${fileName}`,
+          err,
+        );
+        return null;
+      }
       return (await this.get(nobgName).catch(() => undefined)) ?? null;
     }
 
     // lazy: kick off async, caller will 302
-    this.processBackground(nobgName, inputFn).catch((err) =>
+    this.processBackground(
+      nobgName,
+      inputFn,
+      this.thumbFileName(fileName),
+    ).catch((err) =>
       this.logger.error(`Failed to generate nobg variant for ${fileName}`, err),
     );
 
@@ -232,12 +266,48 @@ export abstract class FileService
     const transformer = sharp()
       .webp({ quality: 100 })
       .resize(1080, 1080, { fit: sharp.fit.inside });
+    await this.storeTransformed(stream, transformer, nobgName).catch((err) => {
+      throw this.toUploadError(err);
+    });
+  }
+
+  /** Throws unless `fileName` looks like an image this app stored. */
+  protected assertStoredImageName(fileName: string): void {
+    if (!STORED_IMAGE_NAME.test(fileName)) {
+      throw new NotFoundException('File not found');
+    }
+  }
+
+  /**
+   * Run `source` through a sharp transform into storage. Errors from any stage
+   * reject the returned promise; a bare `.pipe()` chain would leave them
+   * unhandled and take the whole process down.
+   */
+  protected async storeTransformed(
+    source: Readable,
+    transformer: Duplex,
+    fileName: string,
+  ): Promise<void> {
     const passThrough = new Stream.PassThrough();
-    const storePromise = this.store(nobgName, passThrough);
-    stream.on('error', (err) => passThrough.destroy(err));
-    transformer.on('error', (err) => passThrough.destroy(err));
-    stream.pipe(transformer).pipe(passThrough);
-    await storePromise;
+    await Promise.all([
+      pipeline(source, transformer, passThrough),
+      this.store(fileName, passThrough),
+    ]);
+  }
+
+  /** Report a missing or unreadable upload as the client's error, not a 500. */
+  protected toUploadError(err: unknown): unknown {
+    if (err instanceof HttpException) return err;
+    if (err instanceof EmptyError) {
+      return new BadRequestException('No image was uploaded');
+    }
+    if (
+      err instanceof Error &&
+      /unsupported image format|Input buffer|corrupt/i.test(err.message)
+    ) {
+      return new BadRequestException('The image could not be read');
+    }
+    return err;
   }
 
   abstract deleteById(fileId: number, userId: number): Promise<void>;
@@ -280,13 +350,14 @@ export abstract class FileService
   async watermarkImage(
     fileStream: Stream.Readable | undefined,
   ): Promise<Readable | undefined> {
+    if (!fileStream) return undefined;
     const watermark = await this.getWatermark();
-    return fileStream?.pipe(
-      sharp()
-        .jpeg()
-        .resize(1080, 1080, { fit: sharp.fit.inside })
-        .composite([{ input: watermark, gravity: 'southwest' }]),
-    );
+    const transformer = sharp()
+      .jpeg()
+      .resize(1080, 1080, { fit: sharp.fit.inside })
+      .composite([{ input: watermark, gravity: 'southwest' }]);
+    fileStream.on('error', (err) => transformer.destroy(err));
+    return fileStream.pipe(transformer);
   }
 
   /** Collect a readable stream into a single Buffer. */

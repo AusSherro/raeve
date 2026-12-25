@@ -1,5 +1,6 @@
 import { EntityManager } from '@mikro-orm/core';
 import { getRepositoryToken } from '@mikro-orm/nestjs';
+import { NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import fs from 'fs';
@@ -49,5 +50,27 @@ describe('LocalFileService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  it.each([
+    'sqlite3.db',
+    'app.log',
+    '../canary.webp',
+    '..\\canary.webp',
+    '/etc/passwd',
+    '.env',
+    'a/b.webp',
+    'x.webp.tmp',
+  ])('refuses to read %s', async (name) => {
+    await expect(service.get(name)).rejects.toBeInstanceOf(NotFoundException);
+    expect(fs.createReadStream).not.toHaveBeenCalled();
+  });
+
+  it('reads stored images and their variants', async () => {
+    const id = '3f0c2a52-1d9e-4f43-9f0b-0c8f0e8f7a11';
+    for (const name of [`${id}.webp`, `${id}-nobg.webp`, `${id}-thumb.webp`]) {
+      await service.get(name);
+    }
+    expect(fs.createReadStream).toHaveBeenCalledTimes(3);
   });
 });

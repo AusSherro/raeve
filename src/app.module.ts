@@ -22,7 +22,7 @@ import { OpenGraphModule } from './open-graph/open-graph.module';
 import { WardrobeModule } from './wardrobe/wardrobe.module';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { User } from './dal/entity/user.entity';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { seconds, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
 import { SameOriginMiddleware } from './middleware/same-origin.middleware';
@@ -179,7 +179,14 @@ import { SameOriginMiddleware } from './middleware/same-origin.middleware';
     }),
     MikroOrmModule.forFeature([User]),
     // https://docs.nestjs.com/security/rate-limiting
-    ThrottlerModule.forRoot(),
+    // With no throttlers configured the guard checks nothing, so @Throttle()
+    // needs a "default" entry to override. Undecorated routes stay unlimited:
+    // a wardrobe page alone loads hundreds of thumbnails.
+    ThrottlerModule.forRoot({
+      throttlers: [{ name: 'default', ttl: seconds(60), limit: 5 }],
+      skipIf: (context) =>
+        !Reflect.hasMetadata('THROTTLER:LIMITdefault', context.getHandler()),
+    }),
     DalModule,
     AuthModule,
     FileModule,

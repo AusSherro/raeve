@@ -55,6 +55,7 @@ export class CollectionService {
     if (dto.outfitIds?.length) {
       const outfits = await this.outfitRepository.find({
         id: { $in: dto.outfitIds },
+        owner: userId != null ? { id: userId } : null,
       });
       collection.outfits.set(outfits);
     }
@@ -86,6 +87,7 @@ export class CollectionService {
     if (dto.outfitIds !== undefined) {
       const outfits = await this.outfitRepository.find({
         id: { $in: dto.outfitIds },
+        owner: userId != null ? { id: userId } : null,
       });
       collection.outfits.set(outfits);
     }
