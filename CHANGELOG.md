@@ -13,6 +13,8 @@ This changelog starts with Raeve.
 - TypeScript lint warnings and dependency advisories reduced to zero.
 - Garment photos are cut out, straightened and eased of creases on the computer running Raeve, with the original always kept, and ChatGPT or Gemini can optionally iron them.
 - Photos of someone wearing clothes are cut down to the clothes themselves, one garment per piece if you like, and any cut-out can be fixed by hand.
+- Shoes, bags and hats are picked out of photos of people too, so one photo can fill a whole outfit and its look book.
+- Colors are now filled in for garments added from another garment's photo.
 - Surprise me now builds outfits by colour, dressiness, weather and recent wear, with an optional AI service to read garment photos.
 - Plan my week suggests an outfit for every free day of the next seven, using each day's forecast, resting clothes between wears and never giving two people the same shared garment on one day.
 - Thumbs up or down on suggested outfits, in Surprise me and Plan my week: Raeve learns each person's taste in clothes and colours, without AI.

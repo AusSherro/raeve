@@ -3,6 +3,18 @@
 - `person-segmentation.onnx`: finds hair, skin, faces and clothes in a photo. This is Google's MediaPipe
   [selfie multiclass segmenter](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) (256×256),
   licensed under Apache 2.0, converted to ONNX with half precision weights.
+- `accessories.onnx`: finds shoes, bags and hats. This is
+  [YOLOE-26s-seg](https://docs.ultralytics.com/models/yoloe) by Ultralytics, licensed under AGPL-3.0 like Raeve, made to
+  look for a fixed list of words and converted to ONNX with half precision weights.
+
+  To rebuild it: load `yoloe-26s-seg.pt` with the `ultralytics` package (8.4), call `set_classes` with the words below,
+  `export(format='onnx', imgsz=640, opset=17)`, then store every weight tensor of 500 or more numbers as float16 followed
+  by a `Cast` to float32. The first eleven words must match `LABELS` in `src/file/cleanup/accessories.ts`; the others are
+  there so that lookalikes have something better to match.
+
+  > shoe, sneaker, boot, sandal, high heels, handbag, backpack, tote bag, hat, cap, beanie, person, sock, glove, pocket,
+  > hair, musical instrument, camera, dog, skirt, jacket, trousers, ball, racket, box, bottle, phone, book, bicycle,
+  > helmet
 
 The larger clothes model is not kept here. Raeve downloads it to `DATA_PATH/models` (176 MB, once) the first time it
 is given a photo of someone wearing clothes. It is

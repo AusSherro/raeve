@@ -1,7 +1,8 @@
 import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
-import { findClothes, findPerson } from './clothes-models';
+import type { FoundAccessories } from './accessories';
+import { findAccessories, findClothes, findPerson } from './clothes-models';
 import { freshenCutout } from './freshen-cutout';
 import type {
   CleanupMessage,
@@ -74,11 +75,18 @@ async function lookForClothes(
     grid = guessPieces(person);
   }
   if (!hasPieces(grid)) grid = guessPieces(person);
-  return { grid, certain: !!worn || person.face };
+  const accessories = await findAccessories(photo, person.around).catch(
+    (err) => {
+      console.warn('Could not look for shoes, bags and hats:', err);
+      return undefined;
+    },
+  );
+  return { grid, accessories, certain: !!worn || person.face };
 }
 
 interface WornClothes {
   grid: Grid;
+  accessories?: FoundAccessories;
   /** False when the "person" may be a hand, or cloth in the colour of skin. */
   certain: boolean;
 }
@@ -105,8 +113,12 @@ async function cleanPhoto(request: CleanupRequest): Promise<CleanupResult> {
       return null;
     },
   );
-  if (clothes && hasPieces(clothes.grid)) {
-    const worn = await drawPieces(photo, clothes.grid, cutout);
+  if (
+    clothes &&
+    (hasPieces(clothes.grid) || clothes.accessories?.masks.length)
+  ) {
+    const { grid, accessories } = clothes;
+    const worn = await drawPieces(photo, grid, cutout, accessories);
     return { cutout, fresh: null, worn };
   }
   return {

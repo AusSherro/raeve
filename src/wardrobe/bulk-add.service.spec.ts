@@ -16,6 +16,7 @@ describe('BulkAddService', () => {
   const garmentService = {
     showSuitablePiece: jest.fn(),
     createFromMultipartWithDedup: jest.fn(),
+    createFromWornPhoto: jest.fn(),
     remove: jest.fn(),
   };
   const fileService = {
@@ -24,6 +25,8 @@ describe('BulkAddService', () => {
     getPhotoToPress: jest.fn(),
     getOriginal: jest.fn(),
     getPiece: jest.fn(),
+    wornPieces: jest.fn(),
+    showPiece: jest.fn(),
   };
   const photoDetailsService = { suggest: jest.fn() };
   const service = new BulkAddService(
@@ -123,7 +126,10 @@ describe('BulkAddService', () => {
       expect(await add()).toEqual([
         [{ ...unreviewed, category: 'other' }, { category: 'tops' }],
         [{ ...unreviewed, name: null }, { name: 'Red hoodie' }],
-        [{ ...unreviewed, color: { $in: [null, null] } }, { color: 'red' }],
+        [
+          { ...unreviewed, $or: [{ color: null }, { color: null }] },
+          { color: 'red' },
+        ],
       ]);
     });
 
@@ -134,6 +140,37 @@ describe('BulkAddService', () => {
         { color: 'red' },
       ]);
     });
+  });
+
+  it('ignores a name that contradicts which piece it is', async () => {
+    fileService.getPiece.mockResolvedValue('upper');
+    fileService.wornPieces.mockResolvedValue(['upper', 'lower', 'shoes']);
+    fileService.showPiece.mockResolvedValue(undefined);
+    fileService.getPhotoToPress.mockResolvedValue(Buffer.from('photo'));
+    photoDetailsService.suggest.mockResolvedValue({
+      name: 'Grey heels',
+      category: 'footwear',
+      color: 'grey',
+    });
+    garmentService.createFromWornPhoto.mockImplementation(
+      (_photo: string, category: string) =>
+        Promise.resolve(
+          saved({ id: category === 'bottoms' ? 1 : 2, category }),
+        ),
+    );
+    expect(await service.addOtherPieces('a.webp', 'en')).toBe(2);
+    await settled();
+
+    const changes = (id: number) =>
+      nativeUpdate.mock.calls
+        .filter(([, where]) => (where as { id: number }).id === id)
+        .map(([, , change]) => change as unknown);
+    expect(changes(1)).toEqual([{ category: 'bottoms' }, { color: 'grey' }]);
+    expect(changes(2)).toEqual([
+      { category: 'footwear' },
+      { name: 'Grey heels' },
+      { color: 'grey' },
+    ]);
   });
 
   it('rejects an upload with no photo and leaves nothing behind', async () => {

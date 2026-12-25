@@ -16,8 +16,8 @@ import { pipeline } from 'stream/promises';
 import { PhotoCleaner } from './cleanup/photo-cleaner';
 import {
   applyMask,
-  GARMENT_PIECES,
   type GarmentPiece,
+  listPieces,
   type Piece,
   PIECES,
 } from './cleanup/worn-clothes';
@@ -33,7 +33,9 @@ export type PhotoStyle = (typeof PHOTO_STYLES)[number];
  * Written into shown photos. Raised when photos cleaned up by an older version
  * are worth doing again.
  */
-const CLEANUP_VERSION = 2;
+const CLEANUP_VERSION = 3;
+/** From this version on, people are left out of cut-outs. */
+const WITHOUT_PEOPLE = 2;
 /** Longest side of an uploaded photo, so clothes seen from afar stay sharp. */
 export const STORED_PHOTO_SIZE = 2048;
 export const SHOWN_PHOTO_SIZE = 1080;
@@ -162,7 +164,10 @@ export abstract class FileService
     if (!photo) throw new NotFoundException('File not found');
     const shown = await this.describeShown(fileName);
     const canCutOut = await this.cleaner.whenKnown();
-    const outdated = !!shown && shown.version < CLEANUP_VERSION;
+    if (!redo && canCutOut && this.lacksPieces(shown)) {
+      return this.findMorePieces(fileName, photo, shown!);
+    }
+    const outdated = this.keepsPeople(shown);
     const cutout =
       (redo || outdated) && canCutOut
         ? undefined
@@ -204,6 +209,39 @@ export abstract class FileService
     }
   }
 
+  /** Made when a person wearing the clothes was not cut away yet. */
+  private keepsPeople(shown: ShownPhoto | null): boolean {
+    return !!shown && shown.version < WITHOUT_PEOPLE;
+  }
+
+  /** Made when only clothes were looked for, and not shoes, bags and hats. */
+  private lacksPieces(shown: ShownPhoto | null): boolean {
+    return (
+      !!shown?.piece &&
+      !this.keepsPeople(shown) &&
+      shown.version < CLEANUP_VERSION
+    );
+  }
+
+  /**
+   * Look at a worn photo again for pieces older versions didn't know. What it
+   * shows stays, since that may have been chosen or corrected by hand.
+   */
+  private async findMorePieces(
+    fileName: string,
+    photo: Buffer,
+    shown: ShownPhoto,
+  ): Promise<void> {
+    const { worn } = await this.cleaner.clean({ photo, worn: true });
+    const image = await this.readImage(this.nobgFileName(fileName));
+    if (!image || !(await this.readImage(fileName))) return;
+    if (worn) await this.save(this.piecesFileName(fileName), worn.masks);
+    await this.showAs(fileName, image, shown.style, {
+      ...shown,
+      version: CLEANUP_VERSION,
+    });
+  }
+
   private async save(fileName: string, image: Uint8Array): Promise<void> {
     await this.store(fileName, Readable.from([Buffer.from(image)]));
   }
@@ -233,15 +271,12 @@ export abstract class FileService
     }
   }
 
-  /** The pieces someone is wearing in a photo, largest first. */
+  /** What someone is wearing in a photo: clothes first, the largest leading. */
   async wornPieces(fileName: string): Promise<GarmentPiece[]> {
     const masks = await this.readImage(this.piecesFileName(fileName));
     if (!masks) return [];
-    const { channels } = await sharp(masks).removeAlpha().stats();
-    return GARMENT_PIECES.map((name, i) => ({ name, share: channels[i].mean }))
-      .filter(({ share }) => share > 0)
-      .sort((a, b) => b.share - a.share)
-      .map(({ name }) => name);
+    const photo = await this.readImage(fileName);
+    return photo ? listPieces(photo, masks) : [];
   }
 
   /** Cut a photo of worn clothes down to one piece. */
@@ -311,8 +346,7 @@ export abstract class FileService
     if (!cutout) return 'none';
     const shown = await this.describeShown(fileName);
     // Older clean-ups kept whoever was wearing the clothes.
-    const old = !!shown && shown.version < CLEANUP_VERSION;
-    return old || shown?.person ? 'person' : 'clean';
+    return this.keepsPeople(shown) || shown?.person ? 'person' : 'clean';
   }
 
   /** Which version of a photo the app shows, or null before it is tidied. */
@@ -352,7 +386,8 @@ export abstract class FileService
     // Photos restored from a backup have a style but no separate cut-out.
     const shown = await this.describeShown(fileName);
     if (!shown) return false;
-    return shown.version >= CLEANUP_VERSION || shown.style !== 'fresh';
+    if (this.lacksPieces(shown)) return false;
+    return !this.keepsPeople(shown) || shown.style !== 'fresh';
   }
 
   /**
@@ -399,12 +434,16 @@ export abstract class FileService
   async setPhotoStyle(fileName: string, style: PhotoStyle): Promise<void> {
     // Otherwise a clean-up still running would undo the choice.
     await this.tidying.get(fileName)?.catch(() => undefined);
-    if (style === 'fresh') return this.tidy(fileName);
     const shown = await this.describeShown(fileName);
+    if (style === 'fresh') {
+      // The first run only adds what an older version didn't look for.
+      if (this.lacksPieces(shown)) await this.tidy(fileName);
+      return this.tidy(fileName);
+    }
     if (style === 'cutout') {
       const name = this.cutoutFileName(fileName);
-      const outdated = !!shown && shown.version < CLEANUP_VERSION;
-      if (outdated || !(await this.readImage(name))) await this.tidy(fileName);
+      if (this.keepsPeople(shown) || !(await this.readImage(name)))
+        await this.tidy(fileName);
     }
     const source = {
       original: fileName,
@@ -538,7 +577,7 @@ export abstract class FileService
     return this.withSuffix(fileName, 'pressed');
   }
 
-  /** One mask per piece of clothing, for photos of people. */
+  /** One mask per piece that is worn, for photos of people. */
   private piecesFileName(fileName: string): string {
     return this.withSuffix(fileName, 'pieces');
   }

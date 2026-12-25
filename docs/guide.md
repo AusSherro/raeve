@@ -32,13 +32,13 @@ If a new garment looks like one you already have, Raeve asks before saving it.
 
 Take a photo or pick one, and save. Raeve shows it straight away, then cleans it up in the background on the computer it runs on: the background goes, a crooked garment is straightened, soft creases, shadows and uneven light are eased out, and greyish whites are brightened. This takes several seconds and about 1 GB of memory per photo (up to 3 GB with a person in it), one photo at a time, and nothing is sent anywhere.
 
-Someone can be wearing the clothes. Raeve then keeps only the clothes, without skin, face or hair. If the photo shows several pieces, such as a shirt and jeans, it picks the one that matches the garment's category. On the garment's page you can choose another piece, or add the others as garments of their own. The first photo like this makes Raeve download a clothes model (176 MB, once) from GitHub to `DATA_PATH/models`. Without it, clothes are still found, but less precisely, and shoes, bags and hats are never picked out by themselves.
+Someone can be wearing the clothes. Raeve then keeps only what they wear, without skin, face or hair. If the photo shows several pieces, such as a shirt, jeans, shoes, a bag or a hat, it picks the one that matches the garment's category. On the garment's page you can choose another piece, or add the others as garments of their own, so a single photo can fill an outfit and its look book. The first photo like this makes Raeve download a clothes model (176 MB, once) from GitHub to `DATA_PATH/models`. Without it, clothes are still found, but less precisely. Shoes, bags and hats need no download. Small or half-hidden ones can be missed, skin shows between the straps of sandals, and something carried, such as a violin, is sometimes taken for a bag.
 
 If a cut-out isn't right, **Fix the cut-out by hand** lets you paint away what should go or bring back what is missing. If Raeve got it wrong whether someone is wearing the garment, the page has a button to say so.
 
 Raeve also suggests a category, a colour and a name such as "Blue striped shirt" from each new photo, both on the add form and in **Add many**. It never replaces something you typed. This happens on the computer Raeve runs on, without sending the photo anywhere, and takes about a second. The first time, Raeve downloads an image model (352 MB, once) to `DATA_PATH/models`.
 
-Each garment's page lets you switch between the freshened photo, the plain cut-out and the original, which is always kept. For photos added before this existed, or cleaned up by an older version, use **Settings → Photos**.
+Each garment's page lets you switch between the freshened photo, the plain cut-out and the original, which is always kept. For photos added before this existed, or cleaned up by an older version, use **Settings → Photos**. That also finds shoes, bags and hats in older photos of people, without changing what those photos show, unless the garment is itself footwear, a bag or an accessory.
 
 With ChatGPT or Gemini switched on in **Settings**, a garment's page also offers **Make a flat photo with AI**, which irons the garment properly and shows it as if laid flat, even if it was worn in the photo. It sends only the cut-out garment to the service each time you press it, and the result may differ from the garment in small details. If there is no clean cut-out, Raeve warns you first that anyone in the photo may be sent too.
 
@@ -86,10 +86,10 @@ The calendar shows the outfits planned for each day. Tick **Worn?** once you hav
 
 This is optional and off until you switch it on. By default Raeve reads colours from your photos itself and sends them nowhere. In **Settings** you can also switch on an AI service that notes each garment's pattern, style, warmth and dressiness:
 
-| Service | Where photos go | Needs |
-| --- | --- | --- |
-| Claude, ChatGPT or Gemini | To that company, billed to your account | An API key |
-| Ollama | Nowhere outside your network | [Ollama](https://ollama.com) and a model that can read images |
+| Service                   | Where photos go                         | Needs                                                         |
+| ------------------------- | --------------------------------------- | ------------------------------------------------------------- |
+| Claude, ChatGPT or Gemini | To that company, billed to your account | An API key                                                    |
+| Ollama                    | Nowhere outside your network            | [Ollama](https://ollama.com) and a model that can read images |
 
 Photos are only sent when you press **Read photos**, and each one is read once. API keys are stored unencrypted in the database, so keep your data folder private. If Raeve runs in Docker, use `http://host.docker.internal:11434/v1` to reach Ollama on the same machine.
 
