@@ -94,7 +94,7 @@ It needs three things:
 
 ## Garment photos
 
-Take a photo or pick one, and save. Raeve shows it straight away, then cleans it up in the background on the computer it runs on: the background goes, a crooked garment is straightened, soft creases, shadows and uneven light are eased out, and greyish whites are brightened. This takes several seconds and about 1 GB of memory per photo (up to 2 GB with a person in it), one photo at a time, and nothing is sent anywhere.
+Take a photo or pick one, and save. Raeve shows it straight away, then cleans it up in the background on the computer it runs on: the background goes, a crooked garment is straightened, soft creases, shadows and uneven light are eased out, and greyish whites are brightened. This takes several seconds and about 1 GB of memory per photo (up to 3 GB with a person in it), one photo at a time, and nothing is sent anywhere.
 
 Someone can be wearing the clothes. Raeve then keeps only the clothes, without skin, face or hair. If the photo shows several pieces, such as a shirt and jeans, it picks the one that matches the garment's category. On the garment's page you can choose another piece, or add the others as garments of their own. The first photo like this makes Raeve download a clothes model (176 MB, once) from GitHub to `DATA_PATH/models`. Without it, clothes are still found, but less precisely, and shoes, bags and hats are never picked out by themselves.
 
