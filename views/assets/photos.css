@@ -129,3 +129,70 @@
   align-self: start;
   padding-block-start: 4rem;
 }
+
+.photo-look__pieces {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+}
+
+.photo-look__fixes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.9rem;
+}
+
+.photo-look__fixes > * {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.photo-fix {
+  display: grid;
+  gap: 1rem;
+}
+
+.photo-fix__tools,
+.photo-fix__view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.photo-fix__view {
+  gap: 0.35rem;
+}
+
+.photo-fix__size {
+  display: grid;
+  gap: 0.35rem;
+  width: 11rem;
+  font-size: 0.85rem;
+}
+
+/* A fixed height, so zooming scrolls the photo and not the page. */
+.photo-fix__stage {
+  container-type: size;
+  display: grid;
+  height: min(70svh, 48rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  box-shadow: 0 0.25rem 0.6rem rgb(18 41 31 / 0.16);
+}
+
+.photo-fix__stage canvas {
+  width: calc(min(100cqw, 100cqh * var(--ratio, 1)) * var(--zoom, 1));
+  max-width: none;
+  margin: auto;
+  cursor: crosshair;
+}
+
+.photo-fix__stage canvas[data-tool='move'] {
+  cursor: grab;
+}

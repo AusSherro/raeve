@@ -15,6 +15,8 @@ const TIMEOUT_MS = 4 * 60_000;
 
 const PRESS_PROMPT = `Edit this photo of one item of clothing so it looks freshly washed, ironed and laid perfectly flat, photographed straight from above in soft, even light.
 
+The item may have been cut out of a photo of someone wearing it. Then show it as it looks off the body: laid flat, seen from the front, with an even neckline and hem. Leave out any skin, hair, hands or other clothes that are still visible, and complete parts that were hidden behind them in the plainest way that matches the rest.
+
 Remove creases, wrinkles, fold lines, lint and shadows. Straighten the item and lay sleeves or legs neatly and symmetrically.
 
 It must stay recognisable as the same item. Keep its exact colour, fabric, cut, length, proportions, print, logos, text, buttons, seams and pockets. Keep pleats, fading and distressing that are part of the design. Do not add, remove or invent anything.

@@ -94,7 +94,9 @@ describe('FileService photo versions', () => {
     await service.setPhotoStyle('a.webp', 'fresh');
     expect(await shown()).toEqual([0, 0, 1]);
     // The cut-out from the first time is used again.
-    expect(cleaner.clean.mock.calls[1][1]).toEqual(images.cutout);
+    expect(cleaner.clean).toHaveBeenLastCalledWith(
+      expect.objectContaining({ cutout: images.cutout }),
+    );
   });
 
   it('shows the photo itself when the cut-out missed the garment', async () => {
@@ -135,5 +137,108 @@ describe('FileService photo versions', () => {
     await service.setPhotoStyle('a.webp', 'original');
     expect(await service.hasPressedPhoto('a.webp')).toBe(true);
     expect(await service.getPhotoToPress('a.webp')).toEqual(images.cutout);
+  });
+
+  describe('with someone wearing the clothes', () => {
+    /** A top in the first channel and trousers in the second. */
+    const masks = () => square('rgb(200, 100, 0)');
+
+    beforeEach(async () => {
+      const worn = { names: ['upper', 'lower'], masks: await masks() };
+      cleaner.clean.mockImplementation((job: { piece?: string }) =>
+        Promise.resolve(
+          job.piece
+            ? { cutout: images.cutout, fresh: images.fresh }
+            : { cutout: images.photo, fresh: null, worn },
+        ),
+      );
+    });
+
+    it('shows the largest piece and never stores the person cut out', async () => {
+      await service.tidy('a.webp');
+
+      expect(await service.wornPieces('a.webp')).toEqual(['upper', 'lower']);
+      expect(await service.getPiece('a.webp')).toBe('upper');
+      expect(service.files.get('a-cutout.webp')).toEqual(images.cutout);
+      expect(await service.cutoutState('a.webp')).toBe('clean');
+    });
+
+    it('switches to the piece that suits the garment', async () => {
+      service.startTidying('a.webp');
+      await service.preferPieces('a.webp', ['lower']);
+      expect(await service.getPiece('a.webp')).toBe('lower');
+
+      await service.showPiece('a.webp', 'all');
+      expect(await service.getPiece('a.webp')).toBe('all');
+      // Chosen by hand, so a new category doesn't change it.
+      await service.preferPieces('a.webp', ['upper']);
+      expect(await service.getPiece('a.webp')).toBe('all');
+    });
+
+    it('keeps the piece when switching versions', async () => {
+      await service.tidy('a.webp');
+      await service.setPhotoStyle('a.webp', 'original');
+      await service.setPhotoStyle('a.webp', 'fresh');
+      expect(await service.getPiece('a.webp')).toBe('upper');
+    });
+
+    it('sends the cut-out to an AI service even when the original is shown', async () => {
+      await service.tidy('a.webp');
+      await service.setPhotoStyle('a.webp', 'original');
+      expect(await service.getPhotoToRead('a.webp')).toEqual(images.cutout);
+    });
+
+    it('starts over when told that no one wears it', async () => {
+      await service.tidy('a.webp');
+      cleaner.clean.mockResolvedValue({
+        cutout: images.cutout,
+        fresh: images.fresh,
+      });
+      service.tidyAgain('a.webp', false);
+      await service.tidy('a.webp');
+
+      expect(cleaner.clean).toHaveBeenLastCalledWith(
+        expect.objectContaining({ worn: false, cutout: undefined }),
+      );
+      expect(await service.wornPieces('a.webp')).toEqual([]);
+    });
+  });
+
+  it('does photos again that an older version cleaned up', async () => {
+    service.files.set('a-cutout.webp', images.photo);
+    service.files.set(
+      'a-nobg.webp',
+      await sharp(images.photo)
+        .withExif({ IFD0: { ImageDescription: 'raeve-photo:fresh' } })
+        .toBuffer(),
+    );
+    expect(await service.wasTidied('a.webp')).toBe(false);
+    expect(await service.cutoutState('a.webp')).toBe('person');
+
+    await service.tidy('a.webp');
+    expect(service.files.get('a-cutout.webp')).toEqual(images.cutout);
+    expect(await service.wasTidied('a.webp')).toBe(true);
+    expect(await service.cutoutState('a.webp')).toBe('clean');
+  });
+
+  it('cuts out along a drawn mask, and refuses an empty one', async () => {
+    await service.tidy('a.webp');
+    const png = (color: string) =>
+      sharp({ create: { width: 4, height: 4, channels: 3, background: color } })
+        .png()
+        .toBuffer();
+
+    await service.applyDrawnMask('a.webp', await png('white'));
+    const { channels } = await sharp(
+      service.files.get('a-cutout.webp'),
+    ).stats();
+    expect(channels[0].mean).toBeGreaterThan(200);
+
+    await expect(
+      service.applyDrawnMask('a.webp', await png('black')),
+    ).rejects.toThrow('Nothing would be left');
+    await expect(
+      service.applyDrawnMask('a.webp', Buffer.from('not a picture')),
+    ).rejects.toThrow('could not be read');
   });
 });

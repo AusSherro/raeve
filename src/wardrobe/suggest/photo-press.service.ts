@@ -45,6 +45,10 @@ export class PhotoPressService {
   }
 
   private async press(fileName: string, config: ProviderConfig): Promise<void> {
+    // Older clean-ups left whoever wore the clothes in the photo.
+    if (!(await this.fileService.wasTidied(fileName))) {
+      await this.fileService.tidy(fileName).catch(() => undefined);
+    }
     const photo = await this.fileService.getPhotoToPress(fileName);
     if (!photo) throw new Error('The photo is missing');
     // A fresh JPEG also drops the location and camera details in the file.

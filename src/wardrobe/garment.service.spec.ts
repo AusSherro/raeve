@@ -87,6 +87,7 @@ describe('GarmentService', () => {
       storeCutoutFromStream: jest.fn().mockResolvedValue(undefined),
       delete: jest.fn().mockResolvedValue(undefined),
       startTidying: jest.fn(),
+      preferPieces: jest.fn().mockResolvedValue(undefined),
       allVersions: jest.fn((f) => [
         f,
         f.replace('.webp', '-nobg.webp'),

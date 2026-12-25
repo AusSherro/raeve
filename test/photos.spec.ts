@@ -49,3 +49,35 @@ test('adds camera shots and picked photos, then switches a photo back to the ori
     /\?v=/,
   );
 });
+
+test('fixes a cut-out by hand', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/wardrobe/new');
+  await page.setInputFiles('#photoInput', await photo('tee.jpg', '#1a3fae'));
+  await page.fill('#garment-name', `Fixed tee ${randomUUID()}`);
+  await page.fill('#garment-category', 'tops');
+  await page.click('#photoBtn');
+  await page.waitForURL(/\/wardrobe\/\d+$/);
+
+  await page
+    .getByRole('link', { name: 'Fix the cut-out by hand' })
+    .click({ timeout: 90_000 });
+  await page.waitForSelector('#photo-fix[data-ready]');
+  const save = page.getByRole('button', { name: 'Save' });
+  await expect(save).toBeDisabled();
+
+  await page.getByRole('button', { name: 'Bring back' }).click();
+  const canvas = page.locator('#photo-fix canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  await canvas.click({ position: { x: 20, y: 20 } });
+  await expect(save).toBeEnabled();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(save).toBeDisabled();
+  await canvas.click({ position: { x: 20, y: 20 } });
+  await save.click();
+  await page.waitForURL(/\/wardrobe\/\d+$/);
+  await expect(page.getByRole('button', { name: 'Freshened' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});

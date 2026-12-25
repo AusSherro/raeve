@@ -138,7 +138,7 @@ export class GarmentLookService {
     progress: ReadingProgress,
   ): Promise<void> {
     try {
-      const image = await this.fileService.getBufferPreferNobg(job.fileName);
+      const image = await this.fileService.getPhotoToRead(job.fileName);
       if (!image) throw new Error('The photo is missing');
       // A fresh JPEG also drops the location and camera details in the file.
       const jpeg = await sharp(image)

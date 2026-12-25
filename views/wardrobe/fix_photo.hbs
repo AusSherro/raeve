@@ -1,0 +1,39 @@
+{{>navbar}}
+
+<main class="app-page form-page">
+  <header class="form-page__header">
+    {{> back_link href=(concat '/wardrobe/' garmentId) label=(t 'lang.CANCEL')}}
+    <h1 class="page-title">{{t 'lang.PHOTO_FIX'}}</h1>
+  </header>
+  <p class="lede">{{t 'lang.PHOTO_FIX_INTRO'}}</p>
+
+  <div id="photo-fix" class="photo-fix" data-photo="{{fileName}}" data-cutout="{{cutout}}" data-back="/wardrobe/{{garmentId}}">
+    <div class="photo-fix__tools">
+      <div class="photo-look__styles" role="group" aria-label="{{t 'lang.PHOTO_FIX'}}">
+        <button type="button" data-tool="remove" aria-pressed="true">{{t 'lang.PHOTO_FIX_REMOVE'}}</button>
+        <button type="button" data-tool="keep" aria-pressed="false">{{t 'lang.PHOTO_FIX_KEEP'}}</button>
+        <button type="button" data-tool="move" aria-pressed="false">{{t 'lang.PHOTO_FIX_MOVE'}}</button>
+      </div>
+      <label class="photo-fix__size">
+        <span>{{t 'lang.PHOTO_FIX_SIZE'}}</span>
+        <input type="range" class="range range-sm" data-size min="6" max="90" value="32" />
+      </label>
+      <div class="photo-fix__view">
+        <button type="button" class="app-icon-button" data-zoom="-1" aria-label="{{t 'lang.PHOTO_FIX_ZOOM_OUT'}}">−</button>
+        <button type="button" class="app-icon-button" data-zoom="1" aria-label="{{t 'lang.PHOTO_FIX_ZOOM_IN'}}">+</button>
+        <button type="button" class="btn btn-outline" data-undo disabled>{{t 'lang.PHOTO_FIX_UNDO'}}</button>
+      </div>
+    </div>
+    <div class="photo-fix__stage"><canvas></canvas></div>
+    <p class="alert alert-warning" role="alert" data-failed hidden>{{t 'lang.PHOTO_FIX_FAILED'}}</p>
+    <div class="garment-form__actions">
+      <button type="button" class="btn btn-primary btn-lg" data-save disabled>{{t 'lang.SAVE'}}</button>
+    </div>
+  </div>
+  <script type="module">
+    import { wireUpPhotoFix } from '/js/photo-fix.js';
+    void wireUpPhotoFix();
+  </script>
+</main>
+
+{{>dock}}

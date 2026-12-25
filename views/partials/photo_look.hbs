@@ -12,15 +12,38 @@
       aria-pressed="{{#if this.active}}true{{else}}false{{/if}}">{{t this.labelKey}}</button>
     {{/each}}
   </div>
+  {{#if worn}}
+  <div class="photo-look__pieces">
+    <p id="piece-question">{{t 'lang.PIECE_QUESTION'}}</p>
+    <div class="photo-look__styles" role="group" aria-labelledby="piece-question">
+      {{#each pieces}}
+      <button type="button" hx-post="{{../path}}/piece" hx-vals='{"piece": "{{this.id}}"}' hx-target="#photo-look" hx-disabled-elt="this"
+        aria-pressed="{{#if this.active}}true{{else}}false{{/if}}">{{t this.labelKey}}</button>
+      {{/each}}
+    </div>
+    {{#if hasOthers}}
+    <button type="button" class="btn btn-outline" hx-post="{{path}}/others" hx-disabled-elt="this">{{t 'lang.PIECE_ADD_OTHERS'}}</button>
+    {{/if}}
+  </div>
+  {{/if}}
+  <div class="photo-look__fixes">
+    <a href="{{fixPath}}" class="link">{{t 'lang.PHOTO_FIX'}}</a>
+    {{#if cutsOut}}
+    <button type="button" class="link" hx-post="{{path}}/worn" hx-vals='{"worn": "{{#if worn}}no{{else}}yes{{/if}}"}' hx-target="#photo-look" hx-disabled-elt="this">
+      {{#if worn}}{{t 'lang.PHOTO_WORN_NO'}}{{else}}{{t 'lang.PHOTO_WORN_YES'}}{{/if}}
+    </button>
+    {{/if}}
+  </div>
   {{#if problemKey}}
   <p class="alert alert-warning" role="alert">{{t problemKey}}</p>
   {{/if}}
   {{#if canPress}}
   <div class="photo-look__press">
-    <button type="button" class="btn btn-outline" hx-post="{{path}}/press" hx-target="#photo-look" hx-disabled-elt="this">
+    <button type="button" class="btn btn-outline" hx-post="{{path}}/press" hx-target="#photo-look" hx-disabled-elt="this"
+      {{#if sendsWholePhoto}}hx-confirm="{{t 'lang.PHOTO_PRESS_WHOLE_CONFIRM' serviceArgs}}"{{/if}}>
       {{#if hasPressed}}{{t 'lang.PHOTO_PRESS_AGAIN'}}{{else}}{{t 'lang.PHOTO_PRESS'}}{{/if}}
     </button>
-    <p>{{t 'lang.PHOTO_PRESS_HINT' serviceArgs}}</p>
+    <p>{{#if sendsWholePhoto}}{{t 'lang.PHOTO_PRESS_WHOLE_HINT' serviceArgs}}{{else}}{{t 'lang.PHOTO_PRESS_HINT' serviceArgs}}{{/if}}</p>
   </div>
   {{else if aiOn}}
   <p class="photo-look__status">{{t 'lang.PHOTO_PRESS_NEEDS'}} <a href="/settings#ai" class="link">{{t 'lang.SETTINGS'}}</a></p>

@@ -3,6 +3,8 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
+  Logger,
   Param,
   ParseIntPipe,
   Post,
@@ -13,8 +15,11 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { buffer } from 'node:stream/consumers';
 import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
+import { PIECES } from '../file/cleanup/worn-clothes';
 import { FileService, PHOTO_STYLES } from '../file/file-service.abstract';
+import { BulkAddService } from './bulk-add.service';
 import { GarmentService } from './garment.service';
 import { PROVIDERS } from './suggest/look-provider';
 import { canPress } from './suggest/photo-press';
@@ -22,13 +27,19 @@ import { PhotoPressService } from './suggest/photo-press.service';
 import { SuggestionSettingsService } from './suggest/suggestion-settings.service';
 
 const LOOK_PATH = 'wardrobe/:id/photo/:fileId/look';
+const FIX_PATH = 'wardrobe/:id/photo/:fileId/fix';
+/** A black and white drawing the size of a photo is far smaller than this. */
+const LARGEST_MASK = 20 * 1024 * 1024;
 
 /** Chooses which version of a photo is shown, and tidies older photos. */
 @UseGuards(ConditionalAuthGuard)
 @Controller()
 export class PhotoLookController {
+  private readonly logger = new Logger(PhotoLookController.name);
+
   constructor(
     private readonly garmentService: GarmentService,
+    private readonly bulkAddService: BulkAddService,
     private readonly fileService: FileService,
     private readonly pressService: PhotoPressService,
     private readonly settingsService: SuggestionSettingsService,
@@ -61,6 +72,89 @@ export class PhotoLookController {
     if (style === 'fresh') this.fileService.startTidying(fileName);
     else await this.fileService.setPhotoStyle(fileName, style);
     return this.view(id, fileId, req, true);
+  }
+
+  /** Pick which piece of a worn outfit this garment is. */
+  @Post(`${LOOK_PATH}/piece`)
+  @Render('partials/photo_look')
+  async choosePiece(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('fileId', ParseIntPipe) fileId: number,
+    @Body('piece') wanted: string,
+    @Req() req: Request,
+  ) {
+    const { fileName } = await this.photo(id, fileId, req);
+    const piece = PIECES.find((name) => name === wanted);
+    if (!piece) throw new BadRequestException('Unknown piece');
+    this.fileService
+      .showPiece(fileName, piece)
+      .catch((err) =>
+        this.logger.warn(`Could not cut out ${fileName}: ${String(err)}`),
+      );
+    return this.view(id, fileId, req, true);
+  }
+
+  /** Put right whether someone is wearing the clothes. */
+  @Post(`${LOOK_PATH}/worn`)
+  @Render('partials/photo_look')
+  async setWorn(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('fileId', ParseIntPipe) fileId: number,
+    @Body('worn') worn: string,
+    @Req() req: Request,
+  ) {
+    const { fileName } = await this.photo(id, fileId, req);
+    this.fileService.tidyAgain(fileName, worn === 'yes');
+    return this.view(id, fileId, req, true);
+  }
+
+  /** Add the other pieces in the photo as garments of their own. */
+  @Post(`${LOOK_PATH}/others`)
+  @HttpCode(204)
+  async addOthers(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('fileId', ParseIntPipe) fileId: number,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    const { fileName } = await this.photo(id, fileId, req);
+    await this.bulkAddService.addOtherPieces(fileName, req.user?.userId);
+    res.setHeader('HX-Redirect', '/bulk-add/review');
+    res.end();
+  }
+
+  /** Fix a cut-out by painting over it. */
+  @Get(FIX_PATH)
+  @Render('wardrobe/fix_photo')
+  async fix(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('fileId', ParseIntPipe) fileId: number,
+    @Req() req: Request,
+  ) {
+    const { fileName } = await this.photo(id, fileId, req);
+    return {
+      garmentId: id,
+      fileName,
+      cutout: this.fileService.cutoutFileName(fileName),
+    };
+  }
+
+  @Post(FIX_PATH)
+  @HttpCode(204)
+  async saveFix(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('fileId', ParseIntPipe) fileId: number,
+    @Req() req: Request,
+  ): Promise<void> {
+    // Read first: waiting for the database could lose part of the upload.
+    const size = Number(req.headers['content-length']);
+    if (!req.is('image/png') || !(size > 0 && size <= LARGEST_MASK)) {
+      req.resume();
+      throw new BadRequestException('A PNG mask is required');
+    }
+    const mask = await buffer(req);
+    const { fileName } = await this.photo(id, fileId, req);
+    await this.fileService.applyDrawnMask(fileName, mask);
   }
 
   @Post(`${LOOK_PATH}/press`)
@@ -133,6 +227,9 @@ export class PhotoLookController {
     const current = await this.fileService.getPhotoStyle(fileName);
     const hasPressed = await this.fileService.hasPressedPhoto(fileName);
     const problem = this.pressService.problem(fileName);
+    const worn = await this.fileService.wornPieces(fileName);
+    const piece = await this.fileService.getPiece(fileName);
+    const cutout = await this.fileService.cutoutState(fileName);
     return {
       layout: false,
       path: `/wardrobe/${id}/photo/${fileId}/look`,
@@ -148,6 +245,16 @@ export class PhotoLookController {
         labelKey: `lang.PHOTO_STYLE_${id.toUpperCase()}`,
         active: id === current,
       })),
+      fixPath: `/wardrobe/${id}/photo/${fileId}/fix`,
+      cutsOut: this.fileService.cutsOutPhotos,
+      worn: worn.length > 0,
+      pieces: (worn.length > 1 ? [...worn, 'all'] : worn).map((name) => ({
+        id: name,
+        labelKey: `lang.PIECE_${name.toUpperCase()}`,
+        active: name === piece,
+      })),
+      hasOthers: worn.length > 1 && !!piece && piece !== 'all',
+      sendsWholePhoto: cutout !== 'clean',
       hasPressed,
       aiOn: !!config,
       canPress: !!config && canPress(config.provider),
