@@ -6,6 +6,7 @@ and response bandwidth/latency. */
 @import './photos.css';
 @import './profiles.css';
 @import './bulk-add.css';
+@import './suggest-fields.css';
 @import './extras.css';
 @plugin "daisyui";
 
@@ -1808,6 +1809,10 @@ button.outfit-row__selection {
   gap: 0.6rem;
   padding: 0.85rem 1rem;
   background: var(--tape);
+}
+
+.garment-form__duplicate[hidden] {
+  display: none;
 }
 
 .garment-form__duplicate svg {

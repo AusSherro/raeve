@@ -23,11 +23,14 @@
 
     <ul class="bulk-review__list">
       {{#each rows}}
-      <li class="bulk-review__row">
+      <li class="bulk-review__row" {{#if this.reading}}data-reading="{{this.id}}"{{/if}}>
         <a href="/wardrobe/{{this.id}}" class="bulk-review__photo">
           {{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="{{t 'lang.VIEW_PHOTO'}}" loading="lazy" />{{/if}}
         </a>
         <div class="bulk-review__fields">
+          {{#if this.reading}}
+          <p class="bulk-review__reading"><span class="loading loading-spinner loading-xs" aria-hidden="true"></span> {{t 'lang.PHOTO_READING'}}</p>
+          {{/if}}
           <input type="text" name="items[g{{this.id}}][name]" value="{{this.name}}" class="input input-bordered w-full"
             placeholder="{{t 'lang.NAME'}}" aria-label="{{t 'lang.NAME'}}" />
           <select name="items[g{{this.id}}][category]" class="select select-bordered w-full" data-review-category
@@ -64,6 +67,10 @@
         if (!select.value) select.value = event.target.value;
       });
     });
+  </script>
+  <script type="module">
+    import { wireUpReview } from '/js/bulk-review.js';
+    wireUpReview();
   </script>
   {{else}}
   <p class="bulk-add__intro">{{t 'lang.BULK_ADD_EMPTY'}}</p>

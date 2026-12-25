@@ -10,6 +10,7 @@ import { FileController } from './controller/file.controller';
 import { FileService } from './file-service.abstract';
 import { FileUrlService } from './file-url/file-url.service';
 import { LocalFileService } from './local-file/local-file.service';
+import { PhotoReader } from './reading/photo-reader';
 import { S3FileService } from './s3-file/s3-file.service';
 @Module({
   imports: [
@@ -84,8 +85,9 @@ import { S3FileService } from './s3-file/s3-file.service';
     S3FileService,
     LocalFileService,
     FileUrlService,
+    PhotoReader,
   ],
-  exports: [FileService, FileUrlService],
+  exports: [FileService, FileUrlService, PhotoReader],
 })
 export class FileModule {
   public static logger = new Logger(FileModule.name);

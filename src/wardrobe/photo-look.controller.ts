@@ -15,6 +15,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { I18nLang } from 'nestjs-i18n';
 import { buffer } from 'node:stream/consumers';
 import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import { PIECES } from '../file/cleanup/worn-clothes';
@@ -116,9 +117,10 @@ export class PhotoLookController {
     @Param('fileId', ParseIntPipe) fileId: number,
     @Req() req: Request,
     @Res() res: Response,
+    @I18nLang() lang: string,
   ) {
     const { fileName } = await this.photo(id, fileId, req);
-    await this.bulkAddService.addOtherPieces(fileName, req.user?.userId);
+    await this.bulkAddService.addOtherPieces(fileName, lang, req.user?.userId);
     res.setHeader('HX-Redirect', '/bulk-add/review');
     res.end();
   }

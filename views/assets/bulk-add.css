@@ -162,3 +162,15 @@
     align-items: center;
   }
 }
+
+.bulk-review__reading {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+/* Every value on this list is a suggestion until it is saved. */
+.bulk-review [data-suggested] {
+  box-shadow: none;
+}

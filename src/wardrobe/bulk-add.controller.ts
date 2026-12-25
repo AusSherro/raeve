@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Post,
+  Query,
   Render,
   Req,
   Res,
@@ -17,10 +18,15 @@ import {
   MultipartInterceptor,
 } from '@proventuslabs/nestjs-multipart-form';
 import { type Request, type Response } from 'express';
-import { I18n, I18nContext } from 'nestjs-i18n';
+import { I18n, I18nContext, I18nLang } from 'nestjs-i18n';
 import { firstValueFrom, Observable, toArray } from 'rxjs';
 import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
-import { BulkAddService, type ReviewRow } from './bulk-add.service';
+import {
+  BulkAddService,
+  REVIEW_PAGE_SIZE,
+  type ReviewRow,
+} from './bulk-add.service';
+import type { Garment } from '../dal/entity/garment.entity';
 import { GarmentCategory } from './garment-category.enum';
 import { GarmentColor } from './garment-color.enum';
 import { GarmentService } from './garment.service';
@@ -58,6 +64,7 @@ export class BulkAddController {
     @MultipartFields() fields$: Observable<MultipartField>,
     @MultipartFiles() files$: Observable<MultipartFileStream>,
     @Req() req: Request,
+    @I18nLang() lang: string,
   ) {
     const category$ = firstValueFrom(fields$.pipe(toArray())).then(
       (fields) => fields.find((field) => field.name === 'category')?.value,
@@ -65,6 +72,7 @@ export class BulkAddController {
     const garment = await this.bulkAddService.addFromPhoto(
       category$,
       files$,
+      lang,
       this.userId(req),
     );
     return { id: garment.id, color: garment.color ?? null };
@@ -83,18 +91,51 @@ export class BulkAddController {
       rows: garments.map((garment) => ({
         id: garment.id,
         name: garment.name,
-        color: garment.color,
+        // The first guess gives way to a better one, so it isn't shown.
+        color: this.bulkAddService.isReading(garment.id)
+          ? undefined
+          : garment.color,
         photo: garment.photo?.fileName,
         // "other" is the placeholder a photo is saved with, not a choice.
-        category:
-          garment.category === (GarmentCategory.OTHER as string)
-            ? ''
-            : garment.category,
+        category: this.chosenCategory(garment),
+        reading: this.bulkAddService.isReading(garment.id),
       })),
       remaining,
       categories,
       colors: Object.values(GarmentColor),
     };
+  }
+
+  /**
+   * Suggestions that have arrived since the review page was opened. `ids` is
+   * a comma separated list; garments still being looked at are left out.
+   */
+  @Get('suggestions')
+  async suggestions(@Query('ids') ids: string, @Req() req: Request) {
+    const wanted = String(ids ?? '')
+      .split(',')
+      .filter((id) => /^\d{1,9}$/.test(id))
+      .slice(0, REVIEW_PAGE_SIZE)
+      .map(Number);
+    const ready = wanted.filter((id) => !this.bulkAddService.isReading(id));
+    const garments = await this.bulkAddService.findUnreviewedByIds(
+      ready,
+      this.userId(req),
+    );
+    return {
+      ready,
+      details: garments.map((garment) => ({
+        id: garment.id,
+        name: garment.name ?? '',
+        category: this.chosenCategory(garment),
+        color: garment.color ?? '',
+      })),
+    };
+  }
+
+  /** "other" is the placeholder a photo is saved with, not a choice. */
+  private chosenCategory({ category }: Garment): string {
+    return category === (GarmentCategory.OTHER as string) ? '' : category;
   }
 
   @Post('review')

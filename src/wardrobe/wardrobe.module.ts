@@ -40,6 +40,8 @@ import { OutfitSuggestionService } from './suggest/outfit-suggestion.service';
 import { SettingsController } from './suggest/settings.controller';
 import { SuggestionSettingsService } from './suggest/suggestion-settings.service';
 import { PhotoPressService } from './suggest/photo-press.service';
+import { PhotoDetailsController } from './photo-details.controller';
+import { PhotoDetailsService } from './photo-details.service';
 import { PhotoLookController } from './photo-look.controller';
 import { WeatherService } from './suggest/weather.service';
 
@@ -72,6 +74,7 @@ import { WeatherService } from './suggest/weather.service';
     CalendarController,
     CollectionController,
     PhotoLookController,
+    PhotoDetailsController,
     PackingController,
     ReminderController,
     SettingsController,
@@ -92,6 +95,7 @@ import { WeatherService } from './suggest/weather.service';
     SuggestionSettingsService,
     WeatherService,
     PhotoPressService,
+    PhotoDetailsService,
     WardrobeArchiveService,
   ],
   exports: [GarmentService, OutfitService, CalendarService, CollectionService],

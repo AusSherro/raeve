@@ -7,10 +7,11 @@ import { GarmentColor } from './garment-color.enum';
 
 describe('BulkAddService', () => {
   const flush = jest.fn();
+  const nativeUpdate = jest.fn();
   const repository = {
     find: jest.fn(),
     count: jest.fn(),
-    getEntityManager: () => ({ flush }),
+    getEntityManager: () => ({ flush, fork: () => ({ nativeUpdate }) }),
   };
   const garmentService = {
     showSuitablePiece: jest.fn(),
@@ -20,14 +21,21 @@ describe('BulkAddService', () => {
   const fileService = {
     getBufferPreferNobg: jest.fn(),
     tidy: jest.fn(),
+    getPhotoToPress: jest.fn(),
+    getPiece: jest.fn(),
   };
+  const photoDetailsService = { suggest: jest.fn() };
   const service = new BulkAddService(
     repository as never,
     garmentService as never,
     fileService as never,
+    photoDetailsService as never,
   );
 
-  beforeEach(() => jest.resetAllMocks());
+  beforeEach(() => {
+    jest.resetAllMocks();
+    fileService.tidy.mockResolvedValue(undefined);
+  });
 
   const saved = (extra: object = {}) =>
     ({
@@ -52,6 +60,7 @@ describe('BulkAddService', () => {
     const garment = await service.addFromPhoto(
       Promise.resolve(undefined),
       EMPTY,
+      'en',
       7,
     );
 
@@ -72,10 +81,51 @@ describe('BulkAddService', () => {
     });
     fileService.getBufferPreferNobg.mockResolvedValue(Buffer.from('nope'));
 
-    const garment = await service.addFromPhoto(Promise.resolve('tops'), EMPTY);
+    const garment = await service.addFromPhoto(
+      Promise.resolve('tops'),
+      EMPTY,
+      'en',
+    );
 
     expect(garment.color).toBeUndefined();
     expect(garment.needsDetails).toBe(true);
+  });
+
+  describe('once the photo has been looked at', () => {
+    const add = async (category?: string) => {
+      garmentService.createFromMultipartWithDedup.mockResolvedValue({
+        garment: saved({ category: category ?? 'other' }),
+      });
+      fileService.getPhotoToPress.mockResolvedValue(Buffer.from('photo'));
+      photoDetailsService.suggest.mockResolvedValue({
+        name: 'Red hoodie',
+        category: 'tops',
+        color: 'red',
+      });
+      await service.addFromPhoto(Promise.resolve(category), EMPTY, 'en');
+      expect(service.isReading(1)).toBe(true);
+      while (service.isReading(1)) await new Promise(setImmediate);
+      return nativeUpdate.mock.calls.map(
+        ([, where, change]: [unknown, unknown, unknown]) => [where, change],
+      );
+    };
+    const unreviewed = { id: 1, needsDetails: true };
+
+    it('fills in only what nobody has filled in yet', async () => {
+      expect(await add()).toEqual([
+        [{ ...unreviewed, color: { $in: [null, null] } }, { color: 'red' }],
+        [{ ...unreviewed, category: 'other' }, { category: 'tops' }],
+        [{ ...unreviewed, name: null }, { name: 'Red hoodie' }],
+      ]);
+    });
+
+    it('keeps a category chosen for the whole batch', async () => {
+      const changes = await add('Gym clothes');
+      expect(changes.map(([, change]) => change)).toEqual([
+        { color: 'red' },
+        { name: 'Red hoodie' },
+      ]);
+    });
   });
 
   it('rejects an upload with no photo and leaves nothing behind', async () => {
@@ -84,7 +134,7 @@ describe('BulkAddService', () => {
     });
 
     await expect(
-      service.addFromPhoto(Promise.resolve(undefined), EMPTY),
+      service.addFromPhoto(Promise.resolve(undefined), EMPTY, 'en'),
     ).rejects.toThrow(BadRequestException);
     expect(garmentService.remove).toHaveBeenCalledWith(1, undefined);
   });

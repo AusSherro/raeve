@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { access, mkdir, rename, rm } from 'node:fs/promises';
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import type { ReadableStream } from 'node:stream/web';
@@ -16,7 +17,14 @@ import {
 } from './worn-clothes';
 
 const PERSON_MODEL = join(process.cwd(), 'models', 'person-segmentation.onnx');
-const CLOTHES_MODEL = {
+/** A model that is too large to come with the app. */
+export interface DownloadedModel {
+  url: string;
+  sha256: string;
+  file: string;
+}
+
+const CLOTHES_MODEL: DownloadedModel = {
   url: 'https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net_cloth_seg.onnx',
   sha256: '6d2cbc27bfbdc989e1fd325656d65902ecc6a3ccbe94b2d3655ec114efcb128e',
   file: 'clothes-segmentation.onnx',
@@ -24,7 +32,12 @@ const CLOTHES_MODEL = {
 
 const sessions = new Map<string, Promise<InferenceSession>>();
 
-async function run(path: string, pixels: Float32Array, shape: number[]) {
+/** Give a model one image and return the first of its answers. */
+export async function runModel(
+  path: string,
+  pixels: Float32Array,
+  shape: number[],
+) {
   const { InferenceSession, Tensor } = await import('onnxruntime-node');
   const known = sessions.get(path);
   const loading =
@@ -60,7 +73,7 @@ export async function findPerson(photo: Buffer): Promise<PersonLabels> {
   const data = await readPixels(photo, PERSON_SIZE);
   const pixels = Float32Array.from(data, (value) => value / 255);
   return readPerson(
-    await run(PERSON_MODEL, pixels, [1, PERSON_SIZE, PERSON_SIZE, 3]),
+    await runModel(PERSON_MODEL, pixels, [1, PERSON_SIZE, PERSON_SIZE, 3]),
   );
 }
 
@@ -70,7 +83,7 @@ export async function findClothes(
   folder: string,
   onDownload: () => void,
 ) {
-  const model = await clothesModel(folder, onDownload);
+  const model = await downloadModel(CLOTHES_MODEL, folder, onDownload);
   const data = await readPixels(photo, CLOTHES_SIZE);
   const plane = CLOTHES_SIZE ** 2;
   const pixels = new Float32Array(plane * 3);
@@ -80,15 +93,17 @@ export async function findClothes(
     }
   }
   return readClothes(
-    await run(model, pixels, [1, 3, CLOTHES_SIZE, CLOTHES_SIZE]),
+    await runModel(model, pixels, [1, 3, CLOTHES_SIZE, CLOTHES_SIZE]),
   );
 }
 
-async function clothesModel(
+/** Where a model is, after downloading it if this is its first use. */
+export async function downloadModel(
+  { url, sha256, file }: DownloadedModel,
   folder: string,
   onDownload: () => void,
 ): Promise<string> {
-  const path = join(folder, CLOTHES_MODEL.file);
+  const path = join(folder, file);
   const present = await access(path).then(
     () => true,
     () => false,
@@ -96,12 +111,14 @@ async function clothesModel(
   if (present) return path;
 
   onDownload();
+  // Node gives each address 250 ms to connect, which distant ones miss.
+  setDefaultAutoSelectFamilyAttemptTimeout(2500);
   await mkdir(folder, { recursive: true });
   const partial = `${path}.${process.pid}.part`;
   try {
-    const response = await fetch(CLOTHES_MODEL.url);
+    const response = await fetch(url);
     if (!response.ok || !response.body) {
-      throw new Error(`The clothes model answered HTTP ${response.status}`);
+      throw new Error(`Downloading ${file} answered HTTP ${response.status}`);
     }
     await pipeline(
       Readable.fromWeb(response.body as ReadableStream),
@@ -109,8 +126,8 @@ async function clothesModel(
     );
     const hash = createHash('sha256');
     await pipeline(createReadStream(partial), hash);
-    if (hash.digest('hex') !== CLOTHES_MODEL.sha256) {
-      throw new Error('The clothes model did not download correctly');
+    if (hash.digest('hex') !== sha256) {
+      throw new Error(`${file} did not download correctly`);
     }
     await rename(partial, path);
   } catch (err) {
