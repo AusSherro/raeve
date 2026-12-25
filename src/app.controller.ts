@@ -12,7 +12,10 @@ export class AppController {
 
   @Get('offline.html')
   @Render('offline')
-  getOffline() {}
+  getOffline() {
+    // Phones keep this page for later, so it must not name whoever is here now.
+    return { currentProfile: null, user: null };
+  }
 
   @Get('.well-known/*path')
   well_known() {

@@ -83,14 +83,24 @@ anything, copy `.env.example` to `.env.local` and set only what you need:
 
 The [`.env.example`](.env.example) file lists everything else — Postgres, object storage, email, and web-push settings.
 
-### Morning outfit notification
+### On your phone
 
-The calendar page can send the day's planned outfit to your phone or computer.
-It needs three things:
+With `PWA_ENABLED=true`, Raeve can be installed from **Settings → On your phone**.
+The installed app opens full screen, takes photos shared from your gallery, can
+send the day's planned outfit each morning (set it up on the calendar page), and
+shows saved copies of pages you have opened when the computer Raeve runs on is
+asleep.
 
-1. Keys: run `npx web-push generate-vapid-keys` and put them in `.env.local` as `PUBLIC_VAPID_KEY` and `PRIVATE_VAPID_KEY`
-2. `PWA_ENABLED=true` and `SITE_URL` set to the address you open
-3. HTTPS, because browsers only allow notifications on secure pages (`localhost` also works). On iPhone, add Raeve to the home screen first
+Browsers only allow this on secure (`https`) addresses and on `localhost`. At a
+plain address such as `http://192.168.1.20:3000` you can still add a shortcut to
+the home screen. If Raeve has no login, never make it reachable from the
+internet to get https: use something private, such as
+[Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) (not
+Funnel, which is public).
+
+The keys for notifications are made on first start and kept in
+`DATA_PATH/push-keys.json`. If they are lost, turn the reminder on again on each
+device.
 
 ## Garment photos
 

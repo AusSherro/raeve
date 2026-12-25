@@ -3,6 +3,8 @@ import { EntityManager, EntityRepository } from '@mikro-orm/core';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { User } from '../dal/entity/user.entity';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import webpush from 'web-push';
 import { UserDevice } from '../dal/entity/userDevice.entity';
 import { PushNotificationDto } from './dto/pushNotification.dto';
@@ -13,7 +15,8 @@ const GONE_STATUS_CODES = [404, 410];
 @Injectable()
 export class NotificationService {
   private logger = new Logger(NotificationService.name);
-  private readonly pushEnabled: boolean;
+  /** The public half of the keys in use, or undefined while web push is off. */
+  readonly publicKey?: string;
 
   constructor(
     private configService: ConfigService,
@@ -23,12 +26,12 @@ export class NotificationService {
     private userDeviceRepository: EntityRepository<UserDevice>,
     private readonly em: EntityManager,
   ) {
-    this.pushEnabled = this.configureVapid();
+    this.publicKey = this.configureVapid();
   }
 
   /** Whether valid web push keys are set up. */
   isEnabled(): boolean {
-    return this.pushEnabled;
+    return !!this.publicKey;
   }
 
   /**
@@ -72,7 +75,7 @@ export class NotificationService {
     notification: PushNotificationDto,
     userId?: number,
   ): Promise<number> {
-    if (!this.pushEnabled) {
+    if (!this.publicKey) {
       this.logger.warn('Web push is not configured.');
       return 0;
     }
@@ -118,24 +121,56 @@ export class NotificationService {
     }
   }
 
-  private configureVapid(): boolean {
+  private configureVapid(): string | undefined {
     const publicKey = this.configService.get<string>('PUBLIC_VAPID_KEY');
     const privateKey = this.configService.get<string>('PRIVATE_VAPID_KEY');
-    if (!publicKey || !privateKey) return false;
+    if (publicKey && privateKey) {
+      if (this.useKeys({ publicKey, privateKey })) return publicKey;
+    }
+    // Reminders only work in the installed app, so they come with it.
+    if (!this.configService.get<boolean>('PWA_ENABLED')) return undefined;
+    try {
+      const keys = this.ownKeys();
+      return this.useKeys(keys) ? keys.publicKey : undefined;
+    } catch (error) {
+      this.logger.warn(error);
+      return undefined;
+    }
+  }
+
+  private useKeys(keys: webpush.VapidKeys): boolean {
     try {
       webpush.setVapidDetails(
         this.configService.get<string>('SITE_URL') || '',
-        publicKey,
-        privateKey,
+        keys.publicKey,
+        keys.privateKey,
       );
       return true;
     } catch (error) {
       // For example the placeholder keys from .env.example.
       this.logger.warn(
-        `Web push is off: ${error instanceof Error ? error.message : 'invalid keys'}`,
+        `Web push keys not usable: ${error instanceof Error ? error.message : 'invalid keys'}`,
       );
       return false;
     }
+  }
+
+  /**
+   * Keys made on first use and kept from then on: devices are registered with
+   * them, so new ones would silently cut off every phone.
+   */
+  private ownKeys(): webpush.VapidKeys {
+    const folder = this.configService.getOrThrow<string>('DATA_PATH');
+    const file = join(folder, 'push-keys.json');
+    try {
+      return JSON.parse(readFileSync(file, 'utf8')) as webpush.VapidKeys;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    }
+    const keys = webpush.generateVAPIDKeys();
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(file, JSON.stringify(keys, null, 2), { mode: 0o600 });
+    return keys;
   }
 
   private isSubscription(value?: webpush.PushSubscription): boolean {

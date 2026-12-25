@@ -1,7 +1,7 @@
 <li id="packing-item-{{id}}" class="packing-row{{#if packed}} is-packed{{/if}}">
   <form method="post" action="/packing/{{listId}}/items/{{id}}/packed" class="packing-row__toggle"
     hx-post="/packing/{{listId}}/items/{{id}}/packed" hx-target="#packing-item-{{id}}"
-    hx-swap="outerHTML transition:false" hx-push-url="false">
+    hx-swap="outerHTML transition:false" hx-push-url="false" hx-sync="closest .packing-page:queue all">
     <input type="hidden" name="packed" value="{{#if packed}}false{{else}}true{{/if}}" />
     <button id="packing-check-{{id}}" type="submit" role="checkbox" aria-checked="{{#if packed}}true{{else}}false{{/if}}">
       <span class="packing-row__box" aria-hidden="true">{{#if packed}}✓{{/if}}</span>
