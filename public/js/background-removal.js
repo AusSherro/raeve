@@ -1,10 +1,9 @@
 /**
- * Client-side background removal for garment photo uploads.
+ * Background removal in the browser. Only used when the computer running Raeve
+ * can't do it, since that one has the better model and phones are slow at this.
  *
- * Runs @imgly/background-removal in a Web Worker (ONNX + WASM) before the
- * form submits, injecting the processed webp into a hidden nobgPhoto field.
- * On any failure the form submits unchanged — the server-side fallback path
- * handles generation lazily on first /file/nobg/ request.
+ * Runs @imgly/background-removal in a Web Worker (ONNX + WASM). When it fails,
+ * the photo is sent without a cut-out.
  *
  * Models are served from /bg-removal-models/ (@imgly/background-removal-data
  * installed from the IMG.LY CDN tarball — no runtime CDN required).
@@ -64,30 +63,6 @@ const loadBackgroundRemoval = () => {
   return backgroundRemovalModulePromise;
 };
 
-export const initBackgroundRemoval = async () => {
-  try {
-    const mod = await loadBackgroundRemoval();
-    await mod.preload(config);
-  } catch (err) {
-    // Package failed to load (old browser, no ES module support, etc.)
-    // Leave the form as-is; server fallback will handle it.
-    console.warn('[bg-removal] Failed to load background-removal module:', err);
-    return;
-  }
-};
-
-/** Build a hidden file input carrying a single File under the given name. */
-const makeFileInput = (name, file) => {
-  const input = document.createElement('input');
-  input.type = 'file';
-  input.name = name;
-  input.classList.add('hidden');
-  const dt = new DataTransfer();
-  dt.items.add(file);
-  input.files = dt.files;
-  return input;
-};
-
 /**
  * Kick off the "still working / staged" status timers for a single photo.
  * Returns a cleanup function that clears every timer.
@@ -135,33 +110,6 @@ const startStatusTimeline = (bgStatus, bgStatusText, bgStatusHint) => {
 };
 
 /**
- * Background-remove one original and, on success, append a paired hidden
- * `nobgPhoto<index>` input.  Failures are swallowed so the server fallback can
- * regenerate the variant lazily.
- */
-const processOnePhoto = async (file, index, container, ui) => {
-  const cleanup = startStatusTimeline(
-    ui.bgStatus,
-    ui.bgStatusText,
-    ui.bgStatusHint,
-  );
-  try {
-    const { removeBackground } = await loadBackgroundRemoval();
-    const blob = await removeBackground(file, config);
-    container.appendChild(
-      makeFileInput(
-        'nobgPhoto' + index,
-        new File([blob], 'nobg.webp', { type: 'image/webp' }),
-      ),
-    );
-  } catch (err) {
-    console.warn('[bg-removal] Processing failed, using server fallback:', err);
-  } finally {
-    cleanup();
-  }
-};
-
-/**
  * Cut one photo out of its background, or resolve to null when that fails or
  * takes longer than `timeoutMs`, so a batch never stalls on a single photo.
  */
@@ -177,56 +125,29 @@ export const cutOutPhoto = async (file, timeoutMs = 90000) => {
     ]);
     return new File([blob], 'nobg.webp', { type: 'image/webp' });
   } catch (err) {
-    console.warn('[bg-removal] Processing failed, using server fallback:', err);
+    console.warn(
+      '[bg-removal] Processing failed, sending the photo as it is:',
+      err,
+    );
     return null;
   } finally {
     clearTimeout(timer);
   }
 };
 
-export const wireUpPhotoInput = async () => {
-  const photoInput = document.getElementById('photoInput');
-  const container = document.getElementById('photoUploadFields');
-  const submitBtn = document.getElementById('photoBtn');
+/** `cutOutPhoto`, telling the person how far along it is. */
+export const cutOutWithStatus = async (file) => {
   const bgStatus = document.getElementById('bgStatus');
-  const bgStatusText = document.getElementById('bgStatusText');
-  const bgStatusHint = document.getElementById('bgStatusHint');
-
-  if (!photoInput || !container) return;
-
-  photoInput.addEventListener('change', async function () {
-    container.replaceChildren();
-
-    const files = Array.from(photoInput.files ?? []);
-    if (!files.length) return;
-
-    // Mirror each chosen original into an indexed hidden input so multiple
-    // photos submit as photo0, photo1, … (the visible picker carries no name).
-    files.forEach((file, index) => {
-      container.appendChild(makeFileInput('photo' + index, file));
-    });
-
-    if (submitBtn) submitBtn.disabled = true;
-    if (bgStatus) bgStatus.classList.remove('hidden');
-
-    try {
-      // Process sequentially to bound memory/CPU on multi-photo uploads.
-      for (let index = 0; index < files.length; index++) {
-        await processOnePhoto(files[index], index, container, {
-          bgStatus,
-          bgStatusText,
-          bgStatusHint,
-        });
-      }
-    } finally {
-      if (bgStatus) bgStatus.classList.add('hidden');
-      if (submitBtn) submitBtn.disabled = false;
-    }
-  });
-};
-
-export default {
-  initBackgroundRemoval,
-  cutOutPhoto,
-  wireUpPhotoInput,
+  const cleanup = startStatusTimeline(
+    bgStatus,
+    document.getElementById('bgStatusText'),
+    document.getElementById('bgStatusHint'),
+  );
+  bgStatus?.classList.remove('hidden');
+  try {
+    return await cutOutPhoto(file);
+  } finally {
+    cleanup();
+    bgStatus?.classList.add('hidden');
+  }
 };

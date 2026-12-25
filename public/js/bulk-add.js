@@ -1,11 +1,10 @@
 /**
  * Bulk photo upload: every chosen photo becomes one garment.
  *
- * Photos are handled one at a time to bound memory use on phones.  Each is cut
- * out in the browser, then sent in its own request, so a failure costs only
- * that photo and everything already added is safe on the server.
+ * Each photo is sent in its own request, one at a time, so a failure costs only
+ * that photo and everything already added is safe on the server.  The server
+ * then cuts them out in the background, unless it can't and the browser must.
  */
-import { cutOutPhoto } from './background-removal.js';
 
 const upload = async (photo, cutout, category) => {
   const body = new FormData();
@@ -60,8 +59,12 @@ export const wireUpBulkAdd = () => {
     while (queue.length) {
       const item = queue.shift();
       try {
-        setState(item, 'working', text.textCutting);
-        const cutout = await cutOutPhoto(item.file);
+        let cutout = null;
+        if ('cutOut' in text) {
+          setState(item, 'working', text.textCutting);
+          const { cutOutPhoto } = await import('./background-removal.js');
+          cutout = await cutOutPhoto(item.file);
+        }
         setState(item, 'working', text.textSaving);
         await upload(item.file, cutout, item.category);
         added++;
@@ -109,14 +112,17 @@ export const wireUpBulkAdd = () => {
     return item;
   };
 
-  input.addEventListener('change', () => {
-    const files = Array.from(input.files ?? []);
+  const addFrom = (picker) => {
+    const files = Array.from(picker.files ?? []);
     // Cleared so the same photos can be picked again, or more added mid-run.
-    input.value = '';
+    picker.value = '';
     if (!files.length) return;
     total += files.length;
     files.map(addRow).forEach(enqueue);
     render();
     run();
-  });
+  };
+  for (const picker of [input, document.getElementById('bulk-add-camera')]) {
+    picker?.addEventListener('change', () => addFrom(picker));
+  }
 };

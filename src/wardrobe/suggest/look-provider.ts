@@ -236,7 +236,7 @@ function chatReplyText(body: string): string {
   throw new ProviderError('reply', 'The service sent an empty reply');
 }
 
-function problemForStatus(status?: number): ProviderProblem {
+export function problemForStatus(status?: number): ProviderProblem {
   if (status === 401 || status === 403) return 'key';
   if (status === 402 || status === 429) return 'limit';
   if (status === 404) return 'model';

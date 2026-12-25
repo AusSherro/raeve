@@ -16,7 +16,10 @@ describe('BulkAddService', () => {
     createFromMultipartWithDedup: jest.fn(),
     remove: jest.fn(),
   };
-  const fileService = { getBufferPreferNobg: jest.fn() };
+  const fileService = {
+    getBufferPreferNobg: jest.fn(),
+    tidy: jest.fn(),
+  };
   const service = new BulkAddService(
     repository as never,
     garmentService as never,

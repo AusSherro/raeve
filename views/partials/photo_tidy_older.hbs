@@ -1,0 +1,15 @@
+{{!-- Clean up photos from before the app did it by itself. Replaces itself on /settings. --}}
+<div {{#if running}}hx-get="/settings/photos/older" hx-trigger="load delay:4s" hx-swap="outerHTML"{{/if}}>
+  {{#unless available}}
+  <p>{{t 'lang.PHOTO_TIDY_UNAVAILABLE'}}</p>
+  {{else if running}}
+  <p role="status"><span class="loading loading-spinner loading-xs" aria-hidden="true"></span> {{t 'lang.PHOTO_TIDY_LEFT' textArgs}}</p>
+  {{else if count}}
+  <form method="POST" action="/settings/photos/tidy">
+    <p>{{t 'lang.PHOTO_TIDY_OLDER' textArgs}}</p>
+    <button type="submit" class="btn btn-outline">{{t 'lang.PHOTO_TIDY_START'}}</button>
+  </form>
+  {{else}}
+  <p>{{t 'lang.PHOTO_TIDY_DONE'}}</p>
+  {{/unless}}
+</div>

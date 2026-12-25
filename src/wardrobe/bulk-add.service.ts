@@ -52,10 +52,40 @@ export class BulkAddService {
       if (garment) await this.garmentService.remove(garment.id, userId);
       throw new BadRequestException('A photo is required');
     }
-    garment.color = await this.suggestColor(garment.photo.fileName);
+    const { fileName } = garment.photo;
+    garment.color = await this.suggestColor(fileName);
     garment.needsDetails = true;
     await this.garmentRepository.getEntityManager().flush();
+    void this.improveColor(garment.id, fileName, garment.color);
     return garment;
+  }
+
+  /**
+   * The background can hide the garment's colour, so look again once the photo
+   * is cut out, unless someone has filled in the details by then.
+   */
+  private async improveColor(
+    id: number,
+    fileName: string,
+    guess?: GarmentColor,
+  ): Promise<void> {
+    try {
+      await this.fileService.tidy(fileName);
+      const color = await this.suggestColor(fileName);
+      if (!color || color === guess) return;
+      await this.garmentRepository
+        .getEntityManager()
+        .fork()
+        .nativeUpdate(
+          Garment,
+          { id, needsDetails: true, color: guess ?? null },
+          { color },
+        );
+    } catch (err) {
+      this.logger.debug(
+        `Kept the first colour for ${fileName}: ${String(err)}`,
+      );
+    }
   }
 
   /** Main colour of a stored photo, or undefined when it can't be read. */

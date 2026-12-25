@@ -85,10 +85,14 @@ describe('GarmentService', () => {
     profileService = { isEnabled: jest.fn(() => false) };
     fileService = {
       storeImageFromFileUpload: jest.fn(),
-      storeNobgVariantFromStream: jest.fn().mockResolvedValue(undefined),
+      storeCutoutFromStream: jest.fn().mockResolvedValue(undefined),
       delete: jest.fn().mockResolvedValue(undefined),
-      nobgFileName: jest.fn((f) => f.replace('.webp', '-nobg.webp')),
-      thumbFileName: jest.fn((f) => f.replace('.webp', '-thumb.webp')),
+      startTidying: jest.fn(),
+      allVersions: jest.fn((f) => [
+        f,
+        f.replace('.webp', '-nobg.webp'),
+        f.replace('.webp', '-thumb.webp'),
+      ]),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -266,7 +270,7 @@ describe('GarmentService', () => {
       const generatedName =
         fileService.storeImageFromFileUpload.mock.calls[0][2];
       expect(generatedName).toMatch(/\.webp$/);
-      expect(fileService.storeNobgVariantFromStream).toHaveBeenCalledWith(
+      expect(fileService.storeCutoutFromStream).toHaveBeenCalledWith(
         { processed: true },
         generatedName,
       );
@@ -302,7 +306,7 @@ describe('GarmentService', () => {
 
       expect(fileService.storeImageFromFileUpload).toHaveBeenCalledTimes(2);
       const photo0Name = fileService.storeImageFromFileUpload.mock.calls[0][2];
-      expect(fileService.storeNobgVariantFromStream).toHaveBeenCalledWith(
+      expect(fileService.storeCutoutFromStream).toHaveBeenCalledWith(
         expect.anything(),
         photo0Name,
       );
@@ -336,7 +340,7 @@ describe('GarmentService', () => {
       );
       expect(fileService.storeImageFromFileUpload).toHaveBeenCalledTimes(1);
       const name = fileService.storeImageFromFileUpload.mock.calls[0][2];
-      expect(fileService.storeNobgVariantFromStream).toHaveBeenCalledWith(
+      expect(fileService.storeCutoutFromStream).toHaveBeenCalledWith(
         expect.anything(),
         name,
       );

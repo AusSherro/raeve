@@ -29,9 +29,16 @@
       </form>
     </section>
 
+    <section class="data-section" id="photos">
+      <h2>{{t 'lang.PHOTO_TIDY_TITLE'}}</h2>
+      <p>{{t 'lang.PHOTO_TIDY_DESC'}}</p>
+      <div hx-get="/settings/photos/older" hx-trigger="load" hx-swap="outerHTML"></div>
+    </section>
+
     <section class="data-section" id="ai">
       <h2>{{t 'lang.AI_TITLE'}}</h2>
       <p>{{t 'lang.AI_DESC'}}</p>
+      <p>{{t 'lang.AI_PRESS_DESC'}}</p>
       <form method="POST" action="/settings/ai" class="settings-form" id="ai-form">
         <label class="settings-toggle">
           <input type="checkbox" name="aiEnabled" value="true" class="toggle toggle-primary" {{#if aiEnabled}}checked{{/if}} />

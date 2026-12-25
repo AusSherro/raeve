@@ -24,6 +24,7 @@ describe('LocalFileService', () => {
           provide: ConfigService,
           useValue: {
             getOrThrow: jest.fn(() => ''),
+            get: jest.fn((_name: string, fallback: unknown) => fallback),
           },
         },
         {

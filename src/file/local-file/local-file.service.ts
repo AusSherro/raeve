@@ -21,6 +21,7 @@ import { FileService } from '../file-service.abstract';
 
 @Injectable()
 export class LocalFileService extends FileService {
+  protected readonly storageType = 'local';
   private directory: string;
 
   constructor(

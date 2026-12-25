@@ -35,6 +35,7 @@
     <div class="garment-gallery__item{{#if this.isCover}} is-cover{{/if}}" role="listitem">
       <button type="button" class="garment-gallery__thumb{{#if this.isCover}} is-active{{/if}}"
         aria-label="{{t 'lang.VIEW_PHOTO'}}{{#if this.isCover}}, {{t 'lang.COVER'}}{{/if}}"
+        hx-get="/wardrobe/{{../garment.id}}/photo/{{this.id}}/look" hx-target="#photo-look"
         _="on click set @src of #garment-main-image to '/file/nobg/{{this.fileName}}'
           then remove .is-active from .garment-gallery__thumb then add .is-active to me">
         <img src="/file/thumb/{{this.fileName}}" alt="" loading="lazy" />
@@ -58,32 +59,23 @@
   </div>
   {{/if}}
 
+  {{!-- Which version of the photo is shown --}}
+  {{#if garment.photo}}
+  <div id="photo-look" class="photo-look" hx-get="/wardrobe/{{garment.id}}/photo/{{garment.photo.id}}/look" hx-trigger="load"></div>
+  {{/if}}
+
   {{!-- Photo upload (one or more angles) --}}
   <form hx-post="/wardrobe/{{garment.id}}/photo" hx-encoding="multipart/form-data" hx-indicator="#loading"
     hx-target="main" hx-select="main" hx-swap="outerHTML" class="garment-photo-update">
-    <div id="photoUploadFields" hidden></div>
-    <div class="garment-photo-update__controls">
-      <input type="file" id="photoInput" aria-label="{{#if garment.photo}}{{t 'lang.ADD_PHOTOS'}}{{else}}{{t 'lang.ADD_PHOTO'}}{{/if}}" class="file-input file-input-bordered flex-1" multiple
-        accept="image/jpeg,image/png,image/gif,image/webp" />
-      <button id="photoBtn" type="submit" class="btn btn-neutral">
-        {{#if garment.photo}}{{t 'lang.ADD_PHOTOS'}}{{else}}{{t 'lang.ADD_PHOTO'}}{{/if}}
-      </button>
+    {{> photo_picker label=(t 'lang.ADD_PHOTOS')}}
+    <button id="photoBtn" type="submit" class="btn btn-primary" hidden>
+      {{t 'lang.SAVE'}}
       <span id="loading" class="htmx-indicator loading loading-ring loading-sm"></span>
-    </div>
-    <div id="bgStatus" class="hidden bg-removal-status"
-      data-text-default="{{t 'lang.REMOVING_BACKGROUND'}}" data-text-downloading="{{t 'lang.BG_STAGE_DOWNLOADING'}}"
-      data-text-decoding="{{t 'lang.BG_STAGE_DECODING'}}" data-text-inference="{{t 'lang.BG_STAGE_INFERENCE'}}"
-      data-text-mask="{{t 'lang.BG_STAGE_MASK'}}" data-text-encoding="{{t 'lang.BG_STAGE_ENCODING'}}"
-      data-text-hint-typical="{{t 'lang.BG_HINT_TYPICAL_DURATION'}}"
-      data-text-hint-slow="{{t 'lang.BG_HINT_STILL_WORKING'}}">
-      <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
-      <span id="bgStatusText">{{t 'lang.REMOVING_BACKGROUND'}}</span>
-      <span id="bgStatusHint" class="text-xs opacity-80">{{t 'lang.BG_HINT_TYPICAL_DURATION'}}</span>
-    </div>
+    </button>
   </form>
   <script type="module">
-    import { wireUpPhotoInput } from '/js/background-removal.js';
-    wireUpPhotoInput();
+    import { wireUpPhotoPicker } from '/js/photo-picker.js';
+    wireUpPhotoPicker();
   </script>
   </section>
 

@@ -8,6 +8,7 @@ import { I18nContext } from 'nestjs-i18n';
 import { User } from '../dal/entity/user.entity';
 import { accessTokenFromRequest } from '../auth/access-token.config';
 import { ProfileService } from '../profile/profile.service';
+import { FileService } from '../file/file-service.abstract';
 import { Payload } from '../auth/dto/payload.dto';
 
 @Injectable()
@@ -20,6 +21,7 @@ export class ViewContextMiddleware implements NestMiddleware {
     private configService: ConfigService,
     private jwtService: JwtService,
     private profileService: ProfileService,
+    private fileService: FileService,
   ) {}
 
   async use(req: Request, res: Response, next: NextFunction) {
@@ -29,6 +31,8 @@ export class ViewContextMiddleware implements NestMiddleware {
     res.locals.baseUrl = req.baseUrl;
     res.locals.authEnabled = this.configService.get<boolean>('AUTH_ENABLED');
     res.locals.pwaEnabled = this.configService.get<boolean>('PWA_ENABLED');
+    // The browser cuts photos out only when this computer can't.
+    res.locals.cutOutInBrowser = !this.fileService.cutsOutPhotos;
     // Assign locale for i18n language selection
     const lang = I18nContext.current()?.lang ?? 'en';
     res.locals.locale = lang;

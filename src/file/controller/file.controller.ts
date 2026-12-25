@@ -30,6 +30,10 @@ import { Payload } from '../../auth/dto/payload.dto';
 import { User } from '../../auth/user.decorator';
 import { User as UserEntity } from '../../dal/entity/user.entity';
 import { FileService } from '../file-service.abstract';
+
+/** These change when another version of a photo is chosen. */
+const CHANGEABLE_IMAGE = 'public, max-age=300, stale-while-revalidate=86400';
+
 @Controller('file')
 export class FileController {
   private logger = new Logger(FileController.name);
@@ -88,6 +92,15 @@ export class FileController {
     };
   }
 
+  /** Which of the named photos are still being cleaned up. */
+  @Get('tidying')
+  @Header('Cache-Control', 'no-store')
+  tidying(@Query('names') names?: string): string[] {
+    return String(names ?? '')
+      .split(',')
+      .filter((name) => this.fileService.isTidying(name));
+  }
+
   @Get(':fileName')
   @Header('Cache-Control', 'public, max-age=31536000, immutable') // public for CDN, max-age= 1 year for immutable content
   async getFile(
@@ -127,7 +140,7 @@ export class FileController {
         .setHeader('Cache-Control', 'no-store')
         .redirect(302, `/file/${fileName}`);
     }
-    response.setHeader('Cache-Control', 'public, max-age=86400');
+    response.setHeader('Cache-Control', CHANGEABLE_IMAGE);
     await this.sendImage(stream, response);
   }
 
@@ -140,7 +153,7 @@ export class FileController {
         .setHeader('Cache-Control', 'no-store')
         .redirect(302, `/file/nobg/${fileName}`);
     }
-    response.setHeader('Cache-Control', 'public, max-age=86400');
+    response.setHeader('Cache-Control', CHANGEABLE_IMAGE);
     await this.sendImage(stream, response);
   }
 }

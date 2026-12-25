@@ -156,10 +156,9 @@ import { SameOriginMiddleware } from './middleware/same-origin.middleware';
           otherwise: Joi.optional(),
         }),
         SERVER_BG_REMOVAL_ENABLED: Joi.boolean().default(true),
-        SERVER_BG_REMOVAL_CONCURRENCY: Joi.number().integer().min(1).default(1),
         SERVER_BG_REMOVAL_MODEL: Joi.string()
           .valid('small', 'medium', 'large')
-          .default('small'),
+          .default('medium'),
       }),
       validationOptions: {
         abortEarly: true,

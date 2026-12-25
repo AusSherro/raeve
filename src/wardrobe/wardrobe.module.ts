@@ -41,6 +41,8 @@ import { GarmentLookService } from './suggest/garment-look.service';
 import { OutfitSuggestionService } from './suggest/outfit-suggestion.service';
 import { SettingsController } from './suggest/settings.controller';
 import { SuggestionSettingsService } from './suggest/suggestion-settings.service';
+import { PhotoPressService } from './suggest/photo-press.service';
+import { PhotoLookController } from './photo-look.controller';
 import { WeatherService } from './suggest/weather.service';
 
 @Module({
@@ -71,6 +73,7 @@ import { WeatherService } from './suggest/weather.service';
     OutfitController,
     CalendarController,
     CollectionController,
+    PhotoLookController,
     LaundryController,
     PackingController,
     ReminderController,
@@ -92,6 +95,7 @@ import { WeatherService } from './suggest/weather.service';
     OutfitSuggestionService,
     SuggestionSettingsService,
     WeatherService,
+    PhotoPressService,
     WardrobeArchiveService,
   ],
   exports: [GarmentService, OutfitService, CalendarService, CollectionService],

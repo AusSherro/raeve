@@ -1,0 +1,25 @@
+{{!-- Photo picker with previews, inside a form. Params: label --}}
+<div class="photo-picker" id="photoPicker" data-remove-label="{{t 'lang.REMOVE_PHOTO'}}" {{#if @root.cutOutInBrowser}}data-cut-out{{/if}}>
+  <ul id="photoPreviews" class="photo-picker__previews" hidden></ul>
+  <div id="photoUploadFields" hidden></div>
+  <div class="photo-picker__buttons">
+    <label class="btn btn-neutral photo-picker__camera">
+      <input type="file" id="cameraInput" class="sr-only" accept="image/jpeg" capture="environment" />
+      {{t 'lang.TAKE_PHOTO'}}
+    </label>
+    <label class="btn btn-outline">
+      <input type="file" id="photoInput" class="sr-only" multiple accept="image/jpeg,image/png,image/gif,image/webp" />
+      {{label}}
+    </label>
+  </div>
+  <div id="bgStatus" class="hidden bg-removal-status"
+    data-text-default="{{t 'lang.REMOVING_BACKGROUND'}}" data-text-downloading="{{t 'lang.BG_STAGE_DOWNLOADING'}}"
+    data-text-decoding="{{t 'lang.BG_STAGE_DECODING'}}" data-text-inference="{{t 'lang.BG_STAGE_INFERENCE'}}"
+    data-text-mask="{{t 'lang.BG_STAGE_MASK'}}" data-text-encoding="{{t 'lang.BG_STAGE_ENCODING'}}"
+    data-text-hint-typical="{{t 'lang.BG_HINT_TYPICAL_DURATION'}}"
+    data-text-hint-slow="{{t 'lang.BG_HINT_STILL_WORKING'}}">
+    <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+    <span id="bgStatusText">{{t 'lang.REMOVING_BACKGROUND'}}</span>
+    <span id="bgStatusHint" class="text-xs">{{t 'lang.BG_HINT_TYPICAL_DURATION'}}</span>
+  </div>
+</div>
