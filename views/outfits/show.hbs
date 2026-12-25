@@ -11,7 +11,7 @@
       {{#if outfit.garments.length}}
       {{> look garments=outfit.garments}}
       {{else}}
-      <p>{{t 'lang.NO_GARMENTS_FOR_BUILDER'}}</p>
+      <p>{{t 'lang.OUTFIT_EMPTY'}}</p>
       {{/if}}
     </div>
     <section>
@@ -23,11 +23,17 @@
         {{#each outfit.garments}}
         <a href="/wardrobe/{{this.id}}" class="outfit-piece">
           <span class="piece-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" data-cloth="center" />{{/if}}</span>
-          <span class="outfit-piece__name">{{this.name}}</span>
+          <span class="outfit-piece__name">{{garmentName this}}</span>
         </a>
         {{/each}}
       </div>
   <div class="outfit-detail__actions">
+    {{#if wornToday}}
+    <form method="POST" action="/outfits/{{outfit.id}}/wear/undo" class="outfit-detail__wear worn-today">
+      <p role="status">✓ {{t 'lang.WORN_TODAY'}}</p>
+      {{#if canUndoWear}}<button type="submit" class="btn btn-ghost">{{t 'lang.UNDO'}}</button>{{/if}}
+    </form>
+    {{else}}{{#if outfit.garments.length}}
     <form method="POST" action="/outfits/{{outfit.id}}/wear" class="outfit-detail__wear">
       <button type="submit" class="btn btn-primary btn-lg">
         <svg
@@ -47,6 +53,7 @@
         {{t 'lang.WORE_THIS_OUTFIT'}}
       </button>
     </form>
+    {{/if}}{{/if}}
     <a href="/outfits/{{outfit.id}}/edit?returnTo=/outfits/{{outfit.id}}" class="btn btn-outline">
       <svg
         xmlns="http://www.w3.org/2000/svg"

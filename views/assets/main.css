@@ -111,12 +111,14 @@ and response bandwidth/latency. */
 /* ── Tokens ───────────────────────────────────────────────────────────────────
    The app is a clothes rail in a pale green shop. Four materials do the work:
    wall (background), paper (swing tags and fields), ink (rail furniture and
-   text) and tape (the tailor's tape measure: actions, selection, quantities). */
+   text) and tape (the tailor's tape measure: actions, selection, quantities).
+   The wall is lit from above, so it runs from --wall-lit to --wall-deep. */
 :root,
 [data-theme] {
   color-scheme: light;
+  --wall-lit: #dfe9db;
   --wall: #c9d9c6;
-  --wall-deep: #b3c8b0;
+  --wall-deep: #b5c9b2;
   --paper: #fcfdf9;
   --ink: #12291f;
   --ink-soft: #3c5346;
@@ -145,39 +147,104 @@ and response bandwidth/latency. */
   --color-warning-content: var(--ink);
   --color-error: var(--thread);
   --color-error-content: var(--paper);
-  --radius-selector: 0.125rem;
-  --radius-field: 0.1875rem;
-  --radius-box: 0.1875rem;
+  --radius-selector: 0.4rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
   --border: 1px;
   --depth: 0;
   --noise: 0;
 
   --font-body: 'Onest Variable', sans-serif;
-  --font-display: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow',
-    sans-serif;
+  --font-display:
+    'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
 
-  --app-header-height: 4.25rem;
-  --app-dock-height: 4.25rem;
+  --lift:
+    0 1px 2px rgb(18 41 31 / 0.08), 0 0.6rem 1.4rem -0.6rem rgb(18 41 31 / 0.28);
+  --lift-high:
+    0 2px 4px rgb(18 41 31 / 0.1), 0 1.4rem 2.6rem -0.8rem rgb(18 41 31 / 0.45);
+  --spring: cubic-bezier(0.2, 1.2, 0.35, 1);
+  --glide: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --app-header-height: 3.75rem;
+  /* The dock floats, so this is its height plus the gap beneath it. */
+  --app-dock-height: 5rem;
   --gutter: clamp(1rem, 4vw, 3.5rem);
   --page-width: 100rem;
 
   /* Hanger art, drawn once and reused everywhere a garment hangs. */
-  --art-hanger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 64' fill='none' stroke='%2312291f' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M69 13a11 11 0 1 1 15 10c-3 1.200-4 3-4 6v5M80 34 14 58h132Z'/%3E%3C/svg%3E");
-  --art-clips: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 64' fill='none' stroke='%2312291f' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M69 13a11 11 0 1 1 15 10c-3 1.200-4 3-4 6v15M32 44h96'/%3E%3Cg fill='%2312291f' stroke='none'%3E%3Crect x='38' y='40' width='12' height='24' rx='2'/%3E%3Crect x='110' y='40' width='12' height='24' rx='2'/%3E%3C/g%3E%3C/svg%3E");
-  --art-hook: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 64' fill='none' stroke='%2312291f' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M69 13a11 11 0 1 1 15 10c-3 1.200-4 3-4 6v18c0 4-1 6-4 8a9 9 0 0 0 13 6'/%3E%3C/svg%3E");
+  --art-hanger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 64' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M69 13a11 11 0 1 1 15 10c-3 1.200-4 3-4 6v6' stroke='%234c6156' stroke-width='3.8'/%3E%3Cpath d='M69.500 11.500a10.500 10.500 0 0 1 20-.500' stroke='%23f3f8f3' stroke-width='1.300'/%3E%3Cpath d='M13 57C36 49 58 42 71 36q9-4 18 0c13 6 35 13 58 21' stroke='%2312291f' stroke-width='7'/%3E%3Cpath d='M17 58.500h126' stroke='%2312291f' stroke-width='3.500'/%3E%3Cpath d='M22 52.500C40 46 60 40 72 34.500q8-3.500 16 0c12 5.500 32 11.500 50 18' stroke='%235b7467' stroke-width='1.100'/%3E%3C/svg%3E");
+  --art-clips: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 64' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M69 13a11 11 0 1 1 15 10c-3 1.200-4 3-4 6v15' stroke='%234c6156' stroke-width='3.8'/%3E%3Cpath d='M69.500 11.500a10.500 10.500 0 0 1 20-.500' stroke='%23f3f8f3' stroke-width='1.300'/%3E%3Cpath d='M30 44h100' stroke='%234c6156' stroke-width='4.500'/%3E%3Cpath d='M31 43h98' stroke='%23eef4ee' stroke-width='1.200'/%3E%3Crect x='37' y='38' width='14' height='26' rx='3.500' fill='%2312291f'/%3E%3Cpath d='M40 42v17' stroke='%235b7467' stroke-width='1.200'/%3E%3Crect x='109' y='38' width='14' height='26' rx='3.500' fill='%2312291f'/%3E%3Cpath d='M112 42v17' stroke='%235b7467' stroke-width='1.200'/%3E%3C/svg%3E");
+  --art-hook: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 64' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M69 13a11 11 0 1 1 15 10c-3 1.200-4 3-4 6v18c0 4-1 6-4 8a9 9 0 0 0 13 6' stroke='%234c6156' stroke-width='3.8'/%3E%3Cpath d='M69.500 11.500a10.500 10.500 0 0 1 20-.500' stroke='%23f3f8f3' stroke-width='1.300'/%3E%3C/svg%3E");
   --rail-tube: linear-gradient(
-    #5d7468,
-    #f4f8f2 28%,
-    #cdd8cf 48%,
-    #6b8276 82%,
-    #42574b
+    #52695d,
+    #b9c9be 12%,
+    #ffffff 26%,
+    #dbe5dd 42%,
+    #8b9f94 68%,
+    #4a5f54 90%,
+    #6d8277
   );
+}
+
+/* Arrows and plus signs, drawn once and used as masks. */
+:root {
+  --icon-previous: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E");
+  --icon-next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
+  --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+}
+
+/* A page can repaint the wall to flatter one garment: put data-wall, with the
+   garment's colour, on any element. White clothes get a deeper wall. */
+:root:has([data-wall='red']) {
+  --wall-lit: #f5e4de;
+  --wall: #ebd0c7;
+  --wall-deep: #dfbdb2;
+}
+:root:has([data-wall='pink']) {
+  --wall-lit: #f7e6ea;
+  --wall: #eed2da;
+  --wall-deep: #e2c0ca;
+}
+:root:has([data-wall='orange']) {
+  --wall-lit: #f8e8d9;
+  --wall: #f0d7bf;
+  --wall-deep: #e4c5a7;
+}
+:root:has([data-wall='yellow'], [data-wall='gold']) {
+  --wall-lit: #f6efd6;
+  --wall: #ede2bb;
+  --wall-deep: #dfd1a0;
+}
+:root:has([data-wall='blue']) {
+  --wall-lit: #e2ebf2;
+  --wall: #cad9e6;
+  --wall-deep: #b7cada;
+}
+:root:has([data-wall='purple']) {
+  --wall-lit: #ebe5f2;
+  --wall: #dacfe6;
+  --wall-deep: #c9bcd9;
+}
+:root:has([data-wall='black'], [data-wall='grey'], [data-wall='silver']) {
+  --wall-lit: #e9ecea;
+  --wall: #d5dad7;
+  --wall-deep: #c3cac6;
+}
+:root:has([data-wall='beige'], [data-wall='brown']) {
+  --wall-lit: #f2ebe0;
+  --wall: #e5d9c7;
+  --wall-deep: #d6c7b0;
+}
+:root:has([data-wall='white']) {
+  --wall-lit: #cfdedb;
+  --wall: #bacdca;
+  --wall-deep: #aec3c0;
 }
 
 /* ── Base ─────────────────────────────────────────────────────────────────── */
 html {
   min-height: 100%;
-  background-color: var(--wall);
+  background-color: var(--wall-lit);
 }
 
 body {
@@ -186,7 +253,22 @@ body {
   overflow-x: clip;
   font-family: var(--font-body);
   color: var(--ink);
-  background-color: var(--wall);
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The light falls from above the rail. Fixed, so it never scrolls or repaints. */
+body::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    var(--wall-lit) 7rem,
+    var(--wall) 60%,
+    var(--wall-deep)
+  );
+  pointer-events: none;
 }
 
 body > main {
@@ -228,15 +310,18 @@ textarea {
   min-height: 2.75rem;
   height: auto;
   border-radius: var(--radius-field);
+  border-width: 1.5px;
   box-shadow: none;
   font-weight: 650;
   transition:
-    background-color 120ms,
-    translate 120ms;
+    background-color 140ms,
+    box-shadow 140ms,
+    scale 260ms var(--spring);
 }
 
-.btn:active:not(:disabled) {
-  translate: 0 2px;
+/* Everything you can press gives a little under the thumb. */
+:is(.btn, .app-icon-button, .app-dock > a, .filter-choice, .tag-choice):active {
+  scale: 0.95;
 }
 
 .btn-sm,
@@ -253,6 +338,9 @@ textarea {
 .btn-primary {
   border-color: var(--tape);
   background: var(--tape);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    var(--lift);
   color: var(--ink);
 }
 
@@ -283,6 +371,9 @@ textarea {
 .textarea {
   border-color: rgb(18 41 31 / 0.5);
   border-radius: var(--radius-field);
+  transition:
+    border-color 140ms,
+    box-shadow 140ms;
   background-color: var(--paper);
   color: var(--ink);
 }
@@ -312,7 +403,40 @@ textarea {
   cursor: pointer;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-field);
+  border-radius: 50%;
+  transition:
+    background-color 140ms,
+    scale 260ms var(--spring);
+}
+
+/* Step backwards and forwards through garments, weeks and months. */
+:is(
+  .outfit-row__arrow,
+  .calendar-week-nav .app-icon-button,
+  .mini-calendar .app-icon-button
+) {
+  background: rgb(18 41 31 / 0.07);
+  font-size: 0;
+}
+
+:is(
+  .outfit-row__arrow,
+  .calendar-week-nav .app-icon-button,
+  .mini-calendar .app-icon-button
+)::before {
+  content: '';
+  width: 1.35rem;
+  height: 1.35rem;
+  background: currentColor;
+  mask: var(--icon-previous) center / contain no-repeat;
+}
+
+:is(
+  .outfit-row__arrow ~ .outfit-row__arrow,
+  .calendar-week-nav .app-icon-button ~ .app-icon-button,
+  .mini-calendar .app-icon-button ~ .app-icon-button
+)::before {
+  mask-image: var(--icon-next);
 }
 
 .app-icon-button:hover {
@@ -327,8 +451,31 @@ textarea {
   left: 0;
   z-index: 50;
   height: var(--app-header-height);
-  background: var(--wall);
+  background: var(--wall-lit);
   view-transition-name: header;
+}
+
+/* A length of tape runs out along the header while a page is on its way. */
+.app-navbar::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--tape-deep);
+  opacity: 0;
+  pointer-events: none;
+  scale: 0 1;
+  transform-origin: 0 50%;
+}
+
+body:has(.htmx-request) .app-navbar::after {
+  opacity: 1;
+  scale: 0.85 1;
+  transition:
+    opacity 0s 160ms,
+    scale 6s cubic-bezier(0.05, 0.8, 0.2, 1) 160ms;
 }
 
 .app-navbar__content,
@@ -355,8 +502,9 @@ textarea {
 
 .app-brand__name {
   font-family: var(--font-display);
-  font-size: 2.35rem;
+  font-size: 2.15rem;
   font-weight: 900;
+  letter-spacing: -0.01em;
   line-height: 1;
 }
 
@@ -410,12 +558,35 @@ textarea {
 
 .app-dock {
   z-index: 55;
-  height: calc(var(--app-dock-height) + env(safe-area-inset-bottom, 0px));
-  padding: 0.35rem 0.35rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+  right: 0.75rem;
+  bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+  left: 0.75rem;
+  width: auto;
+  max-width: 30rem;
+  height: 4.1rem;
+  margin-inline: auto;
+  padding: 0.35rem;
   border: 0;
+  border-radius: 1.5rem;
   background: var(--ink);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    var(--lift-high);
   color: var(--paper);
   view-transition-name: dock;
+}
+
+/* The page fades away beneath the floating dock instead of being cut by it. */
+body:has(> .app-dock):not(:has(.home-features))::after {
+  content: '';
+  position: fixed;
+  z-index: 40;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(var(--app-dock-height) + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(transparent, var(--wall-deep) 75%);
+  pointer-events: none;
 }
 
 .app-dock > a {
@@ -424,7 +595,10 @@ textarea {
   height: 100%;
   gap: 0.15rem;
   margin: 0;
-  border-radius: var(--radius-field);
+  border-radius: 1.2rem;
+  transition:
+    background-color 160ms,
+    scale 260ms var(--spring);
 }
 
 .app-dock > a::after {
@@ -439,6 +613,8 @@ textarea {
 .app-dock > a.dock-active {
   background: var(--tape);
   color: var(--ink);
+  /* Named, so the tape slides from tab to tab between pages. */
+  view-transition-name: dock-tab;
 }
 
 .app-dock .dock-label {
@@ -450,7 +626,7 @@ textarea {
 .app-page {
   --side: max(var(--gutter), calc((100% - var(--page-width)) / 2));
   padding: calc(var(--app-header-height) + 1rem) var(--side)
-    calc(var(--app-dock-height) + 3rem);
+    calc(var(--app-dock-height) + 2.5rem);
 }
 
 .page-header {
@@ -463,9 +639,9 @@ textarea {
 }
 
 .page-title {
-  font-size: clamp(4.25rem, 12vw, 9.5rem);
+  font-size: clamp(3.9rem, 11vw, 8.75rem);
   font-weight: 850;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   line-height: 0.8;
   overflow-wrap: anywhere;
 }
@@ -486,15 +662,76 @@ textarea {
   gap: 0.35rem;
 }
 
+.page-actions .btn-ghost {
+  background: rgb(252 253 249 / 0.6);
+}
+
 .page-actions .btn-primary {
   margin-left: 0.5rem;
 }
 
-@media (max-width: 639px) {
-  .wardrobe-page .page-actions .btn {
-    flex: 1 1 calc(50% - 0.5rem);
-    margin-left: 0;
+/* Everything that isn't the main action waits behind one button. */
+.more-menu {
+  position: relative;
+}
+
+.more-menu > summary {
+  width: 3rem;
+  height: 3rem;
+  background: rgb(252 253 249 / 0.6);
+  cursor: pointer;
+  list-style: none;
+}
+
+.more-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.more-menu[open] > summary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    scale: 0.92;
   }
+}
+
+.more-menu__list {
+  position: absolute;
+  z-index: 45;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  width: max-content;
+  min-width: 14rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.4rem;
+  border-radius: var(--radius-box);
+  animation: unfold 200ms var(--glide);
+  background: var(--paper);
+  box-shadow: var(--lift-high);
+  transform-origin: 100% 0;
+}
+
+.more-menu__list > :is(a, button) {
+  display: flex;
+  width: 100%;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.85rem;
+  padding-inline: 0.85rem;
+  border-radius: 0.9rem;
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+
+.more-menu__list > :is(a, button):hover {
+  background: var(--color-base-200);
 }
 
 .form-page {
@@ -603,7 +840,7 @@ textarea {
   width: 100%;
   min-height: 0;
   flex: 1;
-  filter: drop-shadow(5px 9px 5px rgb(18 41 31 / 0.24));
+  filter: drop-shadow(0.15rem 0.7rem 0.55rem rgb(18 41 31 / 0.26));
 }
 
 .hang__box img {
@@ -619,6 +856,10 @@ textarea {
 
 .js img[data-cloth]:not([data-fitted]) {
   opacity: 0;
+}
+
+img[data-cloth] {
+  transition: opacity 220ms;
 }
 
 .hang--clips .hang__hook {
@@ -670,7 +911,8 @@ textarea {
   height: auto;
   max-height: 100%;
   margin-inline: auto;
-  border: 0.35rem solid var(--paper);
+  border: 0.4rem solid var(--paper);
+  border-radius: 0.3rem;
 }
 
 /* No photo yet: the garment is still in its cover bag, or its shoebox. */
@@ -768,22 +1010,70 @@ textarea {
 }
 
 .wardrobe-search {
+  position: relative;
   display: flex;
   min-width: 0;
-  flex: 1 1 20rem;
-  max-width: 44rem;
+  flex: 1 1 100%;
+  max-width: 48rem;
   gap: 0.5rem;
 }
 
 .wardrobe-search .input {
+  height: 3rem;
   min-width: 0;
   flex: 1 1 12rem;
+  padding-left: 3rem;
+  border-radius: 999px;
 }
 
-.wardrobe-search .wardrobe-sort {
-  width: auto;
-  min-width: 0;
-  flex: 0 1 12rem;
+.wardrobe-search__go {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0.15rem;
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  cursor: pointer;
+  place-items: center;
+}
+
+.tool-button {
+  position: relative;
+  display: inline-flex;
+  min-width: 3rem;
+  height: 3rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding-inline: 1.15rem;
+  border-radius: 999px;
+  background: rgb(252 253 249 / 0.6);
+  cursor: pointer;
+  font-weight: 600;
+  transition:
+    background-color 140ms,
+    scale 260ms var(--spring);
+}
+
+.tool-button:is(:hover, :focus-within) {
+  background: var(--paper);
+}
+
+.tool-button:active {
+  scale: 0.94;
+}
+
+.wardrobe-sort select {
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+.wardrobe-sort:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .wardrobe-active-filters {
@@ -801,8 +1091,8 @@ textarea {
   min-height: 2.75rem;
   align-items: center;
   gap: 0.5rem;
-  padding-inline: 0.8rem;
-  border-radius: var(--radius-field);
+  padding-inline: 0.95rem;
+  border-radius: 999px;
   background: var(--ink);
   color: var(--paper);
   font-size: 0.85rem;
@@ -826,26 +1116,20 @@ textarea {
 }
 
 .garment-tile__title {
+  width: fit-content;
   font-size: 1.45rem;
   font-weight: 750;
   line-height: 1;
   overflow-wrap: anywhere;
 }
 
-.garment-tile__category {
-  margin-top: 0.3rem;
-  color: var(--ink-soft);
-  font-size: 0.82rem;
-}
-
-.garment-tile__tags {
+.garment-tile__sub {
   display: flex;
   overflow: hidden;
   gap: 0.6rem;
-  margin-top: 0.15rem;
+  margin-top: 0.3rem;
   color: var(--ink-soft);
-  font-size: 0.78rem;
-  text-overflow: ellipsis;
+  font-size: 0.82rem;
   white-space: nowrap;
 }
 
@@ -893,12 +1177,23 @@ textarea {
 
 .garment-tile__check input {
   position: absolute;
-  top: 3.75rem;
-  left: 0.25rem;
-  width: 1.75rem;
-  height: 1.75rem;
-  accent-color: var(--ink);
+  top: 3.25rem;
+  left: 0;
+  width: 2rem;
+  height: 2rem;
+  appearance: none;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
   cursor: pointer;
+  transition: scale 280ms var(--spring);
+}
+
+.garment-tile__check input:checked {
+  background: var(--tape)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312291f' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E")
+    center / 90% no-repeat;
+  scale: 1.12;
 }
 
 /* Selection mode: a full-tile overlay label captures clicks so they toggle
@@ -920,28 +1215,32 @@ textarea {
     no-repeat;
 }
 
-.wardrobe-page.selecting .wardrobe-select-toggle {
-  background: var(--ink);
-  color: var(--paper);
+/* Picking clothes lifts them off the rail a touch. */
+.wardrobe-page.selecting .hang__box {
+  transition:
+    opacity 160ms,
+    scale 280ms var(--spring);
 }
 
+.wardrobe-page.selecting
+  .garment-tile-wrap:has(.bulk-check:checked)
+  .hang__box {
+  scale: 1.04;
+}
+
+/* One row to choose garments, and one row of actions once some are chosen. */
 .bulk-bar {
   position: sticky;
-  z-index: 20;
-  bottom: calc(
-    var(--app-dock-height) + env(safe-area-inset-bottom, 0px) + 0.5rem
-  );
+  z-index: 56;
+  bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
   display: none;
-  max-height: 45dvh;
-  overflow-y: auto;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
+  flex-direction: column;
+  gap: 0.5rem;
   margin-top: 2rem;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-box);
+  padding: 0.6rem 0.75rem;
+  border-radius: 1.5rem;
   background: var(--paper);
-  box-shadow: 0 0.75rem 2rem rgb(18 41 31 / 0.3);
+  box-shadow: var(--lift-high);
 }
 
 .wardrobe-page.selecting .bulk-bar {
@@ -949,21 +1248,45 @@ textarea {
 }
 
 .bulk-bar__info {
+  position: absolute;
+  top: 0.6rem;
+  left: 1.15rem;
+  display: flex;
+  height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
   font-size: 0.95rem;
   white-space: nowrap;
 }
 
 .bulk-bar__info strong {
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: 1.9rem;
   font-weight: 800;
 }
 
 .bulk-bar__group {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
   align-items: center;
   gap: 0.35rem;
+}
+
+.bulk-bar__pick {
+  justify-content: flex-end;
+}
+
+.bulk-bar__actions {
+  display: flex;
+  margin-inline: -0.75rem;
+  padding: 0.25rem 0.75rem;
+  overflow-x: auto;
+  gap: 1.25rem;
+  scrollbar-width: none;
+}
+
+.wardrobe-page:not(:has(.bulk-check:checked)) .bulk-bar__actions {
+  display: none;
 }
 
 .bulk-bar .select {
@@ -990,7 +1313,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   padding: 0.15rem 0.5rem;
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--ink);
   color: var(--paper);
   font-size: 0.75rem;
@@ -1042,9 +1365,9 @@ textarea {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  padding-inline: 0.85rem;
+  padding-inline: 1rem;
   border: 1px solid rgb(18 41 31 / 0.4);
-  border-radius: var(--radius-field);
+  border-radius: 999px;
   background: var(--paper);
   font-size: 0.88rem;
 }
@@ -1111,6 +1434,10 @@ textarea {
   .garment-detail-info .swing-tag--strung::after {
     display: none;
   }
+
+  .swing-tag__card {
+    padding-top: 3.4rem;
+  }
 }
 
 /* ── Garment page ─────────────────────────────────────────────────────────── */
@@ -1151,6 +1478,26 @@ textarea {
   max-width: 14rem;
 }
 
+@media (max-width: 859px) {
+  /* The name and "Wore it today" come straight after the garment; managing
+     its photos comes last. */
+  .garment-detail-media {
+    display: contents;
+  }
+
+  .garment-detail-info {
+    order: 1;
+  }
+
+  .garment-detail-media > :not(.garment-stage) {
+    order: 2;
+  }
+
+  .garment-stage .hang {
+    width: min(100%, 27rem, 38dvh);
+  }
+}
+
 #garment-main-image {
   view-transition-name: garment;
 }
@@ -1176,6 +1523,7 @@ textarea {
   cursor: pointer;
   padding: 0.35rem;
   border-radius: var(--radius-field);
+  overflow: hidden;
   background: rgb(252 253 249 / 0.5);
 }
 
@@ -1194,7 +1542,8 @@ textarea {
   position: absolute;
   top: 0;
   left: 0;
-  padding: 0.05rem 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border-bottom-right-radius: 0.5rem;
   background: var(--ink);
   color: var(--paper);
   font-size: 0.7rem;
@@ -1208,9 +1557,10 @@ textarea {
 }
 
 .garment-gallery__action {
-  min-height: 1.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   cursor: pointer;
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -1294,13 +1644,25 @@ textarea {
 
 .garment-detail-tags span {
   padding: 0.25rem 0.6rem;
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--color-base-200);
   font-size: 0.85rem;
 }
 
+.garment-colour i,
+.filter-choice i {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgb(18 41 31 / 0.25);
+  vertical-align: -0.1em;
+}
+
 .garment-wear {
-  margin-top: 1.75rem;
+  margin-top: 1.25rem;
 }
 
 .garment-wear__figures {
@@ -1329,7 +1691,7 @@ textarea {
 }
 
 .garment-wear__log {
-  margin-top: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 .garment-wear__log .btn {
@@ -1355,12 +1717,19 @@ textarea {
 }
 
 /* ── Looks ────────────────────────────────────────────────────────────────── */
+/* Laid out flat as it would be worn: a top's hem meets the waistband below it
+   (rail.js pushes them together), with the rest tucked in beside. */
 .look {
   display: flex;
   width: 100%;
   aspect-ratio: 4 / 5;
   justify-content: center;
-  gap: 4%;
+}
+
+.look--empty {
+  align-items: center;
+  color: var(--ink-soft);
+  text-align: center;
 }
 
 .look__body,
@@ -1368,15 +1737,16 @@ textarea {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 2%;
 }
 
 .look__body {
-  flex: 1.35;
+  z-index: 1;
+  flex: 1.5;
 }
 
 .look__side {
   flex: 1;
+  gap: 4%;
   justify-content: flex-end;
 }
 
@@ -1390,7 +1760,8 @@ textarea {
   display: block;
   min-height: 0;
   flex: 1 1 0;
-  filter: drop-shadow(3px 5px 3px rgb(18 41 31 / 0.2));
+  container-type: inline-size;
+  filter: drop-shadow(0.1rem 0.4rem 0.3rem rgb(18 41 31 / 0.2));
 }
 
 .look__piece img {
@@ -1405,6 +1776,7 @@ textarea {
 
 /* Worn order, whatever order the pieces were added in. */
 .look__piece--tops {
+  z-index: 1;
   order: 1;
 }
 
@@ -1415,7 +1787,13 @@ textarea {
 
 .look__piece--bottoms {
   order: 3;
-  flex-grow: 1.35;
+  flex-grow: 1.45;
+}
+
+/* The top is worn over the waistband, never floating above it. */
+.look__piece--tops ~ .look__piece--bottoms,
+.look__piece--bottoms:has(~ .look__piece--tops) {
+  margin-top: -7%;
 }
 
 .look__piece--outerwear {
@@ -1442,9 +1820,11 @@ textarea {
   display: grid;
   place-items: center;
   padding: 0.5rem;
+  overflow: hidden;
+  border-radius: 0.6rem;
   background: rgb(18 41 31 / 0.07);
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: clamp(0.8rem, 11cqi, 1.35rem);
   font-weight: 700;
   line-height: 1;
   overflow-wrap: anywhere;
@@ -1464,13 +1844,21 @@ textarea {
 
 .outfit-tile__canvas {
   display: block;
-  padding: 8%;
+  padding: 7%;
+  border-radius: var(--radius-box);
   background: var(--paper);
-  transition: background-color 160ms;
+  box-shadow: var(--lift);
+  transition:
+    box-shadow 200ms,
+    scale 320ms var(--spring);
 }
 
 .outfit-tile__canvas:hover {
-  background: #fff;
+  box-shadow: var(--lift-high);
+}
+
+.outfit-tile__canvas:active {
+  scale: 0.975;
 }
 
 .outfit-tile__canvas .look {
@@ -1510,8 +1898,9 @@ textarea {
   z-index: 20;
   width: 17rem;
   margin-bottom: 0.25rem;
+  border-radius: var(--radius-box);
   background: var(--paper);
-  box-shadow: 0 1rem 2.5rem rgb(18 41 31 / 0.3);
+  box-shadow: var(--lift-high);
 }
 
 .outfit-schedule__content {
@@ -1533,7 +1922,10 @@ textarea {
 
 .outfit-stage {
   padding: clamp(1rem, 4vw, 3rem);
+  border-radius: var(--radius-box);
   background: var(--paper);
+  box-shadow: var(--lift);
+  view-transition-name: look;
 }
 
 .outfit-stage .look {
@@ -1649,7 +2041,10 @@ textarea {
 
 .outfit-composer {
   min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-box);
   background: var(--paper);
+  box-shadow: var(--lift);
 }
 
 .outfit-row {
@@ -1674,7 +2069,7 @@ textarea {
 }
 
 .outfit-row[data-category='footwear'] {
-  --row: 6.5rem;
+  --row: 8rem;
 }
 
 .outfit-row:has(.outfit-row__selection--empty) {
@@ -1708,14 +2103,11 @@ textarea {
 }
 
 .outfit-row__arrow {
-  width: 100%;
-  height: 100%;
-  min-height: 2.75rem;
-  border-radius: 0;
-  font-family: var(--font-display);
-  font-size: 3.25rem;
-  font-weight: 700;
-  line-height: 1;
+  justify-self: center;
+}
+
+.outfit-row:not(:has(.outfit-row__selection--empty)) .outfit-row__arrow {
+  margin-top: 1rem;
 }
 
 .outfit-row__arrow:hover {
@@ -1800,6 +2192,10 @@ button.outfit-row__selection {
   gap: 1.25rem;
 }
 
+#garment-color:not(:has(option[value='']:checked)) {
+  text-transform: capitalize;
+}
+
 /* ── Forms ────────────────────────────────────────────────────────────────── */
 .garment-form {
   display: flex;
@@ -1808,6 +2204,7 @@ button.outfit-row__selection {
 }
 
 .garment-form__duplicate {
+  border-radius: var(--radius-field);
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -1867,6 +2264,7 @@ button.outfit-row__selection {
 .field-label {
   display: block;
   margin-bottom: 0.4rem;
+  font-family: var(--font-body);
   font-size: 0.92rem;
   font-weight: 650;
 }
@@ -1885,7 +2283,7 @@ button.outfit-row__selection {
 
 .checkbox {
   border-color: rgb(18 41 31 / 0.6);
-  border-radius: 2px;
+  border-radius: 0.35rem;
   background-color: var(--paper);
 }
 
@@ -1965,14 +2363,6 @@ button.outfit-row__selection {
   gap: 0.25rem;
 }
 
-.calendar-week-nav .app-icon-button,
-.mini-calendar .app-icon-button {
-  font-family: var(--font-display);
-  font-size: 2.25rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
 .calendar-week-label {
   margin-right: 0.75rem;
   font-family: var(--font-display);
@@ -2030,6 +2420,13 @@ button.outfit-row__selection {
 
 .calendar-day--today .calendar-day__disc {
   background: var(--tape);
+  box-shadow:
+    0 0 0 0.35rem rgb(255 208 40 / 0.35),
+    var(--lift);
+}
+
+.calendar-day--today .calendar-day__name {
+  font-weight: 800;
 }
 
 .calendar-day__name {
@@ -2046,13 +2443,16 @@ button.outfit-row__selection {
   min-width: 0;
   flex-direction: column;
   grid-column: 2;
-  gap: 1rem;
-  padding-bottom: 1.75rem;
+  gap: 0.75rem;
+  padding-bottom: 1.5rem;
 }
 
 .calendar-entry-group {
   position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
   background: var(--paper);
+  box-shadow: var(--lift);
 }
 
 .calendar-entry {
@@ -2107,15 +2507,46 @@ button.outfit-row__selection {
   color: var(--paper);
 }
 
+/* An empty day is a gap on the rail, waiting for an outfit. */
 .calendar-day__plan {
   display: inline-flex;
-  min-height: 2.75rem;
+  min-height: 3.5rem;
   align-items: center;
-  align-self: flex-start;
-  font-size: 0.88rem;
+  align-self: stretch;
+  gap: 0.6rem;
+  padding-inline: 1rem;
+  border: 1.5px dashed rgb(18 41 31 / 0.35);
+  border-radius: 1rem;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  transition: background-color 140ms;
+}
+
+.calendar-day__plan::before {
+  content: '';
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+  background: currentColor;
+  mask: var(--icon-plus) center / contain no-repeat;
+}
+
+.calendar-day__plan:hover {
+  background: rgb(252 253 249 / 0.6);
+  color: var(--ink);
+}
+
+/* Once the day has an outfit, adding another shrinks to a plus. */
+.calendar-entry-group ~ .calendar-day__plan {
+  width: 2.75rem;
+  min-height: 2.75rem;
+  align-self: flex-start;
+  justify-content: center;
+  padding: 0;
+  gap: 0;
+  border-radius: 50%;
+  font-size: 0;
 }
 
 .mini-calendar {
@@ -2157,6 +2588,10 @@ button.outfit-row__selection {
   height: 2.75rem;
   place-items: center;
   font-size: 0.95rem;
+}
+
+.mini-calendar__day {
+  border-radius: 0.75rem;
 }
 
 .mini-calendar__day:hover {
@@ -2231,6 +2666,7 @@ button.outfit-row__selection {
 .collection-picker__list {
   max-height: 24rem;
   overflow-y: auto;
+  border-radius: var(--radius-box);
   background: var(--paper);
 }
 
@@ -2342,8 +2778,8 @@ button.outfit-row__selection {
   background:
     linear-gradient(90deg, transparent calc(100% - 1.5px), var(--ink) 0) 0 0 /
       calc(100% / var(--n)) 0.8rem repeat-x,
-    linear-gradient(90deg, transparent calc(100% - 1px), var(--ink-soft) 0) 0 0 /
-      calc(100% / var(--n) / 2) 0.45rem repeat-x,
+    linear-gradient(90deg, transparent calc(100% - 1px), var(--ink-soft) 0) 0
+      0 / calc(100% / var(--n) / 2) 0.45rem repeat-x,
     var(--tape);
 }
 
@@ -2357,6 +2793,8 @@ button.outfit-row__selection {
 .swatch-strip {
   display: flex;
   height: 5rem;
+  overflow: hidden;
+  border-radius: 1rem;
   gap: 2px;
 }
 
@@ -2381,6 +2819,7 @@ button.outfit-row__selection {
 }
 
 .swatch-key i {
+  border-radius: 50%;
   width: 1.1rem;
   height: 1.1rem;
   background: var(--swatch);
@@ -2435,11 +2874,7 @@ button.outfit-row__selection {
   --swatch: linear-gradient(120deg, #9ba1a5, #eceff0 50%, #8d9397);
 }
 [data-swatch='pattern'] {
-  --swatch: repeating-linear-gradient(
-    45deg,
-    #24324f 0 5px,
-    #f4f3ee 5px 10px
-  );
+  --swatch: repeating-linear-gradient(45deg, #24324f 0 5px, #f4f3ee 5px 10px);
 }
 [data-swatch='other'] {
   --swatch: repeating-linear-gradient(135deg, #7d9281 0 2px, #dfe8dc 2px 7px);
@@ -2453,7 +2888,8 @@ button.outfit-row__selection {
 /* ── Data, tags, files ──────────────────────────────────────────────── */
 .data-sections {
   display: grid;
-  gap: 3rem clamp(2rem, 6vw, 6rem);
+  align-items: start;
+  gap: 1rem;
 }
 
 .data-section {
@@ -2461,6 +2897,11 @@ button.outfit-row__selection {
   align-items: flex-start;
   flex-direction: column;
   gap: 1rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border-radius: var(--radius-box);
+  background: var(--paper);
+  box-shadow: var(--lift);
+  scroll-margin-top: calc(var(--app-header-height) + 1rem);
 }
 
 .data-section > h2 {
@@ -2488,8 +2929,8 @@ button.outfit-row__selection {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  padding-left: 0.85rem;
-  border-radius: var(--radius-field);
+  padding-left: 1rem;
+  border-radius: 999px;
   background: var(--paper);
   font-size: 0.9rem;
 }
@@ -2507,6 +2948,7 @@ button.outfit-row__selection {
 .file-item__media {
   aspect-ratio: 4 / 5;
   overflow: hidden;
+  border-radius: var(--radius-box);
   background: var(--paper);
 }
 
@@ -2751,7 +3193,7 @@ button.outfit-row__selection {
   right: 0;
   left: 0;
   z-index: 999;
-  background-color: var(--wall-deep) !important;
+  background-color: var(--wall) !important;
 }
 
 .ptr--text,
@@ -2822,7 +3264,7 @@ button.outfit-row__selection {
 
   /* The dock moves up into the header, centred over the page. */
   .app-dock {
-    top: 0.7rem;
+    top: 0.45rem;
     right: auto;
     bottom: auto;
     left: 50%;
@@ -2831,14 +3273,21 @@ button.outfit-row__selection {
     height: 2.85rem;
     padding: 0.2rem;
     gap: 0.15rem;
-    border-radius: 0.3rem;
+    margin: 0;
+    border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
     translate: -50% 0;
+  }
+
+  body:has(> .app-dock):not(:has(.home-features))::after {
+    display: none;
   }
 
   .app-dock > a {
     width: auto;
     flex: 0 0 auto;
     padding-inline: 1.15rem;
+    border-radius: 999px;
   }
 
   .app-dock > a:hover:not(.dock-active) {
@@ -2855,6 +3304,10 @@ button.outfit-row__selection {
 
   .bulk-bar {
     bottom: 1rem;
+  }
+
+  .bulk-bar__actions {
+    flex-wrap: wrap;
   }
 
   .calendar-week {
@@ -2897,8 +3350,18 @@ button.outfit-row__selection {
   }
 
   .calendar-day__plan {
-    align-self: center;
+    justify-content: center;
+    padding: 0.75rem;
     text-align: center;
+  }
+
+  .calendar-day__plan:first-child {
+    min-height: 9rem;
+    flex-direction: column;
+  }
+
+  .calendar-entry-group ~ .calendar-day__plan {
+    align-self: center;
   }
 }
 
@@ -2907,26 +3370,72 @@ button.outfit-row__selection {
     width: 100%;
   }
 
+  /* Title and actions share the first row, so the clothes start sooner. */
+  .wardrobe-page .page-header {
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .wardrobe-page .page-title {
+    padding-top: 0.6rem;
+    font-size: clamp(3rem, 15vw, 3.9rem);
+    white-space: nowrap;
+  }
+
+  .wardrobe-page .page-actions {
+    width: auto;
+    flex: none;
+    flex-wrap: nowrap;
+  }
+
+  .wardrobe-add {
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .wardrobe-add span,
+  .tool-button span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .tool-button {
+    width: 3rem;
+    padding: 0;
+  }
+
+  .wardrobe-sort select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+  }
+
+  .wardrobe-tools {
+    margin-block: 0.25rem 1.25rem;
+  }
+
+  /* The dock steps aside for the selection bar and for the menu. */
+  .app-dock {
+    transition: translate 260ms var(--glide);
+  }
+
+  body:has(.wardrobe-page.selecting, #my-drawer-2:checked) .app-dock {
+    translate: 0 8rem;
+  }
+
   .page-actions .btn-primary {
     margin-left: auto;
   }
 
   .form-page__header {
     margin-bottom: 1.5rem;
-  }
-
-  .wardrobe-search {
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    order: -1;
-  }
-
-  .wardrobe-search .input {
-    flex-basis: 70%;
-  }
-
-  .wardrobe-search .wardrobe-sort {
-    flex: 1 1 60%;
   }
 
   .garment-form__grid {
@@ -2943,6 +3452,38 @@ button.outfit-row__selection {
     min-width: 0;
   }
 
+  .outfit-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 0.85rem;
+  }
+
+  .outfit-tile__heading {
+    gap: 0.25rem;
+    padding-top: 0.5rem;
+  }
+
+  .outfit-tile__title {
+    font-size: 1.4rem;
+  }
+
+  .outfit-tile__notes {
+    font-size: 0.82rem;
+  }
+
+  /* The date picker spans the screen, whichever column it opened from. */
+  .dropdown > .outfit-schedule__panel {
+    position: fixed;
+    top: auto;
+    right: 0.75rem;
+    bottom: calc(
+      var(--app-dock-height) + env(safe-area-inset-bottom, 0px) + 0.5rem
+    );
+    left: 0.75rem;
+    width: auto;
+    margin: 0;
+    translate: none;
+  }
+
   .modal-box {
     max-height: min(86dvh, 44rem);
   }
@@ -2953,14 +3494,36 @@ button.outfit-row__selection {
 }
 
 /* ── Page changes ─────────────────────────────────────────────────────────── */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 160ms;
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
 }
 
-::view-transition-group(garment) {
-  animation-duration: 420ms;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+::view-transition-old(root) {
+  animation: page-out 110ms ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 300ms var(--glide) 60ms both;
+}
+
+::view-transition-group(garment),
+::view-transition-group(look) {
+  animation-duration: 440ms;
+  animation-timing-function: var(--glide);
+}
+
+::view-transition-group(dock-tab) {
+  animation-duration: 340ms;
+  animation-timing-function: var(--spring);
 }
 
 @media (prefers-reduced-motion: reduce) {

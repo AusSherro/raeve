@@ -77,6 +77,7 @@ test('puts a garment in the wash back from the wardrobe', async ({ page }) => {
   await expect(page.locator('.garment-badge--laundry')).toBeVisible();
 
   await page.goto(`/wardrobe?status=laundry&keyword=${id}`);
+  await page.locator('.more-menu summary').click();
   await page.locator('.wardrobe-select-toggle').click();
   await page.locator('#bulk-bar button', { hasText: 'Select all' }).click();
   await page.selectOption('#bulk-status', 'available');

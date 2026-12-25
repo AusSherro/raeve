@@ -44,6 +44,18 @@ function visibleBounds(img) {
   };
 }
 
+/** Where spare height goes: 0 keeps the garment at the top, 1 at the bottom. */
+function alignment(img, hang) {
+  if (hang) return hang.classList.contains('hang--floor') ? 1 : 0;
+  // In a look, a top drops to meet the waistband and the bottoms rise to it.
+  const body = img.closest('.look__body');
+  if (body?.querySelector('.look__piece--bottoms')) {
+    if (img.closest('.look__piece--bottoms')) return 0;
+    if (img.closest('.look__piece--tops')) return 1;
+  }
+  return img.dataset.cloth === 'center' ? 0.5 : 0;
+}
+
 function fit(img) {
   if (!img.naturalWidth) return;
   const box = img.parentElement;
@@ -57,6 +69,10 @@ function fit(img) {
     // Unreadable pixels: leave the plain contained image in place.
   }
 
+  // On its own page a short garment gives back the room it doesn't need.
+  const shrinks = hang && box.closest('.garment-stage');
+  if (shrinks) hang.style.aspectRatio = box.style.flex = box.style.height = '';
+
   const boxW = box.clientWidth;
   const boxH = box.clientHeight;
   if (!bounds) {
@@ -67,11 +83,7 @@ function fit(img) {
     const width = nw * scale;
     const height = nh * scale;
     const spare = boxH - height * bounds.h;
-    const align = hang?.classList.contains('hang--floor')
-      ? 1
-      : img.dataset.cloth === 'center'
-        ? 0.5
-        : 0;
+    const align = alignment(img, hang);
     const left = (boxW - width * bounds.w) / 2 - width * bounds.x;
     const top = spare * align - height * bounds.y;
     // Percentages keep the fit when the box resizes, since its ratio is fixed.
@@ -82,6 +94,13 @@ function fit(img) {
       top: `${(top / boxH) * 100}%`,
       objectFit: 'fill',
     });
+    if (shrinks && !align) {
+      hang.style.aspectRatio = 'auto';
+      box.style.flex = 'none';
+      box.style.height = `${height * bounds.h}px`;
+      img.style.height = `${100 / bounds.h}%`;
+      img.style.top = `${(-bounds.y / bounds.h) * 100}%`;
+    }
   }
   img.dataset.fitted = '';
 }
@@ -94,7 +113,11 @@ function fitAll() {
 
 const isCloth = (el) => el instanceof HTMLImageElement && 'cloth' in el.dataset;
 
-document.addEventListener('load', (e) => isCloth(e.target) && fit(e.target), true);
+document.addEventListener(
+  'load',
+  (e) => isCloth(e.target) && fit(e.target),
+  true,
+);
 document.addEventListener(
   'error',
   (e) => isCloth(e.target) && (e.target.dataset.fitted = ''),
@@ -108,6 +131,29 @@ window.addEventListener('resize', () => {
   resizeTimer = setTimeout(fitAll, 150);
 });
 fitAll();
+
+// ── Wall colour ─────────────────────────────────────────────────────────────
+// Android paints its status bar in theme-color; keep it the colour of the wall.
+function matchStatusBar() {
+  const lit = getComputedStyle(document.documentElement)
+    .getPropertyValue('--wall-lit')
+    .trim();
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', lit);
+}
+document.addEventListener('htmx:afterSettle', matchStatusBar);
+matchStatusBar();
+
+// ── Touch ───────────────────────────────────────────────────────────────────
+// A small tick under the thumb for logging a wear and for picking garments.
+const tick = () => navigator.vibrate?.(12);
+document.addEventListener('submit', (event) => {
+  if (event.target.action?.endsWith('/wear')) tick();
+});
+document.addEventListener('change', (event) => {
+  if (event.target.matches('.bulk-check')) tick();
+});
 
 // ── Sway ────────────────────────────────────────────────────────────────────
 document.addEventListener('pointerover', (event) => {
@@ -124,15 +170,16 @@ document.addEventListener('animationend', (event) => {
 });
 
 // ── Take it off the rail ────────────────────────────────────────────────────
-// Names the clicked garment so the view transition carries it to its page,
-// where #garment-main-image has the same name.
+// Names the clicked garment or look so the view transition carries it to its
+// page, where #garment-main-image or .outfit-stage has the same name.
 document.addEventListener(
   'click',
   (event) => {
     const link = event.target.closest?.('a[data-lift]');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
-    const cloth = link.querySelector('img[data-cloth]');
-    if (cloth) cloth.style.viewTransitionName = 'garment';
+    const isLook = link.dataset.lift === 'look';
+    const moving = isLook ? link : link.querySelector('img[data-cloth]');
+    if (moving) moving.style.viewTransitionName = isLook ? 'look' : 'garment';
   },
   true,
 );

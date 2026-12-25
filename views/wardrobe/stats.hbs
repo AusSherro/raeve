@@ -6,6 +6,7 @@
     <h1 class="page-title">{{t 'lang.STATS_TITLE'}}</h1>
   </header>
 
+  {{#if totalGarments}}
   {{!-- Overview cards --}}
   <section class="insight-summary">
     <div class="insight-summary__item">
@@ -70,7 +71,7 @@
       {{#each mostWorn}}
       <a href="/wardrobe/{{this.id}}" class="outfit-piece">
         <span class="piece-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="" data-cloth="center" />{{/if}}</span>
-        <span class="outfit-piece__name">{{this.name}}</span>
+        <span class="outfit-piece__name">{{garmentName this}}</span>
         <span class="outfit-piece__figure">{{this.wearCount}}×</span>
       </a>
       {{/each}}
@@ -86,7 +87,7 @@
       {{#each costPerWearItems}}
       <a href="/wardrobe/{{this.id}}" class="outfit-piece">
         <span class="piece-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="" data-cloth="center" />{{/if}}</span>
-        <span class="outfit-piece__name">{{this.name}}</span>
+        <span class="outfit-piece__name">{{garmentName this}}</span>
         <span class="outfit-piece__detail">{{formatPrice this.purchasePrice}} ÷ {{this.wearCount}}</span>
         <span class="outfit-piece__figure">{{formatPrice this.costPerWear}}</span>
       </a>
@@ -96,6 +97,13 @@
   {{/if}}
   {{>year_insights year}}
   </div>
+  {{else}}
+  <div class="wardrobe-empty on-rail">
+    <span class="hang hang--hanger" data-hang aria-hidden="true"><span class="hang__hook"></span></span>
+    <p>{{t 'lang.NO_GARMENTS'}}</p>
+    <a href="/wardrobe/new" class="btn btn-primary">{{t 'lang.ADD_FIRST_GARMENT'}}</a>
+  </div>
+  {{/if}}
 </main>
 
 {{>dock}}

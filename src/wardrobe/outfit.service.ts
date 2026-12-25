@@ -9,7 +9,7 @@ import { I18nContext } from 'nestjs-i18n';
 import { Garment } from '../dal/entity/garment.entity';
 import { Outfit, OutfitSlot } from '../dal/entity/outfit.entity';
 import { User } from '../dal/entity/user.entity';
-import { GarmentCategory } from './garment-category.enum';
+import { GarmentCategory, normalizeCategory } from './garment-category.enum';
 import { GarmentService } from './garment.service';
 import { CreateOutfitDto } from './dto/create-outfit.dto';
 import { UpdateOutfitDto } from './dto/update-outfit.dto';
@@ -29,13 +29,13 @@ export class OutfitService {
     if (userId != null) {
       return this.outfitRepository.find(
         { owner: { id: userId } },
-        { populate: ['garments', 'garments.photo'] },
+        { populate: ['garments', 'garments.photo'], orderBy: { id: 'DESC' } },
       );
     }
     // AUTH_ENABLED=false: only return outfits that belong to no user
     return this.outfitRepository.find(
       { owner: null },
-      { populate: ['garments', 'garments.photo'] },
+      { populate: ['garments', 'garments.photo'], orderBy: { id: 'DESC' } },
     );
   }
 
@@ -67,6 +67,12 @@ export class OutfitService {
       }
     }
     return logged;
+  }
+
+  /** Take back a wear logged from this outfit today. */
+  async undoWear(id: number, userId?: number): Promise<void> {
+    const outfit = await this.findOne(id, userId);
+    await this.garmentService.undoOutfitWear(outfit, userId);
   }
 
   async create(dto: CreateOutfitDto, userId?: number): Promise<Outfit> {
@@ -175,6 +181,10 @@ export class OutfitService {
     // Slot-based path: preserves saved order and duplicate categories
     if (slots?.length) {
       return slots
+        .map((slot) => ({
+          ...slot,
+          category: normalizeCategory(slot.category),
+        }))
         .filter((slot) => grouped[slot.category]?.length)
         .map((slot) => {
           const items = grouped[slot.category]!;

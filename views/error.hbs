@@ -4,9 +4,17 @@
   <div class="on-rail">
   <div class="swing-tag swing-tag--strung">
   <div class="swing-tag__card">
+  {{#ifEquals statusCode 404}}
+  <h1>{{t 'lang.NOT_FOUND_TITLE'}}</h1>
+  <p class="tag-page__text">{{t 'lang.NOT_FOUND_TEXT'}}</p>
+  {{else}}{{#ifEquals statusCode 403}}
+  <h1>{{t 'lang.FORBIDDEN_TITLE'}}</h1>
+  <p class="tag-page__text">{{t 'lang.FORBIDDEN_TEXT'}}</p>
+  {{else}}
   <h1>{{t 'lang.ERROR'}} {{statusCode}}</h1>
   <p class="tag-page__text">{{message}}</p>
   <p class="tag-page__small">{{t 'lang.PATH'}}: {{path}}<br />{{t 'lang.TIME'}}: {{timestamp}}</p>
+  {{/ifEquals}}{{/ifEquals}}
   <a href="/" class="btn btn-primary btn-lg tag-page__card-action">{{t 'lang.RETURN_TO_HOME'}}</a>
   </div>
   </div>

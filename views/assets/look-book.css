@@ -10,7 +10,7 @@
   height: auto;
   border-radius: var(--radius-box);
   background: var(--wall-deep);
-  box-shadow: 4px 10px 28px rgb(18 41 31 / 0.22);
+  box-shadow: var(--lift-high);
 }
 
 .look-book__pages--many {
@@ -142,7 +142,7 @@ html:not(.shares-files) .look-book__share {
 
 @media (prefers-reduced-motion: no-preference) {
   .look-book__page img {
-    animation: look-book-arrive 0.5s ease-out;
+    animation: look-book-arrive 0.5s var(--glide);
   }
 }
 
