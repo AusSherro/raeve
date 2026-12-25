@@ -11,6 +11,8 @@ import Joi from 'joi';
 import * as path from 'path';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AutomaticCopyService } from './backup/automatic-copy.service';
+import { BackupModule } from './backup/backup.module';
 import { AuthModule } from './auth/auth.module';
 import { DalModule } from './dal/dal.module';
 import { NotificationModule } from './notification/notification.module';
@@ -88,6 +90,8 @@ import { SameOriginMiddleware } from './middleware/same-origin.middleware';
         SITE_URL: Joi.string().default('https://mysite.com'),
         ICON_NAME: Joi.string().default('raeve-icon.webp'),
         DATA_PATH: Joi.string().default(path.join(process.cwd(), 'data')),
+        BACKUP_PATH: Joi.string().empty(''),
+        DAILY_BACKUP_ENABLED: Joi.boolean().default(true),
         DATABASE_TYPE: Joi.string()
           .valid('sqlite', 'postgres')
           .default('sqlite'),
@@ -188,6 +192,7 @@ import { SameOriginMiddleware } from './middleware/same-origin.middleware';
         !Reflect.hasMetadata('THROTTLER:LIMITdefault', context.getHandler()),
     }),
     DalModule,
+    BackupModule,
     AuthModule,
     FileModule,
     EmailModule,
@@ -211,11 +216,14 @@ export class AppModule implements OnModuleInit, NestModule {
   constructor(
     private readonly orm: MikroORM,
     private readonly configService: ConfigService,
+    private readonly automaticCopyService: AutomaticCopyService,
   ) {}
 
   async onModuleInit(): Promise<void> {
     this.logger.log(`NODE_ENV: ${this.configService.get('NODE_ENV')}`);
     this.logger.log(`DATA_PATH: ${this.configService.get('DATA_PATH')}`);
+    // Throws if the copy fails, so a database is never changed without one.
+    await this.automaticCopyService.copyBeforeUpgrade();
     await this.orm.getMigrator().up();
   }
 

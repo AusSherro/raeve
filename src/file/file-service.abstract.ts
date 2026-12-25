@@ -271,6 +271,11 @@ export abstract class FileService
     });
   }
 
+  /** Store image bytes as they are, for photos coming back from a backup. */
+  async storeUnchanged(fileName: string, data: Buffer): Promise<void> {
+    await this.store(fileName, Readable.from([data]));
+  }
+
   /** Throws unless `fileName` looks like an image this app stored. */
   protected assertStoredImageName(fileName: string): void {
     if (!STORED_IMAGE_NAME.test(fileName)) {

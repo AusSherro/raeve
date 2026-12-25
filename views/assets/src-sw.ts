@@ -36,6 +36,12 @@ warmStrategyCache({
 // SSE is a streaming connection - bypass the service worker cache entirely
 registerRoute(({ url }) => url.pathname === '/sse', new NetworkOnly());
 
+// Backups can be gigabytes, so never keep one in the browser's cache
+registerRoute(
+  ({ url }) => url.pathname.startsWith('/backup/'),
+  new NetworkOnly(),
+);
+
 // https://jakearchibald.com/2016/caching-best-practices/
 // https://web.dev/articles/service-worker-caching-and-http-caching
 // All /file/** file requests: defer caching to server Cache-Control headers.

@@ -28,6 +28,9 @@ describe('GarmentService', () => {
     persist: jest.fn(),
     getRepository: jest.fn(),
     getReference: jest.fn((_entity, id) => ({ id })),
+    transactional: jest.fn((work: (em: unknown) => unknown): unknown =>
+      work(mockEntityManager),
+    ),
   };
 
   beforeEach(async () => {
@@ -761,6 +764,7 @@ describe('GarmentService', () => {
         garments: 1,
         outfits: 1,
         calendarEntries: 1,
+        alreadyPresent: 0,
       });
       const outfit = outfitRepo.create.mock.results[0].value;
       const garment = garmentRepo.create.mock.results[0].value;

@@ -5,6 +5,8 @@ import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import type { GarmentTags } from './garment-tags';
 
 export interface BackupGarment {
+  /** Lets a restore recognise garments that are still in the wardrobe. */
+  shareableId?: string;
   name?: string;
   category: string;
   color?: GarmentColor;
@@ -25,6 +27,7 @@ export interface BackupOutfitSlot {
 }
 
 export interface BackupOutfit {
+  shareableId?: string;
   name?: string;
   notes?: string;
   slots?: BackupOutfitSlot[];
@@ -58,6 +61,8 @@ export interface WardrobeBackup {
   /** Absent from backups made before collections and wear logs were included. */
   collections?: BackupCollection[];
   wearLogs?: BackupWearLog[];
+  /** The tag choices offered on the garment form. */
+  tagConfig?: GarmentTags;
 }
 
 interface LegacyOutfitSlot {
@@ -83,10 +88,13 @@ interface LegacyBackup {
   }>;
 }
 
+// The garment and outfit forms don't limit text, so these limits are generous:
+// anything the app let someone save has to be restorable.
 // Blank fields are exported as null, so read null as "not set".
-const shortText = Joi.string().max(255).allow('').empty(null);
-const notes = Joi.string().max(10_000).allow('').empty(null);
-const tagValues = Joi.array().items(Joi.string().min(1).max(100)).max(100);
+const shortText = Joi.string().max(10_000).allow('').empty(null);
+const notes = Joi.string().max(100_000).allow('').empty(null);
+const tagValues = Joi.array().items(Joi.string().min(1).max(1_000)).max(1_000);
+const shareableId = Joi.string().guid().empty(null);
 const tags = Joi.object({
   style: tagValues,
   season: tagValues,
@@ -99,7 +107,7 @@ const tags = Joi.object({
 
 const garment = Joi.object({
   name: shortText,
-  category: Joi.string().min(1).max(255).required(),
+  category: Joi.string().min(1).max(10_000).required(),
   color: Joi.string()
     .valid(...Object.values(GarmentColor))
     // Clearing a colour used to store an empty string
@@ -107,24 +115,25 @@ const garment = Joi.object({
   brand: shortText,
   size: shortText,
   notes,
-  purchasePrice: Joi.number().min(0).empty(null),
+  purchasePrice: Joi.number().empty(null),
   tags,
   photoFileName: shortText,
 }).unknown(false);
 
 const garmentV3 = garment.keys({
-  photoFileNames: Joi.array().items(Joi.string().max(255)).max(50),
+  shareableId,
+  photoFileNames: Joi.array().items(Joi.string().max(255)).max(1_000),
   status: Joi.string().valid(...GARMENT_STATUSES),
   wishlist: Joi.boolean(),
 });
 
 const v2Slot = Joi.object({
-  category: Joi.string().min(1).max(255).required(),
+  category: Joi.string().min(1).max(10_000).required(),
   garmentIndex: Joi.number().integer().min(0).allow(null).required(),
 }).unknown(false);
 
 const v1Slot = Joi.object({
-  category: Joi.string().min(1).max(255).required(),
+  category: Joi.string().min(1).max(10_000).required(),
   garmentId: Joi.number().integer().min(1).allow(null).required(),
 }).unknown(false);
 
@@ -137,6 +146,7 @@ const indexedOutfits = Joi.array()
   .items(
     Joi.object({
       ...outfitFields,
+      shareableId,
       slots: Joi.array().items(v2Slot).max(100),
     }).unknown(false),
   )
@@ -172,7 +182,7 @@ const v3Schema = Joi.object({
   collections: Joi.array()
     .items(
       Joi.object({
-        name: Joi.string().max(255).allow('').required(),
+        name: Joi.string().max(10_000).allow('').required(),
         description: notes,
         outfitIndexes: Joi.array()
           .items(Joi.number().integer().min(0))
@@ -190,6 +200,7 @@ const v3Schema = Joi.object({
       }).unknown(false),
     )
     .max(200_000),
+  tagConfig: tags,
 }).unknown(false);
 
 const v1Schema = Joi.object({
@@ -219,7 +230,14 @@ const v1Schema = Joi.object({
     .required(),
 }).unknown(false);
 
-const schema = Joi.alternatives().try(v3Schema, v2Schema, v1Schema);
+/** Checked against its own version only, so an error names the bad field. */
+function schemaFor(data: unknown): Joi.ObjectSchema {
+  const version = Number((data as { version?: unknown } | null)?.version);
+  if (version === 1) return v1Schema;
+  if (version === 2) return v2Schema;
+  if (version === 3) return v3Schema;
+  throw new BadRequestException('This is not a Raeve backup');
+}
 
 /** Check every index up front, so a bad backup is refused before any write. */
 function assertReferencesExist(backup: WardrobeBackup): void {
@@ -250,7 +268,7 @@ function assertReferencesExist(backup: WardrobeBackup): void {
 }
 
 export function parseWardrobeBackup(data: unknown): WardrobeBackup {
-  const validationResult: unknown = schema.validate(data, {
+  const validationResult: unknown = schemaFor(data).validate(data, {
     abortEarly: false,
     convert: true,
   });
@@ -288,4 +306,12 @@ export function parseWardrobeBackup(data: unknown): WardrobeBackup {
     })),
     calendarEntries: [],
   };
+}
+
+/** All distinct photo filenames referenced by a backup garment, cover first. */
+export function backupPhotoNames(garmentData: BackupGarment): string[] {
+  const names = new Set<string>();
+  if (garmentData.photoFileName) names.add(garmentData.photoFileName);
+  for (const name of garmentData.photoFileNames ?? []) names.add(name);
+  return [...names];
 }

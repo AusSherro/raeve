@@ -56,6 +56,19 @@ anything, copy `.env.example` to `.env.local` and set only what you need:
 
 The [`.env.example`](.env.example) file lists everything else — Postgres, object storage, email, and web-push settings.
 
+## Backups
+
+**Export / Import** (`/wardrobe/data`) downloads one `.zip` with everything in your wardrobe, photos included. Restoring it only adds what is missing: garments and outfits you still have are left as they are. Older `.json` exports can still be imported.
+
+With SQLite, Raeve also keeps its own copies in `DATA_PATH/backups`: one a day for the last seven days, and one before any upgrade that changes the database. These sit on the same drive as the originals, so set `BACKUP_PATH` to another drive to survive a disk failure. `DAILY_BACKUP_ENABLED=false` turns the daily copies off. Postgres needs its own backups, such as `pg_dump`.
+
+To go back to one of those copies:
+
+1. Stop Raeve, and keep a copy of your current data folder.
+2. Delete `sqlite3.db`, `sqlite3.db-wal` and `sqlite3.db-shm` from `DATA_PATH`.
+3. Copy `sqlite3.db` from the dated folder, and everything in `backups/photos`, into `DATA_PATH`.
+4. Start Raeve.
+
 ## Tech stack
 
 NestJS 11 · TypeScript · Handlebars + htmx · Tailwind CSS + daisyUI · MikroORM (SQLite/PostgreSQL) · sharp · Workbox PWA

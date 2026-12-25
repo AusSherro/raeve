@@ -191,11 +191,18 @@
     "STATS_MOST_WORN": "Más Usadas",
     "STATS_BEST_VALUE": "Mejor Coste Por Uso",
     "EXPORT_IMPORT": "Exportar / Importar",
-    "EXPORT_DATA": "Exportar Datos",
-    "EXPORT_DESC": "Descarga tu armario como archivo JSON para respaldo o migración.",
-    "IMPORT_DATA": "Importar Datos",
-    "IMPORT_DESC": "Restaura datos desde un archivo JSON exportado.",
     "IMPORT_SUCCESS": "¡Importación completada!",
+    "BACKUP_DOWNLOAD": "Descargar copia de seguridad",
+    "BACKUP_DOWNLOAD_DESC": "Un archivo zip con todo tu armario: prendas, fotos, conjuntos, calendario, colecciones, historial de uso y etiquetas.",
+    "BACKUP_DATA_ONLY": "Descargar solo los datos, sin fotos (JSON)",
+    "BACKUP_AUTOMATIC": "Raeve también guarda su propia copia de cada uno de los últimos siete días. Última:",
+    "BACKUP_RESTORE": "Restaurar copia de seguridad",
+    "BACKUP_RESTORE_DESC": "Elige una copia de Raeve (.zip) o una exportación anterior (.json). Solo añade lo que falta y nunca cambia ni elimina lo que tienes. Las exportaciones de versiones anteriores se añaden completas, así que lo que aún tengas aparecerá dos veces.",
+    "BACKUP_ADDED_GARMENTS": "Prendas añadidas",
+    "BACKUP_ADDED_OUTFITS": "Conjuntos añadidos",
+    "BACKUP_ADDED_PHOTOS": "Fotos añadidas",
+    "BACKUP_ALREADY_PRESENT": "Ya en tu armario",
+    "BACKUP_MISSING_PHOTOS": "Fotos ausentes o dañadas en la copia",
     "IMPORT_FILE_LABEL": "Seleccionar archivo JSON",
     "COLLECTIONS": "Colecciones",
     "NEW_COLLECTION": "Nueva Colección",
@@ -206,10 +213,10 @@
     "COLLECTION_DESC_PLACEHOLDER": "ej. Esenciales semana laboral, Lista viaje playa…",
     "DESCRIPTION": "Descripción",
     "validation": {
-        "IS_EMAIL": "Por favor, introduce una dirección de correo electrónico válida",
-        "MIN_PASSWORD_LENGTH": "La contraseña debe tener al menos 8 caracteres",
-        "PASSWORD_MUST_CONTAIN": "La contraseña debe contener al menos una letra mayúscula, una letra minúscula y un número",
-        "PASSWORDS_MUST_MATCH": "Las contraseñas deben coincidir",
-        "EMAIL_MUST_MATCH": "Los correos electrónicos deben coincidir"
-    }
+    "IS_EMAIL": "Por favor, introduce una dirección de correo electrónico válida",
+    "MIN_PASSWORD_LENGTH": "La contraseña debe tener al menos 8 caracteres",
+    "PASSWORD_MUST_CONTAIN": "La contraseña debe contener al menos una letra mayúscula, una letra minúscula y un número",
+    "PASSWORDS_MUST_MATCH": "Las contraseñas deben coincidir",
+    "EMAIL_MUST_MATCH": "Los correos electrónicos deben coincidir"
+  }
 }
