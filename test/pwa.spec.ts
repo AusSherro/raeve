@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page, type Route } from '@playwright/test';
 
 /**
  * PWA (Progressive Web App) tests.
@@ -39,6 +39,20 @@ test.describe('PWA: manifest and static assets', () => {
     expect(manifest).toHaveProperty('scope');
     expect(manifest).toHaveProperty('icons');
     expect(Array.isArray(manifest.icons)).toBe(true);
+  });
+
+  test('every picture the manifest names exists', async ({ request }) => {
+    const manifest = await (await request.get('/manifest.json')).json();
+    const pictures = [
+      ...manifest.icons,
+      ...manifest.screenshots,
+      ...manifest.shortcuts.flatMap((shortcut: any) => shortcut.icons),
+    ];
+    for (const { src, type } of pictures) {
+      const response = await request.get(src);
+      expect(response.status(), src).toBe(200);
+      expect(response.headers()['content-type'], src).toBe(type);
+    }
   });
 
   test('every page includes <link rel="manifest"> pointing to /manifest.json', async ({
@@ -118,16 +132,17 @@ test.describe('PWA: install prompt (requires PWA_ENABLED=true)', () => {
     );
   });
 
-  test('PWA install trigger button is visible on the homepage', async ({
+  test('Settings offers to install the app on a secure address', async ({
     page,
   }) => {
     test.skip(!PWA_ENABLED, 'Requires PWA_ENABLED=true');
 
     await page.goto('/');
-    const installButton = page.locator(
-      'button[onclick="pwaInstall.showDialog(true)"]',
-    );
-    await expect(installButton).toBeVisible();
+    await page.locator('main a[href="/settings#phone"]').click();
+    const phone = page.locator('#phone');
+    await expect(phone.locator('[data-install="ready"] button')).toBeVisible();
+    await expect(phone.locator('[data-install="insecure"]')).toBeHidden();
+    await expect(phone.locator('[data-install="done"]')).toBeHidden();
   });
 
   test('clicking the PWA install button does not produce a JS error', async ({
@@ -135,7 +150,7 @@ test.describe('PWA: install prompt (requires PWA_ENABLED=true)', () => {
   }) => {
     test.skip(!PWA_ENABLED, 'Requires PWA_ENABLED=true');
 
-    await page.goto('/');
+    await page.goto('/settings');
 
     // Wait for the custom element to be upgraded before clicking.
     await page.waitForFunction(
@@ -148,7 +163,7 @@ test.describe('PWA: install prompt (requires PWA_ENABLED=true)', () => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    await page.locator('button[onclick="pwaInstall.showDialog(true)"]').click();
+    await page.locator('[data-install="ready"] button').click();
 
     // Give event loop a tick for any synchronous errors to surface.
     await page.waitForTimeout(500);
@@ -324,70 +339,148 @@ test.describe('PWA: service worker caching (requires PWA_ENABLED=true)', () => {
     expect(cachedPaths).toContain('/manifest.json');
   });
 
-  test('the NetworkFirst strategy caches the homepage after a fetch', async ({
-    context,
-    page,
-  }) => {
-    context.waitForEvent('serviceworker', { timeout: 20_000 }).catch(() => {});
-
-    await page.goto('/');
-
-    // Wait until the SW is both active AND controlling this page.
-    // navigator.serviceWorker.controller is only non-null once clientsClaim()
-    // has run and the SW is intercepting fetches for this client.
+  /** Open the app and wait until the service worker answers for it. */
+  const openControlled = async (page: Page, path: string) => {
+    await page.goto(path);
     await page.waitForFunction(
       () => navigator.serviceWorker.controller !== null,
       { timeout: 20_000 },
     );
+    // The first visit happened before there was a service worker to save it.
+    await page.reload();
+  };
 
-    // Issue a fetch through the controlled SW so its
-    // registerRoute(() => true, CACHE_STRATEGY) handler stores the response.
-    await page.evaluate(() => fetch('/').then((r) => r.text()));
+  const savedPages = (page: Page) =>
+    page.evaluate(async () => {
+      const keys = await (await caches.open('saved-pages-v1')).keys();
+      return keys.map((key) => new URL(key.url).pathname);
+    });
 
-    // Poll Cache Storage until the homepage entry appears (up to 15 s).
-    await page.waitForFunction(
-      async () => {
-        const names = await caches.keys();
-        for (const name of names) {
-          const cache = await caches.open(name);
-          const keys = await cache.keys();
-          if (keys.some((r) => new URL(r.url).pathname === '/')) return true;
-        }
-        return false;
-      },
-      { timeout: 15_000 },
-    );
-  });
-
-  test('offline page is served from cache when network is unavailable', async ({
+  test('a visited page opens as a saved copy when Raeve is unreachable', async ({
     context,
     page,
   }) => {
-    context.waitForEvent('serviceworker', { timeout: 20_000 }).catch(() => {});
+    await openControlled(page, '/collections');
+    await expect(page.locator('#connection-notice')).toBeHidden();
+    await expect.poll(() => savedPages(page)).toContain('/collections');
 
-    // Prime the cache: the SW warmStrategyCache call fetches /offline.html.
-    await page.goto('/');
-
-    await page.waitForFunction(
-      async () => {
-        const reg = await navigator.serviceWorker.getRegistration('/');
-        return reg?.active !== null && reg?.active !== undefined;
-      },
-      { timeout: 20_000 },
-    );
-
-    await page.waitForTimeout(2_000);
-
-    // Simulate going offline.
     await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator('.page-title')).toBeVisible();
+    await expect(
+      page.locator('#connection-notice [data-when="saved"]'),
+    ).toBeVisible();
 
-    try {
-      // The offline page should be served from the SW catch-handler cache.
-      await page.goto('/offline.html', { timeout: 10_000 });
-      await expect(page.locator('body')).toBeVisible();
-    } finally {
-      // Always restore network so other tests are not affected.
-      await context.setOffline(false);
-    }
+    // Back again: the live page returns without a tap.
+    await context.setOffline(false);
+    await expect(page.locator('#connection-notice')).toBeHidden({
+      timeout: 15_000,
+    });
   });
+
+  test('tapping to a page that was never opened shows the offline screen', async ({
+    context,
+    page,
+  }) => {
+    await openControlled(page, '/collections');
+    await context.setOffline(true);
+    await page.locator('.app-dock a[href="/calendar"]').click();
+    await expect(page.locator('[data-offline-page]')).toBeVisible();
+    await expect(page).toHaveURL(/\/calendar$/);
+
+    await context.setOffline(false);
+    await expect(page.locator('[data-offline-page]')).toBeHidden({
+      timeout: 15_000,
+    });
+    await expect(page).toHaveURL(/\/calendar$/);
+  });
+
+  test('changing profiles forgets the pages saved for the last one', async ({
+    page,
+  }) => {
+    await openControlled(page, '/collections');
+    await expect.poll(() => savedPages(page)).toContain('/collections');
+    // The address only has to look like a profile change; none is made.
+    await page.evaluate(() => fetch('/profiles/0/select', { method: 'POST' }));
+    await expect.poll(() => savedPages(page)).toEqual([]);
+  });
+
+  test('photos shared from another app are added on the Add many page', async ({
+    page,
+  }) => {
+    await openControlled(page, '/bulk-add');
+    let uploads = 0;
+    await page.route('**/bulk-add/photo', (route) => {
+      uploads++;
+      return route.fulfill({ json: { id: 1, color: null } });
+    });
+    await page.evaluate(() => {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.enctype = 'multipart/form-data';
+      form.action = '/bulk-add/shared';
+      form.setAttribute('hx-boost', 'false');
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.name = 'photos';
+      input.multiple = true;
+      const files = new DataTransfer();
+      files.items.add(new File(['a'], 'red shirt.jpg', { type: 'image/jpeg' }));
+      files.items.add(new File(['b'], 'jeans.png', { type: 'image/png' }));
+      input.files = files.files;
+      form.append(input);
+      document.body.append(form);
+      HTMLFormElement.prototype.submit.call(form);
+    });
+    await expect(page).toHaveURL(/\/bulk-add$/);
+    await expect(page.locator('.bulk-add__name')).toHaveText([
+      'red shirt.jpg',
+      'jeans.png',
+    ]);
+    await expect(page.locator('#bulk-add-count')).toHaveText('2 / 2');
+    expect(uploads).toBe(2);
+
+    // Taken once: opening the page again must not add them twice.
+    await page.reload();
+    await expect(page.locator('#bulk-add-progress')).toBeHidden();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Plain http addresses have no service worker
+// ---------------------------------------------------------------------------
+test.describe('Without a service worker', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('a tap that gets no answer says so and carries on later', async ({
+    page,
+  }) => {
+    await page.goto('/collections');
+    // A sleeping computer never answers, so neither do these.
+    let asleep = true;
+    const sleep = (route: Route) => {
+      if (!asleep) return route.continue();
+    };
+    await page.route('**/calendar', sleep);
+    await page.route('**/robots.txt', sleep);
+
+    await page.locator('.app-dock a[href="/calendar"]').click();
+    await expect(
+      page.locator('#connection-notice [data-when="down"]'),
+    ).toBeVisible({ timeout: 10_000 });
+
+    asleep = false;
+    await expect(page).toHaveURL(/\/calendar$/, { timeout: 15_000 });
+    await expect(page.locator('#connection-notice')).toBeHidden();
+  });
+});
+
+test('the navigation bar marks the section a page belongs to', async ({
+  page,
+}) => {
+  const current = page.locator('.app-dock .dock-active');
+  await page.goto('/wardrobe/new');
+  await expect(current).toHaveAttribute('href', '/wardrobe');
+  await page.goto('/packing');
+  await expect(current).toHaveAttribute('href', '/collections');
 });
