@@ -29,7 +29,8 @@
       </div>
       <div class="tag-editor__add">
         <input type="text" class="input input-bordered flex-1"
-          placeholder="{{t 'lang.ADD_CUSTOM_TAG'}}" data-custom-tag-input="{{this}}" />
+          placeholder="{{t 'lang.ADD_CUSTOM_TAG'}}" data-custom-tag-input="{{this}}"
+          aria-label="{{t 'lang.ADD_CUSTOM_TAG'}}" />
         <button type="button" class="app-icon-button" data-add-tag-btn="{{this}}" aria-label="{{t 'lang.ADD_CUSTOM_TAG'}}">+</button>
       </div>
     </section>
@@ -42,6 +43,14 @@
   </form>
 
   <script>
+    // Enter adds the tag being typed instead of saving the whole form
+    document.querySelectorAll('[data-custom-tag-input]').forEach(function(input) {
+      input.addEventListener('keydown', function(event) {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        document.querySelector('[data-add-tag-btn="' + input.dataset.customTagInput + '"]').click();
+      });
+    });
     document.querySelectorAll('[data-add-tag-btn]').forEach(function(btn) {
       btn.addEventListener('click', function() {
         var cat = btn.getAttribute('data-add-tag-btn');

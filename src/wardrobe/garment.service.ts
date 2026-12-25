@@ -185,15 +185,6 @@ export class GarmentService {
       ...(dto.color ? { color: dto.color } : {}),
       ...(normalizedSize ? { size: normalizedSize } : {}),
       ...(dto.status ? { status: dto.status } : {}),
-      ...(dto.keyword
-        ? {
-            $or: [
-              { name: { $like: `%${dto.keyword}%` } },
-              { notes: { $like: `%${dto.keyword}%` } },
-              { brand: { $like: `%${dto.keyword}%` } },
-            ],
-          }
-        : {}),
     };
     return this.withVisibility(filters, userId);
   }
@@ -216,8 +207,26 @@ export class GarmentService {
       });
     }
 
+    const words = dto.keyword?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
+    if (words.length) {
+      garments = garments.filter((garment) => {
+        const text = this.searchText(garment);
+        return words.every((word) => text.includes(word));
+      });
+    }
+
     const sort = dto.sort ?? 'newest';
     return this.applyGarmentSort(garments, sort, userId);
+  }
+
+  /** Everything about a garment that a search may match, in lower case. */
+  private searchText(garment: Garment): string {
+    const { name, brand, category, color, size, notes, tags } = garment;
+    return [name, brand, category, color, size, notes]
+      .concat(Object.values(tags ?? {}).flat())
+      .filter(Boolean)
+      .join('\n')
+      .toLowerCase();
   }
 
   private async applyGarmentSort(
@@ -703,7 +712,7 @@ export class GarmentService {
 
     const categories = [
       ...new Set(garments.map((g) => g.category).filter(Boolean)),
-    ].sort();
+    ].sort((a, b) => a.localeCompare(b));
 
     // Collect all tags in use across garments
     const tagSet = new Set<string>();
@@ -936,11 +945,9 @@ export class GarmentService {
     outfit: Outfit | undefined,
     userId?: number,
   ): Promise<boolean> {
-    const { start, end } = this.dayRange(new Date());
     const existing = await this.wearLogRepository.findOne({
+      ...this.loggedToday(userId),
       garment: garment.id,
-      owner: userId ?? null,
-      date: { $gte: start, $lt: end },
     });
     if (existing) return false;
     const em = this.wearLogRepository.getEntityManager();
@@ -955,6 +962,43 @@ export class GarmentService {
     });
     await em.persistAndFlush(log);
     return true;
+  }
+
+  /** Which of these garments a person logged today, and from which outfits. */
+  async wearToday(
+    garmentIds: number[],
+    userId?: number,
+  ): Promise<{ garmentIds: Set<number>; outfitIds: Set<number> }> {
+    const logs = await this.wearLogRepository.find({
+      ...this.loggedToday(userId),
+      garment: { $in: garmentIds },
+    });
+    return {
+      garmentIds: new Set(logs.map((log) => log.garment.id)),
+      outfitIds: new Set(logs.flatMap((log) => log.outfit?.id ?? [])),
+    };
+  }
+
+  /** Take back today's logged wear of a garment, after a mistaken tap. */
+  async undoWear(garmentId: number, userId?: number): Promise<void> {
+    const garment = await this.findOne(garmentId, userId);
+    await this.wearLogRepository.nativeDelete({
+      ...this.loggedToday(userId),
+      garment: garment.id,
+    });
+  }
+
+  /** Take back the wears that logging this outfit today added. */
+  async undoOutfitWear(outfit: Outfit, userId?: number): Promise<void> {
+    await this.wearLogRepository.nativeDelete({
+      ...this.loggedToday(userId),
+      outfit: outfit.id,
+    });
+  }
+
+  private loggedToday(userId?: number) {
+    const { start, end } = this.dayRange(new Date());
+    return { owner: userId ?? null, date: { $gte: start, $lt: end } };
   }
 
   private dayRange(day: Date): { start: Date; end: Date } {
@@ -1019,7 +1063,7 @@ export class GarmentService {
         const g = garmentById.get(id);
         return {
           id,
-          name: g?.name || g?.category,
+          name: g?.name,
           category: g?.category ?? '',
           wearCount,
           photo: g?.photo?.fileName ?? null,
@@ -1040,7 +1084,7 @@ export class GarmentService {
       .filter((g) => g.purchasePrice && allWears.has(g.id))
       .map((g) => ({
         id: g.id,
-        name: g.name || g.category,
+        name: g.name,
         category: g.category,
         costPerWear: g.purchasePrice! / allWears.get(g.id)!,
         wearCount: allWears.get(g.id)!,

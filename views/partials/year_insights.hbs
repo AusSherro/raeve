@@ -33,7 +33,7 @@
   {{#each mostWorn}}
   <a href="/wardrobe/{{this.id}}" class="extras-row">
     <span class="extras-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="" loading="lazy" />{{/if}}</span>
-    <span class="flex-1 truncate">{{this.name}}</span>
+    <span class="flex-1 truncate">{{garmentName this}}</span>
     <span class="badge badge-primary badge-sm">{{this.wearCount}}×</span>
   </a>
   {{/each}}
@@ -45,7 +45,7 @@
   {{#each unworn}}
   <a href="/wardrobe/{{this.id}}" class="extras-row">
     <span class="extras-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="" loading="lazy" />{{/if}}</span>
-    <span class="flex-1 truncate">{{this.name}}</span>
+    <span class="flex-1 truncate">{{garmentName this}}</span>
     <span class="text-xs">{{#if this.lastWornAt}}{{t 'lang.LAST_WORN'}}: {{formatDate this.lastWornAt}}{{else}}{{t 'lang.NEVER_WORN'}}{{/if}}</span>
   </a>
   {{else}}

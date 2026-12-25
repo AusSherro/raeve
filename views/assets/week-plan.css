@@ -5,7 +5,9 @@
 .plan-notice {
   margin-bottom: 1.5rem;
   padding: 0.85rem 1rem;
+  border-radius: var(--radius-field);
   background: var(--paper);
+  box-shadow: var(--lift);
   line-height: 1.5;
 }
 
@@ -99,8 +101,9 @@
   gap: 0.5rem;
   margin-top: 1.5rem;
   padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-box);
   background: var(--paper);
-  box-shadow: 0 0.75rem 2rem rgb(18 41 31 / 0.3);
+  box-shadow: var(--lift-high);
 }
 
 /* On a phone, days that went by without a plan stay small, so that today is
@@ -115,6 +118,17 @@
     grid-column: 3;
     justify-content: center;
     padding-bottom: 0;
+  }
+
+  .calendar-day--missed .calendar-day__plan {
+    width: 2.75rem;
+    min-height: 2.75rem;
+    align-self: flex-end;
+    justify-content: center;
+    padding: 0;
+    gap: 0;
+    border-radius: 50%;
+    font-size: 0;
   }
 }
 

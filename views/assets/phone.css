@@ -2,11 +2,11 @@
 
 .connection-notice {
   position: fixed;
-  right: 0.5rem;
+  right: 0.75rem;
   bottom: calc(
     var(--app-dock-height) + env(safe-area-inset-bottom, 0px) + 0.5rem
   );
-  left: 0.5rem;
+  left: 0.75rem;
   z-index: 54;
   display: flex;
   max-width: 34rem;
@@ -15,8 +15,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  border: 1px solid var(--ink);
+  border-radius: var(--radius-box);
   background: var(--paper);
+  box-shadow: var(--lift-high);
   color: var(--ink);
   font-size: 0.9rem;
   line-height: 1.4;

@@ -134,6 +134,16 @@ describe('GarmentService', () => {
       expect(wearLogRepo.create).not.toHaveBeenCalled();
     });
 
+    it('takes back only the wears that person logged today', async () => {
+      garmentRepo.findOne.mockResolvedValue({ id: 1, owner: { id: 7 } });
+      wearLogRepo.nativeDelete = jest.fn();
+      await service.undoWear(1, 7);
+      const [where] = wearLogRepo.nativeDelete.mock.calls[0];
+      expect(where).toMatchObject({ garment: 1, owner: 7 });
+      expect(where.date.$gte.getTime()).toBeLessThanOrEqual(Date.now());
+      expect(where.date.$lt.getTime()).toBeGreaterThan(Date.now());
+    });
+
     it('sums calendar and ad-hoc wears in getWearInfo', async () => {
       const garment = { id: 1 };
       calendarRepo.find.mockResolvedValue([
@@ -183,17 +193,23 @@ describe('GarmentService', () => {
       );
     });
 
-    it('should filter by keyword', async () => {
-      garmentRepo.find.mockResolvedValue([]);
-      await service.findAll(1, { keyword: 'cotton' });
-      expect(garmentRepo.find).toHaveBeenCalledWith(
-        expect.objectContaining({
-          $or: expect.arrayContaining([
-            expect.objectContaining({ name: { $like: '%cotton%' } }),
-          ]),
-        }),
-        expect.any(Object),
-      );
+    it('matches every search word against any detail', async () => {
+      garmentRepo.find.mockResolvedValue([
+        { id: 1, name: 'Cotton tee', category: 'tops', color: 'white' },
+        { id: 2, name: 'Cotton tee', category: 'tops', color: 'black' },
+        {
+          id: 3,
+          name: 'Coat',
+          category: 'outerwear',
+          tags: { season: ['winter'] },
+        },
+      ]);
+      const ids = async (keyword: string) =>
+        (await service.findAll(1, { keyword })).map((g) => g.id);
+      expect(await ids('White COTTON')).toEqual([1]);
+      expect(await ids('winter')).toEqual([3]);
+      expect(await ids('tops')).toEqual([2, 1]);
+      expect(await ids('100%')).toEqual([]);
     });
 
     it('should post-filter by tag', async () => {
