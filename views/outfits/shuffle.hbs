@@ -15,7 +15,7 @@
     <p class="suggest-note">
       {{#if weather}}
       {{placeName}}: {{t 'lang.WEATHER_TODAY' weather}}
-      {{else}}{{#if placeName}}{{t 'lang.WEATHER_UNAVAILABLE'}}{{else}}
+      {{else}}{{#if weatherProblem}}{{#ifEquals weatherProblem 'busy'}}{{t 'lang.WEATHER_BUSY'}}{{else}}{{t 'lang.WEATHER_UNAVAILABLE'}}{{/ifEquals}}{{else}}
       <a href="/settings" class="link">{{t 'lang.WEATHER_ADD_TOWN'}}</a>
       {{/if}}{{/if}}
     </p>
