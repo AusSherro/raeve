@@ -87,6 +87,9 @@ test('search covers colour and category', async ({ page }) => {
   await page.goto('/wardrobe/new');
   await page.fill('input[name="name"]', id);
   await page.fill('input[name="category"]', 'bags');
+  // Browsers share one database; the same category and colour with no brand
+  // would be held back as a possible duplicate.
+  await page.fill('input[name="brand"]', id);
   await page.selectOption('select[name="color"]', 'silver');
   await page.click('#photoBtn');
   await page.waitForURL(/\/wardrobe\/\d+$/);
