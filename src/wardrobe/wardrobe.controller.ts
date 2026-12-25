@@ -259,8 +259,8 @@ export class WardrobeController {
   @Render('wardrobe/form')
   async newForm(
     @Req() req: Request,
+    @Query('wishlist') wishlist: unknown,
     @I18n() i18n: I18nContext,
-    @Query('wishlist') wishlist?: string,
   ) {
     return {
       ...(await this.newFormViewModel(req, i18n)),
@@ -310,6 +310,7 @@ export class WardrobeController {
       (fields) => ({
         dto: this.createDtoFromMultipart(fields),
         confirmDuplicate: this.multipartFlag(fields, 'confirmDuplicate'),
+        shopLink: fields.find(({ name }) => name === 'shopLink')?.value,
       }),
     );
     const result = await this.garmentService.createFromMultipartWithDedup(
@@ -323,7 +324,7 @@ export class WardrobeController {
         ...(await this.newFormViewModel(req, i18n, result.dto.tags)),
         garment: null,
         isOwner: true,
-        values: result.dto,
+        values: { ...result.dto, shopLink: (await parsedPromise).shopLink },
         duplicateName: result.duplicate.name ?? result.duplicate.category,
       });
     }
