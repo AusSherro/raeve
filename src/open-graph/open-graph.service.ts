@@ -10,7 +10,7 @@ import { InjectRepository } from '@mikro-orm/nestjs';
 import { File } from '../dal/entity/file.entity';
 import { Garment } from '../dal/entity/garment.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
-import { EntityManager, EntityRepository } from '@mikro-orm/core';
+import { EntityRepository } from '@mikro-orm/core';
 
 export interface OpenGraphTagValues {
   ogUrl: string;
@@ -30,7 +30,6 @@ export class OpenGraphService {
     private readonly garmentRepository: EntityRepository<Garment>,
     @InjectRepository(Outfit)
     private readonly outfitRepository: EntityRepository<Outfit>,
-    private readonly em: EntityManager,
   ) {}
 
   /**

@@ -3,7 +3,6 @@ import { InjectRepository } from '@mikro-orm/nestjs';
 import {
   ForbiddenException,
   Injectable,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { Collection } from '../dal/entity/collection.entity';
@@ -12,8 +11,6 @@ import { User } from '../dal/entity/user.entity';
 
 @Injectable()
 export class CollectionService {
-  private readonly logger = new Logger(CollectionService.name);
-
   constructor(
     @InjectRepository(Collection)
     private readonly collectionRepository: EntityRepository<Collection>,

@@ -5,7 +5,6 @@ import {
   Get,
   HttpCode,
   Inject,
-  Logger,
   Param,
   ParseIntPipe,
   Post,
@@ -32,8 +31,6 @@ function localPath(value: unknown, fallback: string): string {
 @UseGuards(ConditionalAuthGuard)
 @Controller('outfits')
 export class OutfitController {
-  private readonly logger = new Logger(OutfitController.name);
-
   constructor(
     @Inject()
     private readonly outfitService: OutfitService,
