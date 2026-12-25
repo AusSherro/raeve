@@ -14,6 +14,16 @@ export interface DayWeather {
   rainChance: number;
 }
 
+interface FoundPlace {
+  name: string;
+  admin1?: string;
+  country?: string;
+  country_code?: string;
+  population?: number;
+  latitude: number;
+  longitude: number;
+}
+
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const PLACE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const TIMEOUT_MS = 4000;
@@ -75,20 +85,24 @@ export class WeatherService {
     };
   }
 
-  /** Look up a town by name. Null when there is no match. */
-  async findPlace(name: string, language: string): Promise<Place | null> {
-    const query = new URLSearchParams({ name, count: '1', language });
+  /**
+   * Look up a town, such as "Newcastle" or "Newcastle, England". Picks the
+   * most populated match, since the service's own order can put a tiny place
+   * first. Null when there is no match.
+   */
+  async findPlace(input: string, language: string): Promise<Place | null> {
+    const [name, ...areas] = input.split(',').map((part) => part.trim());
+    const query = new URLSearchParams({ name, count: '50', language });
     const body = (await this.getJson(`${PLACE_URL}?${query}`)) as {
-      results?: {
-        name: string;
-        admin1?: string;
-        country?: string;
-        latitude: number;
-        longitude: number;
-      }[];
+      results?: FoundPlace[];
     };
-    const match = body.results?.[0];
-    if (!match) return null;
+    const matches = (body.results ?? []).filter((place) =>
+      areas.every((area) => isIn(place, area)),
+    );
+    if (!matches.length) return null;
+    const match = matches.reduce((a, b) =>
+      (b.population ?? 0) > (a.population ?? 0) ? b : a,
+    );
     return {
       name: [match.name, match.admin1, match.country]
         .filter(Boolean)
@@ -105,4 +119,11 @@ export class WeatherService {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   }
+}
+
+function isIn(place: FoundPlace, area: string): boolean {
+  const wanted = area.toLowerCase();
+  return [place.admin1, place.country, place.country_code].some((part) =>
+    part?.toLowerCase().startsWith(wanted),
+  );
 }
