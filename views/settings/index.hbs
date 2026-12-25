@@ -43,6 +43,18 @@
       <div hx-get="/settings/photos/older" hx-trigger="load" hx-swap="outerHTML"></div>
     </section>
 
+    {{#if pwaEnabled}}
+    <section class="data-section" id="phone">
+      <h2>{{t 'lang.PHONE_TITLE'}}</h2>
+      <div data-install="ready" class="grid justify-items-start gap-4" hidden>
+        <p>{{t 'lang.PHONE_DESC'}}</p>
+        <button type="button" class="btn btn-primary" onclick="pwaInstall.showDialog(true)">{{t 'lang.INSTALL_APP'}}</button>
+      </div>
+      <p data-install="done" hidden>{{t 'lang.PHONE_INSTALLED'}}</p>
+      <p data-install="insecure" hidden>{{t 'lang.PHONE_INSECURE'}}</p>
+    </section>
+    {{/if}}
+
     <section class="data-section" id="ai">
       <h2>{{t 'lang.AI_TITLE'}}</h2>
       <p>{{t 'lang.AI_DESC'}}</p>

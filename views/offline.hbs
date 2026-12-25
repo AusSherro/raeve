@@ -1,12 +1,12 @@
 {{>navbar}}
 
-<main class="tag-page">
+<main class="tag-page" data-offline-page>
   <div class="on-rail">
   <div class="swing-tag swing-tag--strung">
   <div class="swing-tag__card">
   <h1>{{t 'lang.OFFLINE_TITLE'}}</h1>
   <p class="tag-page__text">{{t 'lang.OFFLINE_DESC'}}</p>
-  <a href="/" class="btn btn-primary btn-lg tag-page__card-action">{{t 'lang.RETURN_TO_HOME'}}</a>
+  <button type="button" class="btn btn-primary btn-lg tag-page__card-action" data-try-again>{{t 'lang.CONNECTION_TRY_AGAIN'}}</button>
   </div>
   </div>
   </div>

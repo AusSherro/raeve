@@ -16,4 +16,5 @@ This changelog starts with Raeve.
 - Plan my week suggests an outfit for every free day of the next seven, using each day's forecast, resting clothes between wears and never giving two people the same shared garment on one day.
 - Marking an earlier day's outfit as worn records that day, and an outfit both ticked in the calendar and logged the same day counts as one wear.
 - Weather: town search now works from slow or distant connections and understands "Newcastle NSW", and Settings shows today's forecast or says what is wrong.
+- Works like a phone app: install it from Settings, share photos to it from the gallery, see saved pages when the computer it runs on is asleep, and get a clear notice instead of taps that do nothing.
 - Paste a shop's product link into the add form to fill in the photo, name, brand, price and color. Raeve only opens public websites, never devices on your network.
