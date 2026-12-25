@@ -214,6 +214,10 @@ async function bootstrap() {
 
   app.useGlobalFilters(new ErrorViewFilter());
   await app.listen(process.env.PORT ?? 3000);
+
+  // Node gives an upload five minutes by default, which can be too short for a
+  // backup full of photos over a slow connection.
+  app.getHttpServer().requestTimeout = 60 * 60 * 1000;
 }
 // eslint-disable-next-line @typescript-eslint/no-floating-promises
 bootstrap();
