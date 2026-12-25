@@ -115,12 +115,15 @@ export function describePiece(
 }
 
 function findSlot(garment: OwnerDetails, look?: GarmentLookData): Slot {
-  const category = garment.category.trim();
+  return categorySlot(garment.category) ?? look?.slot ?? 'other';
+}
+
+/** What kind of clothing a category stands for, if its name says so. */
+export function categorySlot(name: string): Slot | undefined {
+  const category = name.trim();
   return (
     CATEGORY_SLOTS[category.toLowerCase()] ??
-    SLOT_WORDS.find(([words]) => words.test(category))?.[1] ??
-    look?.slot ??
-    'other'
+    SLOT_WORDS.find(([words]) => words.test(category))?.[1]
   );
 }
 

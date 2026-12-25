@@ -65,16 +65,8 @@
       {{t 'lang.EDIT'}}
     </a>
 
-    <button
-      type="button"
-      class="btn btn-outline"
-      data-share
-      data-title="{{outfit.name}}"
-      data-text="{{outfit.name}} · {{appName}}"
-      data-share-path="/share?shareableId={{outfit.shareableId}}&amp;type=outfit"
-      data-card-url="/share/card?shareableId={{outfit.shareableId}}&amp;type=outfit"
-      data-status-id="outfit-share-status"
-    >
+    {{#if outfit.garments.length}}
+    <a href="/look-book/outfits/{{outfit.id}}" class="btn btn-outline">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
@@ -90,7 +82,8 @@
         />
       </svg>
       {{t 'lang.SHARE'}}
-    </button>
+    </a>
+    {{/if}}
 
     <button
       hx-delete="/outfits/{{outfit.id}}"
@@ -114,7 +107,6 @@
       {{t 'lang.DELETE'}}
     </button>
   </div>
-  <p id="outfit-share-status" class="outfit-share-status hidden" aria-live="polite">{{t 'lang.COPIED'}}</p>
     </section>
   </div>
 </main>

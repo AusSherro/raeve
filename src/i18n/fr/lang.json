@@ -453,5 +453,20 @@
   "COLOR_GOLD": "doré",
   "COLOR_SILVER": "argenté",
   "COLOR_PATTERN": "à motifs",
-  "COLOR_OTHER": "autre"
+  "COLOR_OTHER": "autre",
+  "LOOK_BOOK": "Lookbook",
+  "LOOK_STYLE": "Style",
+  "LOOK_STYLE_FLATLAY": "À plat",
+  "LOOK_STYLE_MAGAZINE": "Magazine",
+  "LOOK_STYLE_STICKERS": "Autocollants",
+  "LOOK_STYLE_BLOCKS": "Blocs de couleur",
+  "LOOK_TITLE": "Titre",
+  "LOOK_TITLE_HINT": "Laisser vide pour ne pas mettre de titre",
+  "LOOK_NAME_PIECES": "Nommer les pièces",
+  "LOOK_SAVE_PICTURE": "Enregistrer l'image",
+  "LOOK_SAVE_PDF": "Enregistrer en PDF",
+  "LOOK_SAVE_HINT": "Sur un téléphone, vous pouvez aussi appuyer longuement sur une image pour l'enregistrer ou l'envoyer.",
+  "LOOK_SHARE_AGAIN": "Les images sont prêtes. Touchez de nouveau Partager.",
+  "LOOK_COVER": "Couverture",
+  "LOOK_EMPTY": "Ajoutez des vêtements à ces tenues pour créer un lookbook."
 }

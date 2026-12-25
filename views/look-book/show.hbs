@@ -1,0 +1,68 @@
+{{>navbar}}
+
+<main class="app-page look-book">
+  <header class="form-page__header">
+    {{> back_link href=backHref label=heading}}
+    <h1 class="page-title flex-1">{{heading}}</h1>
+  </header>
+
+  {{#if pages.length}}
+  <div class="look-book__layout">
+    <div class="look-book__pages{{#if pdf}} look-book__pages--many{{/if}}">
+      {{#each pages}}
+      <figure class="look-book__page">
+        <img src="{{this.src}}" alt="{{this.name}}" width="1620" height="2025" {{#if @index}}loading="lazy"{{/if}} />
+        {{#if @root.pdf}}
+        <figcaption>
+          <span>{{this.name}}</span>
+          <a href="{{this.src}}&amp;save=1" download hx-boost="false" class="btn btn-ghost" aria-label="{{t 'lang.LOOK_SAVE_PICTURE'}}: {{this.name}}">{{t 'lang.LOOK_SAVE_PICTURE'}}</a>
+        </figcaption>
+        {{/if}}
+      </figure>
+      {{/each}}
+    </div>
+
+    <div class="look-book__tools">
+      <form method="get" hx-replace-url="true" hx-push-url="false" hx-swap="innerHTML show:none" onchange="this.requestSubmit()">
+        <fieldset class="look-book__styles">
+          <legend class="field-label">{{t 'lang.LOOK_STYLE'}}</legend>
+          {{#each styles}}
+          <label class="look-style">
+            <input type="radio" name="style" value="{{this.value}}" class="sr-only" {{#if this.checked}}checked{{/if}} />
+            <img src="{{this.preview}}" alt="" width="320" height="400" loading="lazy" />
+            <span>{{this.label}}</span>
+          </label>
+          {{/each}}
+        </fieldset>
+        {{#if titleEditable}}
+        <div class="form-field">
+          <label for="look-title" class="field-label">{{t 'lang.LOOK_TITLE'}}</label>
+          <input id="look-title" type="text" name="title" value="{{title}}" maxlength="80" autocomplete="off"
+            placeholder="{{t 'lang.LOOK_TITLE_HINT'}}" class="input input-bordered w-full" />
+        </div>
+        {{/if}}
+        <label class="look-book__captions">
+          <input type="checkbox" name="captions" value="1" class="checkbox" {{#if captions}}checked{{/if}} />
+          {{t 'lang.LOOK_NAME_PIECES'}}
+        </label>
+      </form>
+
+      <div class="look-book__actions">
+        {{#if pdf}}
+        <a href="{{pdf}}" download hx-boost="false" class="btn btn-primary btn-lg">{{t 'lang.LOOK_SAVE_PDF'}}</a>
+        {{else}}{{#each pages}}
+        <a href="{{this.src}}&amp;save=1" download hx-boost="false" class="btn btn-primary btn-lg">{{t 'lang.LOOK_SAVE_PICTURE'}}</a>
+        {{/each}}{{/if}}
+        <button type="button" class="btn btn-outline btn-lg look-book__share" data-share data-share-files="{{shareFiles}}"
+          data-title="{{heading}}" data-status-id="look-share-status">{{t 'lang.SHARE'}}</button>
+      </div>
+      <p id="look-share-status" class="hidden" role="status">{{t 'lang.LOOK_SHARE_AGAIN'}}</p>
+      <p class="look-book__hint">{{t 'lang.LOOK_SAVE_HINT'}}</p>
+    </div>
+  </div>
+  {{else}}
+  <p>{{t 'lang.LOOK_EMPTY'}}</p>
+  {{/if}}
+</main>
+
+{{>dock}}

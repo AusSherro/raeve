@@ -22,6 +22,51 @@ function sanitizeFileName(name) {
   return (name || 'raeve').replace(/[^\w.-]+/g, '-').slice(0, 60) || 'raeve';
 }
 
+// Pictures for [data-share-files] buttons, fetched once per button.
+async function fetchFiles(urls, title) {
+  return Promise.all(
+    urls.map(async (url, i) => {
+      const response = await fetch(url, { credentials: 'same-origin' });
+      if (!response.ok) throw new Error(`Could not load ${url}`);
+      const blob = await response.blob();
+      const number = urls.length > 1 ? `-${i + 1}` : '';
+      const extension = blob.type === 'application/pdf' ? 'pdf' : 'jpg';
+      return new File(
+        [blob],
+        `${sanitizeFileName(title)}${number}.${extension}`,
+        { type: blob.type },
+      );
+    }),
+  );
+}
+
+// Share pictures only, never a link: it wouldn't open outside the home.
+async function shareFiles(btn) {
+  const title = btn.getAttribute('data-title') || document.title;
+  const urls = btn.getAttribute('data-share-files').split(' ');
+  btn.disabled = true;
+  try {
+    btn._files ??= await fetchFiles(urls, title);
+  } finally {
+    btn.disabled = false;
+  }
+  try {
+    await navigator.share({ files: btn._files });
+  } catch (err) {
+    // Fetching took so long that the browser wants another tap.
+    if (err.name === 'NotAllowedError') {
+      revealStatus(btn.getAttribute('data-status-id'));
+    } else if (err.name !== 'AbortError') {
+      throw err;
+    }
+  }
+}
+
+function canShareFiles() {
+  const file = new File([''], 'look.jpg', { type: 'image/jpeg' });
+  return !!navigator.canShare?.({ files: [file] });
+}
+
 async function shareFromButton(btn) {
   const cardUrl = btn.getAttribute('data-card-url');
   const sharePath = btn.getAttribute('data-share-path') || '';
@@ -75,11 +120,13 @@ async function shareFromButton(btn) {
 function init() {
   if (window.__raeveShareBound) return;
   window.__raeveShareBound = true;
+  document.documentElement.classList.toggle('shares-files', canShareFiles());
   document.body.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-share]');
     if (!btn) return;
     event.preventDefault();
-    shareFromButton(btn);
+    if (btn.hasAttribute('data-share-files')) shareFiles(btn);
+    else shareFromButton(btn);
   });
 }
 

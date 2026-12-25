@@ -38,6 +38,14 @@ registerRoute(
   new NetworkOnly(),
 );
 
+// Look book pictures are drawn on request and large, so don't keep them either
+registerRoute(
+  ({ url }) =>
+    url.pathname.startsWith('/look-book/') &&
+    /\.(jpg|pdf)$/.test(url.pathname),
+  new NetworkOnly(),
+);
+
 // https://jakearchibald.com/2016/caching-best-practices/
 // https://web.dev/articles/service-worker-caching-and-http-caching
 // All /file/** file requests: defer caching to server Cache-Control headers.

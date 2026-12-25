@@ -453,5 +453,20 @@
   "COLOR_GOLD": "gold",
   "COLOR_SILVER": "silver",
   "COLOR_PATTERN": "pattern",
-  "COLOR_OTHER": "other"
+  "COLOR_OTHER": "other",
+  "LOOK_BOOK": "Look book",
+  "LOOK_STYLE": "Style",
+  "LOOK_STYLE_FLATLAY": "Flat lay",
+  "LOOK_STYLE_MAGAZINE": "Magazine",
+  "LOOK_STYLE_STICKERS": "Stickers",
+  "LOOK_STYLE_BLOCKS": "Colour blocks",
+  "LOOK_TITLE": "Title",
+  "LOOK_TITLE_HINT": "Leave empty for no title",
+  "LOOK_NAME_PIECES": "Name the pieces",
+  "LOOK_SAVE_PICTURE": "Save picture",
+  "LOOK_SAVE_PDF": "Save as PDF",
+  "LOOK_SAVE_HINT": "On a phone, you can also press and hold a picture to save or send it.",
+  "LOOK_SHARE_AGAIN": "The pictures are ready. Tap Share again.",
+  "LOOK_COVER": "Cover",
+  "LOOK_EMPTY": "Add clothes to these outfits to make a look book."
 }

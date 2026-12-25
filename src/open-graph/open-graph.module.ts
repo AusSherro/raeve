@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { FileModule } from '../file/file.module';
+import { LookBookModule } from '../look-book/look-book.module';
 import { OpenGraphController } from './open-graph.controller';
 import { OpenGraphService } from './open-graph.service';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
@@ -12,6 +13,7 @@ import { Outfit } from '../dal/entity/outfit.entity';
 @Module({
   imports: [
     FileModule,
+    LookBookModule,
     MikroOrmModule.forFeature([PasswordReset, User, File, Garment, Outfit]),
   ],
   controllers: [OpenGraphController],

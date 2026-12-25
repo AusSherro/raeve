@@ -14,3 +14,4 @@ This changelog starts with Raeve.
 - Photos of someone wearing clothes are cut down to the clothes themselves, one garment per piece if you like, and any cut-out can be fixed by hand.
 - Surprise me now builds outfits by colour, dressiness, weather and recent wear, with an optional AI service to read garment photos.
 - Weather: town search now works from slow or distant connections and understands "Newcastle NSW", and Settings shows today's forecast or says what is wrong.
+- Look books: any outfit becomes a styled picture (flat lay, magazine, stickers or colour blocks), and a collection becomes a book with a cover, saved as pictures or one PDF.

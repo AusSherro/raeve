@@ -6,6 +6,7 @@ import {
 import { Request } from 'express';
 import { FileUrlService } from '../file/file-url/file-url.service';
 import { FileService } from '../file/file-service.abstract';
+import { LookBookService } from '../look-book/look-book.service';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { File } from '../dal/entity/file.entity';
 import { Garment } from '../dal/entity/garment.entity';
@@ -24,6 +25,7 @@ export class OpenGraphService {
   constructor(
     private readonly fileUrlService: FileUrlService,
     private readonly fileService: FileService,
+    private readonly lookBookService: LookBookService,
     @InjectRepository(File)
     private readonly fileRepository: EntityRepository<File>,
     @InjectRepository(Garment)
@@ -33,7 +35,7 @@ export class OpenGraphService {
   ) {}
 
   /**
-   * Build a shareable poster image (PNG buffer) for the given entity so the
+   * Build a shareable poster image for the given entity so the
    * Share action can hand a real image to the native share sheet.
    */
   public async getShareCard(
@@ -58,7 +60,7 @@ export class OpenGraphService {
     const image = await this.fileService.getBufferPreferNobg(file.fileName);
     return this.fileService.composeShareCard({
       title: file.fileName,
-      images: image ? [image] : [],
+      image,
     });
   }
 
@@ -68,18 +70,14 @@ export class OpenGraphService {
       { populate: ['photo'] },
     );
     if (!garment) throw new NotFoundException('Garment not found');
-    const images: Buffer[] = [];
-    if (garment.photo) {
-      const image = await this.fileService.getBufferPreferNobg(
-        garment.photo.fileName,
-      );
-      if (image) images.push(image);
-    }
+    const image =
+      garment.photo &&
+      (await this.fileService.getBufferPreferNobg(garment.photo.fileName));
     return this.fileService.composeShareCard({
       title: garment.name || garment.category,
       eyebrow: garment.category,
       subtitle: garment.brand,
-      images,
+      image,
     });
   }
 
@@ -89,19 +87,9 @@ export class OpenGraphService {
       { populate: ['garments', 'garments.photo'] },
     );
     if (!outfit) throw new NotFoundException('Outfit not found');
-    const images: Buffer[] = [];
-    for (const garment of outfit.garments.getItems()) {
-      if (!garment.photo) continue;
-      const image = await this.fileService.getBufferPreferNobg(
-        garment.photo.fileName,
-      );
-      if (image) images.push(image);
-      if (images.length >= 4) break;
-    }
-    return this.fileService.composeShareCard({
-      title: outfit.name || 'Outfit',
-      eyebrow: 'Outfit',
-      images,
+    return this.lookBookService.drawOutfit(outfit, {
+      style: 'flatlay',
+      title: outfit.name,
     });
   }
 
