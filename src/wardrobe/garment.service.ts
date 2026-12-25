@@ -32,6 +32,7 @@ import {
   backupPhotoNames,
   parseWardrobeBackup,
   type BackupOutfit,
+  type BackupWearLog,
   type WardrobeBackup,
 } from './wardrobe-backup';
 
@@ -1257,9 +1258,21 @@ export class GarmentService {
       .getEntityManager()
       .getRepository(Collection)
       .find(where, { populate: ['outfits'] });
-    const wearLogs = await this.wearLogRepository.find(where);
+    const wearLogs = await this.wearLogRepository.find(where, {
+      populate: ['garment'],
+    });
     const tagConfig = await this.tagConfigRepository.findOne(where);
 
+    // Garments that belong to someone else are not part of this person's
+    // backup, so outfits and wears refer to them by id.
+    const sharedIdById = new Map(
+      [
+        ...outfits.flatMap((outfit) => outfit.garments.getItems()),
+        ...wearLogs.map((log) => log.garment.unwrap()),
+      ]
+        .filter((garment) => (garment.owner?.id ?? null) !== (userId ?? null))
+        .map((garment) => [garment.id, garment.shareableId]),
+    );
     const garmentIndexById = new Map(
       garments.map((garment, index) => [garment.id, index]),
     );
@@ -1296,6 +1309,10 @@ export class GarmentService {
             slot.garmentId == null
               ? null
               : (garmentIndexById.get(slot.garmentId) ?? null),
+          sharedGarmentId:
+            slot.garmentId == null
+              ? undefined
+              : sharedIdById.get(slot.garmentId),
         })),
       })),
       calendarEntries: calEntries.flatMap((entry) => {
@@ -1319,12 +1336,14 @@ export class GarmentService {
           .filter((index): index is number => index != null),
       })),
       wearLogs: wearLogs.flatMap((log) => {
-        const garmentIndex = garmentIndexById.get(log.garment.id);
-        if (garmentIndex == null) return [];
+        const garmentIndex = garmentIndexById.get(log.garment.id) ?? null;
+        const sharedGarmentId = sharedIdById.get(log.garment.id);
+        if (garmentIndex == null && !sharedGarmentId) return [];
         return [
           {
             date: log.date.toISOString(),
             garmentIndex,
+            sharedGarmentId,
             outfitIndex: log.outfit
               ? (outfitIndexById.get(log.outfit.id) ?? null)
               : null,
@@ -1463,6 +1482,7 @@ export class GarmentService {
     }
     await em.flush();
     const garmentMap = new Map([...existingGarments, ...newGarments]);
+    const sharedGarments = await this.findSharedGarments(backup, userId);
 
     if (restoredPhotos) {
       await this.attachRestoredPhotos(
@@ -1486,10 +1506,7 @@ export class GarmentService {
       }
       const linkedGarments: Garment[] = [];
       const slots = outfitData.slots?.map((slot) => {
-        const garment =
-          slot.garmentIndex == null
-            ? undefined
-            : garmentMap.get(slot.garmentIndex);
+        const garment = this.resolveGarment(slot, garmentMap, sharedGarments);
         if (garment && !linkedGarments.includes(garment)) {
           linkedGarments.push(garment);
         }
@@ -1520,7 +1537,13 @@ export class GarmentService {
       owner,
     );
     await this.importCollections(em, backup, newOutfits, outfitMap, owner);
-    await this.importWearLogs(em, backup, garmentMap, outfitMap, owner);
+    await this.importWearLogs(
+      em,
+      backup,
+      (log) => this.resolveGarment(log, garmentMap, sharedGarments),
+      outfitMap,
+      owner,
+    );
     await this.importTagConfig(em, backup, owner);
     await em.flush();
 
@@ -1530,6 +1553,35 @@ export class GarmentService {
       calendarEntries: calendarEntryCount,
       alreadyPresent: existingGarments.size + existingOutfits.size,
     };
+  }
+
+  /** Garments of other people that the backup uses and this person may see. */
+  private async findSharedGarments(
+    backup: WardrobeBackup,
+    userId?: number,
+  ): Promise<Map<string | undefined, Garment>> {
+    const ids = [
+      ...backup.outfits.flatMap((outfit) => outfit.slots ?? []),
+      ...(backup.wearLogs ?? []),
+    ].flatMap((item) => item.sharedGarmentId ?? []);
+    if (!ids.length) return new Map();
+    const garments = await this.garmentRepository.find(
+      this.withVisibility({ shareableId: { $in: ids } }, userId),
+    );
+    return new Map(garments.map((garment) => [garment.shareableId, garment]));
+  }
+
+  private resolveGarment(
+    reference: { garmentIndex: number | null; sharedGarmentId?: string },
+    garmentMap: Map<number, Garment>,
+    sharedGarments: Map<string | undefined, Garment>,
+  ): Garment | undefined {
+    if (reference.garmentIndex != null) {
+      return garmentMap.get(reference.garmentIndex);
+    }
+    return reference.sharedGarmentId
+      ? sharedGarments.get(reference.sharedGarmentId)
+      : undefined;
   }
 
   /**
@@ -1635,7 +1687,7 @@ export class GarmentService {
   private async importWearLogs(
     em: EntityManager,
     backup: WardrobeBackup,
-    garmentMap: Map<number, Garment>,
+    garmentFor: (log: BackupWearLog) => Garment | undefined,
     outfitMap: Map<number, Outfit>,
     owner?: Garment['owner'],
   ): Promise<void> {
@@ -1648,7 +1700,8 @@ export class GarmentService {
       ),
     );
     for (const data of backup.wearLogs) {
-      const garment = garmentMap.get(data.garmentIndex)!;
+      const garment = garmentFor(data);
+      if (!garment) continue; // no longer shared with this person
       const date = new Date(data.date);
       if (present.has(key(garment.id, date))) continue;
       em.persist(

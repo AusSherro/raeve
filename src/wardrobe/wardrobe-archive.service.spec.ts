@@ -22,6 +22,7 @@ import { UserDevice } from '../dal/entity/userDevice.entity';
 import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileService } from '../file/file-service.abstract';
 import { LocalFileService } from '../file/local-file/local-file.service';
+import { ProfileService } from '../profile/profile.service';
 import { GarmentService } from './garment.service';
 import { WardrobeArchiveService } from './wardrobe-archive.service';
 
@@ -59,6 +60,7 @@ describe('WardrobeArchiveService', () => {
       ],
       providers: [
         GarmentService,
+        { provide: ProfileService, useValue: { isEnabled: () => true } },
         WardrobeArchiveService,
         LocalFileService,
         { provide: FileService, useExisting: LocalFileService },
@@ -284,6 +286,52 @@ describe('WardrobeArchiveService', () => {
     expect(all.filter((garment) => garment.owner == null)).toHaveLength(2);
     expect(new Set(all.map((garment) => garment.shareableId)).size).toBe(4);
     expect(images(source)).toHaveLength(6);
+  });
+
+  it("links outfits and wears to another person's shared garment", async () => {
+    const { em } = source;
+    const profile = () =>
+      em.create(User, { password: '!', isProfile: true } as User);
+    const [me, partner] = [profile(), profile()];
+    const coat = em.create(Garment, {
+      name: 'Shared coat',
+      category: 'outerwear',
+      shared: true,
+      owner: partner,
+    } as unknown as Garment);
+    await em.persistAndFlush([me, partner, coat]);
+    const outfit = em.create(Outfit, {
+      name: 'Rainy day',
+      slots: [{ category: 'outerwear', garmentId: coat.id }],
+      owner: me,
+    } as unknown as Outfit);
+    outfit.garments.set([coat]);
+    const log = em.create(WearLog, {
+      date: new Date('2026-02-01'),
+      garment: coat,
+      owner: me,
+    } as unknown as WearLog);
+    await em.persistAndFlush([outfit, log]);
+
+    const zipPath = await backUp(source, me.id);
+    await em.nativeDelete(WearLog, { owner: me.id });
+    await em.nativeDelete(Outfit, { owner: me.id });
+    const result = await source.archive.restore(zipPath, me.id);
+    expect(result).toMatchObject({ garments: 0, outfits: 1 });
+    em.clear();
+    const restored = await em.findOneOrFail(
+      Outfit,
+      { name: 'Rainy day' },
+      { populate: ['garments'] },
+    );
+    expect(restored.slots?.[0].garmentId).toBe(coat.id);
+    expect(restored.garments.getItems()).toHaveLength(1);
+    expect(await em.count(WearLog, { owner: me.id })).toBe(1);
+
+    // Somewhere the coat doesn't exist, the rest still restores.
+    const target = await createInstall('target');
+    expect(await target.archive.restore(zipPath)).toMatchObject({ outfits: 1 });
+    expect(await counts(target)).toMatchObject({ Garment: 0, WearLog: 0 });
   });
 
   it('leaves nothing behind when the import fails', async () => {

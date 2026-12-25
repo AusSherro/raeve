@@ -25,6 +25,8 @@ export interface BackupGarment {
 export interface BackupOutfitSlot {
   category: string;
   garmentIndex: number | null;
+  /** Set instead of an index when the garment is shared by someone else. */
+  sharedGarmentId?: string;
 }
 
 export interface BackupOutfit {
@@ -49,7 +51,9 @@ export interface BackupCollection {
 
 export interface BackupWearLog {
   date: string;
-  garmentIndex: number;
+  garmentIndex: number | null;
+  /** Set instead of an index when the garment is shared by someone else. */
+  sharedGarmentId?: string;
   outfitIndex: number | null;
 }
 
@@ -132,6 +136,7 @@ const garmentV3 = garment.keys({
 const v2Slot = Joi.object({
   category: Joi.string().min(1).max(10_000).required(),
   garmentIndex: Joi.number().integer().min(0).allow(null).required(),
+  sharedGarmentId: shareableId,
 }).unknown(false);
 
 const v1Slot = Joi.object({
@@ -197,7 +202,8 @@ const v3Schema = Joi.object({
     .items(
       Joi.object({
         date: Joi.string().isoDate().required(),
-        garmentIndex: Joi.number().integer().min(0).required(),
+        garmentIndex: Joi.number().integer().min(0).allow(null).required(),
+        sharedGarmentId: shareableId,
         outfitIndex: Joi.number().integer().min(0).allow(null).required(),
       }).unknown(false),
     )
