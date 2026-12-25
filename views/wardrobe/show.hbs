@@ -102,7 +102,7 @@
         <div><dt>{{t 'lang.SIZE'}}</dt><dd>{{garment.size}}</dd></div>
         {{/if}}
         {{#if garment.color}}
-        <div><dt>{{t 'lang.COLOR'}}</dt><dd class="capitalize">{{garment.color}}</dd></div>
+        <div><dt>{{t 'lang.COLOR'}}</dt><dd class="capitalize">{{t (concat 'lang.COLOR_' (toUpper garment.color))}}</dd></div>
         {{/if}}
         {{#if garment.purchasePrice}}
         <div><dt>{{t 'lang.PURCHASE_PRICE'}}</dt><dd>{{formatPrice garment.purchasePrice}}</dd></div>

@@ -70,7 +70,7 @@
     data-garment-name="{{row.currentGarment.name}}"
     data-garment-photo="{{#if row.currentGarment.photo}}{{row.currentGarment.photo}}{{/if}}"
     data-garment-brand="{{#if row.currentGarment.brand}}{{row.currentGarment.brand}}{{/if}}"
-    data-garment-color="{{#if row.currentGarment.color}}{{row.currentGarment.color}}{{/if}}"
+    data-garment-color="{{#if row.currentGarment.color}}{{t (concat 'lang.COLOR_' (toUpper row.currentGarment.color))}}{{/if}}"
     data-garment-size="{{#if row.currentGarment.size}}{{row.currentGarment.size}}{{/if}}"
     data-garment-notes="{{#if row.currentGarment.notes}}{{row.currentGarment.notes}}{{/if}}"
     _="on click js(me)

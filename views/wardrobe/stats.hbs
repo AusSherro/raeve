@@ -50,12 +50,12 @@
     <h2>{{t 'lang.STATS_BY_COLOR'}}</h2>
     <div class="swatch-strip" aria-hidden="true">
       {{#each colorDistribution}}
-      <span data-swatch="{{this.color}}" style="--n: {{this.count}}" title="{{this.color}}: {{this.count}}"></span>
+      <span data-swatch="{{this.color}}" style="--n: {{this.count}}" title="{{t (concat 'lang.COLOR_' (toUpper this.color))}}: {{this.count}}"></span>
       {{/each}}
     </div>
     <ul class="swatch-key">
       {{#each colorDistribution}}
-      <li data-swatch="{{this.color}}"><i aria-hidden="true"></i>{{this.color}} <strong>{{this.count}}</strong></li>
+      <li data-swatch="{{this.color}}"><i aria-hidden="true"></i>{{t (concat 'lang.COLOR_' (toUpper this.color))}} <strong>{{this.count}}</strong></li>
       {{/each}}
     </ul>
   </section>

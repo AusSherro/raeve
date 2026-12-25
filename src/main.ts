@@ -8,12 +8,24 @@ import { ValidationError } from '@nestjs/common';
 import { ErrorViewFilter } from './error-view.filter';
 import compression from 'compression';
 import { Logger } from 'nestjs-pino';
+import { I18nService } from 'nestjs-i18n';
+import { GarmentCategory } from './wardrobe/garment-category.enum';
 import type { NextFunction, Request, Response } from 'express';
 import { hangKind, lookSlot } from './wardrobe/garment-presentation';
 
 interface BlockHelperOptions {
   fn(context: unknown): string;
   inverse(context: unknown): string;
+}
+
+interface HelperOptions {
+  data: { root: { i18nLang?: string } };
+}
+
+/** Locale for dates; plain "en" keeps the US order the app has always used. */
+function dateLocale(options: HelperOptions): string {
+  const lang = options.data.root.i18nLang ?? 'en';
+  return lang === 'en' ? 'en-US' : lang;
 }
 
 async function bootstrap() {
@@ -84,26 +96,35 @@ async function bootstrap() {
     if (value == null) return '';
     return Number(value).toFixed(2);
   });
-  hbs.registerHelper('formatDate', function (value: unknown) {
-    if (!value) return '';
-    const date = value instanceof Date ? value : new Date(value as string);
-    if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  });
+  hbs.registerHelper(
+    'formatDate',
+    function (value: unknown, options: HelperOptions) {
+      if (!value) return '';
+      const date = value instanceof Date ? value : new Date(value as string);
+      if (Number.isNaN(date.getTime())) return '';
+      return date.toLocaleDateString(dateLocale(options), {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      });
+    },
+  );
   // For whole days stored as YYYY-MM-DD, which must not shift with time zones
-  hbs.registerHelper('formatDay', function (day: string) {
-    if (!day) return '';
-    return new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
-      timeZone: 'UTC',
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  });
+  hbs.registerHelper(
+    'formatDay',
+    function (day: string, options: HelperOptions) {
+      if (!day) return '';
+      return new Date(`${day}T00:00:00Z`).toLocaleDateString(
+        dateLocale(options),
+        {
+          timeZone: 'UTC',
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        },
+      );
+    },
+  );
   hbs.registerHelper(
     'hasTag',
     function (
@@ -138,6 +159,19 @@ async function bootstrap() {
       .charAt(0)
       .toUpperCase();
   });
+  // Categories are free text; only the built-in ones have translations
+  const i18n = app.get<I18nService<Record<string, unknown>>>(I18nService);
+  const builtInCategories = Object.values(GarmentCategory) as string[];
+  hbs.registerHelper(
+    'categoryName',
+    function (category: string, options: HelperOptions) {
+      const key = String(category ?? '').toLowerCase();
+      if (!builtInCategories.includes(key)) return category;
+      return i18n.t(`lang.CATEGORY_${key.toUpperCase()}`, {
+        lang: options.data.root.i18nLang,
+      });
+    },
+  );
   hbs.registerHelper('hangKind', (category: string) => hangKind(category));
   hbs.registerHelper(
     'inSlot',

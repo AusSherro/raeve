@@ -95,7 +95,7 @@
             <span class="packing-garment__photo">
               {{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" loading="lazy" />{{/if}}
             </span>
-            <span class="packing-garment__name">{{#if this.name}}{{this.name}}{{else}}{{this.category}}{{/if}}</span>
+            <span class="packing-garment__name">{{#if this.name}}{{this.name}}{{else}}{{categoryName this.category}}{{/if}}</span>
           </label>
           {{/each}}
         </div>

@@ -45,7 +45,7 @@
     <div class="form-control form-field">
       <label class="field-label" for="garment-name">{{t 'lang.NAME'}}</label>
       <input id="garment-name" type="text" name="name" class="input input-bordered w-full" value="{{values.name}}"
-        placeholder="e.g. Black Linen Blazer" />
+        placeholder="{{t 'lang.GARMENT_NAME_PLACEHOLDER'}}" />
     </div>
 
     <div class="form-control form-field">
@@ -63,7 +63,7 @@
     <div class="form-control form-field">
       <label class="field-label" for="garment-brand">{{t 'lang.BRAND'}}</label>
       <input id="garment-brand" type="text" name="brand" class="input input-bordered w-full" value="{{values.brand}}"
-        placeholder="e.g. Levi's" />
+        placeholder="{{t 'lang.BRAND_PLACEHOLDER'}}" />
     </div>
 
     <div class="form-control form-field">
@@ -72,9 +72,9 @@
         <option value="">{{t 'lang.SELECT_COLOR'}}</option>
         {{#each colors}}
         {{#ifEquals this ../values.color}}
-        <option value="{{this}}" class="capitalize" selected>{{this}}</option>
+        <option value="{{this}}" class="capitalize" selected>{{t (concat 'lang.COLOR_' (toUpper this))}}</option>
         {{else}}
-        <option value="{{this}}" class="capitalize">{{this}}</option>
+        <option value="{{this}}" class="capitalize">{{t (concat 'lang.COLOR_' (toUpper this))}}</option>
         {{/ifEquals}}
         {{/each}}
       </select>
@@ -83,7 +83,7 @@
     <div class="form-control form-field">
       <label class="field-label" for="garment-size">{{t 'lang.SIZE'}}</label>
       <input id="garment-size" type="text" name="size" class="input input-bordered w-full" value="{{values.size}}"
-        placeholder="M, 32, One Size…" />
+        placeholder="{{t 'lang.SIZE_PLACEHOLDER'}}" />
     </div>
 
     <div class="form-control form-field">
@@ -110,7 +110,7 @@
     <div class="form-control form-field garment-form__notes">
       <label class="field-label" for="garment-notes">{{t 'lang.NOTES'}}</label>
       <textarea id="garment-notes" name="notes" class="textarea textarea-bordered w-full" rows="3"
-        placeholder="Any notes about this garment…">{{values.notes}}</textarea>
+        placeholder="{{t 'lang.GARMENT_NOTES_PLACEHOLDER'}}">{{values.notes}}</textarea>
     </div>
     </div>
 
