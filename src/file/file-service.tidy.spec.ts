@@ -188,6 +188,49 @@ describe('FileService photo versions', () => {
       expect(await service.getPhotoToRead('a.webp')).toEqual(images.cutout);
     });
 
+    it('looks for new pieces in older photos, but keeps what they show', async () => {
+      await service.tidy('a.webp');
+      await service.applyDrawnMask('a.webp', await square('white'));
+      const fixed = service.files.get('a-cutout.webp');
+      service.files.set(
+        'a-nobg.webp',
+        await sharp(service.files.get('a-nobg.webp'))
+          .withExif({
+            IFD0: {
+              ImageDescription:
+                'raeve-photo:fresh raeve-version:2 raeve-piece:lower',
+            },
+          })
+          .toBuffer(),
+      );
+      const before = await shown();
+      expect(await service.wasTidied('a.webp')).toBe(false);
+      // Nobody is in it, so an AI service may still have it.
+      expect(await service.cutoutState('a.webp')).toBe('clean');
+
+      const more = await sharp(await masks())
+        .removeAlpha()
+        .extend({ bottom: 8, background: 'rgb(90, 0, 0)' })
+        .webp({ lossless: true })
+        .toBuffer();
+      cleaner.clean.mockResolvedValue({
+        cutout: images.photo,
+        fresh: null,
+        worn: { names: ['upper', 'lower', 'shoes'], masks: more },
+      });
+      await service.tidy('a.webp');
+
+      expect(await service.wornPieces('a.webp')).toEqual([
+        'upper',
+        'lower',
+        'shoes',
+      ]);
+      expect(await service.getPiece('a.webp')).toBe('lower');
+      expect(await shown()).toEqual(before);
+      expect(service.files.get('a-cutout.webp')).toEqual(fixed);
+      expect(await service.wasTidied('a.webp')).toBe(true);
+    });
+
     it('starts over when told that no one wears it', async () => {
       await service.tidy('a.webp');
       cleaner.clean.mockResolvedValue({

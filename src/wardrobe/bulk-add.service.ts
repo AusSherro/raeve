@@ -1,3 +1,4 @@
+import type { GarmentPiece } from '../file/cleanup/worn-clothes';
 import { EntityRepository, FilterQuery } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
@@ -7,7 +8,7 @@ import { Garment } from '../dal/entity/garment.entity';
 import { FileService } from '../file/file-service.abstract';
 import { GarmentCategory } from './garment-category.enum';
 import { GarmentColor } from './garment-color.enum';
-import { pieceCategory } from './garment-pieces';
+import { canBe, pieceCategory } from './garment-pieces';
 import { GarmentService } from './garment.service';
 import {
   PhotoDetailsService,
@@ -32,8 +33,8 @@ interface FirstGuess {
   /** Left out when the person chose the category. */
   category?: string;
   color?: GarmentColor;
-  /** The photo is already cut down to this one garment. */
-  isPiece?: boolean;
+  /** The photo is already cut down to this piece. */
+  piece?: GarmentPiece;
 }
 
 @Injectable()
@@ -109,7 +110,7 @@ export class BulkAddService {
         .then(() =>
           this.improveDetails(garment.id, newName, lang, {
             category: garment.category,
-            isPiece: true,
+            piece,
           }),
         )
         .catch((err) =>
@@ -152,7 +153,8 @@ export class BulkAddService {
       }
       if (color) {
         await update(
-          { color: { $in: [guess.color ?? null, null] } },
+          // Not $in, which never matches a colour that isn't set.
+          { $or: [{ color: null }, { color: guess.color ?? null }] },
           { color },
         );
       }
@@ -166,19 +168,22 @@ export class BulkAddService {
   private async lookAt(
     fileName: string,
     lang: string,
-    { category, isPiece }: FirstGuess,
+    { category, piece }: FirstGuess,
   ): Promise<SuggestedDetails | null> {
     // Whoever chose a category decides which of several worn pieces is meant,
     // which shows once the photo is cut out. Otherwise there is no need to wait.
     if (!category) await this.cutOut(fileName);
     const cutDown =
-      isPiece || (!category && !!(await this.fileService.getPiece(fileName)));
+      !!piece || (!category && !!(await this.fileService.getPiece(fileName)));
     const photo = cutDown
       ? await this.fileService.getPhotoToPress(fileName)
       : await this.fileService.getOriginal(fileName);
-    return photo
-      ? this.photoDetailsService.suggest(photo, lang, cutDown)
-      : null;
+    if (!photo) return null;
+    const seen = await this.photoDetailsService.suggest(photo, lang, cutDown);
+    // Shorts on their own can look like shoes. Then the name is wrong too.
+    return seen && piece && !canBe(piece, seen.category)
+      ? { category: pieceCategory(piece), color: seen.color }
+      : seen;
   }
 
   private async cutOut(fileName: string): Promise<void> {

@@ -1,15 +1,24 @@
 import sharp from 'sharp';
+import {
+  ACCESSORIES,
+  type FoundAccessories,
+  MASK_SIZE,
+  type Region,
+} from './accessories';
 import { boxSum } from './freshen-cutout';
 
 /**
  * Picks the clothes out of a photo of someone wearing them. Two models look at
  * the photo: one says where there is hair, skin and cloth, the other which
- * cloth is a top, a bottom or a dress. This file turns their answers into one
- * mask per piece; running the models is up to the caller.
+ * cloth is a top, a bottom or a dress. A third may have found shoes, a bag and
+ * a hat. This file turns their answers into one mask per piece; running the
+ * models is up to the caller.
  */
 
-/** What a person can wear, in the order the clothes model reports them. */
-export const GARMENT_PIECES = ['upper', 'lower', 'full'] as const;
+/** In the order the clothes model reports them. */
+const CLOTHES = ['upper', 'lower', 'full'] as const;
+/** What a person can wear. Add new ones at the end: stored masks rely on it. */
+export const GARMENT_PIECES = [...CLOTHES, ...ACCESSORIES] as const;
 export type GarmentPiece = (typeof GARMENT_PIECES)[number];
 /** `all` is everything that is worn, as one picture. */
 export const PIECES = [...GARMENT_PIECES, 'all'] as const;
@@ -26,12 +35,17 @@ export interface PersonLabels {
   face: boolean;
   /** Where there is cloth, from 0 to 1. */
   cloth: Float32Array;
+  /** The part of the photo with the person in it, and some space around. */
+  around: Region;
 }
 
 export interface WornPieces {
-  /** Largest first. */
+  /** Clothes first, the largest before the others. */
   names: GarmentPiece[];
-  /** One mask per colour channel, in the order of GARMENT_PIECES. */
+  /**
+   * One mask per colour channel, in the order of GARMENT_PIECES. The second
+   * three, if there are any, are in a second image below the first.
+   */
   masks: Buffer;
 }
 
@@ -39,7 +53,7 @@ export interface Grid {
   size: number;
   /** How likely each pixel is part of a garment, from 0 to 1. */
   garment: Float32Array;
-  /** Index into GARMENT_PIECES, or -1 where there is no garment. */
+  /** Index into CLOTHES, or -1 where there is no garment. */
   piece: Int8Array;
 }
 
@@ -52,9 +66,12 @@ export function readPerson(scores: Float32Array): PersonLabels {
   const pixels = scores.length / 6;
   const counts = [0, 0, 0, 0, 0, 0];
   const cloth = new Float32Array(pixels);
+  const someone = new Uint8Array(pixels);
   for (let i = 0; i < pixels; i++) {
     const at = scores.subarray(i * 6, i * 6 + 6);
-    counts[at.indexOf(Math.max(...at))]++;
+    const label = at.indexOf(Math.max(...at));
+    counts[label]++;
+    if (label) someone[i] = 1;
     cloth[i] = softmax(at)[LABEL.clothes];
   }
   const percent = (label: number) => (counts[label] / pixels) * 100;
@@ -62,7 +79,38 @@ export function readPerson(scores: Float32Array): PersonLabels {
   const person = face + percent(LABEL.hair) + percent(LABEL.body);
   // Set on 125 photos of clothes alone and 55 of people wearing them.
   const worn = person >= 1.2 || (face >= 0.25 && person >= 0.6);
-  return { worn, face: worn && face >= 0.25, cloth };
+  return {
+    worn,
+    face: worn && face >= 0.25,
+    cloth,
+    around: findRegion(someone, Math.sqrt(pixels)),
+  };
+}
+
+/** The box around a person, with room for a brim, a bag or shoes. */
+function findRegion(someone: Uint8Array, size: number): Region {
+  const rows = new Uint32Array(size);
+  const columns = new Uint32Array(size);
+  someone.forEach((value, i) => {
+    rows[Math.floor(i / size)] += value;
+    columns[i % size] += value;
+  });
+  // Specks elsewhere in the photo are not worth zooming out for.
+  const isPart = (value: number) => value > size * 0.01;
+  const range = (counts: Uint32Array) => [
+    Math.max(0, counts.findIndex(isPart)),
+    counts.findLastIndex(isPart) + 1 || size,
+  ];
+  const [top, bottom] = range(rows);
+  const [left, right] = range(columns);
+  const space = Math.max(bottom - top, right - left) * 0.12;
+  const share = (value: number) => Math.max(0, Math.min(1, value / size));
+  return {
+    left: share(left - space),
+    top: share(top - space),
+    right: share(right + space),
+    bottom: share(bottom + space),
+  };
 }
 
 function softmax(scores: ArrayLike<number>): number[] {
@@ -192,7 +240,7 @@ function tidyPieces(grid: Grid): Grid {
 }
 
 function countPieces(piece: Int8Array): number[] {
-  const counts = GARMENT_PIECES.map(() => 0);
+  const counts = CLOTHES.map(() => 0);
   for (const value of piece) if (value >= 0) counts[value]++;
   return counts;
 }
@@ -202,12 +250,13 @@ export const hasPieces = ({ piece }: Grid): boolean =>
 
 /**
  * Masks at the size of the photo. `cutout` is the person without the
- * background, whose outline is sharper than what the clothes model gives.
+ * background, whose outline is sharper than what the models give.
  */
 export async function drawPieces(
   photo: Buffer,
   grid: Grid,
   cutout?: Buffer,
+  accessories?: FoundAccessories,
 ): Promise<WornPieces> {
   const { data: light, info } = await sharp(photo)
     .flatten({ background: '#ffffff' })
@@ -215,19 +264,41 @@ export async function drawPieces(
     .raw()
     .toBuffer({ resolveWithObject: true });
   const { width, height } = info;
-  const garment = followEdges(
-    enlarge(grid.garment, grid.size, width, height),
-    light,
-    width,
-    height,
-  );
-  if (cutout) await trimTo(cutout, garment, width, height);
+  const alpha = cutout && (await readAlpha(cutout, width, height));
+  const draw = (mask: Float32Array) => {
+    const drawn = followEdges(mask, light, width, height);
+    if (alpha) trimTo(alpha, drawn);
+    return drawn;
+  };
+  const whole = wholePhoto(grid.size, width, height);
+  const garment = draw(enlarge(grid.garment, grid.size, width, height, whole));
+
+  const pixels = width * height;
+  const found = accessories?.masks ?? [];
+  const masks = Buffer.alloc(pixels * 3 * (found.length ? 2 : 1));
+  for (const { name, mask } of found) {
+    const { view } = accessories!;
+    const step = view.scale / 4;
+    const drawn = draw(
+      enlarge(mask, MASK_SIZE, width, height, {
+        scaleX: step,
+        scaleY: step,
+        left: view.padX / 4 - view.left * step,
+        top: view.padY / 4 - view.top * step,
+      }),
+    );
+    const channel = ACCESSORIES.indexOf(name);
+    for (let i = 0; i < pixels; i++) {
+      masks[(pixels + i) * 3 + channel] = Math.round(drawn[i] * 255);
+      // Shoes end where trousers begin. A bag strap would leave a gap instead.
+      if (name !== 'bag') garment[i] = Math.min(garment[i], 1 - drawn[i]);
+    }
+  }
 
   const near = nearPieces(grid).map((values) =>
-    enlarge(values, grid.size, width, height),
+    enlarge(values, grid.size, width, height, whole),
   );
-  const masks = Buffer.alloc(width * height * 3);
-  for (let i = 0; i < garment.length; i++) {
+  for (let i = 0; i < pixels; i++) {
     // Blended first, so that the line between two pieces has no steps.
     let nearest = 0;
     for (let at = 1; at < near.length; at++) {
@@ -237,12 +308,14 @@ export async function drawPieces(
     masks[i * 3 + nearest] = Math.round(garment[i] * 255);
   }
   const counts = countPieces(grid.piece);
+  const clothes = CLOTHES.filter((_name, index) => counts[index]).sort(
+    (a, b) => counts[CLOTHES.indexOf(b)] - counts[CLOTHES.indexOf(a)],
+  );
   return {
-    names: GARMENT_PIECES.filter((_name, index) => counts[index]).sort(
-      (a, b) =>
-        counts[GARMENT_PIECES.indexOf(b)] - counts[GARMENT_PIECES.indexOf(a)],
-    ),
-    masks: await sharp(masks, { raw: { width, height, channels: 3 } })
+    names: [...clothes, ...found.map(({ name }) => name)],
+    masks: await sharp(masks, {
+      raw: { width, height: masks.length / 3 / width, channels: 3 },
+    })
       .webp({ lossless: true, effort: 2 })
       .toBuffer(),
   };
@@ -251,7 +324,7 @@ export async function drawPieces(
 /** How much of each piece is around every pixel, reaching past the outline. */
 function nearPieces({ piece, size }: Grid): Float32Array[] {
   const reach = Math.max(2, Math.round(size / 100));
-  return GARMENT_PIECES.map((_name, index) =>
+  return CLOTHES.map((_name, index) =>
     boxSum(
       Float32Array.from(piece, (value) => (value === index ? 1 : 0)),
       size,
@@ -261,21 +334,41 @@ function nearPieces({ piece, size }: Grid): Float32Array[] {
   );
 }
 
+/** Where the photo's pixels are on a smaller square grid. */
+interface Placement {
+  scaleX: number;
+  scaleY: number;
+  left: number;
+  top: number;
+}
+
+const wholePhoto = (
+  size: number,
+  width: number,
+  height: number,
+): Placement => ({
+  scaleX: size / width,
+  scaleY: size / height,
+  left: 0,
+  top: 0,
+});
+
 function enlarge(
   values: Float32Array,
   size: number,
   width: number,
   height: number,
+  { scaleX, scaleY, left: startX, top: startY }: Placement,
 ): Float32Array {
   const result = new Float32Array(width * height);
   const clamp = (value: number) => Math.max(0, Math.min(size - 1, value));
   for (let y = 0, i = 0; y < height; y++) {
-    const sy = clamp(((y + 0.5) * size) / height - 0.5);
+    const sy = clamp((y + 0.5) * scaleY + startY - 0.5);
     const top = Math.floor(sy) * size;
     const low = Math.min(size - 1, Math.floor(sy) + 1) * size;
     const mixY = sy - Math.floor(sy);
     for (let x = 0; x < width; x++, i++) {
-      const sx = clamp(((x + 0.5) * size) / width - 0.5);
+      const sx = clamp((x + 0.5) * scaleX + startX - 0.5);
       const left = Math.floor(sx);
       const right = Math.min(size - 1, left + 1);
       const mixX = sx - left;
@@ -327,19 +420,20 @@ function followEdges(
   });
 }
 
-/** Keep the mask inside a cut-out, unless the cut-out missed the garment. */
-async function trimTo(
+const readAlpha = (
   cutout: Buffer,
-  garment: Float32Array,
   width: number,
   height: number,
-): Promise<void> {
-  const alpha = await sharp(cutout)
+): Promise<Buffer> =>
+  sharp(cutout)
     .ensureAlpha()
     .extractChannel(3)
     .resize(width, height, { fit: 'fill' })
     .raw()
     .toBuffer();
+
+/** Keep a mask inside a cut-out, unless the cut-out missed the garment. */
+function trimTo(alpha: Buffer, garment: Float32Array): void {
   let all = 0;
   let kept = 0;
   for (let i = 0; i < garment.length; i++) {
@@ -352,29 +446,64 @@ async function trimTo(
   }
 }
 
+/** Masks made by `drawPieces`, or by older versions with only the clothes. */
+async function readMasks(photo: Buffer, masks: Buffer) {
+  const size = await sharp(photo).metadata();
+  const { data, info } = await sharp(masks)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width } = info;
+  const images = Math.max(
+    1,
+    Math.round((info.height * size.width) / (width * size.height)),
+  );
+  return { data, width, height: info.height / images, images };
+}
+
+/** Which pieces there are masks for, clothes before anything else. */
+export async function listPieces(
+  photo: Buffer,
+  masks: Buffer,
+): Promise<GarmentPiece[]> {
+  const { data, width, height, images } = await readMasks(photo, masks);
+  const totals = GARMENT_PIECES.map(() => 0);
+  const pixels = width * height;
+  for (let i = 0; i < pixels * images; i++) {
+    const first = i < pixels ? 0 : 3;
+    for (let c = 0; c < 3; c++) totals[first + c] += data[i * 3 + c];
+  }
+  const total = (name: GarmentPiece) => totals[GARMENT_PIECES.indexOf(name)];
+  return [
+    ...[...CLOTHES].sort((a, b) => total(b) - total(a)),
+    ...ACCESSORIES,
+  ].filter((name) => total(name) > 0);
+}
+
 /** One piece of a worn photo, with everything else see-through. */
 export async function cutOutPiece(
   photo: Buffer,
   masks: Buffer,
   piece: Piece,
 ): Promise<Buffer> {
-  const { data, info } = await sharp(masks)
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const mask = Buffer.alloc(info.width * info.height);
-  const channel = GARMENT_PIECES.findIndex((name) => name === piece);
-  for (let i = 0; i < mask.length; i++) {
-    const at = i * 3;
-    mask[i] =
-      channel < 0
-        ? Math.max(data[at], data[at + 1], data[at + 2])
-        : data[at + channel];
+  const { data, width, height, images } = await readMasks(photo, masks);
+  const pixels = width * height;
+  const mask = Buffer.alloc(pixels);
+  const index = GARMENT_PIECES.findIndex((name) => name === piece);
+  for (let i = 0; i < pixels; i++) {
+    if (index >= 0)
+      mask[i] = data[(pixels * Math.floor(index / 3) + i) * 3 + (index % 3)];
+    else {
+      for (let image = 0; image < images; image++) {
+        const at = (pixels * image + i) * 3;
+        mask[i] = Math.max(mask[i], data[at], data[at + 1], data[at + 2]);
+      }
+    }
   }
   return applyMask(
     photo,
     await sharp(mask, {
-      raw: { width: info.width, height: info.height, channels: 1 },
+      raw: { width, height, channels: 1 },
     })
       .png()
       .toBuffer(),

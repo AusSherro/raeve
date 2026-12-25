@@ -1,9 +1,11 @@
 import sharp from 'sharp';
+import { MASK_SIZE, placeRegion } from './accessories';
 import {
   cutOutPiece,
   drawPieces,
   guessPieces,
   hasPieces,
+  listPieces,
   readClothes,
   readPerson,
 } from './worn-clothes';
@@ -72,6 +74,53 @@ describe('worn clothes', () => {
     expect(await alphaAt('upper')).toEqual([1, 0, 0, 0]);
     expect(await alphaAt('lower')).toEqual([0, 1, 0, 0]);
     expect(await alphaAt('all')).toEqual([1, 1, 0, 0]);
+  });
+
+  it('puts shoes where they were found when zooming in', async () => {
+    const photo = await sharp({
+      create: { width: 200, height: 400, channels: 3, background: 'grey' },
+    })
+      .png()
+      .toBuffer();
+    // The lower half of the photo fills the square image from side to side.
+    const view = placeRegion(
+      { left: 0, top: 0.5, right: 1, bottom: 1 },
+      { width: 200, height: 400 },
+    );
+    const mask = new Float32Array(MASK_SIZE ** 2);
+    for (let i = 0; i < mask.length; i++) {
+      if (inside(i % MASK_SIZE, Math.floor(i / MASK_SIZE), [40, 100, 120, 140]))
+        mask[i] = 1;
+    }
+    const trousers = clothes((x, y) => (inside(x, y, [10, 8, 54, 56]) ? 2 : 0));
+    const { names, masks } = await drawPieces(photo, trousers, undefined, {
+      view,
+      masks: [{ name: 'shoes', mask }],
+    });
+    expect(names).toEqual(['lower', 'shoes']);
+    expect(await listPieces(photo, masks)).toEqual(['lower', 'shoes']);
+
+    const alpha = async (piece: 'lower' | 'shoes' | 'all') => {
+      const data = await sharp(await cutOutPiece(photo, masks, piece))
+        .extractChannel(3)
+        .raw()
+        .toBuffer();
+      return [100, 350, 390].map((y) => (data[y * 200 + 100] > 128 ? 1 : 0));
+    };
+    expect(await alpha('shoes')).toEqual([0, 1, 0]);
+    // The trousers end where the shoes begin.
+    expect(await alpha('lower')).toEqual([1, 0, 0]);
+    expect(await alpha('all')).toEqual([1, 1, 0]);
+  });
+
+  it('zooms in on the person, with some room around', () => {
+    const { around } = person((x, y) =>
+      inside(x, y, [24, 16, 40, 56]) ? 4 : 0,
+    );
+    expect(around.left).toBeCloseTo(0.3);
+    expect(around.top).toBeCloseTo(0.175);
+    expect(around.right).toBeCloseTo(0.7);
+    expect(around.bottom).toBeCloseTo(0.95);
   });
 
   it('keeps legs that show below a coat as a piece of their own', async () => {

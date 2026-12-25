@@ -21,6 +21,7 @@ import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import { PIECES } from '../file/cleanup/worn-clothes';
 import { FileService, PHOTO_STYLES } from '../file/file-service.abstract';
 import { BulkAddService } from './bulk-add.service';
+import { isClothing, suitablePieces } from './garment-pieces';
 import { GarmentService } from './garment.service';
 import { PROVIDERS } from './suggest/look-provider';
 import { canPress } from './suggest/photo-press';
@@ -178,8 +179,16 @@ export class PhotoLookController {
 
   @Post('settings/photos/tidy')
   async tidyOlder(@Req() req: Request, @Res() res: Response) {
-    for (const name of await this.olderPhotos(req)) {
-      this.fileService.startTidying(name);
+    const older = await this.olderPhotos(req);
+    for (const name of older) this.fileService.startTidying(name);
+    // Shoes, bags and hats may only be found now.
+    for (const garment of await this.ownGarments(req)) {
+      if (!suitablePieces(garment.category).some((piece) => !isClothing(piece)))
+        continue;
+      const photos = this.garmentService
+        .buildGallery(garment)
+        .filter(({ fileName }) => older.includes(fileName));
+      this.garmentService.showSuitablePiece(garment, photos);
     }
     return res.redirect('/settings#photos');
   }
@@ -197,10 +206,12 @@ export class PhotoLookController {
     };
   }
 
+  private ownGarments(req: Request) {
+    return this.garmentService.findOwnedWithPhotos(req.user?.userId);
+  }
+
   private async olderPhotos(req: Request): Promise<string[]> {
-    const garments = await this.garmentService.findOwnedWithPhotos(
-      req.user?.userId,
-    );
+    const garments = await this.ownGarments(req);
     const names = garments.flatMap((garment) =>
       this.garmentService.buildGallery(garment).map((file) => file.fileName),
     );
