@@ -12,6 +12,8 @@ import { AuthModule } from '../auth/auth.module';
 import { BackupModule } from '../backup/backup.module';
 import { BackupController } from './backup.controller';
 import { WardrobeArchiveService } from './wardrobe-archive.service';
+import { BulkAddController } from './bulk-add.controller';
+import { BulkAddService } from './bulk-add.service';
 import { GarmentService } from './garment.service';
 import { OutfitService } from './outfit.service';
 import { CalendarService } from './calendar.service';
@@ -39,12 +41,14 @@ import { OutfitController } from './outfit.controller';
   controllers: [
     BackupController,
     WardrobeController,
+    BulkAddController,
     OutfitController,
     CalendarController,
     CollectionController,
   ],
   providers: [
     GarmentService,
+    BulkAddService,
     OutfitService,
     CalendarService,
     CollectionService,

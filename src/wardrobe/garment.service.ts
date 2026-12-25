@@ -647,6 +647,7 @@ export class GarmentService {
   private applyGarmentUpdates(garment: Garment, dto: UpdateGarmentDto): void {
     if ('name' in dto) garment.name = dto.name;
     garment.category = dto.category ?? garment.category;
+    garment.needsDetails = false;
     if (dto.status) garment.status = dto.status;
     if ('wishlist' in dto) garment.wishlist = dto.wishlist ?? false;
     this.applyClearableFields(garment, dto);
