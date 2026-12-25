@@ -12,6 +12,7 @@ import {
 import { I18nContext } from 'nestjs-i18n';
 import { Collection } from '../dal/entity/collection.entity';
 import { Garment } from '../dal/entity/garment.entity';
+import { GarmentLook } from '../dal/entity/garment-look.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
@@ -258,6 +259,30 @@ export class GarmentService {
       const gid = log.garment.id;
       map.set(gid, (map.get(gid) ?? 0) + 1);
     }
+    return map;
+  }
+
+  /** Most recent wear per garment (calendar wears + ad-hoc logs). */
+  async getLastWornMap(userId?: number): Promise<Map<number, Date>> {
+    const where = userId != null ? { owner: { id: userId } } : { owner: null };
+    const [entries, logs] = await Promise.all([
+      this.calendarRepository.find(
+        { ...where, wornAt: { $ne: null } },
+        { populate: ['outfit', 'outfit.garments'] },
+      ),
+      this.wearLogRepository.find(where),
+    ]);
+    const map = new Map<number, Date>();
+    const record = (garmentId: number, date: Date) => {
+      const latest = map.get(garmentId);
+      if (!latest || date > latest) map.set(garmentId, date);
+    };
+    for (const entry of entries) {
+      for (const garment of entry.outfit.unwrap().garments.getItems()) {
+        record(garment.id, entry.wornAt!);
+      }
+    }
+    for (const log of logs) record(log.garment.id, log.date);
     return map;
   }
 
@@ -1253,6 +1278,13 @@ export class GarmentService {
     const garments = await this.garmentRepository.find(where, {
       populate: ['photo', 'photos'],
     });
+    const looks = new Map(
+      (
+        await this.garmentRepository.getEntityManager().find(GarmentLook, {
+          garment: { $in: garments.map((garment) => garment.id) },
+        })
+      ).map((row) => [row.garment.id, row]),
+    );
     const outfits = await this.garmentRepository
       .getEntityManager()
       .getRepository(Outfit)
@@ -1306,6 +1338,11 @@ export class GarmentService {
         tags: g.tags,
         photoFileName: g.photo?.fileName,
         photoFileNames: this.buildGallery(g).map((file) => file.fileName),
+        // A description of an earlier cover is out of date
+        look:
+          looks.get(g.id)?.photoFileName === g.photo?.fileName
+            ? looks.get(g.id)?.look
+            : undefined,
       })),
       outfits: outfits.map((o) => ({
         shareableId: o.shareableId,
@@ -1503,6 +1540,7 @@ export class GarmentService {
     } else {
       await this.relinkImportedPhotos(em, backup, newGarments, userId);
     }
+    this.importLooks(em, backup, newGarments, restoredPhotos);
 
     // Import outfits
     const newOutfits = new Map<number, Outfit>();
@@ -1561,6 +1599,26 @@ export class GarmentService {
       calendarEntries: calendarEntryCount,
       alreadyPresent: existingGarments.size + existingOutfits.size,
     };
+  }
+
+  /** Photo descriptions, for garments that got the described cover back. */
+  private importLooks(
+    em: EntityManager,
+    backup: WardrobeBackup,
+    garments: Map<number, Garment>,
+    restoredPhotos?: Map<string, string>,
+  ): void {
+    for (const [index, garment] of garments) {
+      const { look, photoFileName } = backup.garments[index];
+      if (!look || !photoFileName) continue;
+      const cover = restoredPhotos
+        ? restoredPhotos.get(photoFileName)
+        : photoFileName;
+      if (!cover || garment.photo?.fileName !== cover) continue;
+      em.persist(
+        em.create(GarmentLook, { garment, photoFileName: cover, look }),
+      );
+    }
   }
 
   /** Garments of other people that the backup uses and this person may see. */

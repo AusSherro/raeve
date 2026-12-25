@@ -20,6 +20,8 @@ import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import { OutfitService } from './outfit.service';
 import { GarmentService } from './garment.service';
 import { CalendarService } from './calendar.service';
+import { OutfitSuggestionService } from './suggest/outfit-suggestion.service';
+import { buildShuffleView, DRESS_LEVELS } from './suggest/shuffle-view';
 
 /** Only link back into the app: "returnTo" may hold a javascript: or other URL. */
 function localPath(value: unknown, fallback: string): string {
@@ -38,6 +40,8 @@ export class OutfitController {
     private readonly garmentService: GarmentService,
     @Inject()
     private readonly calendarService: CalendarService,
+    @Inject()
+    private readonly suggestionService: OutfitSuggestionService,
   ) {}
 
   private userId(req: Request): number | undefined {
@@ -127,9 +131,23 @@ export class OutfitController {
 
   @Get('shuffle')
   @Render('outfits/shuffle')
-  async shuffle(@Req() req: Request) {
-    const garments = await this.outfitService.shuffleGarments(this.userId(req));
-    return { garments };
+  async shuffle(@Req() req: Request, @I18n() i18n: I18nContext) {
+    const { query } = req;
+    const dress = DRESS_LEVELS.find((level) => level === query.dress);
+    const keep = this.idList(query.keep);
+    const suggestion = await this.suggestionService.suggest(this.userId(req), {
+      dress,
+      keep,
+      avoid: this.idList(query.avoid),
+    });
+    return buildShuffleView(suggestion, { dress, keep }, i18n);
+  }
+
+  /** Parse "3,17" from a query string. */
+  private idList(value: unknown): number[] {
+    return typeof value === 'string'
+      ? value.split(',').map(Number).filter(Number.isInteger).slice(0, 50)
+      : [];
   }
 
   @Get(':id')

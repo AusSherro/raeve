@@ -3,6 +3,7 @@ import Joi from 'joi';
 import { GarmentColor } from './garment-color.enum';
 import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import type { GarmentTags } from './garment-tags';
+import { type GarmentLookData, lookSchema } from './suggest/garment-look';
 
 export interface BackupGarment {
   /** Lets a restore recognise garments that are still in the wardrobe. */
@@ -20,6 +21,8 @@ export interface BackupGarment {
   tags?: GarmentTags;
   photoFileName?: string;
   photoFileNames?: string[];
+  /** What an AI service saw in the cover photo, so it needn't be paid twice. */
+  look?: GarmentLookData;
 }
 
 export interface BackupOutfitSlot {
@@ -131,6 +134,7 @@ const garmentV3 = garment.keys({
   status: Joi.string().valid(...GARMENT_STATUSES),
   wishlist: Joi.boolean(),
   shared: Joi.boolean(),
+  look: lookSchema.empty(null),
 });
 
 const v2Slot = Joi.object({

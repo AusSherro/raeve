@@ -108,6 +108,32 @@ test.describe('Outfits', () => {
   });
 });
 
+test.describe('Outfit suggestions', () => {
+  test('photo reading is off until it is switched on', async ({ page }) => {
+    await page.goto('/settings');
+    await expect(page.locator('h1')).toContainText('Settings');
+    await expect(page.locator('input[name="aiEnabled"]')).not.toBeChecked();
+    await expect(page.locator('.photo-reading')).toHaveCount(0);
+  });
+
+  test('settings show only the chosen AI service', async ({ page }) => {
+    await page.goto('/settings');
+    await page.selectOption('select[name="provider"]', 'local');
+    await expect(page.locator('input[name="localUrl"]')).toBeVisible();
+    await expect(page.locator('input[name="apiKey-openai"]')).toBeHidden();
+    await page.selectOption('select[name="provider"]', 'openai');
+    await expect(page.locator('input[name="localUrl"]')).toBeHidden();
+    await expect(page.locator('input[name="apiKey-openai"]')).toBeVisible();
+  });
+
+  test('suggests an outfit and offers dress levels', async ({ page }) => {
+    await page.goto('/outfits/shuffle');
+    await expect(page.locator('h1')).toContainText("Today's suggestion");
+    await page.getByRole('link', { name: 'Smart' }).click();
+    await expect(page).toHaveURL(/dress=smart/);
+  });
+});
+
 test.describe('Calendar', () => {
   test('can navigate to calendar page', async ({ page }) => {
     await page.goto('/calendar');

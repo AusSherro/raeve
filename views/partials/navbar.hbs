@@ -24,6 +24,7 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
       </a>
       <div class="app-navbar__account">
         {{> profile_switcher}}
+        <a href="/settings" class="app-navbar__settings">{{t 'lang.SETTINGS'}}</a>
         {{#if authEnabled}} {{#if user}}
         <a href="/auth/profile" class="hidden sm:inline-flex">{{user.email}}</a>
         <a href="/auth/logout" class="hidden lg:inline-flex">{{t 'lang.LOGOUT'}}</a>
@@ -41,14 +42,15 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
       <li><a href="/outfits">{{t 'lang.OUTFITS'}}</a></li>
       <li><a href="/calendar">{{t 'lang.CALENDAR'}}</a></li>
       <li><a href="/collections">{{t 'lang.COLLECTIONS'}}</a></li>
+      <li class="mt-8"><a class="app-drawer__minor" href="/settings">{{t 'lang.SETTINGS'}}</a></li>
       {{#unless authEnabled}}
-      <li class="mt-8"><a class="app-drawer__minor" href="/profiles">{{t 'lang.PROFILES_TITLE'}}{{#if currentProfile}} · {{currentProfile.name}}{{/if}}</a></li>
+      <li><a class="app-drawer__minor" href="/profiles">{{t 'lang.PROFILES_TITLE'}}{{#if currentProfile}} · {{currentProfile.name}}{{/if}}</a></li>
       {{/unless}}
       {{#if authEnabled}} {{#if user}}
-      <li class="mt-8"><a class="app-drawer__minor" href="/auth/profile">{{user.email}}</a></li>
+      <li><a class="app-drawer__minor" href="/auth/profile">{{user.email}}</a></li>
       <li><a class="app-drawer__minor" href="/auth/logout">{{t 'lang.LOGOUT'}}</a></li>
       {{else}}
-      <li class="mt-8"><a class="app-drawer__minor" href="/auth/register">{{t 'lang.REGISTER'}}</a></li>
+      <li><a class="app-drawer__minor" href="/auth/register">{{t 'lang.REGISTER'}}</a></li>
       <li><a class="app-drawer__minor" href="/auth/login">{{t 'lang.LOGIN'}}</a></li>
       {{/if}} {{/if}}
     </ul>
