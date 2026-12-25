@@ -5,7 +5,1232 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "integer",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "name": {
+          "name": "name",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "description": {
+          "name": "description",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        }
+      },
+      "name": "collection",
+      "indexes": [
+        {
+          "columnNames": [
+            "id"
+          ],
+          "keyName": "primary",
+          "constraint": true,
+          "unique": true,
+          "primary": true
+        },
+        {
+          "columnNames": [
+            "owner_id"
+          ],
+          "keyName": "collection_owner_id_index",
+          "unique": false,
+          "constraint": false,
+          "primary": false
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "owner_id": {
+          "constraintName": "collection_owner_id_foreign",
+          "columnName": "owner_id",
+          "columnNames": [
+            "owner_id"
+          ],
+          "localTableName": "collection",
+          "referencedTableName": "user",
+          "referencedColumnName": "id",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "nativeEnums": {}
+    },
+    {
+      "columns": {
+        "collection_id": {
+          "name": "collection_id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "outfit_id": {
+          "name": "outfit_id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        }
+      },
+      "name": "collection_outfits",
+      "indexes": [
+        {
+          "columnNames": [
+            "collection_id",
+            "outfit_id"
+          ],
+          "keyName": "primary",
+          "constraint": true,
+          "unique": true,
+          "primary": true,
+          "composite": true
+        },
+        {
+          "columnNames": [
+            "outfit_id"
+          ],
+          "keyName": "collection_outfits_outfit_id_index",
+          "unique": false,
+          "constraint": false,
+          "primary": false
+        },
+        {
+          "columnNames": [
+            "collection_id"
+          ],
+          "keyName": "collection_outfits_collection_id_index",
+          "unique": false,
+          "constraint": false,
+          "primary": false
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "outfit_id": {
+          "constraintName": "collection_outfits_outfit_id_foreign",
+          "columnName": "outfit_id",
+          "columnNames": [
+            "outfit_id"
+          ],
+          "localTableName": "collection_outfits",
+          "referencedTableName": "outfit",
+          "referencedColumnName": "id",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        },
+        "collection_id": {
+          "constraintName": "collection_outfits_collection_id_foreign",
+          "columnName": "collection_id",
+          "columnNames": [
+            "collection_id"
+          ],
+          "localTableName": "collection_outfits",
+          "referencedTableName": "collection",
+          "referencedColumnName": "id",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "nativeEnums": {}
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "shareable_id": {
+          "name": "shareable_id",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "flagged": {
+          "name": "flagged",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "banned": {
+          "name": "banned",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "file_name": {
+          "name": "file_name",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": true,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "mimetype": {
+          "name": "mimetype",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "created_on": {
+          "name": "created_on",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "created_by_id": {
+          "name": "created_by_id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "garment_id": {
+          "name": "garment_id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        }
+      },
+      "name": "file",
+      "indexes": [
+        {
+          "columnNames": [
+            "id"
+          ],
+          "keyName": "primary",
+          "constraint": true,
+          "unique": true,
+          "primary": true
+        },
+        {
+          "columnNames": [
+            "garment_id"
+          ],
+          "keyName": "file_garment_id_index",
+          "unique": false,
+          "constraint": false,
+          "primary": false
+        },
+        {
+          "columnNames": [
+            "created_by_id"
+          ],
+          "keyName": "file_created_by_id_index",
+          "unique": false,
+          "constraint": false,
+          "primary": false
+        },
+        {
+          "columnNames": [
+            "file_name"
+          ],
+          "keyName": "file_file_name_unique",
+          "unique": true,
+          "constraint": true,
+          "primary": false
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "created_by_id": {
+          "constraintName": "file_created_by_id_foreign",
+          "columnName": "created_by_id",
+          "columnNames": [
+            "created_by_id"
+          ],
+          "localTableName": "file",
+          "referencedTableName": "user",
+          "referencedColumnName": "id",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        },
+        "garment_id": {
+          "constraintName": "file_garment_id_foreign",
+          "columnName": "garment_id",
+          "columnNames": [
+            "garment_id"
+          ],
+          "localTableName": "file",
+          "referencedTableName": "garment",
+          "referencedColumnName": "id",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "nativeEnums": {}
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "shareable_id": {
+          "name": "shareable_id",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "flagged": {
+          "name": "flagged",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "banned": {
+          "name": "banned",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "name": {
+          "name": "name",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "category": {
+          "name": "category",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "color": {
+          "name": "color",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "brand": {
+          "name": "brand",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "size": {
+          "name": "size",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "notes": {
+          "name": "notes",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "photo_id": {
+          "name": "photo_id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": true,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "purchase_price": {
+          "name": "purchase_price",
+          "type": "REAL",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "unknown"
+        },
+        "tags": {
+          "name": "tags",
+          "type": "json",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "json"
+        },
+        "status": {
+          "name": "status",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'available'",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "wishlist": {
+          "name": "wishlist",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "false",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "shared": {
+          "name": "shared",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "false",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "needs_details": {
+          "name": "needs_details",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "false",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        }
+      },
+      "name": "garment",
+      "indexes": [
+        {
+          "columnNames": [
+            "id"
+          ],
+          "keyName": "primary",
+          "constraint": true,
+          "unique": true,
+          "primary": true
+        },
+        {
+          "columnNames": [
+            "owner_id"
+          ],
+          "keyName": "garment_owner_id_index",
+          "unique": false,
+          "constraint": false,
+          "primary": false
+        },
+        {
+          "columnNames": [
+            "photo_id"
+          ],
+          "keyName": "garment_photo_id_unique",
+          "unique": true,
+          "constraint": true,
+          "primary": false
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "owner_id": {
+          "constraintName": "garment_owner_id_foreign",
+          "columnName": "owner_id",
+          "columnNames": [
+            "owner_id"
+          ],
+          "localTableName": "garment",
+          "referencedTableName": "user",
+          "referencedColumnName": "id",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        },
+        "photo_id": {
+          "constraintName": "garment_photo_id_foreign",
+          "columnName": "photo_id",
+          "columnNames": [
+            "photo_id"
+          ],
+          "localTableName": "garment",
+          "referencedTableName": "file",
+          "referencedColumnName": "id",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "set null"
+        }
+      },
+      "nativeEnums": {}
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "shareable_id": {
+          "name": "shareable_id",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "flagged": {
+          "name": "flagged",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "banned": {
+          "name": "banned",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "name": {
+          "name": "name",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "notes": {
+          "name": "notes",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "slots": {
+          "name": "slots",
+          "type": "json",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "json"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        }
+      },
+      "name": "outfit",
+      "indexes": [
+        {
+          "columnNames": [
+            "id"
+          ],
+          "keyName": "primary",
+          "constraint": true,
+          "unique": true,
+          "primary": true
+        },
+        {
+          "columnNames": [
+            "owner_id"
+          ],
+          "keyName": "outfit_owner_id_index",
+          "unique": false,
+          "constraint": false,
+          "primary": false
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "owner_id": {
+          "constraintName": "outfit_owner_id_foreign",
+          "columnName": "owner_id",
+          "columnNames": [
+            "owner_id"
+          ],
+          "localTableName": "outfit",
+          "referencedTableName": "user",
+          "referencedColumnName": "id",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "nativeEnums": {}
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "date": {
+          "name": "date",
+          "type": "datetime",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "outfit_id": {
+          "name": "outfit_id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "worn_at": {
+          "name": "worn_at",
+          "type": "datetime",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "notes": {
+          "name": "notes",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        }
+      },
+      "name": "outfit_calendar",
+      "indexes": [
+        {
+          "columnNames": [
+            "id"
+          ],
+          "keyName": "primary",
+          "constraint": true,
+          "unique": true,
+          "primary": true
+        },
+        {
+          "columnNames": [
+            "owner_id"
+          ],
+          "keyName": "outfit_calendar_owner_id_index",
+          "unique": false,
+          "constraint": false,
+          "primary": false
+        },
+        {
+          "columnNames": [
+            "outfit_id"
+          ],
+          "keyName": "outfit_calendar_outfit_id_index",
+          "unique": false,
+          "constraint": false,
+          "primary": false
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "owner_id": {
+          "constraintName": "outfit_calendar_owner_id_foreign",
+          "columnName": "owner_id",
+          "columnNames": [
+            "owner_id"
+          ],
+          "localTableName": "outfit_calendar",
+          "referencedTableName": "user",
+          "referencedColumnName": "id",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        },
+        "outfit_id": {
+          "constraintName": "outfit_calendar_outfit_id_foreign",
+          "columnName": "outfit_id",
+          "columnNames": [
+            "outfit_id"
+          ],
+          "localTableName": "outfit_calendar",
+          "referencedTableName": "outfit",
+          "referencedColumnName": "id",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "nativeEnums": {}
+    },
+    {
+      "columns": {
+        "outfit_id": {
+          "name": "outfit_id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "garment_id": {
+          "name": "garment_id",
+          "type": "INTEGER",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        }
+      },
+      "name": "outfit_garments",
+      "indexes": [
+        {
+          "columnNames": [
+            "outfit_id",
+            "garment_id"
+          ],
+          "keyName": "primary",
+          "constraint": true,
+          "unique": true,
+          "primary": true,
+          "composite": true
+        },
+        {
+          "columnNames": [
+            "garment_id"
+          ],
+          "keyName": "outfit_garments_garment_id_index",
+          "unique": false,
+          "constraint": false,
+          "primary": false
+        },
+        {
+          "columnNames": [
+            "outfit_id"
+          ],
+          "keyName": "outfit_garments_outfit_id_index",
+          "unique": false,
+          "constraint": false,
+          "primary": false
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "garment_id": {
+          "constraintName": "outfit_garments_garment_id_foreign",
+          "columnName": "garment_id",
+          "columnNames": [
+            "garment_id"
+          ],
+          "localTableName": "outfit_garments",
+          "referencedTableName": "garment",
+          "referencedColumnName": "id",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        },
+        "outfit_id": {
+          "constraintName": "outfit_garments_outfit_id_foreign",
+          "columnName": "outfit_id",
+          "columnNames": [
+            "outfit_id"
+          ],
+          "localTableName": "outfit_garments",
+          "referencedTableName": "outfit",
+          "referencedColumnName": "id",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "nativeEnums": {}
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": true,
           "primary": true,
@@ -21,7 +1246,7 @@
         },
         "pin": {
           "name": "pin",
-          "type": "text",
+          "type": "TEXT",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -53,7 +1278,7 @@
         },
         "used": {
           "name": "used",
-          "type": "integer",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -71,14 +1296,13 @@
       "name": "password_reset",
       "indexes": [
         {
-          "keyName": "primary",
           "columnNames": [
             "id"
           ],
-          "composite": false,
+          "keyName": "primary",
           "constraint": true,
-          "primary": true,
-          "unique": true
+          "unique": true,
+          "primary": true
         }
       ],
       "checks": [],
@@ -89,205 +1313,7 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": true,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "shareable_id": {
-          "name": "shareable_id",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "flagged": {
-          "name": "flagged",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "banned": {
-          "name": "banned",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "first_name": {
-          "name": "first_name",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "last_name": {
-          "name": "last_name",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "password": {
-          "name": "password",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "password_reset_id": {
-          "name": "password_reset_id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        }
-      },
-      "name": "user",
-      "indexes": [
-        {
-          "columnNames": [
-            "email"
-          ],
-          "composite": false,
-          "keyName": "user_email_unique",
-          "constraint": true,
-          "primary": false,
-          "unique": true
-        },
-        {
-          "columnNames": [
-            "password_reset_id"
-          ],
-          "composite": false,
-          "keyName": "user_password_reset_id_unique",
-          "constraint": true,
-          "primary": false,
-          "unique": true
-        },
-        {
-          "keyName": "primary",
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "user_password_reset_id_foreign": {
-          "constraintName": "user_password_reset_id_foreign",
-          "columnNames": [
-            "password_reset_id"
-          ],
-          "localTableName": "user",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "password_reset",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": true,
           "primary": true,
@@ -303,7 +1329,7 @@
         },
         "owner_id": {
           "name": "owner_id",
-          "type": "integer",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -338,39 +1364,39 @@
       "indexes": [
         {
           "columnNames": [
-            "owner_id"
-          ],
-          "composite": false,
-          "keyName": "tag_config_owner_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "primary",
-          "columnNames": [
             "id"
           ],
-          "composite": false,
+          "keyName": "primary",
           "constraint": true,
-          "primary": true,
-          "unique": true
+          "unique": true,
+          "primary": true
+        },
+        {
+          "columnNames": [
+            "owner_id"
+          ],
+          "keyName": "tag_config_owner_id_index",
+          "unique": false,
+          "constraint": false,
+          "primary": false
         }
       ],
       "checks": [],
       "foreignKeys": {
-        "tag_config_owner_id_foreign": {
+        "owner_id": {
           "constraintName": "tag_config_owner_id_foreign",
+          "columnName": "owner_id",
           "columnNames": [
             "owner_id"
           ],
           "localTableName": "tag_config",
+          "referencedTableName": "user",
+          "referencedColumnName": "id",
           "referencedColumnNames": [
             "id"
           ],
-          "referencedTableName": "user",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
         }
       },
       "nativeEnums": {}
@@ -379,7 +1405,7 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "integer",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": true,
           "primary": true,
@@ -395,7 +1421,7 @@
         },
         "shareable_id": {
           "name": "shareable_id",
-          "type": "text",
+          "type": "TEXT",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -411,7 +1437,7 @@
         },
         "flagged": {
           "name": "flagged",
-          "type": "integer",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -427,7 +1453,7 @@
         },
         "banned": {
           "name": "banned",
-          "type": "integer",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -441,9 +1467,9 @@
           "enumItems": [],
           "mappedType": "integer"
         },
-        "name": {
-          "name": "name",
-          "type": "text",
+        "first_name": {
+          "name": "first_name",
+          "type": "TEXT",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -457,9 +1483,9 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "notes": {
-          "name": "notes",
-          "type": "text",
+        "last_name": {
+          "name": "last_name",
+          "type": "TEXT",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -473,170 +1499,14 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "slots": {
-          "name": "slots",
-          "type": "json",
+        "email": {
+          "name": "email",
+          "type": "TEXT",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
           "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "json"
-        },
-        "owner_id": {
-          "name": "owner_id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        }
-      },
-      "name": "outfit",
-      "indexes": [
-        {
-          "columnNames": [
-            "owner_id"
-          ],
-          "composite": false,
-          "keyName": "outfit_owner_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "primary",
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "outfit_owner_id_foreign": {
-          "constraintName": "outfit_owner_id_foreign",
-          "columnNames": [
-            "owner_id"
-          ],
-          "localTableName": "outfit",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "user",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": true,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "date": {
-          "name": "date",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
-        "outfit_id": {
-          "name": "outfit_id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "owner_id": {
-          "name": "owner_id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "worn_at": {
-          "name": "worn_at",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
-        "notes": {
-          "name": "notes",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
+          "unique": true,
           "length": null,
           "precision": null,
           "scale": null,
@@ -644,93 +1514,10 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "text"
-        }
-      },
-      "name": "outfit_calendar",
-      "indexes": [
-        {
-          "columnNames": [
-            "outfit_id"
-          ],
-          "composite": false,
-          "keyName": "outfit_calendar_outfit_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
         },
-        {
-          "columnNames": [
-            "owner_id"
-          ],
-          "composite": false,
-          "keyName": "outfit_calendar_owner_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "primary",
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "outfit_calendar_outfit_id_foreign": {
-          "constraintName": "outfit_calendar_outfit_id_foreign",
-          "columnNames": [
-            "outfit_id"
-          ],
-          "localTableName": "outfit_calendar",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "outfit",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        },
-        "outfit_calendar_owner_id_foreign": {
-          "constraintName": "outfit_calendar_owner_id_foreign",
-          "columnNames": [
-            "owner_id"
-          ],
-          "localTableName": "outfit_calendar",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "user",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": true,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "shareable_id": {
-          "name": "shareable_id",
-          "type": "text",
+        "password": {
+          "name": "password",
+          "type": "TEXT",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -744,14 +1531,14 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "flagged": {
-          "name": "flagged",
-          "type": "integer",
+        "password_reset_id": {
+          "name": "password_reset_id",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
           "nullable": true,
-          "unique": false,
+          "unique": true,
           "length": null,
           "precision": null,
           "scale": null,
@@ -760,374 +1547,9 @@
           "enumItems": [],
           "mappedType": "integer"
         },
-        "banned": {
-          "name": "banned",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "file_name": {
-          "name": "file_name",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "mimetype": {
-          "name": "mimetype",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "created_on": {
-          "name": "created_on",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "created_by_id": {
-          "name": "created_by_id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "garment_id": {
-          "name": "garment_id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        }
-      },
-      "name": "file",
-      "indexes": [
-        {
-          "columnNames": [
-            "file_name"
-          ],
-          "composite": false,
-          "keyName": "file_file_name_unique",
-          "constraint": true,
-          "primary": false,
-          "unique": true
-        },
-        {
-          "columnNames": [
-            "created_by_id"
-          ],
-          "composite": false,
-          "keyName": "file_created_by_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "columnNames": [
-            "garment_id"
-          ],
-          "composite": false,
-          "keyName": "file_garment_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "primary",
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "file_created_by_id_foreign": {
-          "constraintName": "file_created_by_id_foreign",
-          "columnNames": [
-            "created_by_id"
-          ],
-          "localTableName": "file",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "user",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        },
-        "file_garment_id_foreign": {
-          "constraintName": "file_garment_id_foreign",
-          "columnNames": [
-            "garment_id"
-          ],
-          "localTableName": "file",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "garment",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": true,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "shareable_id": {
-          "name": "shareable_id",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "flagged": {
-          "name": "flagged",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "banned": {
-          "name": "banned",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "category": {
-          "name": "category",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "color": {
-          "name": "color",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "brand": {
-          "name": "brand",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "size": {
-          "name": "size",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "notes": {
-          "name": "notes",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "purchase_price": {
-          "name": "purchase_price",
-          "type": "real",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "unknown"
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": "'available'",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "wishlist": {
-          "name": "wishlist",
-          "type": "integer",
+        "is_profile": {
+          "name": "is_profile",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -1141,272 +1563,9 @@
           "enumItems": [],
           "mappedType": "integer"
         },
-        "needs_details": {
-          "name": "needs_details",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": "false",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "tags": {
-          "name": "tags",
-          "type": "json",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "json"
-        },
-        "photo_id": {
-          "name": "photo_id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "owner_id": {
-          "name": "owner_id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        }
-      },
-      "name": "garment",
-      "indexes": [
-        {
-          "columnNames": [
-            "photo_id"
-          ],
-          "composite": false,
-          "keyName": "garment_photo_id_unique",
-          "constraint": true,
-          "primary": false,
-          "unique": true
-        },
-        {
-          "columnNames": [
-            "owner_id"
-          ],
-          "composite": false,
-          "keyName": "garment_owner_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "primary",
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "garment_photo_id_foreign": {
-          "constraintName": "garment_photo_id_foreign",
-          "columnNames": [
-            "photo_id"
-          ],
-          "localTableName": "garment",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "file",
-          "deleteRule": "set null",
-          "updateRule": "cascade"
-        },
-        "garment_owner_id_foreign": {
-          "constraintName": "garment_owner_id_foreign",
-          "columnNames": [
-            "owner_id"
-          ],
-          "localTableName": "garment",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "user",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "outfit_id": {
-          "name": "outfit_id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "garment_id": {
-          "name": "garment_id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        }
-      },
-      "name": "outfit_garments",
-      "indexes": [
-        {
-          "columnNames": [
-            "outfit_id"
-          ],
-          "composite": false,
-          "keyName": "outfit_garments_outfit_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "columnNames": [
-            "garment_id"
-          ],
-          "composite": false,
-          "keyName": "outfit_garments_garment_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "primary",
-          "columnNames": [
-            "outfit_id",
-            "garment_id"
-          ],
-          "composite": true,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "outfit_garments_outfit_id_foreign": {
-          "constraintName": "outfit_garments_outfit_id_foreign",
-          "columnNames": [
-            "outfit_id"
-          ],
-          "localTableName": "outfit_garments",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "outfit",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        },
-        "outfit_garments_garment_id_foreign": {
-          "constraintName": "outfit_garments_garment_id_foreign",
-          "columnNames": [
-            "garment_id"
-          ],
-          "localTableName": "outfit_garments",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "garment",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": true,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
+        "profile_color": {
+          "name": "profile_color",
+          "type": "TEXT",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -1419,161 +1578,54 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "text"
-        },
-        "owner_id": {
-          "name": "owner_id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
         }
       },
-      "name": "collection",
+      "name": "user",
       "indexes": [
         {
           "columnNames": [
-            "owner_id"
-          ],
-          "composite": false,
-          "keyName": "collection_owner_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "primary",
-          "columnNames": [
             "id"
           ],
-          "composite": false,
+          "keyName": "primary",
           "constraint": true,
-          "primary": true,
-          "unique": true
+          "unique": true,
+          "primary": true
+        },
+        {
+          "columnNames": [
+            "password_reset_id"
+          ],
+          "keyName": "user_password_reset_id_unique",
+          "unique": true,
+          "constraint": true,
+          "primary": false
+        },
+        {
+          "columnNames": [
+            "email"
+          ],
+          "keyName": "user_email_unique",
+          "unique": true,
+          "constraint": true,
+          "primary": false
         }
       ],
       "checks": [],
       "foreignKeys": {
-        "collection_owner_id_foreign": {
-          "constraintName": "collection_owner_id_foreign",
+        "password_reset_id": {
+          "constraintName": "user_password_reset_id_foreign",
+          "columnName": "password_reset_id",
           "columnNames": [
-            "owner_id"
+            "password_reset_id"
           ],
-          "localTableName": "collection",
+          "localTableName": "user",
+          "referencedTableName": "password_reset",
+          "referencedColumnName": "id",
           "referencedColumnNames": [
             "id"
           ],
-          "referencedTableName": "user",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "collection_id": {
-          "name": "collection_id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "outfit_id": {
-          "name": "outfit_id",
-          "type": "integer",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        }
-      },
-      "name": "collection_outfits",
-      "indexes": [
-        {
-          "columnNames": [
-            "collection_id"
-          ],
-          "composite": false,
-          "keyName": "collection_outfits_collection_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "columnNames": [
-            "outfit_id"
-          ],
-          "composite": false,
-          "keyName": "collection_outfits_outfit_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "primary",
-          "columnNames": [
-            "collection_id",
-            "outfit_id"
-          ],
-          "composite": true,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "collection_outfits_collection_id_foreign": {
-          "constraintName": "collection_outfits_collection_id_foreign",
-          "columnNames": [
-            "collection_id"
-          ],
-          "localTableName": "collection_outfits",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "collection",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        },
-        "collection_outfits_outfit_id_foreign": {
-          "constraintName": "collection_outfits_outfit_id_foreign",
-          "columnNames": [
-            "outfit_id"
-          ],
-          "localTableName": "collection_outfits",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "outfit",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
         }
       },
       "nativeEnums": {}
@@ -1582,7 +1634,7 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "integer",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": true,
           "primary": true,
@@ -1598,7 +1650,7 @@
         },
         "user_agent": {
           "name": "user_agent",
-          "type": "text",
+          "type": "TEXT",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -1614,12 +1666,12 @@
         },
         "push_endpoint": {
           "name": "push_endpoint",
-          "type": "text",
+          "type": "TEXT",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": false,
+          "unique": true,
           "length": null,
           "precision": null,
           "scale": null,
@@ -1646,7 +1698,7 @@
         },
         "user_id": {
           "name": "user_id",
-          "type": "integer",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -1665,49 +1717,48 @@
       "indexes": [
         {
           "columnNames": [
-            "push_endpoint"
+            "id"
           ],
-          "composite": false,
-          "keyName": "user_device_push_endpoint_unique",
+          "keyName": "primary",
           "constraint": true,
-          "primary": false,
-          "unique": true
+          "unique": true,
+          "primary": true
         },
         {
           "columnNames": [
             "user_id"
           ],
-          "composite": false,
           "keyName": "user_device_user_id_index",
+          "unique": false,
           "constraint": false,
-          "primary": false,
-          "unique": false
+          "primary": false
         },
         {
-          "keyName": "primary",
           "columnNames": [
-            "id"
+            "push_endpoint"
           ],
-          "composite": false,
+          "keyName": "user_device_push_endpoint_unique",
+          "unique": true,
           "constraint": true,
-          "primary": true,
-          "unique": true
+          "primary": false
         }
       ],
       "checks": [],
       "foreignKeys": {
-        "user_device_user_id_foreign": {
+        "user_id": {
           "constraintName": "user_device_user_id_foreign",
+          "columnName": "user_id",
           "columnNames": [
             "user_id"
           ],
           "localTableName": "user_device",
+          "referencedTableName": "user",
+          "referencedColumnName": "id",
           "referencedColumnNames": [
             "id"
           ],
-          "referencedTableName": "user",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
         }
       },
       "nativeEnums": {}
@@ -1716,7 +1767,7 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "integer",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": true,
           "primary": true,
@@ -1748,7 +1799,7 @@
         },
         "garment_id": {
           "name": "garment_id",
-          "type": "integer",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -1764,7 +1815,7 @@
         },
         "outfit_id": {
           "name": "outfit_id",
-          "type": "integer",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -1780,7 +1831,7 @@
         },
         "owner_id": {
           "name": "owner_id",
-          "type": "integer",
+          "type": "INTEGER",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -1799,85 +1850,87 @@
       "indexes": [
         {
           "columnNames": [
-            "garment_id"
+            "id"
           ],
-          "composite": false,
-          "keyName": "wear_log_garment_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "columnNames": [
-            "outfit_id"
-          ],
-          "composite": false,
-          "keyName": "wear_log_outfit_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
+          "keyName": "primary",
+          "constraint": true,
+          "unique": true,
+          "primary": true
         },
         {
           "columnNames": [
             "owner_id"
           ],
-          "composite": false,
           "keyName": "wear_log_owner_id_index",
+          "unique": false,
           "constraint": false,
-          "primary": false,
-          "unique": false
+          "primary": false
         },
         {
-          "keyName": "primary",
           "columnNames": [
-            "id"
+            "outfit_id"
           ],
-          "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
+          "keyName": "wear_log_outfit_id_index",
+          "unique": false,
+          "constraint": false,
+          "primary": false
+        },
+        {
+          "columnNames": [
+            "garment_id"
+          ],
+          "keyName": "wear_log_garment_id_index",
+          "unique": false,
+          "constraint": false,
+          "primary": false
         }
       ],
       "checks": [],
       "foreignKeys": {
-        "wear_log_garment_id_foreign": {
-          "constraintName": "wear_log_garment_id_foreign",
-          "columnNames": [
-            "garment_id"
-          ],
-          "localTableName": "wear_log",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "garment",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        },
-        "wear_log_outfit_id_foreign": {
-          "constraintName": "wear_log_outfit_id_foreign",
-          "columnNames": [
-            "outfit_id"
-          ],
-          "localTableName": "wear_log",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "outfit",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        },
-        "wear_log_owner_id_foreign": {
+        "owner_id": {
           "constraintName": "wear_log_owner_id_foreign",
+          "columnName": "owner_id",
           "columnNames": [
             "owner_id"
           ],
           "localTableName": "wear_log",
+          "referencedTableName": "user",
+          "referencedColumnName": "id",
           "referencedColumnNames": [
             "id"
           ],
-          "referencedTableName": "user",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        },
+        "outfit_id": {
+          "constraintName": "wear_log_outfit_id_foreign",
+          "columnName": "outfit_id",
+          "columnNames": [
+            "outfit_id"
+          ],
+          "localTableName": "wear_log",
+          "referencedTableName": "outfit",
+          "referencedColumnName": "id",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        },
+        "garment_id": {
+          "constraintName": "wear_log_garment_id_foreign",
+          "columnName": "garment_id",
+          "columnNames": [
+            "garment_id"
+          ],
+          "localTableName": "wear_log",
+          "referencedTableName": "garment",
+          "referencedColumnName": "id",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
         }
       },
       "nativeEnums": {}

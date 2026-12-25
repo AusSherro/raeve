@@ -1,0 +1,78 @@
+{{>navbar}}
+
+<main class="app-page utility-page profiles-page">
+  <header class="page-header">
+    <div>
+      {{#if currentProfile}}<p class="page-eyebrow">{{currentProfile.name}}</p>{{/if}}
+      <h1 class="page-title">{{#if profiles.length}}{{t 'lang.PROFILES_WHO'}}{{else}}{{t 'lang.PROFILES_TITLE'}}{{/if}}</h1>
+    </div>
+  </header>
+
+  {{#if profilesEnabled}}
+  {{#if profiles.length}}
+  <ul class="profile-choices">
+    {{#each profiles}}
+    <li>
+      <form method="POST" action="/profiles/{{this.id}}/select">
+        <input type="hidden" name="next" value="{{../next}}" />
+        <button type="submit" class="profile-choice" {{#ifEquals this.id ../currentProfile.id}}aria-current="true"{{/ifEquals}}>
+          <span class="profile-avatar profile-avatar--{{this.color}}" aria-hidden="true">{{initial this.name}}</span>
+          <span>{{this.name}}</span>
+        </button>
+      </form>
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}
+  <p class="profiles-intro">{{t 'lang.PROFILES_INTRO'}}</p>
+  {{/if}}
+
+  <details class="profile-panel" {{#unless profiles.length}}open{{/unless}}>
+    <summary>{{#if profiles.length}}{{t 'lang.PROFILES_ADD'}}{{else}}{{t 'lang.PROFILES_ADD_FIRST'}}{{/if}}</summary>
+    <form method="POST" action="/profiles" class="profile-form">
+      <label class="field-label" for="profile-name">{{t 'lang.NAME'}}</label>
+      <input id="profile-name" name="name" class="input input-bordered" maxlength="40" required autocomplete="off" />
+      <button type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
+    </form>
+  </details>
+
+  {{#if profiles.length}}
+  <details class="profile-panel">
+    <summary>{{t 'lang.PROFILES_MANAGE'}}</summary>
+    {{#each profiles as |person|}}
+    <section class="profile-manage" aria-label="{{this.name}}">
+      <form method="POST" action="/profiles/{{this.id}}" class="profile-form">
+        <label class="field-label" for="profile-name-{{this.id}}">{{t 'lang.NAME'}}</label>
+        <input id="profile-name-{{this.id}}" name="name" value="{{this.name}}" class="input input-bordered" maxlength="40" required autocomplete="off" />
+        <fieldset class="profile-colors">
+          <legend class="field-label">{{t 'lang.COLOR'}}</legend>
+          {{#each ../colors}}
+          <label class="profile-avatar profile-avatar--{{this}}" title="{{this}}">
+            <input type="radio" name="color" value="{{this}}" aria-label="{{this}}" {{#ifEquals this ../color}}checked{{/ifEquals}} />
+          </label>
+          {{/each}}
+        </fieldset>
+        <button type="submit" class="btn btn-outline btn-sm">{{t 'lang.SAVE'}}</button>
+      </form>
+      {{#if ../canDelete}}
+      <form method="POST" action="/profiles/{{this.id}}/delete" class="profile-form" hx-confirm="{{t 'lang.PROFILES_CONFIRM_DELETE'}}">
+        <label class="field-label" for="profile-items-{{this.id}}">{{t 'lang.PROFILES_DELETE_ITEMS'}}</label>
+        <select id="profile-items-{{this.id}}" name="items" class="select select-bordered">
+          {{#each ../profiles}}{{#ifEquals this.id person.id}}{{else}}
+          <option value="{{this.id}}">{{t 'lang.PROFILES_MOVE_TO'}} {{this.name}}</option>
+          {{/ifEquals}}{{/each}}
+          <option value="delete">{{t 'lang.PROFILES_DELETE_ALL'}}</option>
+        </select>
+        <button type="submit" class="btn btn-error btn-outline btn-sm">{{t 'lang.DELETE'}}</button>
+      </form>
+      {{/if}}
+    </section>
+    {{/each}}
+  </details>
+  {{/if}}
+  {{else}}
+  <p class="profiles-intro">{{t 'lang.PROFILES_DISABLED'}}</p>
+  {{/if}}
+</main>
+
+{{>dock}}

@@ -18,6 +18,7 @@ import { CollectionService } from './collection.service';
 import { CalendarController } from './calendar.controller';
 import { CollectionController } from './collection.controller';
 import { WardrobeController } from './wardrobe.controller';
+import { ProfileController } from './profile.controller';
 import { OutfitController } from './outfit.controller';
 
 @Module({
@@ -40,6 +41,7 @@ import { OutfitController } from './outfit.controller';
     OutfitController,
     CalendarController,
     CollectionController,
+    ProfileController,
   ],
   providers: [
     GarmentService,

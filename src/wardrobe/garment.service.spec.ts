@@ -1,3 +1,4 @@
+import { ForbiddenException } from '@nestjs/common';
 import { getRepositoryToken } from '@mikro-orm/nestjs';
 import { Test, TestingModule } from '@nestjs/testing';
 import { GarmentService } from './garment.service';
@@ -7,6 +8,7 @@ import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
 import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileService } from '../file/file-service.abstract';
+import { ProfileService } from '../profile/profile.service';
 import { of } from 'rxjs';
 import { Outfit } from '../dal/entity/outfit.entity';
 
@@ -18,6 +20,7 @@ describe('GarmentService', () => {
   let userRepo: any;
   let wearLogRepo: any;
   let fileService: any;
+  let profileService: { isEnabled: jest.Mock };
   let outfitRepo: any;
 
   const mockEntityManager = {
@@ -67,6 +70,7 @@ describe('GarmentService', () => {
       create: jest.fn((data) => ({ ...data, id: 30 })),
       getEntityManager: jest.fn(() => mockEntityManager),
     };
+    profileService = { isEnabled: jest.fn(() => false) };
     fileService = {
       storeImageFromFileUpload: jest.fn(),
       storeNobgVariantFromStream: jest.fn().mockResolvedValue(undefined),
@@ -84,6 +88,7 @@ describe('GarmentService', () => {
         { provide: getRepositoryToken(User), useValue: userRepo },
         { provide: getRepositoryToken(WearLog), useValue: wearLogRepo },
         { provide: FileService, useValue: fileService },
+        { provide: ProfileService, useValue: profileService },
       ],
     }).compile();
 
@@ -784,5 +789,47 @@ describe('GarmentService', () => {
       service.addPhotos(99, of({ fieldname: 'photo0' } as any)),
     ).rejects.toThrow('Garment not found');
     expect(fileService.delete).toHaveBeenCalledWith('a.webp');
+  });
+
+  describe('shared garments', () => {
+    const shared = { id: 5, shared: true, owner: { id: 2 } };
+
+    beforeEach(() => {
+      profileService.isEnabled.mockReturnValue(true);
+    });
+
+    it('opens a garment another profile shared, but not a private one', async () => {
+      garmentRepo.findOne.mockResolvedValue(shared);
+      await expect(service.findOne(5, 1)).resolves.toBe(shared);
+
+      garmentRepo.findOne.mockResolvedValue({ ...shared, shared: false });
+      await expect(service.findOne(5, 1)).rejects.toThrow(ForbiddenException);
+    });
+
+    it('never crosses login accounts', async () => {
+      profileService.isEnabled.mockReturnValue(false);
+      garmentRepo.findOne.mockResolvedValue(shared);
+      await expect(service.findOne(5, 1)).rejects.toThrow(ForbiddenException);
+      expect(service.visibleTo(1)).toEqual({ owner: { id: 1 } });
+    });
+
+    it('lets only the owner delete or stop sharing', async () => {
+      const garment = { ...shared };
+      garmentRepo.findOne.mockResolvedValue(garment);
+      await expect(service.remove(5, 1)).rejects.toThrow(ForbiddenException);
+
+      await service.update(5, { shared: false }, 1);
+      expect(garment.shared).toBe(true);
+      await service.update(5, { shared: false }, 2);
+      expect(garment.shared).toBe(false);
+    });
+
+    it('limits bulk delete to garments the person owns', async () => {
+      await service.bulkAction([5], 'delete', 1);
+      expect(garmentRepo.find).toHaveBeenCalledWith(
+        { id: { $in: [5] }, owner: { id: 1 } },
+        expect.any(Object),
+      );
+    });
   });
 });

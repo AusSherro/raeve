@@ -1,0 +1,153 @@
+.profiles-intro {
+  max-width: 60ch;
+  margin-bottom: 1.5rem;
+}
+
+.profile-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.profile-choice {
+  display: grid;
+  min-width: 8.5rem;
+  gap: 0.75rem;
+  justify-items: center;
+  padding: 1.25rem 1rem;
+  border: 1px solid
+    color-mix(in oklch, var(--color-base-content) 14%, transparent);
+  border-radius: var(--radius-box);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-choice:hover,
+.profile-choice[aria-current] {
+  border-color: var(--color-primary);
+}
+
+.profile-choice .profile-avatar {
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: 1.8rem;
+}
+
+.profile-avatar {
+  --profile-color: oklch(48% 0.12 18);
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--profile-color);
+  color: white;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.profile-avatar--blue { --profile-color: oklch(48% 0.12 245); }
+.profile-avatar--green { --profile-color: oklch(45% 0.09 155); }
+.profile-avatar--amber { --profile-color: oklch(52% 0.11 65); }
+.profile-avatar--violet { --profile-color: oklch(47% 0.13 300); }
+.profile-avatar--slate { --profile-color: oklch(42% 0.025 250); }
+
+.profile-panel {
+  padding: 1rem 0;
+  border-top: 1px solid
+    color-mix(in oklch, var(--color-base-content) 14%, transparent);
+}
+
+.profile-panel > summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-form {
+  display: grid;
+  max-width: 28rem;
+  gap: 0.6rem;
+  justify-items: start;
+  margin-top: 1rem;
+}
+
+.profile-form .input,
+.profile-form .select {
+  width: 100%;
+}
+
+.profile-manage + .profile-manage {
+  margin-top: 2rem;
+}
+
+.profile-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.garment-badge.garment-badge--shared {
+  background: color-mix(in oklch, var(--color-secondary) 20%, transparent);
+  color: var(--color-secondary);
+}
+
+.profile-switcher {
+  position: relative;
+}
+
+.profile-switcher > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.profile-switcher > summary::-webkit-details-marker {
+  display: none;
+}
+
+.profile-switcher__menu {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  display: grid;
+  min-width: 13rem;
+  padding: 0.5rem;
+  border: 1px solid
+    color-mix(in oklch, var(--color-base-content) 16%, transparent);
+  border-radius: var(--radius-box);
+  background: var(--color-base-100);
+}
+
+.profile-switcher__menu button,
+.profile-switcher__menu > a {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-field);
+  cursor: pointer;
+}
+
+.profile-switcher__menu button:hover,
+.profile-switcher__menu > a:hover {
+  background: var(--color-base-200);
+}
+
+.profile-switcher__menu [aria-current] {
+  font-weight: 700;
+}
+
+/* The bar starts after the side rail, so full width would push the switcher
+   off the right edge. */
+.app-navbar {
+  width: auto;
+}
+
+/* The switcher only appears while logins are off, when this menu is empty. */
+.profile-switcher + .menu {
+  display: none;
+}
