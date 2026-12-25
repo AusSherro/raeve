@@ -224,8 +224,8 @@ export class GarmentService {
 
   /** Everything about a garment that a search may match, in lower case. */
   private searchText(garment: Garment): string {
-    const { name, brand, category, color, size, notes, tags } = garment;
-    return [name, brand, category, color, size, notes]
+    const { name, brand, category, color, size, fabric, notes, tags } = garment;
+    return [name, brand, category, color, size, fabric, notes]
       .concat(Object.values(tags ?? {}).flat())
       .filter(Boolean)
       .join('\n')
@@ -630,6 +630,7 @@ export class GarmentService {
       brand: dto.brand,
       color: dto.color,
       size: this.normalizeSize(dto.size),
+      fabric: dto.fabric,
       notes: dto.notes,
       purchasePrice: dto.purchasePrice,
       purchasedAt: dto.purchasedAt,
@@ -793,6 +794,7 @@ export class GarmentService {
     if ('brand' in dto) garment.brand = dto.brand;
     if ('color' in dto) garment.color = dto.color;
     if ('size' in dto) garment.size = this.normalizeSize(dto.size);
+    if ('fabric' in dto) garment.fabric = dto.fabric;
     if ('notes' in dto) garment.notes = dto.notes;
     if ('purchasePrice' in dto) garment.purchasePrice = dto.purchasePrice;
     if ('purchasedAt' in dto) garment.purchasedAt = dto.purchasedAt;
@@ -1442,6 +1444,7 @@ export class GarmentService {
         color: g.color,
         brand: g.brand,
         size: g.size,
+        fabric: g.fabric,
         notes: g.notes,
         purchasePrice: g.purchasePrice,
         purchasedAt: g.purchasedAt,
@@ -1660,6 +1663,7 @@ export class GarmentService {
         color: garmentData.color,
         brand: garmentData.brand,
         size: garmentData.size,
+        fabric: garmentData.fabric,
         notes: garmentData.notes,
         purchasePrice: garmentData.purchasePrice,
         purchasedAt: garmentData.purchasedAt,

@@ -50,7 +50,7 @@ The settings for all of this are in the [README](../README.md#configuration).
 
 <img src="images/garment.webp" alt="A garment page with its photo on a hanger, wear count, cost per wear and details" width="820" />
 
-Search matches every word against names, notes, brands, colours, categories, sizes and tags, so "white cotton" works. Filters narrow the wardrobe by colour, size, tag or status. A garment can be available, in the wash, packed or lent out, and only available ones are suggested in outfits.
+Search matches every word against names, notes, brands, colours, categories, sizes, fabrics and tags, so "white cotton" works. Filters narrow the wardrobe by colour, size, tag or status. A garment can be available, in the wash, packed or lent out, and only available ones are suggested in outfits.
 
 Press **Wore it today** on a garment or an outfit to count a wear. **Undo** takes it back. Outfits ticked as worn in the calendar count too, and the same outfit counts once a day.
 

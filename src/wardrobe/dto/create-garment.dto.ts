@@ -10,6 +10,7 @@ export interface CreateGarmentDto {
   brand?: string;
   color?: GarmentColor;
   size?: string;
+  fabric?: string;
   notes?: string;
   purchasePrice?: number;
   /** YYYY-MM-DD */

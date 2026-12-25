@@ -28,6 +28,7 @@ This changelog starts with Raeve.
 - Add many: upload a pile of photos at once and fill in the details afterwards.
 - A name, category and color are suggested from each new photo, on the computer running Raeve.
 - Daily copies of the database and photos, plus one before any upgrade that changes the database.
+- Write down the fabric of a garment, such as "linen" or "80% wool, 20% nylon", and search for it.
 - Search matches color, category, size and tags as well as names, "Wore it today" can be undone, and typing "Tops" no longer makes a second category beside "tops".
 - Interface translated in full into German, Spanish, French, Italian and Russian.
 - New screenshots, a user guide in `docs/guide.md`, and design notes that match the current code.

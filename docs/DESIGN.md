@@ -36,7 +36,7 @@ Raeve is a NestJS app that renders HTML with Handlebars. htmx swaps parts of pag
 
 | Entity | What it holds |
 | --- | --- |
-| `Garment` | Name, category, colour, brand, size, price, purchase date, notes, tags, status, wishlist and shared flags, and its photos |
+| `Garment` | Name, category, colour, brand, size, fabric, price, purchase date, notes, tags, status, wishlist and shared flags, and its photos |
 | `File` | A stored photo. A garment has one cover and any number of others |
 | `Outfit` | A named set of garments |
 | `OutfitCalendar` | An outfit planned for a day, and whether it was worn |

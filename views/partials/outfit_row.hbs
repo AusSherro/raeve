@@ -73,6 +73,7 @@
     data-garment-brand="{{#if row.currentGarment.brand}}{{row.currentGarment.brand}}{{/if}}"
     data-garment-color="{{#if row.currentGarment.color}}{{t (concat 'lang.COLOR_' (toUpper row.currentGarment.color))}}{{/if}}"
     data-garment-size="{{#if row.currentGarment.size}}{{row.currentGarment.size}}{{/if}}"
+    data-garment-fabric="{{#if row.currentGarment.fabric}}{{row.currentGarment.fabric}}{{/if}}"
     data-garment-notes="{{#if row.currentGarment.notes}}{{row.currentGarment.notes}}{{/if}}"
     _="on click js(me)
          const d = me.dataset;
@@ -83,7 +84,7 @@
          img.src = d.garmentPhoto || '';
          img.classList.toggle('hidden', !d.garmentPhoto);
          ph.classList.toggle('hidden', !!d.garmentPhoto);
-         [['modal-brand', d.garmentBrand], ['modal-color', d.garmentColor], ['modal-size', d.garmentSize], ['modal-notes', d.garmentNotes]]
+         [['modal-brand', d.garmentBrand], ['modal-color', d.garmentColor], ['modal-size', d.garmentSize], ['modal-fabric', d.garmentFabric], ['modal-notes', d.garmentNotes]]
            .forEach(([id, val]) => { const el = document.getElementById(id); el.textContent = val || ''; el.classList.toggle('hidden', !val); });
          document.getElementById('garment-modal').showModal();
        end"

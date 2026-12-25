@@ -14,6 +14,7 @@ export interface BackupGarment {
   color?: GarmentColor;
   brand?: string;
   size?: string;
+  fabric?: string;
   notes?: string;
   purchasePrice?: number;
   purchasedAt?: string;
@@ -181,6 +182,7 @@ const garment = Joi.object({
 
 const garmentV3 = garment.keys({
   shareableId,
+  fabric: shortText,
   photoFileNames: Joi.array().items(Joi.string().max(255)).max(1_000),
   purchasedAt: day,
   status: Joi.string().valid(...GARMENT_STATUSES),
