@@ -1,4 +1,4 @@
-import { EntityManager } from '@mikro-orm/core';
+import { EntityClass, EntityManager, type Ref } from '@mikro-orm/core';
 import {
   BadRequestException,
   Injectable,
@@ -9,14 +9,9 @@ import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
 import { mkdir } from 'node:fs/promises';
 import * as path from 'node:path';
-import { Collection } from '../dal/entity/collection.entity';
 import { File } from '../dal/entity/file.entity';
-import { Garment } from '../dal/entity/garment.entity';
-import { Outfit } from '../dal/entity/outfit.entity';
-import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
-import { WearLog } from '../dal/entity/wear-log.entity';
 
 export const PROFILE_COOKIE = 'profile';
 export const PROFILE_COLORS = [
@@ -33,8 +28,8 @@ const MAX_PROFILES = 12;
 /** Not a bcrypt hash, so no password can ever match it. */
 const UNUSABLE_PASSWORD = '!';
 
-/** Everything that belongs to a person, apart from their tag settings. */
-const OWNED_ENTITIES = [Garment, Outfit, OutfitCalendar, Collection, WearLog];
+/** Settings kept once per person, so they are not merged into another profile. */
+const ONE_PER_PERSON: unknown[] = [TagConfig];
 
 export interface ProfileView {
   id: number;
@@ -103,12 +98,8 @@ export class ProfileService {
       } as User);
       await em.persistAndFlush(created);
       if (isFirst) {
-        for (const entity of [...OWNED_ENTITIES, TagConfig]) {
-          await em.nativeUpdate(
-            entity as typeof Garment,
-            { owner: null },
-            { owner: created.id },
-          );
+        for (const entity of this.ownedEntities()) {
+          await em.nativeUpdate(entity, { owner: null }, { owner: created.id });
         }
       }
       return created;
@@ -130,12 +121,9 @@ export class ProfileService {
     await this.findProfile(id);
     await this.findProfile(targetId);
     await this.em.transactional(async (em) => {
-      for (const entity of OWNED_ENTITIES) {
-        await em.nativeUpdate(
-          entity as typeof Garment,
-          { owner: id },
-          { owner: targetId },
-        );
+      for (const entity of this.ownedEntities()) {
+        if (ONE_PER_PERSON.includes(entity)) continue;
+        await em.nativeUpdate(entity, { owner: id }, { owner: targetId });
       }
       await em.nativeUpdate(File, { createdBy: id }, { createdBy: targetId });
       // Tag settings and anything else tied to the profile cascade with it.
@@ -159,6 +147,13 @@ export class ProfileService {
     const user = await this.em.findOne(User, { id, isProfile: true });
     if (!user) throw new NotFoundException('Profile not found');
     return user;
+  }
+
+  /** Every entity with an `owner`, so new tables are covered automatically. */
+  private ownedEntities(): EntityClass<{ owner?: Ref<User> | null }>[] {
+    return Object.values(this.em.getMetadata().getAll())
+      .filter((meta) => meta.class && meta.properties.owner?.type === 'User')
+      .map((meta) => meta.class as EntityClass<{ owner?: Ref<User> | null }>);
   }
 
   private assertEnabled(): void {

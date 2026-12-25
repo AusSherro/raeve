@@ -72,9 +72,11 @@ export class OutfitService {
    * Draws only from owned (non-wishlist), available garments.
    */
   async shuffleGarments(userId?: number): Promise<Garment[]> {
-    const owner = userId != null ? { id: userId } : null;
     const garments = await this.garmentRepository.find(
-      { owner, wishlist: false, status: GarmentStatus.AVAILABLE },
+      this.garmentService.withVisibility(
+        { wishlist: false, status: GarmentStatus.AVAILABLE },
+        userId,
+      ),
       { populate: ['photo'] },
     );
 
@@ -136,9 +138,9 @@ export class OutfitService {
         .filter((id): id is number => id !== null) ?? [];
 
     if (garmentIds.length) {
-      const garments = await this.garmentRepository.find({
-        id: { $in: garmentIds },
-      });
+      const garments = await this.garmentRepository.find(
+        this.garmentService.withVisibility({ id: { $in: garmentIds } }, userId),
+      );
       outfit.garments.set(garments);
     }
 
@@ -169,9 +171,9 @@ export class OutfitService {
       const garmentIds = dto.slots
         .map((s) => s.garmentId)
         .filter((id): id is number => id !== null);
-      const garments = await this.garmentRepository.find({
-        id: { $in: garmentIds },
-      });
+      const garments = await this.garmentRepository.find(
+        this.garmentService.withVisibility({ id: { $in: garmentIds } }, userId),
+      );
       outfit.garments.set(garments);
     }
 

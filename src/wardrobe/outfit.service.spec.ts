@@ -47,6 +47,10 @@ describe('OutfitService', () => {
           provide: GarmentService,
           useValue: {
             resolveCategoryLabel: jest.fn((cat) => cat),
+            withVisibility: jest.fn((where, id?: number) => ({
+              ...where,
+              owner: id != null ? { id } : null,
+            })),
           },
         },
       ],

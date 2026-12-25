@@ -7,6 +7,7 @@ import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
 import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileService } from '../file/file-service.abstract';
+import { ProfileService } from '../profile/profile.service';
 import { of } from 'rxjs';
 import { Outfit } from '../dal/entity/outfit.entity';
 
@@ -84,6 +85,7 @@ describe('GarmentService', () => {
         { provide: getRepositoryToken(User), useValue: userRepo },
         { provide: getRepositoryToken(WearLog), useValue: wearLogRepo },
         { provide: FileService, useValue: fileService },
+        { provide: ProfileService, useValue: { isEnabled: () => false } },
       ],
     }).compile();
 
