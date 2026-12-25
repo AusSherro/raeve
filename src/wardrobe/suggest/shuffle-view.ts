@@ -1,4 +1,5 @@
 import type { I18nContext } from 'nestjs-i18n';
+import type { Garment } from '../../dal/entity/garment.entity';
 import type { DressLevel, Reason } from './outfit-engine';
 import type { OutfitSuggestion } from './outfit-suggestion.service';
 
@@ -31,7 +32,7 @@ export function buildShuffleView(
       kept: kept.includes(garment.id),
     })),
     reasons: suggestion.reasons.map((reason) =>
-      reasonText(reason, suggestion, i18n),
+      reasonText(reason, garments, i18n),
     ),
     weather,
     weatherProblem: suggestion.weatherProblem,
@@ -46,9 +47,9 @@ export function buildShuffleView(
   };
 }
 
-function reasonText(
+export function reasonText(
   reason: Reason,
-  { garments }: OutfitSuggestion,
+  garments: Garment[],
   i18n: I18nContext,
 ): string {
   const garment =

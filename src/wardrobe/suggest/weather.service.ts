@@ -6,11 +6,11 @@ export interface Place {
   longitude: number;
 }
 
-/** Today's weather as it feels outside, in °C. */
+/** One day's weather as it feels outside, in °C. */
 export interface DayWeather {
   low: number;
   high: number;
-  /** Highest chance of rain today, 0 to 100. */
+  /** Highest chance of rain that day, 0 to 100. */
   rainChance: number;
 }
 
@@ -20,6 +20,12 @@ export type WeatherProblem = 'busy' | 'offline';
 export interface Forecast {
   weather: DayWeather | null;
   /** Why there is no weather. */
+  problem?: WeatherProblem;
+}
+
+export interface DailyForecast {
+  /** By date at the place (YYYY-MM-DD), today first. Empty if unavailable. */
+  days: Map<string, DayWeather>;
   problem?: WeatherProblem;
 }
 
@@ -35,6 +41,8 @@ interface FoundPlace {
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const PLACE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
+/** As far ahead as the service goes. */
+const FORECAST_DAYS = 16;
 const TIMEOUT_MS = 10_000;
 const CACHE_MS = 30 * 60_000;
 /** After a failure, wait before trying again so pages don't stall. */
@@ -56,23 +64,32 @@ export class WeatherService {
   private readonly logger = new Logger(WeatherService.name);
   private readonly cache = new Map<
     string,
-    { until: number; forecast: Forecast }
+    { until: number; forecast: DailyForecast }
   >();
 
   /** Never fails: suggestions work without a forecast. */
   async today(place: Pick<Place, 'latitude' | 'longitude'>): Promise<Forecast> {
+    const { days, problem } = await this.daily(place);
+    const [weather = null] = days.values();
+    return problem ? { weather, problem } : { weather };
+  }
+
+  /** The days ahead, for planning. Never fails either. */
+  async daily(
+    place: Pick<Place, 'latitude' | 'longitude'>,
+  ): Promise<DailyForecast> {
     const key = `${place.latitude},${place.longitude}`;
     const cached = this.cache.get(key);
     if (cached && cached.until > Date.now()) return cached.forecast;
 
-    let forecast: Forecast;
+    let forecast: DailyForecast;
     try {
-      forecast = { weather: await this.fetchToday(place) };
+      forecast = { days: await this.fetchDays(place) };
     } catch (err) {
-      forecast = { weather: null, problem: this.explain('Forecast', err) };
+      forecast = { days: new Map(), problem: this.explain('Forecast', err) };
     }
     this.cache.set(key, {
-      until: Date.now() + (forecast.weather ? CACHE_MS : RETRY_MS),
+      until: Date.now() + (forecast.problem ? RETRY_MS : CACHE_MS),
       forecast,
     });
     return forecast;
@@ -87,29 +104,36 @@ export class WeatherService {
     return err instanceof ServiceError ? 'busy' : 'offline';
   }
 
-  private async fetchToday(
+  private async fetchDays(
     place: Pick<Place, 'latitude' | 'longitude'>,
-  ): Promise<DayWeather> {
+  ): Promise<Map<string, DayWeather>> {
     const query = new URLSearchParams({
       latitude: String(place.latitude),
       longitude: String(place.longitude),
       daily:
         'apparent_temperature_max,apparent_temperature_min,precipitation_probability_max',
       timezone: 'auto',
-      forecast_days: '1',
+      forecast_days: String(FORECAST_DAYS),
     });
-    const body = (await this.getJson(`${FORECAST_URL}?${query}`)) as {
-      daily?: Record<string, (number | null)[]>;
+    const { daily } = (await this.getJson(`${FORECAST_URL}?${query}`)) as {
+      daily?: { time?: string[] } & Record<string, (number | null)[]>;
     };
-    const high = body.daily?.apparent_temperature_max?.[0];
-    const low = body.daily?.apparent_temperature_min?.[0];
-    if (high == null || low == null)
-      throw new ServiceError('No forecast for today');
-    return {
-      low: Math.round(low),
-      high: Math.round(high),
-      rainChance: body.daily?.precipitation_probability_max?.[0] ?? 0,
-    };
+    const days = new Map<string, DayWeather>();
+    for (const [i, date] of (daily?.time ?? []).entries()) {
+      const high = daily?.apparent_temperature_max?.[i];
+      const low = daily?.apparent_temperature_min?.[i];
+      if (high == null || low == null) {
+        if (i === 0) break;
+        continue;
+      }
+      days.set(date, {
+        low: Math.round(low),
+        high: Math.round(high),
+        rainChance: daily?.precipitation_probability_max?.[i] ?? 0,
+      });
+    }
+    if (!days.size) throw new ServiceError('No forecast for today');
+    return days;
   }
 
   /**

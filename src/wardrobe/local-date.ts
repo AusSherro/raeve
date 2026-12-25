@@ -54,3 +54,15 @@ export function isTimeZone(value: unknown): value is string {
 export function todayAsUtcDate(now: Date = new Date()): Date {
   return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 }
+
+/** The day some days after (or before) a YYYY-MM-DD date. */
+export function addDays(date: string, days: number): string {
+  const result = new Date(`${date}T00:00:00Z`);
+  result.setUTCDate(result.getUTCDate() + days);
+  return dateString(result);
+}
+
+/** Whole days between two YYYY-MM-DD dates, whichever comes first. */
+export function daysApart(a: string, b: string): number {
+  return Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000;
+}
