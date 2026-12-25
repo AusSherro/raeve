@@ -37,6 +37,44 @@ test.describe('Wardrobe CRUD', () => {
     await expect(page.locator('body')).toContainText(garmentName);
   });
 
+  test('editing a garment keeps tags that were added in bulk', async ({
+    page,
+  }) => {
+    const tag = `bulk-${randomUUID()}`;
+    await page.goto('/wardrobe/new');
+    await page.fill('input[name="name"]', `Tagged Shirt ${randomUUID()}`);
+    await page.fill('input[name="category"]', 'tops');
+    await page.click('button[type="submit"]');
+    await page.waitForURL(/\/wardrobe\/\d+$/);
+    const garmentUrl = page.url();
+
+    // Bulk tagging takes any text, so the tag isn't in the saved tag list
+    const status = await page.evaluate(
+      async ([id, tagValue]) => {
+        const response = await fetch('/wardrobe/bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ids: [id],
+            action: 'tag_add',
+            tagCategory: 'style',
+            tagValue,
+          }),
+        });
+        return response.status;
+      },
+      [garmentUrl.split('/').pop()!, tag],
+    );
+    expect(status).toBe(200);
+
+    await page.goto(`${garmentUrl}/edit`);
+    await page.fill('textarea[name="notes"]', 'Edited');
+    await page.click('button[type="submit"]');
+    await page.waitForURL(garmentUrl);
+    await expect(page.locator('main')).toContainText('Edited');
+    await expect(page.locator('main')).toContainText(tag);
+  });
+
   test('can navigate to wardrobe stats', async ({ page }) => {
     await page.goto('/wardrobe/stats');
     await expect(page.locator('h1')).toContainText('Insights');
