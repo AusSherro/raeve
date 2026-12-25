@@ -178,6 +178,10 @@ test.describe('PWA: service worker registration (requires PWA_ENABLED=true)', ()
   // Only Chromium reliably exposes the 'serviceworker' BrowserContext event
   // in a way Playwright can observe; run these in chromium only.
   test.skip(!PWA_ENABLED, 'Requires PWA_ENABLED=true');
+  test.skip(
+    ({ browserName }) => browserName !== 'chromium',
+    'Playwright only exposes service workers in Chromium',
+  );
 
   test('workbox-window production module is served', async ({ page }) => {
     const response = await page.goto('/modules/workbox-window.prod.mjs');
@@ -248,6 +252,10 @@ test.describe('PWA: service worker registration (requires PWA_ENABLED=true)', ()
 // ---------------------------------------------------------------------------
 test.describe('PWA: service worker caching (requires PWA_ENABLED=true)', () => {
   test.skip(!PWA_ENABLED, 'Requires PWA_ENABLED=true');
+  test.skip(
+    ({ browserName }) => browserName !== 'chromium',
+    'Playwright only exposes service workers in Chromium',
+  );
 
   test('Cache Storage is populated after the service worker activates', async ({
     context,
