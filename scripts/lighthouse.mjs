@@ -63,6 +63,21 @@ function printAuditErrors(result) {
   }
 }
 
+/** What a low performance score is made of, so a failed check explains itself. */
+function printMetrics(result) {
+  const ids = [
+    'first-contentful-paint',
+    'largest-contentful-paint',
+    'total-blocking-time',
+    'cumulative-layout-shift',
+    'speed-index',
+  ];
+  for (const id of ids) {
+    console.log(`${id}: ${result.lhr.audits[id]?.displayValue}`);
+  }
+  console.log(`benchmark index: ${result.lhr.environment?.benchmarkIndex}`);
+}
+
 async function measure(port) {
   const result = await lighthouse(url, {
     port,
@@ -114,6 +129,7 @@ try {
     writeFile(`${reportDirectory}/raeve.report.html`, result.report[0]),
     writeFile(`${reportDirectory}/raeve.report.json`, result.report[1]),
   ]);
+  printMetrics(result);
   assertScores(result);
 } finally {
   await chrome?.kill();
