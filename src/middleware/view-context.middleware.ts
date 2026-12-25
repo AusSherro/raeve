@@ -32,8 +32,10 @@ export class ViewContextMiddleware implements NestMiddleware {
     // Assign locale for i18n language selection
     const lang = I18nContext.current()?.lang ?? 'en';
     res.locals.locale = lang;
+    // req.path is always "/" here because the middleware is mounted on a wildcard
+    const path = req.originalUrl.split('?')[0];
     // Canonical URL for SEO (protocol + host + path, no query string)
-    const canonicalUrl = `${req.protocol}://${req.get('host')}${req.path}`;
+    const canonicalUrl = `${req.protocol}://${req.get('host')}${path}`;
     res.locals.canonicalUrl = canonicalUrl;
     // Default Open Graph tags -- controllers can override these via their @Render return value
     res.locals.ogUrl = canonicalUrl;

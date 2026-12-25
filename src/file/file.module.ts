@@ -18,7 +18,7 @@ import { S3FileService } from './s3-file/s3-file.service';
     MultipartModule.register({
       limits: {
         fileSize: 100 * 1024 * 1024, // 100MB
-        files: 5,
+        files: 16, // 8 photos, each with its background-removed variant
       },
       autodrain: true, // Auto-drain unread files (default: true)
       bubbleErrors: false, // Bubble errors after controller ends (default: false)

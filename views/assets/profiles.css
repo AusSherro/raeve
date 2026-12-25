@@ -87,3 +87,67 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+.garment-badge.garment-badge--shared {
+  background: color-mix(in oklch, var(--color-secondary) 20%, transparent);
+  color: var(--color-secondary);
+}
+
+.profile-switcher {
+  position: relative;
+}
+
+.profile-switcher > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.profile-switcher > summary::-webkit-details-marker {
+  display: none;
+}
+
+.profile-switcher__menu {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  display: grid;
+  min-width: 13rem;
+  padding: 0.5rem;
+  border: 1px solid
+    color-mix(in oklch, var(--color-base-content) 16%, transparent);
+  border-radius: var(--radius-box);
+  background: var(--color-base-100);
+}
+
+.profile-switcher__menu button,
+.profile-switcher__menu > a {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-field);
+  cursor: pointer;
+}
+
+.profile-switcher__menu button:hover,
+.profile-switcher__menu > a:hover {
+  background: var(--color-base-200);
+}
+
+.profile-switcher__menu [aria-current] {
+  font-weight: 700;
+}
+
+/* The bar starts after the side rail, so full width would push the switcher
+   off the right edge. */
+.app-navbar {
+  width: auto;
+}
+
+/* The switcher only appears while logins are off, when this menu is empty. */
+.profile-switcher + .menu {
+  display: none;
+}

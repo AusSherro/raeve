@@ -98,7 +98,7 @@
   <footer class="public-share__byline">
     <div class="flex flex-row gap-2 items-center justify-center">
       {{#if createdBy}}
-      <p>{{t 'lang.SHARED_BY'}} {{createdBy.email}}</p>
+      <p>{{t 'lang.SHARED_BY'}} {{#if createdBy.email}}{{createdBy.email}}{{else}}{{createdBy.firstName}}{{/if}}</p>
       {{/if}}
     </div>
   </footer>

@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import Joi from 'joi';
 import { GarmentColor } from './garment-color.enum';
+import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import type { GarmentTags } from './garment-tags';
 
 export interface BackupGarment {
@@ -11,6 +12,9 @@ export interface BackupGarment {
   size?: string;
   notes?: string;
   purchasePrice?: number;
+  status?: GarmentStatus;
+  wishlist?: boolean;
+  shared?: boolean;
   tags?: GarmentTags;
   photoFileName?: string;
   photoFileNames?: string[];
@@ -34,12 +38,27 @@ export interface BackupCalendarEntry {
   notes?: string;
 }
 
+export interface BackupCollection {
+  name: string;
+  description?: string;
+  outfitIndexes: number[];
+}
+
+export interface BackupWearLog {
+  date: string;
+  garmentIndex: number;
+  outfitIndex: number | null;
+}
+
 export interface WardrobeBackup {
   version: 2 | 3;
   exportedAt: string;
   garments: BackupGarment[];
   outfits: BackupOutfit[];
   calendarEntries: BackupCalendarEntry[];
+  /** Absent from backups made before collections and wear logs were included. */
+  collections?: BackupCollection[];
+  wearLogs?: BackupWearLog[];
 }
 
 interface LegacyOutfitSlot {
@@ -65,8 +84,9 @@ interface LegacyBackup {
   }>;
 }
 
-const shortText = Joi.string().max(255).allow('');
-const notes = Joi.string().max(10_000).allow('');
+// Blank fields are exported as null, so read null as "not set".
+const shortText = Joi.string().max(255).allow('').empty(null);
+const notes = Joi.string().max(10_000).allow('').empty(null);
 const tagValues = Joi.array().items(Joi.string().min(1).max(100)).max(100);
 const tags = Joi.object({
   style: tagValues,
@@ -76,24 +96,28 @@ const tags = Joi.object({
   colourPalette: tagValues,
 })
   .unknown(false)
-  .allow(null);
+  .empty(null);
 
 const garment = Joi.object({
   name: shortText,
   category: Joi.string().min(1).max(255).required(),
   color: Joi.string()
     .valid(...Object.values(GarmentColor))
-    .allow(null),
+    // Clearing a colour used to store an empty string
+    .empty(Joi.valid(null, '')),
   brand: shortText,
   size: shortText,
   notes,
-  purchasePrice: Joi.number().min(0).allow(null),
+  purchasePrice: Joi.number().min(0).empty(null),
   tags,
   photoFileName: shortText,
 }).unknown(false);
 
 const garmentV3 = garment.keys({
   photoFileNames: Joi.array().items(Joi.string().max(255)).max(50),
+  status: Joi.string().valid(...GARMENT_STATUSES),
+  wishlist: Joi.boolean(),
+  shared: Joi.boolean(),
 });
 
 const v2Slot = Joi.object({
@@ -147,6 +171,27 @@ const v3Schema = Joi.object({
   garments: Joi.array().items(garmentV3).max(10_000).required(),
   outfits: indexedOutfits,
   calendarEntries: indexedCalendarEntries,
+  collections: Joi.array()
+    .items(
+      Joi.object({
+        name: Joi.string().max(255).allow('').required(),
+        description: notes,
+        outfitIndexes: Joi.array()
+          .items(Joi.number().integer().min(0))
+          .max(10_000)
+          .required(),
+      }).unknown(false),
+    )
+    .max(10_000),
+  wearLogs: Joi.array()
+    .items(
+      Joi.object({
+        date: Joi.string().isoDate().required(),
+        garmentIndex: Joi.number().integer().min(0).required(),
+        outfitIndex: Joi.number().integer().min(0).allow(null).required(),
+      }).unknown(false),
+    )
+    .max(200_000),
 }).unknown(false);
 
 const v1Schema = Joi.object({
@@ -178,6 +223,34 @@ const v1Schema = Joi.object({
 
 const schema = Joi.alternatives().try(v3Schema, v2Schema, v1Schema);
 
+/** Check every index up front, so a bad backup is refused before any write. */
+function assertReferencesExist(backup: WardrobeBackup): void {
+  const check = (index: number | null, list: unknown[], what: string) => {
+    if (index != null && index >= list.length) {
+      throw new BadRequestException(
+        `Backup references missing ${what} index ${index}`,
+      );
+    }
+  };
+  for (const outfit of backup.outfits) {
+    for (const slot of outfit.slots ?? []) {
+      check(slot.garmentIndex, backup.garments, 'garment');
+    }
+  }
+  for (const entry of backup.calendarEntries) {
+    check(entry.outfitIndex, backup.outfits, 'outfit');
+  }
+  for (const collection of backup.collections ?? []) {
+    for (const index of collection.outfitIndexes) {
+      check(index, backup.outfits, 'outfit');
+    }
+  }
+  for (const log of backup.wearLogs ?? []) {
+    check(log.garmentIndex, backup.garments, 'garment');
+    check(log.outfitIndex, backup.outfits, 'outfit');
+  }
+}
+
 export function parseWardrobeBackup(data: unknown): WardrobeBackup {
   const validationResult: unknown = schema.validate(data, {
     abortEarly: false,
@@ -199,6 +272,7 @@ export function parseWardrobeBackup(data: unknown): WardrobeBackup {
 
   const parsed = result.value as WardrobeBackup | LegacyBackup;
   if (parsed.version === 2 || parsed.version === 3) {
+    assertReferencesExist(parsed);
     return parsed;
   }
 

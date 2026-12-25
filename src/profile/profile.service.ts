@@ -101,6 +101,12 @@ export class ProfileService {
         for (const entity of this.ownedEntities()) {
           await em.nativeUpdate(entity, { owner: null }, { owner: created.id });
         }
+        // Restoring a backup matches photos by the person who added them
+        await em.nativeUpdate(
+          File,
+          { createdBy: null },
+          { createdBy: created.id },
+        );
       }
       return created;
     });

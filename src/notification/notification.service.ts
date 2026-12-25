@@ -38,6 +38,20 @@ export class NotificationService {
     subscription: webpush.PushSubscription,
     userAgent: string,
   ): Promise<void> {
+    // An endpoint identifies one browser. If another account used it before,
+    // move it to the current user instead of breaking its unique constraint.
+    const existing = await this.userDeviceRepository.findOne({
+      pushEndpoint: subscription.endpoint,
+    });
+    if (existing) {
+      existing.user = this.userRepository.getReference(userId, {
+        wrapped: true,
+      });
+      existing.webPushSubscription = subscription;
+      existing.userAgent = userAgent;
+      await this.em.flush();
+      return;
+    }
     const user = await this.userRepository.findOneOrFail(
       { id: userId },
       {

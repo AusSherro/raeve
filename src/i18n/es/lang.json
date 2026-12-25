@@ -1,4 +1,6 @@
 {
+  "PROFILES_SHARED": "Compartida",
+  "PROFILES_SHARE_GARMENT": "Compartir con todos en casa",
   "PROFILES_WHO": "¿Quién se viste?",
   "PROFILES_TITLE": "Perfiles",
   "PROFILES_INTRO": "Da a cada persona su propio armario, conjuntos, calendario y estadísticas. Todo lo que ya existe pasa al primer perfil que añadas. Los perfiles no tienen contraseña: cualquiera que use la aplicación puede abrirlos.",

@@ -29,7 +29,7 @@
           {{/each}}
         </div>
         <div class="collection-outfit-row__copy">
-          <h3>{{this.name}}</h3>
+          <h3>{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</h3>
           {{#if this.notes}}
           <p class="text-xs text-base-content/60 truncate">{{this.notes}}</p>
           {{/if}}
