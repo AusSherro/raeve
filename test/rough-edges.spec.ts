@@ -96,3 +96,26 @@ test('search covers colour and category', async ({ page }) => {
   await page.goto(`/wardrobe?keyword=silver+BAGS+${id}`);
   await expect(page.locator('.garment-tile')).toHaveCount(1);
 });
+
+test('a fabric can be written down, found and removed', async ({ page }) => {
+  const id = randomUUID();
+  const fabric = `80% wool, 20% ${id}`;
+  await page.goto('/wardrobe/new');
+  await page.fill('input[name="name"]', `Jumper ${id}`);
+  await page.fill('input[name="category"]', 'tops');
+  await page.fill('input[name="fabric"]', fabric);
+  await page.click('#photoBtn');
+  await page.waitForURL(/\/wardrobe\/\d+$/);
+  const url = page.url();
+  await expect(page.locator('.garment-facts')).toContainText(fabric);
+
+  await page.goto(`/wardrobe?keyword=WOOL+${id}`);
+  await expect(page.locator('.garment-tile')).toHaveCount(1);
+
+  await page.goto(`${url}/edit`);
+  await expect(page.locator('input[name="fabric"]')).toHaveValue(fabric);
+  await page.fill('input[name="fabric"]', '');
+  await page.click('.garment-form [type="submit"]');
+  await page.waitForURL(url);
+  await expect(page.locator('.garment-facts')).not.toContainText(id);
+});

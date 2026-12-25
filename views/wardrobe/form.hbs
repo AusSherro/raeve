@@ -89,6 +89,12 @@
     </div>
 
     <div class="form-control form-field">
+      <label class="field-label" for="garment-fabric">{{t 'lang.FABRIC'}}</label>
+      <input id="garment-fabric" type="text" name="fabric" class="input input-bordered w-full" value="{{values.fabric}}"
+        maxlength="255" placeholder="{{t 'lang.FABRIC_PLACEHOLDER'}}" />
+    </div>
+
+    <div class="form-control form-field">
       <label class="field-label" for="garment-price">{{t 'lang.PURCHASE_PRICE'}}</label>
       <input id="garment-price" type="number" name="purchasePrice" class="input input-bordered w-full"
         value="{{values.purchasePrice}}" placeholder="0.00" step="0.01" min="0" />

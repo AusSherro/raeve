@@ -236,6 +236,7 @@ export class OutfitService {
       brand: garment.brand ?? null,
       color: garment.color ?? null,
       size: garment.size ?? null,
+      fabric: garment.fabric ?? null,
       notes: garment.notes ?? null,
     };
   }

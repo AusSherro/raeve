@@ -1499,6 +1499,22 @@
           "enumItems": [],
           "mappedType": "string"
         },
+        "fabric": {
+          "name": "fabric",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
         "notes": {
           "name": "notes",
           "type": "varchar(255)",

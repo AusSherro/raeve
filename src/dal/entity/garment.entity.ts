@@ -49,6 +49,10 @@ export class Garment extends ShareableId {
   @Property({ nullable: true })
   public size?: string;
 
+  /** Written freely, such as "linen" or "80% wool, 20% nylon". */
+  @Property({ nullable: true })
+  public fabric?: string;
+
   @Property({ nullable: true })
   public notes?: string;
 

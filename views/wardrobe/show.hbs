@@ -135,6 +135,9 @@
         {{#if garment.size}}
         <div><dt>{{t 'lang.SIZE'}}</dt><dd>{{garment.size}}</dd></div>
         {{/if}}
+        {{#if garment.fabric}}
+        <div><dt>{{t 'lang.FABRIC'}}</dt><dd>{{garment.fabric}}</dd></div>
+        {{/if}}
         {{#if garment.color}}
         <div><dt>{{t 'lang.COLOR'}}</dt><dd class="garment-colour capitalize"><i data-swatch="{{garment.color}}" aria-hidden="true"></i>{{t (concat 'lang.COLOR_' (toUpper garment.color))}}</dd></div>
         {{/if}}

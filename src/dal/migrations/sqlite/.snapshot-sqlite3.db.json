@@ -578,6 +578,22 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "fabric": {
+          "name": "fabric",
+          "type": "TEXT",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "notes": {
           "name": "notes",
           "type": "TEXT",

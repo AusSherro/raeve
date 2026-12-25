@@ -90,6 +90,7 @@ export class WardrobeController {
       brand: values.brand || undefined,
       color: (values.color as GarmentColor) || undefined,
       size: values.size || undefined,
+      fabric: values.fabric || undefined,
       notes: values.notes || undefined,
       purchasePrice,
       purchasedAt: this.optionalDate(values.purchasedAt),
@@ -477,6 +478,7 @@ export class WardrobeController {
       brand?: string;
       color?: GarmentColor;
       size?: string;
+      fabric?: string;
       notes?: string;
       purchasePrice?: string;
       purchasedAt?: string;
@@ -496,6 +498,7 @@ export class WardrobeController {
         brand: body.brand || undefined,
         color: body.color || undefined,
         size: body.size || undefined,
+        fabric: body.fabric || undefined,
         notes: body.notes || undefined,
         purchasePrice: this.optionalPrice(body.purchasePrice),
         ...(body.purchasedAt === undefined

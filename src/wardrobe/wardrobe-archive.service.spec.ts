@@ -127,6 +127,7 @@ describe('WardrobeArchiveService', () => {
       status: 'packed',
       wishlist: false,
       purchasePrice: 80,
+      fabric: '80% wool, 20% nylon',
       purchasedAt: '2025-11-02',
       tags: { style: ['beachy'] },
     } as unknown as Garment);
