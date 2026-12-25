@@ -171,3 +171,21 @@ addEventListener('install', (_event: any) => {
   // With this, the browser will keep the service worker running until the promise you passed in has settled.
   event.waitUntil(promiseChain);
 });
+
+// Open the page a notification points to, reusing an open window if there is one
+(self as any).addEventListener('notificationclick', function (event: any) {
+  event.notification.close();
+  const url = new URL(
+    event.notification.data?.url ?? '/',
+    (self as any).location.origin,
+  ).href;
+  event.waitUntil(
+    (self as any).clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((windows: any[]) =>
+        windows.length
+          ? windows[0].focus().then((client: any) => client.navigate(url))
+          : (self as any).clients.openWindow(url),
+      ),
+  );
+});

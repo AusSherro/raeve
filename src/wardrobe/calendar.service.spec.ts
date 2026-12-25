@@ -4,6 +4,7 @@ import { CalendarService } from './calendar.service';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
 import { User } from '../dal/entity/user.entity';
+import { LaundryService } from './laundry.service';
 
 describe('CalendarService', () => {
   let service: CalendarService;
@@ -39,6 +40,10 @@ describe('CalendarService', () => {
         { provide: getRepositoryToken(OutfitCalendar), useValue: calendarRepo },
         { provide: getRepositoryToken(Outfit), useValue: outfitRepo },
         { provide: getRepositoryToken(User), useValue: userRepo },
+        {
+          provide: LaundryService,
+          useValue: { wearAdded: jest.fn(), wearRemoved: jest.fn() },
+        },
       ],
     }).compile();
 
@@ -114,8 +119,12 @@ describe('CalendarService', () => {
   });
 
   describe('toggleWorn', () => {
+    const outfit = {
+      unwrap: () => ({ garments: { loadItems: () => Promise.resolve([]) } }),
+    };
+
     it('should set wornAt when null', async () => {
-      const entry = { id: 1, wornAt: null, owner: { id: 1 } };
+      const entry = { id: 1, wornAt: null, owner: { id: 1 }, outfit };
       calendarRepo.findOne.mockResolvedValue(entry);
       const result = await service.toggleWorn(1, 1);
       expect(result.wornAt).toBeDefined();
@@ -123,7 +132,7 @@ describe('CalendarService', () => {
     });
 
     it('should clear wornAt when already set', async () => {
-      const entry = { id: 1, wornAt: new Date(), owner: { id: 1 } };
+      const entry = { id: 1, wornAt: new Date(), owner: { id: 1 }, outfit };
       calendarRepo.findOne.mockResolvedValue(entry);
       const result = await service.toggleWorn(1, 1);
       expect(result.wornAt).toBeUndefined();

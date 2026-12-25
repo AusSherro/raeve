@@ -1,0 +1,18 @@
+<li id="packing-item-{{id}}" class="packing-row{{#if packed}} is-packed{{/if}}">
+  <form method="post" action="/packing/{{listId}}/items/{{id}}/packed" class="packing-row__toggle"
+    hx-post="/packing/{{listId}}/items/{{id}}/packed" hx-target="#packing-item-{{id}}"
+    hx-swap="outerHTML transition:false" hx-push-url="false">
+    <input type="hidden" name="packed" value="{{#if packed}}false{{else}}true{{/if}}" />
+    <button id="packing-check-{{id}}" type="submit" role="checkbox" aria-checked="{{#if packed}}true{{else}}false{{/if}}">
+      <span class="packing-row__box" aria-hidden="true">{{#if packed}}✓{{/if}}</span>
+      {{#if photo}}<img src="/file/thumb/{{photo}}" alt="" loading="lazy" />{{/if}}
+      <span class="packing-row__name">{{name}}</span>
+      {{#if status}}
+      <span class="garment-badge garment-badge--{{status}}">{{t (concat 'lang.STATUS_' (toUpper status))}}</span>
+      {{/if}}
+    </button>
+  </form>
+  <form method="post" action="/packing/{{listId}}/items/{{id}}/delete">
+    <button type="submit" class="app-icon-button" aria-label="{{t 'lang.PACKING_REMOVE'}} {{name}}">×</button>
+  </form>
+</li>

@@ -1,0 +1,20 @@
+<section id="packing-progress" class="packing-progress" {{#if oob}}hx-swap-oob="true"{{/if}}>
+  {{#if itemCount}}
+  <p class="packing-progress__count" aria-live="polite">
+    <strong>{{packedCount}}/{{itemCount}}</strong>
+    {{#if allPacked}}{{t 'lang.PACKING_ALL_PACKED'}}{{else}}{{t 'lang.PACKING_PACKED'}}{{/if}}
+  </p>
+  <progress class="progress progress-primary w-full" value="{{packedCount}}" max="{{itemCount}}"
+    aria-label="{{t 'lang.PACKING_PACKED'}}"></progress>
+  {{/if}}
+  {{#if packedCount}}
+  <details class="packing-unpack">
+    <summary>{{t 'lang.PACKING_BACK_HOME'}}</summary>
+    <p class="packing-hint">{{t 'lang.PACKING_UNPACK_HINT'}}</p>
+    <form method="post" action="/packing/{{list.id}}/unpack" class="packing-unpack__actions">
+      <button type="submit" class="btn btn-outline btn-sm">{{t 'lang.PACKING_UNPACK'}}</button>
+      <button type="submit" name="laundry" value="true" class="btn btn-outline btn-sm">{{t 'lang.PACKING_UNPACK_LAUNDRY'}}</button>
+    </form>
+  </details>
+  {{/if}}
+</section>

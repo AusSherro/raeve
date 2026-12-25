@@ -28,6 +28,9 @@ import type { TagCategory } from './garment-tags';
 import type { MultipartFileStream } from '@proventuslabs/nestjs-multipart-form';
 import { parseWardrobeBackup, type WardrobeBackup } from './wardrobe-backup';
 import type { BackupGarment } from './wardrobe-backup';
+import { changeStatus } from './laundry';
+import { LaundryService } from './laundry.service';
+import { isDateString } from './local-date';
 
 const CANONICAL_SIZES = [
   'XX-Small',
@@ -116,6 +119,7 @@ export class GarmentService {
     @InjectRepository(WearLog)
     private readonly wearLogRepository: EntityRepository<WearLog>,
     private readonly fileService: FileService,
+    private readonly laundryService: LaundryService,
   ) {}
 
   resolveCategoryLabel(value: string, i18n: I18nContext): string {
@@ -504,6 +508,7 @@ export class GarmentService {
       size: this.normalizeSize(dto.size),
       notes: dto.notes,
       purchasePrice: dto.purchasePrice,
+      purchasedAt: dto.purchasedAt,
       status: dto.status ?? GarmentStatus.AVAILABLE,
       wishlist: dto.wishlist ?? false,
       tags: dto.tags,
@@ -612,7 +617,7 @@ export class GarmentService {
   private applyGarmentUpdates(garment: Garment, dto: UpdateGarmentDto): void {
     garment.name = dto.name ?? garment.name;
     garment.category = dto.category ?? garment.category;
-    if (dto.status) garment.status = dto.status;
+    if (dto.status) changeStatus(garment, dto.status);
     if ('wishlist' in dto) garment.wishlist = dto.wishlist ?? false;
     this.applyClearableFields(garment, dto);
   }
@@ -623,6 +628,7 @@ export class GarmentService {
     if ('size' in dto) garment.size = this.normalizeSize(dto.size);
     if ('notes' in dto) garment.notes = dto.notes;
     if ('purchasePrice' in dto) garment.purchasePrice = dto.purchasePrice;
+    if ('purchasedAt' in dto) garment.purchasedAt = dto.purchasedAt;
     if ('tags' in dto) garment.tags = dto.tags;
   }
 
@@ -656,6 +662,27 @@ export class GarmentService {
       ),
       { defaultValue: undefined },
     );
+  }
+
+  /** Move a wishlist item into the wardrobe with what it cost and when. */
+  async markBought(
+    id: number,
+    purchase: { price?: number; date?: string },
+    userId?: number,
+  ): Promise<Garment> {
+    const { price, date } = purchase;
+    if (price != null && !(Number.isFinite(price) && price >= 0)) {
+      throw new BadRequestException('Invalid price');
+    }
+    if (date && !isDateString(date)) {
+      throw new BadRequestException('Invalid date');
+    }
+    const garment = await this.findOne(id, userId);
+    garment.wishlist = false;
+    garment.purchasePrice = price ?? garment.purchasePrice;
+    garment.purchasedAt = date || garment.purchasedAt;
+    await this.garmentRepository.getEntityManager().flush();
+    return garment;
   }
 
   /**
@@ -771,6 +798,7 @@ export class GarmentService {
           : em.getReference(User, userId, { wrapped: true }),
     });
     await em.persistAndFlush(log);
+    await this.laundryService.wearAdded([garment], userId);
     return true;
   }
 
@@ -1061,7 +1089,9 @@ export class GarmentService {
     if (!value || !GARMENT_STATUSES.includes(value as GarmentStatus)) {
       throw new BadRequestException('Invalid status');
     }
-    for (const garment of garments) garment.status = value as GarmentStatus;
+    for (const garment of garments) {
+      changeStatus(garment, value as GarmentStatus);
+    }
   }
 
   private bulkTag(

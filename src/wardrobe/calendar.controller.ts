@@ -13,10 +13,13 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { type Request, type Response } from 'express';
 import { I18n, I18nContext } from 'nestjs-i18n';
 import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
+import { NotificationService } from '../notification/notification.service';
 import { CalendarService } from './calendar.service';
+import { SettingsService } from './settings.service';
 
 @UseGuards(ConditionalAuthGuard)
 @Controller('calendar')
@@ -24,6 +27,9 @@ export class CalendarController {
   constructor(
     @Inject()
     private readonly calendarService: CalendarService,
+    private readonly settingsService: SettingsService,
+    private readonly notificationService: NotificationService,
+    private readonly configService: ConfigService,
   ) {}
 
   private userId(req: Request): number | undefined {
@@ -38,12 +44,25 @@ export class CalendarController {
     @Req() req: Request,
     @I18n() i18n: I18nContext,
   ) {
-    return this.calendarService.buildIndexViewModel(
-      weekParam,
-      calMonthParam,
-      this.userId(req),
-      i18n,
-    );
+    const [viewModel, settings] = await Promise.all([
+      this.calendarService.buildIndexViewModel(
+        weekParam,
+        calMonthParam,
+        this.userId(req),
+        i18n,
+      ),
+      this.settingsService.find(this.userId(req)),
+    ]);
+    return {
+      ...viewModel,
+      reminder: {
+        available:
+          this.notificationService.isEnabled() &&
+          this.configService.get<boolean>('PWA_ENABLED'),
+        enabled: settings?.reminderEnabled ?? false,
+        time: settings?.reminderTime ?? '07:30',
+      },
+    };
   }
 
   @Post()

@@ -91,6 +91,16 @@ async function bootstrap() {
       day: 'numeric',
     });
   });
+  // For whole days stored as YYYY-MM-DD, which must not shift with time zones
+  hbs.registerHelper('formatDay', function (day: string) {
+    if (!day) return '';
+    return new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
+      timeZone: 'UTC',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  });
   hbs.registerHelper(
     'tagsForCategory',
     function (tags: Record<string, string[]> | undefined, category: string) {

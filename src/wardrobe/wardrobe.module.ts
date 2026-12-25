@@ -4,11 +4,15 @@ import { Collection } from '../dal/entity/collection.entity';
 import { Garment } from '../dal/entity/garment.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
+import { PackingItem } from '../dal/entity/packing-item.entity';
+import { PackingList } from '../dal/entity/packing-list.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
+import { WardrobeSettings } from '../dal/entity/wardrobe-settings.entity';
 import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileModule } from '../file/file.module';
 import { AuthModule } from '../auth/auth.module';
+import { NotificationModule } from '../notification/notification.module';
 import { GarmentService } from './garment.service';
 import { OutfitService } from './outfit.service';
 import { CalendarService } from './calendar.service';
@@ -17,11 +21,20 @@ import { CalendarController } from './calendar.controller';
 import { CollectionController } from './collection.controller';
 import { WardrobeController } from './wardrobe.controller';
 import { OutfitController } from './outfit.controller';
+import { LaundryController } from './laundry.controller';
+import { LaundryService } from './laundry.service';
+import { PackingController } from './packing.controller';
+import { PackingService } from './packing.service';
+import { ReminderController } from './reminder.controller';
+import { ReminderService } from './reminder.service';
+import { SettingsService } from './settings.service';
+import { YearInsightsService } from './year-insights.service';
 
 @Module({
   imports: [
     AuthModule,
     FileModule,
+    NotificationModule,
     MikroOrmModule.forFeature([
       Garment,
       Outfit,
@@ -30,6 +43,9 @@ import { OutfitController } from './outfit.controller';
       User,
       Collection,
       WearLog,
+      PackingItem,
+      PackingList,
+      WardrobeSettings,
     ]),
   ],
   controllers: [
@@ -37,12 +53,20 @@ import { OutfitController } from './outfit.controller';
     OutfitController,
     CalendarController,
     CollectionController,
+    LaundryController,
+    PackingController,
+    ReminderController,
   ],
   providers: [
     GarmentService,
     OutfitService,
     CalendarService,
     CollectionService,
+    LaundryService,
+    PackingService,
+    ReminderService,
+    SettingsService,
+    YearInsightsService,
   ],
   exports: [GarmentService, OutfitService, CalendarService, CollectionService],
 })

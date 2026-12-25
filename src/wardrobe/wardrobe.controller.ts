@@ -24,6 +24,8 @@ import { GarmentCategory } from './garment-category.enum';
 import { GarmentColor } from './garment-color.enum';
 import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import { GarmentService } from './garment.service';
+import { isDateString } from './local-date';
+import { YearInsightsService } from './year-insights.service';
 import { TAG_CATEGORIES } from './garment-tags';
 import type { GarmentTags } from './garment-tags';
 import type { SearchGarmentDto } from './dto/search-garment.dto';
@@ -45,6 +47,7 @@ export class WardrobeController {
   constructor(
     @Inject()
     private readonly garmentService: GarmentService,
+    private readonly yearInsightsService: YearInsightsService,
   ) {}
 
   private userId(req: Request): number | undefined {
@@ -90,6 +93,7 @@ export class WardrobeController {
       size: values.size || undefined,
       notes: values.notes || undefined,
       purchasePrice,
+      purchasedAt: this.optionalDate(values.purchasedAt),
       status: (values.status as GarmentStatus) || undefined,
       wishlist: values.wishlist === 'true',
       tags: this.parseTags(rawTags),
@@ -120,6 +124,10 @@ export class WardrobeController {
     if (!value) return undefined;
     const price = Number.parseFloat(value);
     return Number.isNaN(price) ? undefined : price;
+  }
+
+  private optionalDate(value?: string): string | undefined {
+    return isDateString(value) ? value : undefined;
   }
 
   @Get()
@@ -176,12 +184,15 @@ export class WardrobeController {
   @Get('stats')
   @Render('wardrobe/stats')
   async stats(@Req() req: Request, @I18n() i18n: I18nContext) {
-    const stats = await this.garmentService.getStatistics(this.userId(req));
+    const [stats, year] = await Promise.all([
+      this.garmentService.getStatistics(this.userId(req)),
+      this.yearInsightsService.getPastYear(this.userId(req), i18n.lang),
+    ]);
     const categoryBreakdown = stats.categoryBreakdown.map((item) => ({
       ...item,
       label: this.garmentService.resolveCategoryLabel(item.category, i18n),
     }));
-    return { ...stats, categoryBreakdown };
+    return { ...stats, categoryBreakdown, year };
   }
 
   @Get('export')
@@ -389,6 +400,7 @@ export class WardrobeController {
       size?: string;
       notes?: string;
       purchasePrice?: string;
+      purchasedAt?: string;
       status?: GarmentStatus;
       wishlist?: string;
       tags?: Record<string, string | string[]>;
@@ -409,6 +421,9 @@ export class WardrobeController {
         size: body.size,
         notes: body.notes,
         purchasePrice: price && !isNaN(price) ? price : undefined,
+        ...(body.purchasedAt === undefined
+          ? {}
+          : { purchasedAt: this.optionalDate(body.purchasedAt) }),
         status: body.status || undefined,
         wishlist: body.wishlist === 'true',
         tags: this.parseTags(body.tags),
@@ -466,6 +481,24 @@ export class WardrobeController {
     await this.garmentService.remove(id, this.userId(req));
     res.setHeader('HX-Redirect', '/wardrobe');
     return res.send();
+  }
+
+  @Post(':id/bought')
+  async markBought(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: { purchasePrice?: string; purchasedAt?: string },
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    await this.garmentService.markBought(
+      id,
+      {
+        price: body.purchasePrice ? Number(body.purchasePrice) : undefined,
+        date: body.purchasedAt,
+      },
+      this.userId(req),
+    );
+    return res.redirect(303, `/wardrobe/${id}`);
   }
 
   @Post(':id/wear')

@@ -1,0 +1,51 @@
+{{>navbar}}
+
+<main class="app-page form-page laundry-page">
+  <header class="form-page__header">
+    <a href="/wardrobe" class="app-icon-button" aria-label="{{t 'lang.WARDROBE'}}">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+        class="size-4" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+      </svg>
+    </a>
+    <h1 class="page-title flex-1">{{t 'lang.LAUNDRY'}}</h1>
+    {{#if garments.length}}
+    <form method="post" action="/laundry/clean">
+      <button type="submit" class="btn btn-primary">{{t 'lang.LAUNDRY_ALL_CLEAN'}}</button>
+    </form>
+    {{/if}}
+  </header>
+
+  {{#if garments.length}}
+  <ul class="laundry-list">
+    {{#each garments}}
+    <li>
+      <a href="/wardrobe/{{this.id}}" class="insight-garment">
+        <span class="extras-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" loading="lazy" />{{/if}}</span>
+        <span class="flex-1 truncate">{{#if this.name}}{{this.name}}{{else}}{{this.category}}{{/if}}</span>
+      </a>
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}
+  <p class="packing-empty">{{t 'lang.LAUNDRY_EMPTY'}}</p>
+  {{/if}}
+
+  <section class="laundry-rules">
+    <h2>{{t 'lang.LAUNDRY_RULES'}}</h2>
+    <p class="packing-hint">{{t 'lang.LAUNDRY_RULES_HINT'}}</p>
+    <form method="post" action="/laundry/rules">
+      {{#each rules}}
+      <label class="laundry-rule">
+        <span class="capitalize">{{this.label}}</span>
+        <input type="hidden" name="category" value="{{this.value}}" />
+        <input type="number" name="wears" value="{{this.wears}}" min="1" max="{{../maxWears}}" step="1" inputmode="numeric"
+          placeholder="–" class="input input-bordered" />
+      </label>
+      {{/each}}
+      <button type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
+    </form>
+  </section>
+</main>
+
+{{>dock}}
