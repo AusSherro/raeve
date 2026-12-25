@@ -41,3 +41,38 @@ document.addEventListener('htmx:afterSwap', () => {
   watcher?.destroy();
   watcher = null;
 });
+
+// The arrow at the top of a page goes back when it leads to the page you came
+// from, so a filtered or scrolled wardrobe is still as you left it.
+const [arrival] = performance.getEntriesByType('navigation');
+let here = location.pathname;
+let cameFrom =
+  arrival?.type === 'navigate' &&
+  document.referrer.startsWith(`${location.origin}/`)
+    ? new URL(document.referrer).pathname
+    : null;
+
+document.addEventListener('htmx:pushedIntoHistory', () => {
+  cameFrom = here;
+  here = location.pathname;
+});
+document.addEventListener('htmx:historyRestore', () => {
+  cameFrom = null;
+  here = location.pathname;
+});
+// After a change on this page the one before may be out of date: load it anew.
+document.addEventListener('htmx:beforeRequest', ({ detail }) => {
+  if (detail.requestConfig.verb !== 'get') cameFrom = null;
+});
+document.addEventListener(
+  'click',
+  (event) => {
+    const link = event.target.closest?.('a.back-link');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (link.pathname !== cameFrom) return;
+    event.preventDefault();
+    event.stopPropagation();
+    history.back();
+  },
+  true,
+);

@@ -136,7 +136,8 @@ registerRoute(
     sameOrigin &&
     !url.pathname.startsWith('/backup/') &&
     (request.mode === 'navigate' ||
-      request.headers.get('HX-Boosted') === 'true'),
+      request.headers.get('HX-Boosted') === 'true' ||
+      request.headers.has('HX-History-Restore-Request')),
   async ({ event, request, url }) => {
     const key = url.pathname + url.search;
     try {

@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { test, expect, type Page, type Route } from '@playwright/test';
 
 /**
@@ -483,4 +484,29 @@ test('the navigation bar marks the section a page belongs to', async ({
   await expect(current).toHaveAttribute('href', '/wardrobe');
   await page.goto('/packing');
   await expect(current).toHaveAttribute('href', '/collections');
+});
+
+test('the back arrow returns to the wardrobe as it was filtered', async ({
+  page,
+}) => {
+  const name = `Arrow ${randomUUID()}`;
+  await page.goto('/wardrobe/new');
+  await page.fill('input[name="name"]', name);
+  await page.fill('input[name="category"]', 'tops');
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/\/wardrobe\/\d+$/);
+  const garment = new URL(page.url()).pathname;
+  const filtered = `/wardrobe?keyword=${encodeURIComponent(name)}`;
+
+  await page.goto(filtered);
+  await page.locator(`main a[href="${garment}"]`).first().click();
+  await page.waitForURL(`**${garment}`);
+  await page.locator('a.back-link').click();
+  await expect(page).toHaveURL(/\/wardrobe\?keyword=/);
+  await expect(page.locator(`main a[href="${garment}"]`).first()).toBeVisible();
+
+  // Opened directly, there is nothing to go back to and the link is followed.
+  await page.goto(garment);
+  await page.locator('a.back-link').click();
+  await expect(page).toHaveURL(/\/wardrobe$/);
 });
