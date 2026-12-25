@@ -7,6 +7,8 @@ and response bandwidth/latency. */
 @import './profiles.css';
 @import './bulk-add.css';
 @import './extras.css';
+@import './suggest-fields.css';
+@import './shop-link.css';
 @plugin "daisyui";
 
 @font-face {

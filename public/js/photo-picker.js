@@ -4,6 +4,7 @@
  * the surrounding form submits.
  *
  * Returns `add(files)` and `remove(file)` for photos that come from elsewhere.
+ * `hold(promise)` keeps the form from being submitted until a photo is ready.
  * The picker fires `photoschange` with `detail.files` when its list changes.
  */
 const MAX_PHOTOS = 8;
@@ -27,7 +28,8 @@ export const wireUpPhotoPicker = () => {
   // On a garment's own page there is nothing to save until a photo is added.
   const hideWhenEmpty = submit?.hidden;
   let photos = [];
-  let cutting = 0;
+  /** Work to wait for before the form can be submitted. */
+  let busy = 0;
 
   const announce = () =>
     picker.dispatchEvent(
@@ -46,7 +48,7 @@ export const wireUpPhotoPicker = () => {
     previews.hidden = !photos.length;
     previews.replaceChildren(...photos.map(({ row }) => row));
     if (!submit) return;
-    submit.disabled = cutting > 0;
+    submit.disabled = busy > 0;
     if (hideWhenEmpty) submit.hidden = !photos.length;
   };
 
@@ -85,7 +87,7 @@ export const wireUpPhotoPicker = () => {
     announce();
     if (!('cutOut' in picker.dataset)) return render();
 
-    cutting++;
+    busy++;
     render();
     try {
       const { cutOutWithStatus } = await import('./background-removal.js');
@@ -94,7 +96,7 @@ export const wireUpPhotoPicker = () => {
         photo.cutout = await cutOutWithStatus(photo.file);
       }
     } finally {
-      cutting--;
+      busy--;
       render();
     }
   };
@@ -109,8 +111,20 @@ export const wireUpPhotoPicker = () => {
     });
   }
 
+  const hold = async (promise) => {
+    busy++;
+    render();
+    try {
+      return await promise;
+    } finally {
+      busy--;
+      render();
+    }
+  };
+
   return {
     add,
+    hold,
     remove: (file) =>
       photos
         .filter((photo) => photo.file === file)

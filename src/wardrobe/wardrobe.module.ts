@@ -42,6 +42,8 @@ import { SuggestionSettingsService } from './suggest/suggestion-settings.service
 import { PhotoPressService } from './suggest/photo-press.service';
 import { PhotoLookController } from './photo-look.controller';
 import { WeatherService } from './suggest/weather.service';
+import { ShopLinkController } from './shop-link/shop-link.controller';
+import { ShopLinkService } from './shop-link/shop-link.service';
 
 @Module({
   imports: [
@@ -76,6 +78,7 @@ import { WeatherService } from './suggest/weather.service';
     ReminderController,
     SettingsController,
     ProfileController,
+    ShopLinkController,
   ],
   providers: [
     GarmentService,
@@ -93,6 +96,7 @@ import { WeatherService } from './suggest/weather.service';
     WeatherService,
     PhotoPressService,
     WardrobeArchiveService,
+    ShopLinkService,
   ],
   exports: [GarmentService, OutfitService, CalendarService, CollectionService],
 })

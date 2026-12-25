@@ -1,0 +1,29 @@
+/* Filling in the add form from a shop's product page. */
+.shop-link {
+  display: grid;
+  max-width: 44rem;
+  gap: 0.4rem;
+}
+
+.shop-link__row {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.shop-link__row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.shop-link__status {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.shop-link__status[data-state='done'] {
+  color: var(--ink);
+}
+
+.shop-link__status[data-state='failed'] {
+  color: var(--thread);
+}
