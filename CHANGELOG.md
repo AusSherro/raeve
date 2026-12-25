@@ -17,3 +17,4 @@ This changelog starts with Raeve.
 - Marking an earlier day's outfit as worn records that day, and an outfit both ticked in the calendar and logged the same day counts as one wear.
 - Weather: town search now works from slow or distant connections and understands "Newcastle NSW", and Settings shows today's forecast or says what is wrong.
 - Look books: any outfit becomes a styled picture (flat lay, magazine, stickers or colour blocks), and a collection becomes a book with a cover, saved as pictures or one PDF.
+- Paste a shop's product link into the add form to fill in the photo, name, brand, price and color. Raeve only opens public websites, never devices on your network.

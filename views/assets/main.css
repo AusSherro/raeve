@@ -9,6 +9,8 @@ and response bandwidth/latency. */
 @import './bulk-add.css';
 @import './extras.css';
 @import './look-book.css';
+@import './suggest-fields.css';
+@import './shop-link.css';
 @plugin "daisyui";
 
 @font-face {
