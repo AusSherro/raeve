@@ -125,6 +125,8 @@ For the best cut-out, lay the garment flat on a plain surface in a contrasting c
 
 **Surprise me** builds a complete outfit from the clothes you have available. It matches colours, keeps the pieces about equally dressy, prefers clothes you haven't worn lately, and dresses for today's weather once you add your town in **Settings**. Tick **Keep this piece** to build around something.
 
+**Plan my week**, on the calendar page, does the same for the next seven days. It follows each day's forecast, gives clothes a rest between wears, skips days you have already planned, and never picks a shared garment somebody else is wearing that day. Swap or untick any day, then save.
+
 By default Raeve reads colours from your photos itself and sends them nowhere. In **Settings** you can also switch on an AI service that notes each garment's pattern, style, warmth and dressiness:
 
 | Service | Where photos go | Needs |
