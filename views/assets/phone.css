@@ -1,0 +1,48 @@
+/* The notice shown while Raeve's computer isn't answering, and its offline page. */
+
+.connection-notice {
+  position: fixed;
+  right: 0.5rem;
+  bottom: calc(
+    var(--app-dock-height) + env(safe-area-inset-bottom, 0px) + 0.5rem
+  );
+  left: 0.5rem;
+  z-index: 54;
+  display: flex;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.connection-notice[hidden] {
+  display: none;
+}
+
+.connection-notice button {
+  min-height: 2.75rem;
+  flex: none;
+  padding-inline: 0.75rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.connection-notice button:disabled,
+[data-offline-page] [data-try-again]:disabled {
+  opacity: 0.5;
+}
+
+/* The dock is in the header here. */
+@media (min-width: 64rem) {
+  .connection-notice {
+    bottom: 1rem;
+  }
+}

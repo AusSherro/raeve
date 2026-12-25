@@ -11,6 +11,12 @@ import { ProfileService } from '../profile/profile.service';
 import { FileService } from '../file/file-service.abstract';
 import { Payload } from '../auth/dto/payload.dto';
 
+/** Pages that belong under another section's item in the navigation bar. */
+const SECTION_OF: Record<string, string> = {
+  'bulk-add': 'wardrobe',
+  packing: 'collections',
+};
+
 @Injectable()
 export class ViewContextMiddleware implements NestMiddleware {
   private logger = new Logger(ViewContextMiddleware.name);
@@ -38,6 +44,8 @@ export class ViewContextMiddleware implements NestMiddleware {
     res.locals.locale = lang;
     // req.path is always "/" here because the middleware is mounted on a wildcard
     const path = req.originalUrl.split('?')[0];
+    const firstPart = path.split('/')[1];
+    res.locals.section = SECTION_OF[firstPart] ?? firstPart;
     // Canonical URL for SEO (protocol + host + path, no query string)
     const canonicalUrl = `${req.protocol}://${req.get('host')}${path}`;
     res.locals.canonicalUrl = canonicalUrl;

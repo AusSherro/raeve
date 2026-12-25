@@ -7,8 +7,9 @@ and response bandwidth/latency. */
 @import './photos.css';
 @import './profiles.css';
 @import './bulk-add.css';
-@import './suggest-fields.css';
 @import './extras.css';
+@import './phone.css';
+@import './suggest-fields.css';
 @import './shop-link.css';
 @plugin "daisyui";
 
