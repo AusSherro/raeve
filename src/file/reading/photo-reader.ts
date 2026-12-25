@@ -1,0 +1,121 @@
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { type ChildProcess, fork } from 'node:child_process';
+import { join } from 'node:path';
+
+export interface ReadingRequest {
+  id: number;
+  photo: Uint8Array;
+  /** The photo already shows one garment and nothing else. */
+  piece?: boolean;
+}
+
+export type ReadingMessage =
+  | { busy: true }
+  | { id: number; seen: number[] }
+  | { id: number; problem: string };
+
+interface Job {
+  resolve: (seen: number[]) => void;
+  reject: (err: Error) => void;
+}
+
+/** The process is closed when idle, which gives its memory back. */
+const IDLE_MS = 60_000;
+/** It reports in every 20 seconds while it has work. */
+const SILENCE_MS = 2 * 60_000;
+
+/**
+ * Looks at photos on this computer. The answer is a list of numbers that says
+ * what is in the photo; photo-details.ts turns it into words.
+ */
+@Injectable()
+export class PhotoReader implements OnModuleDestroy {
+  private readonly logger = new Logger(PhotoReader.name);
+  private readonly jobs = new Map<number, Job>();
+  private child?: ChildProcess;
+  private timer?: NodeJS.Timeout;
+  private nextId = 1;
+  private closed = false;
+
+  constructor(private readonly configService: ConfigService) {}
+
+  get enabled(): boolean {
+    return this.configService.get<boolean>('PHOTO_SUGGESTIONS_ENABLED', true);
+  }
+
+  read(photo: Uint8Array, piece = false): Promise<number[]> {
+    if (this.closed || !this.enabled) {
+      return Promise.reject(new Error('Photos are not read here'));
+    }
+    return new Promise((resolve, reject) => {
+      const id = this.nextId++;
+      const child = this.child ?? this.startChild();
+      this.jobs.set(id, { resolve, reject });
+      this.restartTimer(child);
+      child.send({ id, photo, piece } satisfies ReadingRequest, (err) => {
+        // The exit handler rejects the job.
+        if (err) child.kill('SIGKILL');
+      });
+    });
+  }
+
+  onModuleDestroy(): void {
+    this.closed = true;
+    clearTimeout(this.timer);
+    this.child?.kill();
+  }
+
+  private startChild(): ChildProcess {
+    const child = fork(join(__dirname, 'reading.worker.js'), [], {
+      // Without this, a debugger on the app would also claim this process.
+      execArgv: [],
+      serialization: 'advanced',
+      env: {
+        ...process.env,
+        MODEL_FOLDER: join(
+          this.configService.get<string>('DATA_PATH', 'data'),
+          'models',
+        ),
+      },
+    });
+    this.child = child;
+    child.on('message', (message: ReadingMessage) => {
+      if ('id' in message) {
+        const job = this.jobs.get(message.id);
+        this.jobs.delete(message.id);
+        if ('seen' in message) job?.resolve(message.seen);
+        else job?.reject(new Error(message.problem));
+      }
+      this.restartTimer(child);
+    });
+    child.on('error', (err) => this.logger.error(err));
+    child.once('close', () => this.lost(child));
+    return child;
+  }
+
+  private restartTimer(child: ChildProcess): void {
+    clearTimeout(this.timer);
+    if (this.closed || this.child !== child) return;
+    this.timer = setTimeout(
+      () => {
+        // Forgotten first, so that a new photo starts a new process.
+        this.lost(child);
+        child.kill('SIGKILL');
+      },
+      this.jobs.size ? SILENCE_MS : IDLE_MS,
+    );
+    this.timer.unref();
+  }
+
+  private lost(child: ChildProcess): void {
+    if (this.child !== child) return;
+    this.child = undefined;
+    clearTimeout(this.timer);
+    const left = [...this.jobs.values()];
+    this.jobs.clear();
+    for (const job of left) {
+      job.reject(new Error('The photo reading process stopped'));
+    }
+  }
+}

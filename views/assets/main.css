@@ -2212,6 +2212,10 @@ button.outfit-row__selection {
   background: var(--tape);
 }
 
+.garment-form__duplicate[hidden] {
+  display: none;
+}
+
 .garment-form__duplicate svg {
   flex-shrink: 0;
 }

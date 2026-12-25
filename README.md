@@ -110,6 +110,8 @@ Someone can be wearing the clothes. Raeve then keeps only the clothes, without s
 
 If a cut-out isn't right, **Fix the cut-out by hand** lets you paint away what should go or bring back what is missing. If Raeve got it wrong whether someone is wearing the garment, the page has a button to say so.
 
+Raeve also suggests a category, a colour and a name such as "Blue striped shirt" from each new photo, both on the add form and in **Add many**. It never replaces something you typed. This happens on the computer Raeve runs on, without sending the photo anywhere, and takes about a second. The first time, Raeve downloads an image model (352 MB, once) to `DATA_PATH/models`. Set `PHOTO_SUGGESTIONS_ENABLED=false` to turn it off.
+
 Each garment's page lets you switch between the freshened photo, the plain cut-out and the original, which is always kept. For photos added before this existed, or cleaned up by an older version, use **Settings → Photos**.
 
 With ChatGPT or Gemini switched on in **Settings**, a garment's page also offers **Make a flat photo with AI**, which irons the garment properly and shows it as if laid flat, even if it was worn in the photo. It sends only the cut-out garment to the service each time you press it, and the result may differ from the garment in small details. If there is no clean cut-out, Raeve warns you first that anyone in the photo may be sent too.
@@ -120,6 +122,7 @@ For the best cut-out, lay the garment flat on a plain surface in a contrasting c
 | --- | --- |
 | `SERVER_BG_REMOVAL_MODEL` | `medium` by default. `small` finds the garment less reliably and is no faster on most computers |
 | `SERVER_BG_REMOVAL_ENABLED` | `false` makes phones and browsers cut photos out themselves, which is slower for them |
+| `PHOTO_SUGGESTIONS_ENABLED` | `false` stops Raeve suggesting details from photos, and downloading the model for it |
 
 ## Outfit suggestions
 

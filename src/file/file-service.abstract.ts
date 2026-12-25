@@ -372,6 +372,11 @@ export abstract class FileService
     return this.getBufferPreferNobg(fileName);
   }
 
+  /** The photo as it was added. */
+  getOriginal(fileName: string): Promise<Buffer | undefined> {
+    return this.readImage(fileName);
+  }
+
   /** The photo to give an AI service: cut out, but never already pressed. */
   async getPhotoToPress(fileName: string): Promise<Buffer | undefined> {
     return (

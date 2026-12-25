@@ -42,6 +42,8 @@ import { OutfitSuggestionService } from './suggest/outfit-suggestion.service';
 import { SettingsController } from './suggest/settings.controller';
 import { SuggestionSettingsService } from './suggest/suggestion-settings.service';
 import { PhotoPressService } from './suggest/photo-press.service';
+import { PhotoDetailsController } from './photo-details.controller';
+import { PhotoDetailsService } from './photo-details.service';
 import { PhotoLookController } from './photo-look.controller';
 import { WeekPlanService } from './suggest/week-plan.service';
 import { WeekPlanController } from './week-plan.controller';
@@ -80,6 +82,7 @@ import { ShopLinkService } from './shop-link/shop-link.service';
     WeekPlanController,
     CollectionController,
     PhotoLookController,
+    PhotoDetailsController,
     LookBookController,
     PackingController,
     ReminderController,
@@ -103,6 +106,7 @@ import { ShopLinkService } from './shop-link/shop-link.service';
     WeatherService,
     WeekPlanService,
     PhotoPressService,
+    PhotoDetailsService,
     WardrobeArchiveService,
     ShopLinkService,
   ],

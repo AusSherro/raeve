@@ -9,6 +9,10 @@ import { GarmentCategory } from './garment-category.enum';
 import { GarmentColor } from './garment-color.enum';
 import { pieceCategory } from './garment-pieces';
 import { GarmentService } from './garment.service';
+import {
+  PhotoDetailsService,
+  type SuggestedDetails,
+} from './photo-details.service';
 import { readPhotoColors } from './photo-colors';
 
 /** How many garments one review page shows. */
@@ -23,25 +27,39 @@ export interface ReviewRow {
   remove?: boolean;
 }
 
+/** What a new garment starts with, before its photo has been looked at. */
+interface FirstGuess {
+  /** Left out when the person chose the category. */
+  category?: string;
+  color?: GarmentColor;
+  /** The photo is already cut down to this one garment. */
+  isPiece?: boolean;
+}
+
 @Injectable()
 export class BulkAddService {
   private readonly logger = new Logger(BulkAddService.name);
+  /** Garments whose photo is still being looked at. */
+  private readonly reading = new Set<number>();
 
   constructor(
     @InjectRepository(Garment)
     private readonly garmentRepository: EntityRepository<Garment>,
     private readonly garmentService: GarmentService,
     private readonly fileService: FileService,
+    private readonly photoDetailsService: PhotoDetailsService,
   ) {}
 
   /** Save one uploaded photo as a garment that still needs its details. */
   async addFromPhoto(
     category$: Promise<string | undefined>,
     files$: Observable<MultipartFileStream>,
+    lang: string,
     userId?: number,
   ): Promise<Garment> {
+    const chosen = category$.then((category) => category?.trim());
     const { garment } = await this.garmentService.createFromMultipartWithDedup(
-      category$.then((category) => ({
+      chosen.then((category) => ({
         dto: { category: category || GarmentCategory.OTHER },
         // Drafts have no name yet, so the duplicate check has nothing to go on.
         confirmDuplicate: true,
@@ -57,7 +75,10 @@ export class BulkAddService {
     garment.color = await this.suggestColor(fileName);
     garment.needsDetails = true;
     await this.garmentRepository.getEntityManager().flush();
-    void this.improveColor(garment.id, fileName, garment.color);
+    void this.improveDetails(garment.id, fileName, lang, {
+      category: (await chosen) ? undefined : garment.category,
+      color: garment.color,
+    });
     return garment;
   }
 
@@ -65,7 +86,11 @@ export class BulkAddService {
    * Someone in the photo wears more than one garment: add the ones it doesn't
    * show yet as garments of their own, waiting for their details.
    */
-  async addOtherPieces(fileName: string, userId?: number): Promise<number> {
+  async addOtherPieces(
+    fileName: string,
+    lang: string,
+    userId?: number,
+  ): Promise<number> {
     const shown = await this.fileService.getPiece(fileName);
     const pieces = await this.fileService.wornPieces(fileName);
     if (!shown || shown === 'all') return 0;
@@ -81,7 +106,12 @@ export class BulkAddService {
       const newName = garment.photo!.fileName;
       this.fileService
         .showPiece(newName, piece)
-        .then(() => this.improveColor(garment.id, newName))
+        .then(() =>
+          this.improveDetails(garment.id, newName, lang, {
+            category: garment.category,
+            isPiece: true,
+          }),
+        )
         .catch((err) =>
           this.logger.warn(`Could not cut out ${newName}: ${String(err)}`),
         );
@@ -89,32 +119,83 @@ export class BulkAddService {
     return others.length;
   }
 
+  /** Whether better suggestions for a garment may still arrive. */
+  isReading(id: number): boolean {
+    return this.reading.has(id);
+  }
+
   /**
-   * The background can hide the garment's colour, so look again once the photo
-   * is cut out, unless someone has filled in the details by then.
+   * Suggest a name, category and colour from the photo. Each only replaces the
+   * first guess, so whatever someone has filled in by then stays.
    */
-  private async improveColor(
+  private async improveDetails(
     id: number,
     fileName: string,
-    guess?: GarmentColor,
+    lang: string,
+    guess: FirstGuess,
   ): Promise<void> {
+    this.reading.add(id);
     try {
-      await this.fileService.tidy(fileName);
-      const color = await this.suggestColor(fileName);
-      if (!color || color === guess) return;
-      await this.garmentRepository
-        .getEntityManager()
-        .fork()
-        .nativeUpdate(
-          Garment,
-          { id, needsDetails: true, color: guess ?? null },
+      const seen = await this.lookAt(fileName, lang, guess);
+      const update = this.updateUnreviewed(id);
+      if (seen && guess.category) {
+        const { category } = seen;
+        await update({ category: guess.category }, { category });
+      }
+      if (seen?.name) await update({ name: null }, { name: seen.name });
+
+      let color = seen?.color;
+      if (!color) {
+        // The background can hide the colour until the photo is cut out.
+        await this.cutOut(fileName);
+        color = await this.suggestColor(fileName);
+      }
+      if (color) {
+        await update(
+          { color: { $in: [guess.color ?? null, null] } },
           { color },
         );
+      }
     } catch (err) {
-      this.logger.debug(
-        `Kept the first colour for ${fileName}: ${String(err)}`,
-      );
+      this.logger.warn(`No details from ${fileName}: ${String(err)}`);
+    } finally {
+      this.reading.delete(id);
     }
+  }
+
+  private async lookAt(
+    fileName: string,
+    lang: string,
+    { category, isPiece }: FirstGuess,
+  ): Promise<SuggestedDetails | null> {
+    // Whoever chose a category decides which of several worn pieces is meant,
+    // which shows once the photo is cut out. Otherwise there is no need to wait.
+    if (!category) await this.cutOut(fileName);
+    const cutDown =
+      isPiece || (!category && !!(await this.fileService.getPiece(fileName)));
+    const photo = cutDown
+      ? await this.fileService.getPhotoToPress(fileName)
+      : await this.fileService.getOriginal(fileName);
+    return photo
+      ? this.photoDetailsService.suggest(photo, lang, cutDown)
+      : null;
+  }
+
+  private async cutOut(fileName: string): Promise<void> {
+    await this.fileService
+      .tidy(fileName)
+      .catch((err) => this.logger.debug(`Not cut out: ${String(err)}`));
+  }
+
+  /** Change a garment only where it still is as described. */
+  private updateUnreviewed(id: number) {
+    const em = this.garmentRepository.getEntityManager().fork();
+    return (still: FilterQuery<Garment>, change: Partial<Garment>) =>
+      em.nativeUpdate(
+        Garment,
+        { ...(still as object), id, needsDetails: true },
+        change,
+      );
   }
 
   /** Main colour of a stored photo, or undefined when it can't be read. */
@@ -140,6 +221,14 @@ export class BulkAddService {
       populate: ['photo'],
       orderBy: { id: 'ASC' },
       limit: REVIEW_PAGE_SIZE,
+    });
+  }
+
+  /** Unreviewed garments out of the given ones. */
+  findUnreviewedByIds(ids: number[], userId?: number): Promise<Garment[]> {
+    return this.garmentRepository.find({
+      ...(this.unreviewed(userId) as object),
+      id: { $in: ids },
     });
   }
 

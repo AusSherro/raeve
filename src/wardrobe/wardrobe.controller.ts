@@ -331,6 +331,28 @@ export class WardrobeController {
     return res.redirect(`/wardrobe/${result.garment!.id}`);
   }
 
+  /**
+   * Asked by the add form before it sends anything, because a page that comes
+   * back with a warning has lost the chosen photos.
+   */
+  @Post('duplicate')
+  @HttpCode(200)
+  async checkDuplicate(@Body() body: CreateGarmentDto, @Req() req: Request) {
+    const text = (value: unknown) =>
+      typeof value === 'string' ? value : undefined;
+    const duplicate = await this.garmentService.findDuplicate(
+      {
+        name: text(body.name),
+        category: text(body.category) ?? '',
+        brand: text(body.brand),
+        color: text(body.color) as GarmentColor,
+        size: text(body.size),
+      },
+      this.userId(req),
+    );
+    return { name: duplicate ? (duplicate.name ?? duplicate.category) : null };
+  }
+
   private multipartFlag(fields: MultipartField[], name: string): boolean {
     return fields.some(
       (field) => field.name === name && field.value === 'true',

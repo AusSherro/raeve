@@ -159,6 +159,7 @@ import { SameOriginMiddleware } from './middleware/same-origin.middleware';
         SERVER_BG_REMOVAL_MODEL: Joi.string()
           .valid('small', 'medium', 'large')
           .default('medium'),
+        PHOTO_SUGGESTIONS_ENABLED: Joi.boolean().default(true),
       }),
       validationOptions: {
         abortEarly: true,

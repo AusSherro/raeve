@@ -76,5 +76,7 @@ export default defineConfig({
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
     stderr: 'pipe',
+    // Saves the tests from downloading a large image model.
+    env: { PHOTO_SUGGESTIONS_ENABLED: 'false' },
   },
 });
