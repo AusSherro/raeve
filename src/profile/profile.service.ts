@@ -10,6 +10,7 @@ import type { Request } from 'express';
 import { mkdir } from 'node:fs/promises';
 import * as path from 'node:path';
 import { File } from '../dal/entity/file.entity';
+import { OutfitRating } from '../dal/entity/outfit-rating.entity';
 import { SuggestionSettings } from '../dal/entity/suggestion-settings.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
@@ -31,8 +32,8 @@ const MAX_PROFILES = 12;
 /** Not a bcrypt hash, so no password can ever match it. */
 const UNUSABLE_PASSWORD = '!';
 
-/** Settings kept once per person, so they are not merged into another profile. */
-const ONE_PER_PERSON: unknown[] = [TagConfig, WardrobeSettings];
+/** Settings and taste are personal, so they never merge into another profile. */
+const ONE_PER_PERSON: unknown[] = [TagConfig, WardrobeSettings, OutfitRating];
 
 /** Shared by every profile, so the ownerless row must never get an owner. */
 const HOUSEHOLD: unknown[] = [SuggestionSettings];

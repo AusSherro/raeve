@@ -126,10 +126,8 @@ export class ShopCheckService {
       { photoColors: photo?.colors },
       null,
     );
-    const { garments, describe } = await this.suggestionService.loadWardrobe(
-      userId,
-      {},
-    );
+    const { garments, describe, taste } =
+      await this.suggestionService.loadWardrobe(userId, {});
     const owned = garments.filter(({ id }) => id !== request.garmentId);
     const pieces = new Map(
       owned.map((garment) => [garment.id, describe(garment, null)]),
@@ -143,12 +141,13 @@ export class ShopCheckService {
     const wardrobe = [...pieces.values()];
     const matches = countMatches(piece, wardrobe);
     const byId = new Map(owned.map((garment) => [garment.id, garment]));
-    const outfits = outfitsWith(piece, wardrobe, MOST_OUTFITS).map((outfit) =>
-      outfit.map(({ id }): LookPiece =>
-        id === FIND_ID
-          ? { name: find.name, category: find.category!, photo: find.photo }
-          : byId.get(id)!,
-      ),
+    const outfits = outfitsWith(piece, wardrobe, MOST_OUTFITS, taste).map(
+      (outfit) =>
+        outfit.map(({ id }): LookPiece =>
+          id === FIND_ID
+            ? { name: find.name, category: find.category!, photo: find.photo }
+            : byId.get(id)!,
+        ),
     );
     return {
       find,

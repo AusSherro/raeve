@@ -14,6 +14,7 @@ import { Collection } from '../dal/entity/collection.entity';
 import { Garment } from '../dal/entity/garment.entity';
 import { GarmentLook } from '../dal/entity/garment-look.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
+import { OutfitRating } from '../dal/entity/outfit-rating.entity';
 import { PackingItem } from '../dal/entity/packing-item.entity';
 import { PackingList } from '../dal/entity/packing-list.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
@@ -41,9 +42,11 @@ import {
   parseWardrobeBackup,
   type BackupOutfit,
   type BackupPackingItem,
+  type BackupRatedPiece,
   type BackupWearLog,
   type WardrobeBackup,
 } from './wardrobe-backup';
+import { isSameOutfit } from './suggest/taste';
 
 const CANONICAL_SIZES = [
   'XX-Small',
@@ -1397,9 +1400,19 @@ export class GarmentService {
       .getRepository(PackingList)
       .find(where, { populate: ['items', 'items.garment'] });
     const settings = await this.settingsService.find(userId);
+    const ratings = await this.garmentRepository
+      .getEntityManager()
+      .find(OutfitRating, where, { orderBy: { ratedAt: 'ASC', id: 'ASC' } });
+    const ratedGarments = await this.garmentRepository.find({
+      id: {
+        $in: ratings.flatMap(({ pieces }) =>
+          pieces.flatMap(({ garmentId }) => garmentId ?? []),
+        ),
+      },
+    });
 
     // Garments that belong to someone else are not part of this person's
-    // backup, so outfits, wears and packing lists refer to them by id.
+    // backup, so outfits, wears, packing lists and ratings refer to them by id.
     const sharedIdById = new Map(
       [
         ...outfits.flatMap((outfit) => outfit.garments.getItems()),
@@ -1407,6 +1420,7 @@ export class GarmentService {
         ...packingLists.flatMap((list) =>
           list.items.getItems().flatMap((item) => item.garment ?? []),
         ),
+        ...ratedGarments,
       ]
         .filter((garment) => (garment.owner?.id ?? null) !== (userId ?? null))
         .map((garment) => [garment.id, garment.shareableId]),
@@ -1508,6 +1522,15 @@ export class GarmentService {
             : undefined,
           label: item.label,
           packed: item.packed,
+        })),
+      })),
+      ratings: ratings.map(({ liked, ratedAt, pieces }) => ({
+        liked,
+        ratedAt: ratedAt.toISOString(),
+        pieces: pieces.map(({ garmentId, color }) => ({
+          garmentIndex: garmentIndexById.get(garmentId ?? 0) ?? null,
+          sharedGarmentId: sharedIdById.get(garmentId ?? 0),
+          color,
         })),
       })),
       settings: settings
@@ -1721,6 +1744,12 @@ export class GarmentService {
       (item) => this.resolveGarment(item, garmentMap, sharedGarments),
       owner,
     );
+    await this.importRatings(
+      em,
+      backup,
+      (piece) => this.resolveGarment(piece, garmentMap, sharedGarments),
+      owner,
+    );
     // Current settings win over the ones in the backup
     if (backup.settings && !(await this.settingsService.find(userId))) {
       await this.settingsService.save(backup.settings, userId);
@@ -1765,6 +1794,7 @@ export class GarmentService {
       ...backup.outfits.flatMap((outfit) => outfit.slots ?? []),
       ...(backup.wearLogs ?? []),
       ...(backup.packingLists ?? []).flatMap((list) => list.items),
+      ...(backup.ratings ?? []).flatMap((rating) => rating.pieces),
     ].flatMap((item) => item.sharedGarmentId ?? []);
     if (!ids.length) return new Map();
     const garments = await this.garmentRepository.find(
@@ -1978,6 +2008,44 @@ export class GarmentService {
           }),
         );
       }
+    }
+  }
+
+  /**
+   * Ratings are matched by when they were made. One that is still there only
+   * gets back links to garments that were deleted and have now returned.
+   */
+  private async importRatings(
+    em: EntityManager,
+    backup: WardrobeBackup,
+    garmentFor: (piece: BackupRatedPiece) => Garment | undefined,
+    owner?: Garment['owner'],
+  ): Promise<void> {
+    if (!backup.ratings?.length) return;
+    const existing = await em.find(OutfitRating, { owner: owner ?? null });
+    const byTime = new Map(existing.map((one) => [+one.ratedAt, one]));
+    for (const { liked, ratedAt, pieces: saved } of backup.ratings) {
+      const pieces = saved.map((piece) => ({
+        garmentId: garmentFor(piece)?.id ?? null,
+        color: piece.color,
+      }));
+      const present = byTime.get(+new Date(ratedAt));
+      if (present) {
+        if (pieces.every(({ garmentId }) => garmentId != null)) {
+          present.pieces = pieces;
+        }
+        continue;
+      }
+      // An opinion given since the backup wins.
+      if (existing.some((one) => isSameOutfit(one.pieces, pieces))) continue;
+      em.persist(
+        em.create(OutfitRating, {
+          owner,
+          liked,
+          ratedAt: new Date(ratedAt),
+          pieces,
+        }),
+      );
     }
   }
 

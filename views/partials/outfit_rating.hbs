@@ -1,0 +1,17 @@
+<div class="outfit-rating" role="group" aria-label="{{t 'lang.RATE_LABEL'}}">
+  <p>{{#if up}}{{t 'lang.RATE_LIKED'}}{{else}}{{#if down}}{{t 'lang.RATE_DISLIKED'}}{{else}}{{t 'lang.RATE_PROMPT'}}{{/if}}{{/if}}</p>
+  <button type="button" id="rate-up-{{place}}" class="btn btn-circle" aria-pressed="{{#if up}}true{{else}}false{{/if}}" aria-label="{{t 'lang.RATE_UP'}}"
+    hx-post="/taste/rate" hx-params="garments,rating,place" hx-vals='{"garments": "{{garments}}", "rating": "{{#if up}}none{{else}}up{{/if}}", "place": "{{place}}"}'
+    hx-target="closest .outfit-rating" hx-swap="outerHTML transition:false">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M7 10.5 11 3a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.3l-1.2 7.5a2 2 0 0 1-2 1.7H7m0-10v10m0-10H4.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1H7" />
+    </svg>
+  </button>
+  <button type="button" id="rate-down-{{place}}" class="btn btn-circle" aria-pressed="{{#if down}}true{{else}}false{{/if}}" aria-label="{{t 'lang.RATE_DOWN'}}"
+    hx-post="/taste/rate" hx-params="garments,rating,place" hx-vals='{"garments": "{{garments}}", "rating": "{{#if down}}none{{else}}down{{/if}}", "place": "{{place}}"}'
+    hx-target="closest .outfit-rating" hx-swap="outerHTML transition:false">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5 rotate-180" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M7 10.5 11 3a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.3l-1.2 7.5a2 2 0 0 1-2 1.7H7m0-10v10m0-10H4.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1H7" />
+    </svg>
+  </button>
+</div>

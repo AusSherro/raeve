@@ -4,6 +4,7 @@ import {
   type Piece,
   suggestOutfit,
 } from '../suggest/outfit-engine';
+import type { Taste } from '../suggest/taste';
 
 /** Clothes a piece is worn with, the ones that matter most first. */
 const PARTNERS: Partial<Record<Slot, Slot[]>> = {
@@ -57,6 +58,7 @@ export function outfitsWith(
   find: Piece,
   wardrobe: Piece[],
   most: number,
+  taste?: Taste,
 ): Piece[][] {
   // How long ago something was worn doesn't matter for next year's outfits.
   let choices = wardrobe
@@ -68,6 +70,7 @@ export function outfitsWith(
     const outfit = suggestOutfit([find, ...choices], {
       keep: [find.id],
       avoid: [...used],
+      taste,
       random: () => 0,
     })?.pieces;
     if (!outfit || !isComplete(outfit)) break;

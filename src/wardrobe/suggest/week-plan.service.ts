@@ -50,6 +50,8 @@ export interface PlannedDay {
   reasons: Reason[];
   /** Garments worn again sooner than usual. */
   repeats: number[];
+  /** This person's earlier opinion of the suggestion. */
+  liked?: boolean;
   /** A swap was asked for, but there was nothing else to offer. */
   noOther?: boolean;
 }
@@ -137,8 +139,9 @@ export class WeekPlanService {
         return {
           ...day,
           garments: ids.map((id) => byId.get(id)!),
-          reasons: explainDay(outfit, uses, date, day.weather),
+          reasons: explainDay(outfit, uses, date, day.weather, wardrobe.taste),
           repeats: findRepeats(outfit, uses, date),
+          liked: wardrobe.likedBefore(ids),
           noOther,
         };
       };
@@ -157,6 +160,7 @@ export class WeekPlanService {
           dress: choices.dress.get(date),
           replace,
           avoid: choices.seen.get(date),
+          taste: wardrobe.taste,
         },
       );
       // A coat or shoes alone is not an outfit.

@@ -124,3 +124,40 @@
     display: none;
   }
 }
+
+.outfit-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.outfit-rating p {
+  flex: 1;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.outfit-rating button {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  border-color: var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  fill: none;
+}
+
+.outfit-rating button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--tape);
+  fill: currentColor;
+}
+
+.outfit-rating button.htmx-request {
+  opacity: 0.5;
+}
+
+.outfit-detail-layout .outfit-rating {
+  margin-bottom: 1.25rem;
+}

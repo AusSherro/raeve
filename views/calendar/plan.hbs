@@ -57,6 +57,7 @@
             {{else}}
             <p class="plan-nothing">{{t 'lang.PLAN_NOTHING'}}</p>
             {{/if}}
+            {{#if this.garments}}{{> outfit_rating this.rating}}{{/if}}
             <div class="plan-actions" {{#unless this.garments}}hidden{{/unless}}>
               <select name="dress" id="dress-{{this.date}}" class="select" autocomplete="off"
                 aria-label="{{t 'lang.DRESS_LABEL'}}: {{this.dayName}}"

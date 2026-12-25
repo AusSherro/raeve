@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import type { Garment } from '../../dal/entity/garment.entity';
 import type { SearchGarmentDto } from '../dto/search-garment.dto';
 import { GarmentStatus } from '../garment-status.enum';
@@ -11,6 +11,8 @@ import {
   type SuggestOptions,
 } from './outfit-engine';
 import { SuggestionSettingsService } from './suggestion-settings.service';
+import { isSameOutfit, learnTaste, toRatedPiece } from './taste';
+import { TasteService } from './taste.service';
 import {
   type DayWeather,
   type WeatherProblem,
@@ -27,6 +29,8 @@ export interface OutfitSuggestion {
   placeName?: string;
   /** Photos the switched-on AI service hasn't described. 0 while it's off. */
   unread: number;
+  /** This person's earlier opinion of the same outfit. */
+  liked?: boolean;
 }
 
 @Injectable()
@@ -36,14 +40,22 @@ export class OutfitSuggestionService {
     private readonly lookService: GarmentLookService,
     private readonly settingsService: SuggestionSettingsService,
     private readonly weatherService: WeatherService,
+    private readonly tasteService: TasteService,
   ) {}
 
   async suggest(
     userId: number | undefined,
     options: Pick<SuggestOptions, 'dress' | 'keep' | 'avoid'>,
   ): Promise<OutfitSuggestion> {
-    const { garments, lastWorn, settings, looks, describe } =
-      await this.loadWardrobe(userId);
+    const {
+      garments,
+      lastWorn,
+      settings,
+      looks,
+      describe,
+      taste,
+      likedBefore,
+    } = await this.loadWardrobe(userId);
     const { latitude, longitude } = settings;
     const forecast =
       latitude != null && longitude != null
@@ -59,7 +71,7 @@ export class OutfitSuggestionService {
         worn ? Math.max(0, Math.floor((now - worn.getTime()) / DAY_MS)) : null,
       );
     });
-    const suggestion = suggestOutfit(pieces, { ...options, weather });
+    const suggestion = suggestOutfit(pieces, { ...options, weather, taste });
     const byId = new Map(garments.map((garment) => [garment.id, garment]));
 
     return {
@@ -71,10 +83,27 @@ export class OutfitSuggestionService {
       unread: this.settingsService.providerConfig(settings)
         ? garments.filter((g) => g.photo && !looks.has(g.id)).length
         : 0,
+      liked: likedBefore((suggestion?.pieces ?? []).map(({ id }) => id)),
     };
   }
 
-  /** The clothes to choose from, with everything known about how they look. */
+  /** Remember an opinion of an outfit. Undefined takes an earlier one back. */
+  async rate(
+    userId: number | undefined,
+    garmentIds: number[],
+    liked: boolean | undefined,
+  ): Promise<void> {
+    const { garments, describe } = await this.loadWardrobe(userId);
+    const pieces = garments
+      .filter(({ id }) => garmentIds.includes(id))
+      .map((garment) => toRatedPiece(describe(garment, null)));
+    if (pieces.length < new Set(garmentIds).size) {
+      throw new BadRequestException('Some of these clothes are not available');
+    }
+    await this.tasteService.rate(userId, pieces, liked);
+  }
+
+  /** The clothes to choose from, with everything known about them and their owner. */
   async loadWardrobe(
     userId: number | undefined,
     search: SearchGarmentDto = { status: GarmentStatus.AVAILABLE },
@@ -84,11 +113,12 @@ export class OutfitSuggestionService {
     const looks = settings.aiEnabled
       ? await this.lookService.findLooks(garments)
       : new Map<number, never>();
-    const [photoColors, lastWorn] = await Promise.all([
+    const [photoColors, lastWorn, ratings] = await Promise.all([
       this.lookService.findPhotoColors(
         garments.filter((g) => !looks.has(g.id)),
       ),
       this.garmentService.getLastWornMap(userId),
+      this.tasteService.findRatings(userId),
     ]);
     const describe = (garment: Garment, daysSinceWorn: number | null) =>
       describePiece(
@@ -99,6 +129,21 @@ export class OutfitSuggestionService {
         },
         daysSinceWorn,
       );
-    return { garments, lastWorn, settings, looks, describe };
+    const likedBefore = (ids: number[]) =>
+      ratings.find(({ pieces }) =>
+        isSameOutfit(
+          pieces,
+          ids.map((garmentId) => ({ garmentId })),
+        ),
+      )?.liked;
+    return {
+      garments,
+      lastWorn,
+      settings,
+      looks,
+      describe,
+      taste: learnTaste(ratings),
+      likedBefore,
+    };
   }
 }
