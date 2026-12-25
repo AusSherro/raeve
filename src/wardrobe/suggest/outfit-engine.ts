@@ -253,7 +253,7 @@ function isClothing({ slot }: Piece): boolean {
 }
 
 /** How well the pieces go together. */
-function matchScore(outfit: Piece[]): number {
+export function matchScore(outfit: Piece[]): number {
   let harmony = 0;
   let pairs = 0;
   for (let i = 0; i < outfit.length; i++) {

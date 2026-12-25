@@ -14,6 +14,7 @@ import { Payload } from '../auth/dto/payload.dto';
 /** Pages that belong under another section's item in the navigation bar. */
 const SECTION_OF: Record<string, string> = {
   'bulk-add': 'wardrobe',
+  'shop-check': 'wardrobe',
   packing: 'collections',
 };
 

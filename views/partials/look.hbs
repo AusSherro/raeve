@@ -2,12 +2,12 @@
 <span class="look">
   <span class="look__body">
     {{#each garments}}{{#inSlot this.category 'body'}}
-    <span class="look__piece look__piece--{{this.category}}">{{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="{{garmentName this}}" loading="lazy" data-cloth="center" />{{else}}<span class="look__blank">{{garmentName this}}</span>{{/if}}</span>
+    <span class="look__piece look__piece--{{this.category}}">{{#if this.photo}}<img src="{{#if this.photo.src}}{{this.photo.src}}{{else}}/file/thumb/{{this.photo.fileName}}{{/if}}" alt="{{garmentName this}}" loading="lazy" data-cloth="center" />{{else}}<span class="look__blank">{{garmentName this}}</span>{{/if}}</span>
     {{/inSlot}}{{/each}}
   </span>
   <span class="look__side">
     {{#each garments}}{{#inSlot this.category 'side'}}
-    <span class="look__piece look__piece--{{this.category}}">{{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="{{garmentName this}}" loading="lazy" data-cloth="center" />{{else}}<span class="look__blank">{{garmentName this}}</span>{{/if}}</span>
+    <span class="look__piece look__piece--{{this.category}}">{{#if this.photo}}<img src="{{#if this.photo.src}}{{this.photo.src}}{{else}}/file/thumb/{{this.photo.fileName}}{{/if}}" alt="{{garmentName this}}" loading="lazy" data-cloth="center" />{{else}}<span class="look__blank">{{garmentName this}}</span>{{/if}}</span>
     {{/inSlot}}{{/each}}
   </span>
 </span>

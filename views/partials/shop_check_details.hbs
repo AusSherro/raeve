@@ -1,0 +1,28 @@
+{{!-- Say what a garment is, for when a shop's page doesn't. Params: request, categories, colors --}}
+<form method="GET" action="/shop-check" class="shop-check__fields">
+  {{#if request.link}}<input type="hidden" name="link" value="{{request.link}}" />{{/if}}
+  <div class="form-field">
+    <label class="field-label" for="check-name">{{t 'lang.NAME'}}</label>
+    <input id="check-name" type="text" name="name" class="input input-bordered w-full" value="{{request.name}}"
+      placeholder="{{t 'lang.GARMENT_NAME_PLACEHOLDER'}}" />
+  </div>
+  <div class="form-field">
+    <label class="field-label" for="check-category">{{t 'lang.CATEGORY'}} *</label>
+    <select id="check-category" name="category" class="select select-bordered w-full" required>
+      <option value="">{{t 'lang.CHECK_PICK_CATEGORY'}}</option>
+      {{#each categories}}
+      <option value="{{this}}" {{#ifEquals this ../request.category}}selected{{/ifEquals}}>{{t (concat 'lang.CATEGORY_' (toUpper this))}}</option>
+      {{/each}}
+    </select>
+  </div>
+  <div class="form-field">
+    <label class="field-label" for="check-color">{{t 'lang.COLOR'}}</label>
+    <select id="check-color" name="color" class="select select-bordered w-full">
+      <option value="">{{t 'lang.SELECT_COLOR'}}</option>
+      {{#each colors}}
+      <option value="{{this}}" {{#ifEquals this ../request.color}}selected{{/ifEquals}}>{{t (concat 'lang.COLOR_' (toUpper this))}}</option>
+      {{/each}}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-neutral">{{t 'lang.CHECK_GO'}}</button>
+</form>

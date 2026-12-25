@@ -36,7 +36,7 @@ export type PhotoStyle = (typeof PHOTO_STYLES)[number];
 const CLEANUP_VERSION = 2;
 /** Longest side of an uploaded photo, so clothes seen from afar stay sharp. */
 export const STORED_PHOTO_SIZE = 2048;
-const SHOWN_PHOTO_SIZE = 1080;
+export const SHOWN_PHOTO_SIZE = 1080;
 
 /** What a shown photo says about itself. */
 interface ShownPhoto {
@@ -419,6 +419,25 @@ export abstract class FileService
       style,
       (await this.describeShown(fileName)) ?? undefined,
     );
+  }
+
+  /**
+   * Cut out a photo that isn't stored, down to the `wanted` piece if someone
+   * is wearing it. Undefined when that can't be done.
+   */
+  async cutOut(
+    photo: Uint8Array,
+    wanted: GarmentPiece[] = [],
+  ): Promise<Buffer | undefined> {
+    if (!(await this.cleaner.whenKnown())) return undefined;
+    let result = await this.cleaner.clean({ photo });
+    if (result.worn) {
+      const { names, masks } = result.worn;
+      const piece = wanted.find((name) => names.includes(name)) ?? names[0];
+      result = await this.cleaner.clean({ photo, masks, piece });
+    }
+    // Without a freshened version, almost nothing was left of the photo.
+    return result.fresh ? Buffer.from(result.fresh) : undefined;
   }
 
   /** Keep a version pressed by an AI service, cut out again, and show it. */

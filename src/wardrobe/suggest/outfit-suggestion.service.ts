@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { Garment } from '../../dal/entity/garment.entity';
+import type { SearchGarmentDto } from '../dto/search-garment.dto';
 import { GarmentStatus } from '../garment-status.enum';
 import { GarmentService } from '../garment.service';
 import { describePiece } from './describe-piece';
@@ -102,12 +103,13 @@ export class OutfitSuggestionService {
     await this.tasteService.rate(userId, pieces, liked);
   }
 
-  /** The available clothes, with everything known about them and their owner. */
-  async loadWardrobe(userId: number | undefined) {
+  /** The clothes to choose from, with everything known about them and their owner. */
+  async loadWardrobe(
+    userId: number | undefined,
+    search: SearchGarmentDto = { status: GarmentStatus.AVAILABLE },
+  ) {
     const settings = await this.settingsService.get(userId);
-    const garments = await this.garmentService.findAll(userId, {
-      status: GarmentStatus.AVAILABLE,
-    });
+    const garments = await this.garmentService.findAll(userId, search);
     const looks = settings.aiEnabled
       ? await this.lookService.findLooks(garments)
       : new Map<number, never>();

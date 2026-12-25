@@ -53,6 +53,8 @@ import { WeekPlanController } from './week-plan.controller';
 import { WeatherService } from './suggest/weather.service';
 import { ShopLinkController } from './shop-link/shop-link.controller';
 import { ShopLinkService } from './shop-link/shop-link.service';
+import { ShopCheckController } from './shop-check/shop-check.controller';
+import { ShopCheckService } from './shop-check/shop-check.service';
 
 @Module({
   imports: [
@@ -94,6 +96,7 @@ import { ShopLinkService } from './shop-link/shop-link.service';
     TasteController,
     ProfileController,
     ShopLinkController,
+    ShopCheckController,
   ],
   providers: [
     GarmentService,
@@ -115,6 +118,7 @@ import { ShopLinkService } from './shop-link/shop-link.service';
     PhotoDetailsService,
     WardrobeArchiveService,
     ShopLinkService,
+    ShopCheckService,
   ],
   exports: [GarmentService, OutfitService, CalendarService, CollectionService],
 })

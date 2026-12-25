@@ -1,5 +1,5 @@
 {{!-- Fill in the add form from a shop's product page. --}}
-<div class="shop-link" id="shopLink"
+<div class="shop-link" id="shopLink" {{#if readShopLink}}data-start{{/if}}
   data-text-reading="{{t 'lang.SHOP_LINK_READING'}}"
   data-text-missing="{{t 'lang.SHOP_LINK_MISSING'}}"
   data-text-photo="{{t 'lang.PHOTOS'}}"

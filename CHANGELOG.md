@@ -21,6 +21,7 @@ This changelog starts with Raeve.
 - Look books: any outfit becomes a styled picture (flat lay, magazine, stickers or colour blocks), and a collection becomes a book with a cover, saved as pictures or one PDF.
 - Works like a phone app: install it from Settings, share photos to it from the gallery, see saved pages when the computer it runs on is asleep, and get a clear notice instead of taps that do nothing.
 - Paste a shop's product link into the add form to fill in the photo, name, brand, price and color. Raeve only opens public websites, never devices on your network.
+- Should I buy it? Paste a shop link, or open something on your wishlist, to see whether you already own something like it and which outfits it would make.
 - Profiles: people in one household can each have their own wardrobe, outfits and calendar without passwords, and share single garments.
 - Add many: upload a pile of photos at once and fill in the details afterwards.
 - A name, category and color are suggested from each new photo, on the computer running Raeve.
