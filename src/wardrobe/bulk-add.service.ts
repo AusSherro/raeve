@@ -7,6 +7,7 @@ import { Garment } from '../dal/entity/garment.entity';
 import { FileService } from '../file/file-service.abstract';
 import { GarmentCategory } from './garment-category.enum';
 import { GarmentColor } from './garment-color.enum';
+import { pieceCategory } from './garment-pieces';
 import { GarmentService } from './garment.service';
 import { readPhotoColors } from './photo-colors';
 
@@ -58,6 +59,34 @@ export class BulkAddService {
     await this.garmentRepository.getEntityManager().flush();
     void this.improveColor(garment.id, fileName, garment.color);
     return garment;
+  }
+
+  /**
+   * Someone in the photo wears more than one garment: add the ones it doesn't
+   * show yet as garments of their own, waiting for their details.
+   */
+  async addOtherPieces(fileName: string, userId?: number): Promise<number> {
+    const shown = await this.fileService.getPiece(fileName);
+    const pieces = await this.fileService.wornPieces(fileName);
+    if (!shown || shown === 'all') return 0;
+    const others = pieces.filter((piece) => piece !== shown);
+    for (const piece of others) {
+      const garment = await this.garmentService.createFromWornPhoto(
+        fileName,
+        pieceCategory(piece),
+        userId,
+      );
+      garment.needsDetails = true;
+      await this.garmentRepository.getEntityManager().flush();
+      const newName = garment.photo!.fileName;
+      this.fileService
+        .showPiece(newName, piece)
+        .then(() => this.improveColor(garment.id, newName))
+        .catch((err) =>
+          this.logger.warn(`Could not cut out ${newName}: ${String(err)}`),
+        );
+    }
+    return others.length;
   }
 
   /**
@@ -119,10 +148,13 @@ export class BulkAddService {
    * one keep whatever was typed and stay on the list.
    */
   async saveReview(rows: ReviewRow[], userId?: number): Promise<void> {
-    const garments = await this.garmentRepository.find({
-      ...(this.unreviewed(userId) as object),
-      id: { $in: rows.map((row) => row.id) },
-    });
+    const garments = await this.garmentRepository.find(
+      {
+        ...(this.unreviewed(userId) as object),
+        id: { $in: rows.map((row) => row.id) },
+      },
+      { populate: ['photo'] },
+    );
     const byId = new Map(garments.map((garment) => [garment.id, garment]));
 
     for (const row of rows) {
@@ -130,6 +162,11 @@ export class BulkAddService {
       if (garment && !row.remove) this.applyRow(garment, row);
     }
     await this.garmentRepository.getEntityManager().flush();
+    for (const garment of garments) {
+      if (garment.photo && !garment.needsDetails) {
+        this.garmentService.showSuitablePiece(garment, [garment.photo]);
+      }
+    }
 
     for (const row of rows) {
       if (row.remove && byId.has(row.id)) {

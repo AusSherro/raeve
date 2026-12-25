@@ -11,4 +11,5 @@ This changelog starts with Raeve.
 - Application icons, homepage imagery, and product copy replaced with private-project assets.
 - TypeScript lint warnings and dependency advisories reduced to zero.
 - Garment photos are cut out, straightened and eased of creases on the computer running Raeve, with the original always kept, and ChatGPT or Gemini can optionally iron them.
+- Photos of someone wearing clothes are cut down to the clothes themselves, one garment per piece if you like, and any cut-out can be fixed by hand.
 - Surprise me now builds outfits by colour, dressiness, weather and recent wear, with an optional AI service to read garment photos.

@@ -27,6 +27,7 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/views ./views
 COPY --from=builder /app/public ./public
+COPY models ./models
 
 # Settings are passed in when the container starts, never stored in the image.
 # Mount /app/data to keep the database and photos.

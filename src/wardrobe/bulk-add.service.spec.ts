@@ -13,6 +13,7 @@ describe('BulkAddService', () => {
     getEntityManager: () => ({ flush }),
   };
   const garmentService = {
+    showSuitablePiece: jest.fn(),
     createFromMultipartWithDedup: jest.fn(),
     remove: jest.fn(),
   };
@@ -106,6 +107,7 @@ describe('BulkAddService', () => {
 
     expect(repository.find).toHaveBeenCalledWith(
       expect.objectContaining({ owner: { id: 7 }, needsDetails: true }),
+      { populate: ['photo'] },
     );
     expect(done).toMatchObject({
       name: 'Red shirt',

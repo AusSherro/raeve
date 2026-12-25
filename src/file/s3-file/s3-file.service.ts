@@ -16,7 +16,7 @@ import sharp from 'sharp';
 import { Readable } from 'stream';
 import { File } from '../../dal/entity/file.entity';
 import { User } from '../../dal/entity/user.entity';
-import { FileService } from '../file-service.abstract';
+import { FileService, STORED_PHOTO_SIZE } from '../file-service.abstract';
 
 @Injectable()
 export class S3FileService extends FileService {
@@ -43,7 +43,10 @@ export class S3FileService extends FileService {
     const transformer = sharp()
       .autoOrient()
       .webp({ quality: 100 })
-      .resize(1080, 1080, { fit: sharp.fit.inside });
+      .resize(STORED_PHOTO_SIZE, STORED_PHOTO_SIZE, {
+        fit: sharp.fit.inside,
+        withoutEnlargement: true,
+      });
 
     try {
       await lastValueFrom(

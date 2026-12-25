@@ -23,6 +23,12 @@ const MARGIN = 0.03;
 const FADED_ALPHA = 60;
 /** With less of the photo left than this, the cut-out missed the garment. */
 const SMALLEST_SHARE = 0.03;
+/** Longest side of the result. */
+const OUTPUT_SIZE = 1080;
+/** How much of the light falling from one side is evened out. */
+const LIGHT_STRENGTH = 0.7;
+/** The most it changes brightness; a stronger slope is part of the design. */
+const LIGHT_LIMIT = 0.15;
 
 interface Raw {
   data: Buffer;
@@ -33,18 +39,22 @@ interface Raw {
 /**
  * Returns a transparent webp, or null when the image has no background removed
  * or almost nothing of it is left. `original` is the photo the cut-out was made
- * from, used to repair faded patches.
+ * from, used to repair faded patches. `chosen` means that the garment was picked
+ * out on purpose, so it may be small in the photo.
  */
 export async function freshenCutout(
   image: Buffer,
   original?: Buffer,
+  chosen = false,
 ): Promise<Buffer | null> {
-  const cutout = await readRaw(sharp(image).ensureAlpha());
-  if (visibleShare(cutout) > 0.99) return null;
-  await restoreColors(cutout, original);
+  const whole = await readRaw(sharp(image).ensureAlpha());
+  if (visibleShare(whole) > 0.99) return null;
+  await restoreColors(whole, original);
+  if (!chosen && visibleShare(whole) < SMALLEST_SHARE) return null;
+  const cutout = await closeUp(whole);
+  if (!cutout) return null;
   solidify(cutout);
   removeSpecks(cutout);
-  if (visibleShare(cutout) < SMALLEST_SHARE) return null;
 
   const tilt = findTilt(cutout);
   const upright = tilt
@@ -55,6 +65,7 @@ export async function freshenCutout(
       )
     : cutout;
 
+  evenLight(upright);
   smoothCreases(upright);
   brightenWhites(upright);
 
@@ -84,6 +95,29 @@ async function readRaw(image: sharp.Sharp): Promise<Raw> {
 
 function fromRaw({ data, width, height }: Raw): sharp.Sharp {
   return sharp(data, { raw: { width, height, channels: 4 } });
+}
+
+/** Zoom in on what is visible, so a garment far away keeps its detail. */
+async function closeUp(cutout: Raw): Promise<Raw | null> {
+  const box = visibleBox(cutout);
+  if (!box) return null;
+  // Room around it, except where the garment runs off the photo.
+  const room = Math.ceil(Math.max(box.width, box.height) * 0.02) + 2;
+  const left = Math.max(0, box.left - room);
+  const top = Math.max(0, box.top - room);
+  return readRaw(
+    fromRaw(cutout)
+      .extract({
+        left,
+        top,
+        width: Math.min(cutout.width, box.left + box.width + room) - left,
+        height: Math.min(cutout.height, box.top + box.height + room) - top,
+      })
+      .resize(OUTPUT_SIZE, OUTPUT_SIZE, {
+        fit: 'inside',
+        withoutEnlargement: true,
+      }),
+  );
 }
 
 /** Faded patches also lose colour, so take it from the photo when it lines up. */
@@ -224,6 +258,61 @@ export function findTilt({ data, width, height }: Raw): number {
 }
 
 /**
+ * Take out light that falls from one side, as from a window. That is a steady
+ * slope in brightness across cloth of one colour; anything that a slope doesn't
+ * explain, such as a print or a dark hem, means the photo is left alone.
+ */
+function evenLight({ data, width, height }: Raw): void {
+  const size = Math.max(width, height);
+  const step = Math.max(1, Math.round(size / 200));
+  const points: [number, number, number][] = [];
+  for (let y = 0; y < height; y += step) {
+    for (let x = 0; x < width; x += step) {
+      const p = (y * width + x) * 4;
+      if (data[p + 3] < 200) continue;
+      points.push([x / size, y / size, Math.log(brightness(data, p) + 0.02)]);
+    }
+  }
+  if (points.length < 200) return;
+  const mean = [0, 1, 2].map(
+    (axis) => points.reduce((sum, at) => sum + at[axis], 0) / points.length,
+  );
+  const spread = (a: number, b: number) =>
+    points.reduce((sum, at) => sum + (at[a] - mean[a]) * (at[b] - mean[b]), 0) /
+    points.length;
+  const [xx, yy, xy, xl, yl] = [
+    spread(0, 0),
+    spread(1, 1),
+    spread(0, 1),
+    spread(0, 2),
+    spread(1, 2),
+  ];
+  const scale = xx * yy - xy * xy;
+  if (scale < 1e-6) return;
+  const across = (xl * yy - yl * xy) / scale;
+  const down = (yl * xx - xl * xy) / scale;
+  const explained = across * xl + down * yl;
+  const rest = Math.max(0, spread(2, 2) - explained);
+  const steepest = Math.hypot(across * Math.sqrt(xx), down * Math.sqrt(yy));
+  if (steepest > LIGHT_LIMIT) return;
+  const strength = (LIGHT_STRENGTH * explained) / (explained + rest + 1e-6);
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const p = (y * width + x) * 4;
+      if (!data[p + 3]) continue;
+      const slope = across * (x / size - mean[0]) + down * (y / size - mean[1]);
+      const gain = Math.exp(
+        -Math.max(-LIGHT_LIMIT, Math.min(LIGHT_LIMIT, strength * slope)),
+      );
+      for (let c = 0; c < 3; c++) {
+        data[p + c] = Math.min(255, Math.round(data[p + c] * gain));
+      }
+    }
+  }
+}
+
+/**
  * Ease out creases: brightness that varies over a few to a few dozen pixels.
  * Finer detail is weave and stitching, and a strong change in brightness or
  * any change in colour is part of the design, so both are kept.
@@ -357,7 +446,8 @@ function gridSampler(columns: number, rows: number) {
   };
 }
 
-function boxSum(
+/** Sum of the values in the square around each pixel. */
+export function boxSum(
   values: Float32Array,
   width: number,
   height: number,

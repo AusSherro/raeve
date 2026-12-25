@@ -27,6 +27,7 @@ import { CreateGarmentDto } from './dto/create-garment.dto';
 import { UpdateGarmentDto } from './dto/update-garment.dto';
 import { SearchGarmentDto, GarmentSort } from './dto/search-garment.dto';
 import { GarmentCategory } from './garment-category.enum';
+import { suitablePieces } from './garment-pieces';
 import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import { type GarmentTags, TAG_CATEGORIES, DEFAULT_TAGS } from './garment-tags';
 import type { TagCategory } from './garment-tags';
@@ -650,7 +651,43 @@ export class GarmentService {
     for (const photo of photos) photo.garment = garment;
 
     await this.garmentRepository.getEntityManager().persistAndFlush(garment);
+    this.showSuitablePiece(garment, photos);
     return garment;
+  }
+
+  /** In photos of someone wearing clothes, show the piece this garment is. */
+  showSuitablePiece(
+    garment: Garment,
+    photos: File[] = this.collectGarmentFiles(garment),
+  ): void {
+    const wanted = suitablePieces(garment.category);
+    for (const { fileName } of photos) {
+      this.fileService
+        .preferPieces(fileName, wanted)
+        .catch((err) =>
+          this.logger.warn(`Kept the piece of ${fileName}: ${String(err)}`),
+        );
+    }
+  }
+
+  /** Make a garment from another piece in a photo of someone's outfit. */
+  async createFromWornPhoto(
+    fileName: string,
+    category: GarmentCategory,
+    userId?: number,
+  ): Promise<Garment> {
+    const newName = `${randomUUID()}.webp`;
+    await this.fileService.copyWornPhoto(fileName, newName);
+    const em = this.garmentRepository.getEntityManager();
+    const photo = em.create(File, {
+      fileName: newName,
+      createdOn: new Date().toISOString(),
+      createdBy:
+        userId == null
+          ? undefined
+          : em.getReference(User, userId, { wrapped: true }),
+    });
+    return this.persistCreatedGarment({ category }, userId, [photo]);
   }
 
   async findAvailableFilters(userId?: number): Promise<{
@@ -731,6 +768,7 @@ export class GarmentService {
       garment.photo = photo;
     }
 
+    const { category } = garment;
     this.applyGarmentUpdates(garment, dto);
     // Only the owner decides whether the household sees a garment
     if (dto.shared !== undefined && garment.owner?.id === userId) {
@@ -738,6 +776,7 @@ export class GarmentService {
     }
 
     await this.garmentRepository.getEntityManager().flush();
+    if (garment.category !== category) this.showSuitablePiece(garment);
     return garment;
   }
 

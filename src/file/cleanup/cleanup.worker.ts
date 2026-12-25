@@ -1,8 +1,20 @@
 import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
+import { findClothes, findPerson } from './clothes-models';
 import { freshenCutout } from './freshen-cutout';
-import type { CleanupMessage, CleanupRequest } from './photo-cleaner';
+import type {
+  CleanupMessage,
+  CleanupRequest,
+  CleanupResult,
+} from './photo-cleaner';
+import {
+  cutOutPiece,
+  drawPieces,
+  type Grid,
+  guessPieces,
+  hasPieces,
+} from './worn-clothes';
 
 /**
  * Runs in its own process, started by PhotoCleaner. Cutting out a photo needs
@@ -43,11 +55,71 @@ async function cutOut(photo: Uint8Array): Promise<Buffer> {
   return Buffer.from(await blob.arrayBuffer());
 }
 
-async function clean({ id, photo, cutout }: CleanupRequest): Promise<void> {
+/** Which clothes are worn in the photo, or null if it isn't of a person. */
+async function lookForClothes(
+  photo: Buffer,
+  id: number,
+  worn: boolean | undefined,
+): Promise<WornClothes | null> {
+  if (worn === false) return null;
+  const person = await findPerson(photo);
+  if (!person.worn && !worn) return null;
+  let grid: Grid;
   try {
-    const cut = cutout ? Buffer.from(cutout) : await cutOut(photo);
-    const fresh = await freshenCutout(cut, Buffer.from(photo));
-    send({ type: 'done', id, cutout: cut, fresh });
+    grid = await findClothes(photo, process.env.MODEL_FOLDER!, () =>
+      send({ type: 'downloading', id }),
+    );
+  } catch (err) {
+    console.warn('Could not use the clothes model:', err);
+    grid = guessPieces(person);
+  }
+  if (!hasPieces(grid)) grid = guessPieces(person);
+  return { grid, certain: !!worn || person.face };
+}
+
+interface WornClothes {
+  grid: Grid;
+  /** False when the "person" may be a hand, or cloth in the colour of skin. */
+  certain: boolean;
+}
+
+async function cleanPhoto(request: CleanupRequest): Promise<CleanupResult> {
+  const photo = Buffer.from(request.photo);
+  if (request.masks && request.piece) {
+    const cutout = await cutOutPiece(
+      photo,
+      Buffer.from(request.masks),
+      request.piece,
+    );
+    return { cutout, fresh: await freshenCutout(cutout, photo, true) };
+  }
+  if (request.cutout) {
+    const cutout = Buffer.from(request.cutout);
+    const fresh = await freshenCutout(cutout, photo, request.chosen);
+    return { cutout, fresh };
+  }
+  const cutout = await cutOut(photo);
+  const clothes = await lookForClothes(photo, request.id, request.worn).catch(
+    (err) => {
+      console.warn('Could not look for a person:', err);
+      return null;
+    },
+  );
+  if (clothes && hasPieces(clothes.grid)) {
+    const worn = await drawPieces(photo, clothes.grid, cutout);
+    return { cutout, fresh: null, worn };
+  }
+  return {
+    cutout,
+    fresh: await freshenCutout(cutout, photo),
+    person: clothes?.certain,
+  };
+}
+
+async function clean(request: CleanupRequest): Promise<void> {
+  const { id } = request;
+  try {
+    send({ type: 'done', id, ...(await cleanPhoto(request)) });
   } catch (err) {
     send({ type: 'failed', id, reason: String(err) });
   }

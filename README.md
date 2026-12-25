@@ -94,13 +94,17 @@ It needs three things:
 
 ## Garment photos
 
-Take a photo or pick one, and save. Raeve shows it straight away, then cleans it up in the background on the computer it runs on: the background goes, a crooked garment is straightened, soft creases and shadows are eased out, and greyish whites are brightened. This takes several seconds and about 1 GB of memory per photo, one photo at a time, and nothing is sent anywhere.
+Take a photo or pick one, and save. Raeve shows it straight away, then cleans it up in the background on the computer it runs on: the background goes, a crooked garment is straightened, soft creases, shadows and uneven light are eased out, and greyish whites are brightened. This takes several seconds and about 1 GB of memory per photo (up to 2 GB with a person in it), one photo at a time, and nothing is sent anywhere.
 
-Each garment's page lets you switch between the freshened photo, the plain cut-out and the original, which is always kept. For photos added before this existed, use **Settings → Photos**.
+Someone can be wearing the clothes. Raeve then keeps only the clothes, without skin, face or hair. If the photo shows several pieces, such as a shirt and jeans, it picks the one that matches the garment's category. On the garment's page you can choose another piece, or add the others as garments of their own. The first photo like this makes Raeve download a clothes model (176 MB, once) from GitHub to `DATA_PATH/models`. Without it, clothes are still found, but less precisely, and shoes, bags and hats are never picked out by themselves.
 
-With ChatGPT or Gemini switched on in **Settings**, a garment's page also offers **Press with AI**, which irons the garment properly. It sends that one photo to the service each time you press it, and the result may differ from the garment in small details.
+If a cut-out isn't right, **Fix the cut-out by hand** lets you paint away what should go or bring back what is missing. If Raeve got it wrong whether someone is wearing the garment, the page has a button to say so.
 
-For the best cut-out, lay the garment flat on a plain surface in a contrasting colour, with all of it in the picture.
+Each garment's page lets you switch between the freshened photo, the plain cut-out and the original, which is always kept. For photos added before this existed, or cleaned up by an older version, use **Settings → Photos**.
+
+With ChatGPT or Gemini switched on in **Settings**, a garment's page also offers **Make a flat photo with AI**, which irons the garment properly and shows it as if laid flat, even if it was worn in the photo. It sends only the cut-out garment to the service each time you press it, and the result may differ from the garment in small details. If there is no clean cut-out, Raeve warns you first that anyone in the photo may be sent too.
+
+For the best cut-out, lay the garment flat on a plain surface in a contrasting colour, with all of it in the picture. When someone is wearing it, have them face the camera with their arms away from their body and their hair behind their shoulders.
 
 | Setting | Meaning |
 | --- | --- |

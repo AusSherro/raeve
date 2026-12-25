@@ -2,22 +2,36 @@ import { Logger } from '@nestjs/common';
 import { type ChildProcess, fork } from 'node:child_process';
 import { constants, setPriority } from 'node:os';
 import { join } from 'node:path';
+import type { Piece, WornPieces } from './worn-clothes';
 
-export interface CleanupRequest {
-  id: number;
+export interface CleanupJob {
   photo: Uint8Array;
   /** Made earlier, for example by the phone that sent the photo. */
   cutout?: Uint8Array;
+  /** The cut-out shows exactly the garment, however small it is. */
+  chosen?: boolean;
+  /** Whether someone is wearing the clothes. Left out, it is found out. */
+  worn?: boolean;
+  /** Masks from an earlier answer, and the piece to cut out with them. */
+  masks?: Uint8Array;
+  piece?: Piece;
 }
+
+export type CleanupRequest = CleanupJob & { id: number };
 
 export interface CleanupResult {
   cutout: Uint8Array;
   /** Null when almost nothing was left after removing the background. */
   fresh: Uint8Array | null;
+  /** Set when someone is wearing the clothes. A piece must then be chosen. */
+  worn?: Omit<WornPieces, 'masks'> & { masks: Uint8Array };
+  /** Someone is in the photo, but their clothes could not be told apart. */
+  person?: boolean;
 }
 
 export type CleanupMessage =
   | { type: 'ready'; canCutOut: boolean }
+  | { type: 'downloading'; id: number }
   | ({ type: 'done'; id: number } & CleanupResult)
   | { type: 'failed'; id: number; reason: string };
 
@@ -28,6 +42,8 @@ interface Job {
 }
 
 const JOB_TIMEOUT_MS = 5 * 60_000;
+/** The clothes model is large, and only downloaded once. */
+const DOWNLOAD_TIMEOUT_MS = 30 * 60_000;
 /** The process is closed when idle, which gives its memory back. */
 const IDLE_MS = 60_000;
 
@@ -46,7 +62,10 @@ export class PhotoCleaner {
   /** Whether this computer can cut photos out. False until that is known. */
   canCutOut = false;
 
-  constructor(private readonly model: 'small' | 'medium' | 'large' | 'off') {
+  constructor(
+    private readonly model: 'small' | 'medium' | 'large' | 'off',
+    private readonly modelFolder: string,
+  ) {
     this.known = new Promise((resolve) => (this.setKnown = resolve));
   }
 
@@ -61,10 +80,10 @@ export class PhotoCleaner {
     return this.known;
   }
 
-  clean(photo: Uint8Array, cutout?: Uint8Array): Promise<CleanupResult> {
+  clean(job: CleanupJob): Promise<CleanupResult> {
     if (this.closed) return Promise.reject(new Error('Shutting down'));
     return new Promise((resolve, reject) => {
-      const request = { id: this.nextId++, photo, cutout };
+      const request = { ...job, id: this.nextId++ };
       this.queue.push({ request, resolve, reject });
       this.next();
     });
@@ -90,15 +109,20 @@ export class PhotoCleaner {
       return;
     }
     const child = this.child ?? this.startChild();
-    this.timer = setTimeout(() => {
-      this.logger.warn('Cleaning up a photo took too long');
-      child.kill('SIGKILL');
-    }, JOB_TIMEOUT_MS);
-    this.timer.unref();
+    this.stopAfter(JOB_TIMEOUT_MS, child);
     child.send(this.current.request, (err) => {
       // The exit handler rejects the job.
       if (err) child.kill('SIGKILL');
     });
+  }
+
+  private stopAfter(ms: number, child: ChildProcess): void {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      this.logger.warn('Cleaning up a photo took too long');
+      child.kill('SIGKILL');
+    }, ms);
+    this.timer.unref();
   }
 
   private startChild(): ChildProcess {
@@ -106,7 +130,11 @@ export class PhotoCleaner {
       // Without this, a debugger on the app would also claim this process.
       execArgv: [],
       serialization: 'advanced',
-      env: { ...process.env, CLEANUP_MODEL: this.model },
+      env: {
+        ...process.env,
+        CLEANUP_MODEL: this.model,
+        MODEL_FOLDER: this.modelFolder,
+      },
     });
     this.child = child;
     try {
@@ -129,6 +157,11 @@ export class PhotoCleaner {
     }
     const job = this.current;
     if (job?.request.id !== message.id) return;
+    if (message.type === 'downloading') {
+      this.logger.log('Downloading the clothes model (176 MB, only once)');
+      if (this.child) this.stopAfter(DOWNLOAD_TIMEOUT_MS, this.child);
+      return;
+    }
     this.current = undefined;
     if (message.type === 'done') job.resolve(message);
     else job.reject(new Error(message.reason));

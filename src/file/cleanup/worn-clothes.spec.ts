@@ -1,0 +1,101 @@
+import sharp from 'sharp';
+import {
+  cutOutPiece,
+  drawPieces,
+  guessPieces,
+  hasPieces,
+  readClothes,
+  readPerson,
+} from './worn-clothes';
+
+jest.setTimeout(30_000);
+
+const SIZE = 64;
+
+/** Scores of a model, from which label wins at each pixel. */
+const scores = (
+  labels: number,
+  label: (x: number, y: number) => number,
+  planes: boolean,
+) => {
+  const result = new Float32Array(SIZE * SIZE * labels);
+  for (let i = 0; i < SIZE * SIZE; i++) {
+    const wins = label(i % SIZE, Math.floor(i / SIZE));
+    result[planes ? wins * SIZE * SIZE + i : i * labels + wins] = 9;
+  }
+  return result;
+};
+
+const inside = (x: number, y: number, box: number[]) =>
+  x >= box[0] && y >= box[1] && x < box[2] && y < box[3];
+
+describe('worn clothes', () => {
+  const person = (label: (x: number, y: number) => number) =>
+    readPerson(scores(6, label, false));
+  const clothes = (label: (x: number, y: number) => number) =>
+    readClothes(scores(4, label, true));
+
+  it('tells a person from a hand holding a hanger', () => {
+    const face = person((x, y) => (inside(x, y, [28, 4, 36, 12]) ? 3 : 4));
+    expect(face).toMatchObject({ worn: true, face: true });
+    const hand = person((x, y) => (inside(x, y, [30, 0, 36, 6]) ? 2 : 4));
+    expect(hand).toMatchObject({ worn: false, face: false });
+  });
+
+  it('gives each piece its own mask and hides everything else', async () => {
+    const grid = clothes((x, y) => {
+      if (inside(x, y, [30, 20, 33, 23])) return 2; // A stray patch in the top.
+      if (inside(x, y, [2, 2, 4, 4])) return 1; // A stray patch elsewhere.
+      if (inside(x, y, [16, 10, 48, 34])) return 1;
+      return inside(x, y, [20, 34, 44, 54]) ? 2 : 0;
+    });
+    const photo = await sharp({
+      create: { width: 256, height: 256, channels: 3, background: '#4060a0' },
+    })
+      .png()
+      .toBuffer();
+    const { names, masks } = await drawPieces(photo, grid);
+    expect(names).toEqual(['upper', 'lower']);
+
+    const alphaAt = async (piece: 'upper' | 'lower' | 'all') => {
+      const { data } = await sharp(await cutOutPiece(photo, masks, piece))
+        .extractChannel(3)
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      return [
+        [126, 86],
+        [128, 180],
+        [12, 12],
+        [240, 240],
+      ].map(([x, y]) => (data[y * 256 + x] > 128 ? 1 : 0));
+    };
+    expect(await alphaAt('upper')).toEqual([1, 0, 0, 0]);
+    expect(await alphaAt('lower')).toEqual([0, 1, 0, 0]);
+    expect(await alphaAt('all')).toEqual([1, 1, 0, 0]);
+  });
+
+  it('keeps legs that show below a coat as a piece of their own', async () => {
+    const grid = clothes((x, y) => {
+      if (inside(x, y, [12, 4, 52, 50])) return 3;
+      return inside(x, y, [26, 50, 38, 64]) ? 2 : 0;
+    });
+    const photo = await sharp({
+      create: { width: 64, height: 64, channels: 3, background: 'grey' },
+    })
+      .png()
+      .toBuffer();
+    expect((await drawPieces(photo, grid)).names).toEqual(['full', 'lower']);
+  });
+
+  it('falls back to where there is cloth, and finds none on bare skin', () => {
+    const bikini = person((x, y) => {
+      if (inside(x, y, [20, 12, 44, 20])) return 4;
+      if (inside(x, y, [20, 34, 44, 44])) return 4;
+      return inside(x, y, [16, 0, 48, 64]) ? 2 : 0;
+    });
+    const grid = guessPieces(bikini);
+    expect(grid.piece[15 * SIZE + 30]).toBe(0);
+    expect(grid.piece[40 * SIZE + 30]).toBe(1);
+    expect(hasPieces(guessPieces(person(() => 2)))).toBe(false);
+  });
+});
