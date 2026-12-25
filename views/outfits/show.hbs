@@ -18,7 +18,7 @@
         />
       </svg>
     </a>
-    <h1 class="page-title flex-1">{{outfit.name}}</h1>
+    <h1 class="page-title flex-1">{{#if outfit.name}}{{outfit.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</h1>
   </header>
 
   {{#if outfit.notes}}

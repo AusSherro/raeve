@@ -173,4 +173,19 @@ describe('OutfitService', () => {
       expect(row.currentGarment!.id).toBe(1);
     });
   });
+
+  it('only links garments the user owns', async () => {
+    garmentRepo.find.mockResolvedValue([]);
+    const slots = [{ category: 'tops', garmentId: 7 }];
+    await service.create({ slots }, 1);
+    expect(garmentRepo.find).toHaveBeenLastCalledWith({
+      id: { $in: [7] },
+      owner: { id: 1 },
+    });
+    await service.create({ slots });
+    expect(garmentRepo.find).toHaveBeenLastCalledWith({
+      id: { $in: [7] },
+      owner: null,
+    });
+  });
 });

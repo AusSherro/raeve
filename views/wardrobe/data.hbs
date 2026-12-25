@@ -38,41 +38,63 @@
       <div id="importResult" class="hidden alert alert-success text-sm">
         {{t 'lang.IMPORT_SUCCESS'}}
       </div>
+      <div id="importError" class="hidden alert alert-error text-sm" role="alert">
+        {{t 'lang.ERROR'}}: <span id="importErrorMessage"></span>
+      </div>
   </section>
   </div>
 </main>
 
 <script>
-  const fileInput = document.getElementById('importFile');
-  const importBtn = document.getElementById('importBtn');
-  const importResult = document.getElementById('importResult');
+  // Scoped: boosted navigation runs this again in the same page, where a
+  // second top-level const would throw.
+  (() => {
+    const fileInput = document.getElementById('importFile');
+    const importBtn = document.getElementById('importBtn');
+    const importResult = document.getElementById('importResult');
+    const importError = document.getElementById('importError');
+    const importErrorMessage = document.getElementById('importErrorMessage');
 
-  fileInput.addEventListener('change', () => {
-    importBtn.disabled = !fileInput.files.length;
-  });
+    const reset = () => {
+      importResult.classList.add('hidden');
+      importError.classList.add('hidden');
+    };
 
-  importBtn.addEventListener('click', async () => {
-    const file = fileInput.files[0];
-    if (!file) return;
-    importBtn.disabled = true;
-    importBtn.classList.add('loading');
-    try {
-      const text = await file.text();
-      const data = JSON.parse(text);
-      const resp = await fetch('/wardrobe/import', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      if (resp.ok) {
+    fileInput.addEventListener('change', () => {
+      reset();
+      importBtn.disabled = !fileInput.files.length;
+    });
+
+    importBtn.addEventListener('click', async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      reset();
+      importBtn.disabled = true;
+      importBtn.classList.add('loading');
+      try {
+        const data = JSON.parse(await file.text());
+        const resp = await fetch('/wardrobe/import', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+        if (!resp.ok) {
+          const body = await resp.json().catch(() => null);
+          throw new Error(body?.message ?? `HTTP ${resp.status}`);
+        }
         importResult.classList.remove('hidden');
+      } catch (e) {
+        importErrorMessage.textContent = e.message;
+        importError.classList.remove('hidden');
+        importBtn.disabled = false;
+      } finally {
+        importBtn.classList.remove('loading');
       }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      importBtn.classList.remove('loading');
-    }
-  });
+    });
+  })();
 </script>
 
 {{>dock}}

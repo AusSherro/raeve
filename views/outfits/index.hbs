@@ -22,7 +22,7 @@
     <article class="outfit-tile">
       <div class="outfit-tile__body">
         <div class="outfit-tile__heading">
-          <a href="/outfits/{{this.id}}" class="outfit-tile__title">{{this.name}}</a>
+          <a href="/outfits/{{this.id}}" class="outfit-tile__title">{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</a>
           <div class="dropdown dropdown-end shrink-0" onclick="event.stopPropagation();">
             <button type="button" class="app-icon-button" aria-label="{{t 'lang.ADD_TO_CALENDAR'}}">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
