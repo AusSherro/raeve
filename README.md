@@ -92,13 +92,30 @@ It needs three things:
 2. `PWA_ENABLED=true` and `SITE_URL` set to the address you open
 3. HTTPS, because browsers only allow notifications on secure pages (`localhost` also works). On iPhone, add Raeve to the home screen first
 
+## Outfit suggestions
+
+**Surprise me** builds a complete outfit from the clothes you have available. It matches colours, keeps the pieces about equally dressy, prefers clothes you haven't worn lately, and dresses for today's weather once you add your town in **Settings**. Tick **Keep this piece** to build around something.
+
+By default Raeve reads colours from your photos itself and sends them nowhere. In **Settings** you can also switch on an AI service that notes each garment's pattern, style, warmth and dressiness:
+
+| Service | Where photos go | Needs |
+| --- | --- | --- |
+| Claude, ChatGPT or Gemini | To that company, billed to your account | An API key |
+| Ollama | Nowhere outside your network | [Ollama](https://ollama.com) and a model that can read images |
+
+Photos are only sent when you press **Read photos**, and each one is read once. API keys are stored unencrypted in the database, so keep your data folder private. If Raeve runs in Docker, use `http://host.docker.internal:11434/v1` to reach Ollama on the same machine.
+
+Ollama doesn't have to run on the same computer as Raeve, and an older laptop will struggle with image models. To use a faster computer at home, set `OLLAMA_HOST=0.0.0.0` there so it accepts connections from your network, then enter `http://<its address>:11434/v1` in Settings.
+
+Forecasts come from [Open-Meteo](https://open-meteo.com), which receives your town's position rounded to about 10 km.
+
 ## Backups
 
-**Export / Import** (`/wardrobe/data`) downloads one `.zip` with everything in your wardrobe, photos included. Restoring it only adds what is missing: garments and outfits you still have are left as they are. Older `.json` exports can still be imported.
+**Export / Import** (`/wardrobe/data`) downloads one `.zip` with everything in your wardrobe, photos included, along with what an AI service noted about each photo. Outfit suggestion settings are left out, so an AI key never ends up in that file; enter it again after moving to a new computer. Restoring only adds what is missing: garments and outfits you still have are left as they are. Older `.json` exports can still be imported.
 
 With SQLite, Raeve also keeps its own copies in `DATA_PATH/backups`: one a day for the last seven days, and one before any upgrade that changes the database. These sit on the same drive as the originals, so set `BACKUP_PATH` to another drive to survive a disk failure. `DAILY_BACKUP_ENABLED=false` turns the daily copies off. Postgres needs its own backups, such as `pg_dump`.
 
-The copies are complete databases, so treat the folder as privately as `DATA_PATH` itself.
+The copies are complete databases, saved AI keys included, so treat the folder as privately as `DATA_PATH` itself.
 
 To go back to one of those copies:
 

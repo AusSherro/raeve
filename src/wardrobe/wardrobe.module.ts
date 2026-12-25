@@ -35,6 +35,13 @@ import { ReminderController } from './reminder.controller';
 import { ReminderService } from './reminder.service';
 import { SettingsService } from './settings.service';
 import { YearInsightsService } from './year-insights.service';
+import { GarmentLook } from '../dal/entity/garment-look.entity';
+import { SuggestionSettings } from '../dal/entity/suggestion-settings.entity';
+import { GarmentLookService } from './suggest/garment-look.service';
+import { OutfitSuggestionService } from './suggest/outfit-suggestion.service';
+import { SettingsController } from './suggest/settings.controller';
+import { SuggestionSettingsService } from './suggest/suggestion-settings.service';
+import { WeatherService } from './suggest/weather.service';
 
 @Module({
   imports: [
@@ -53,6 +60,8 @@ import { YearInsightsService } from './year-insights.service';
       PackingItem,
       PackingList,
       WardrobeSettings,
+      GarmentLook,
+      SuggestionSettings,
     ]),
   ],
   controllers: [
@@ -65,6 +74,7 @@ import { YearInsightsService } from './year-insights.service';
     LaundryController,
     PackingController,
     ReminderController,
+    SettingsController,
     ProfileController,
   ],
   providers: [
@@ -78,6 +88,10 @@ import { YearInsightsService } from './year-insights.service';
     ReminderService,
     SettingsService,
     YearInsightsService,
+    GarmentLookService,
+    OutfitSuggestionService,
+    SuggestionSettingsService,
+    WeatherService,
     WardrobeArchiveService,
   ],
   exports: [GarmentService, OutfitService, CalendarService, CollectionService],

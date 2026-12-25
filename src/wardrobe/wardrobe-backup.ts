@@ -6,6 +6,7 @@ import type { GarmentTags } from './garment-tags';
 import type { LaundryRules } from '../dal/entity/wardrobe-settings.entity';
 import { MAX_WEARS_BEFORE_WASH } from './laundry';
 import { isDateString, isTimeZone } from './local-date';
+import { type GarmentLookData, lookSchema } from './suggest/garment-look';
 
 export interface BackupGarment {
   /** Lets a restore recognise garments that are still in the wardrobe. */
@@ -25,6 +26,8 @@ export interface BackupGarment {
   tags?: GarmentTags;
   photoFileName?: string;
   photoFileNames?: string[];
+  /** What an AI service saw in the cover photo, so it needn't be paid twice. */
+  look?: GarmentLookData;
 }
 
 export interface BackupOutfitSlot {
@@ -171,6 +174,7 @@ const garmentV3 = garment.keys({
   wearsSinceWash: Joi.number().integer().min(0),
   wishlist: Joi.boolean(),
   shared: Joi.boolean(),
+  look: lookSchema.empty(null),
 });
 
 const v2Slot = Joi.object({

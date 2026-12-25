@@ -12,6 +12,7 @@ import { Outfit } from '../dal/entity/outfit.entity';
 import { PackingItem } from '../dal/entity/packing-item.entity';
 import { PackingList } from '../dal/entity/packing-list.entity';
 import { PasswordReset } from '../dal/entity/passwordReset.entity';
+import { SuggestionSettings } from '../dal/entity/suggestion-settings.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
 import { UserDevice } from '../dal/entity/userDevice.entity';
@@ -42,6 +43,7 @@ describe('ProfileService', () => {
         PackingItem,
         PackingList,
         PasswordReset,
+        SuggestionSettings,
         TagConfig,
         User,
         UserDevice,
@@ -83,6 +85,21 @@ describe('ProfileService', () => {
     expect(
       await orm.em.fork().count(Garment, { owner: { id: second.id } }),
     ).toBe(0);
+  });
+
+  it('keeps the AI and weather settings shared by the household', async () => {
+    const settings = new SuggestionSettings();
+    settings.placeName = 'Newcastle';
+    await orm.em.persistAndFlush(settings);
+
+    const first = await service.create('Alex');
+    const second = await service.create('Sam');
+    await service.removeAndMove(first.id, second.id);
+
+    const saved = await orm.em.fork().findOneOrFail(SuggestionSettings, {
+      owner: null,
+    });
+    expect(saved.placeName).toBe('Newcastle');
   });
 
   it('copies the database before the first profile, and only then', async () => {

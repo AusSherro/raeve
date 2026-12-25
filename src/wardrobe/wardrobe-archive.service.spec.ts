@@ -13,11 +13,13 @@ import * as yazl from 'yazl';
 import { Collection } from '../dal/entity/collection.entity';
 import { File } from '../dal/entity/file.entity';
 import { Garment } from '../dal/entity/garment.entity';
+import { GarmentLook } from '../dal/entity/garment-look.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { PackingItem } from '../dal/entity/packing-item.entity';
 import { PackingList } from '../dal/entity/packing-list.entity';
 import { PasswordReset } from '../dal/entity/passwordReset.entity';
+import { SuggestionSettings } from '../dal/entity/suggestion-settings.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
 import { UserDevice } from '../dal/entity/userDevice.entity';
@@ -36,11 +38,13 @@ const ENTITIES = [
   Collection,
   File,
   Garment,
+  GarmentLook,
   Outfit,
   OutfitCalendar,
   PackingItem,
   PackingList,
   PasswordReset,
+  SuggestionSettings,
   TagConfig,
   User,
   UserDevice,
@@ -290,6 +294,68 @@ describe('WardrobeArchiveService', () => {
     expect(read(target, cover.replace('.webp', '-nobg.webp'))).toEqual(
       read(source, 'front-nobg.webp'),
     );
+  });
+
+  describe('outfit suggestions', () => {
+    const look = {
+      slot: 'top',
+      colors: ['#f4f1ea'],
+      pattern: 'solid',
+      styles: ['casual'],
+      formality: 2,
+      warmth: 1,
+      waterproof: false,
+      description: 'white linen shirt',
+    } as const;
+
+    async function describeTop(photoFileName: string) {
+      const { em } = source;
+      const garment = await em.findOneOrFail(Garment, { category: 'tops' });
+      em.persist(
+        em.create(GarmentLook, {
+          garment,
+          photoFileName,
+          look: { ...look, colors: [...look.colors], styles: [...look.styles] },
+        }),
+      );
+      await em.flush();
+      em.clear();
+    }
+
+    it('restores what an AI service noted, matched to the new photo', async () => {
+      await describeTop('front.webp');
+      const target = await createInstall('target');
+      await target.archive.restore(await backUp(source));
+      target.em.clear();
+
+      const [row] = await target.em.find(
+        GarmentLook,
+        {},
+        { populate: ['garment', 'garment.photo'] },
+      );
+      expect(row.look).toEqual(look);
+      expect(row.photoFileName).toBe(row.garment.unwrap().photo?.fileName);
+    });
+
+    it('leaves out notes about an earlier cover photo', async () => {
+      await describeTop('replaced.webp');
+      const data = await source.garments.exportData();
+      expect(data.garments.some((garment) => garment.look)).toBe(false);
+    });
+
+    it('never puts AI keys in a backup', async () => {
+      const settings = new SuggestionSettings();
+      settings.aiEnabled = true;
+      settings.apiKeys = { anthropic: 'sk-very-secret' };
+      await source.em.persistAndFlush(settings);
+
+      const data = JSON.stringify(await source.garments.exportData());
+      expect(data).not.toContain('sk-very-secret');
+
+      const target = await createInstall('target');
+      await target.archive.restore(await backUp(source));
+      expect(await target.em.count(SuggestionSettings)).toBe(0);
+    });
   });
 
   it('adds nothing when everything is still there', async () => {
