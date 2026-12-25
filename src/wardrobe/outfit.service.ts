@@ -138,6 +138,7 @@ export class OutfitService {
     if (garmentIds.length) {
       const garments = await this.garmentRepository.find({
         id: { $in: garmentIds },
+        owner: userId != null ? { id: userId } : null,
       });
       outfit.garments.set(garments);
     }
@@ -171,6 +172,7 @@ export class OutfitService {
         .filter((id): id is number => id !== null);
       const garments = await this.garmentRepository.find({
         id: { $in: garmentIds },
+        owner: userId != null ? { id: userId } : null,
       });
       outfit.garments.set(garments);
     }

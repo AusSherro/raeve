@@ -15,6 +15,15 @@ function errorMessage(response: string | object): string {
   return typeof message === 'string' ? message : 'Request failed';
 }
 
+/** Status for an exception, including body-parser errors such as 413. */
+function errorStatus(exception: unknown): number {
+  if (exception instanceof HttpException) return exception.getStatus();
+  const status = (exception as { status?: unknown } | null)?.status;
+  return typeof status === 'number' && status >= 400 && status < 500
+    ? status
+    : HttpStatus.INTERNAL_SERVER_ERROR;
+}
+
 @Catch()
 export class ErrorViewFilter implements ExceptionFilter {
   private logger = new Logger(ErrorViewFilter.name);
@@ -31,23 +40,32 @@ export class ErrorViewFilter implements ExceptionFilter {
       return;
     }
 
-    const status =
-      exception instanceof HttpException
-        ? exception.getStatus()
-        : HttpStatus.INTERNAL_SERVER_ERROR;
-
+    const status = errorStatus(exception);
     const message =
       exception instanceof HttpException
-        ? exception.getResponse()
-        : 'Internal server error';
+        ? errorMessage(exception.getResponse())
+        : status < 500 && exception instanceof Error
+          ? exception.message
+          : 'Internal server error';
+
+    response.status(status);
+    // Headers set for the successful response (image type, year-long caching)
+    // must not carry over to the error.
+    response.setHeader('Cache-Control', 'no-store');
+
+    if (request.accepts(['html', 'json']) === 'json') {
+      response.json({ statusCode: status, message });
+      return;
+    }
+    response.type('html');
 
     // Render with layout
     response.render('error', {
       layout: 'layout',
       statusCode: status,
-      message: errorMessage(message),
+      message,
       timestamp: new Date().toISOString(),
-      path: request.url,
+      path: request.originalUrl,
     });
   }
 }

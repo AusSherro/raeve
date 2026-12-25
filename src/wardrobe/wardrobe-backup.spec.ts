@@ -96,4 +96,43 @@ describe('parseWardrobeBackup', () => {
     ]);
     expect(backup.calendarEntries).toEqual([]);
   });
+
+  const v3 = (extra: object) => ({
+    version: 3,
+    exportedAt: '2026-07-25T00:00:00.000Z',
+    garments: [],
+    outfits: [],
+    calendarEntries: [],
+    ...extra,
+  });
+
+  it('reads the nulls and blank colours that exports contain as unset', () => {
+    const backup = parseWardrobeBackup(
+      v3({
+        garments: [
+          {
+            name: null,
+            category: 'tops',
+            color: '',
+            brand: null,
+            size: null,
+            notes: null,
+            purchasePrice: null,
+            tags: null,
+          },
+        ],
+        outfits: [{ name: null, notes: null, slots: [] }],
+      }),
+    );
+    expect(backup.garments[0]).toEqual({ category: 'tops' });
+  });
+
+  it.each([
+    { outfits: [{ slots: [{ category: 'tops', garmentIndex: 3 }] }] },
+    { calendarEntries: [{ date: '2026-07-25', outfitIndex: 0, wornAt: null }] },
+    { collections: [{ name: 'Trip', outfitIndexes: [0] }] },
+    { wearLogs: [{ date: '2026-07-25', garmentIndex: 0, outfitIndex: null }] },
+  ])('rejects dangling references before import: %j', (extra) => {
+    expect(() => parseWardrobeBackup(v3(extra))).toThrow(/missing/);
+  });
 });
