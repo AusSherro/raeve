@@ -3,6 +3,7 @@ that only contains the relivant tailwind code used in the application source. Th
 and response bandwidth/latency. */
 @import 'tailwindcss';
 @import './profiles.css';
+@import './bulk-add.css';
 @plugin "daisyui";
 
 @font-face {

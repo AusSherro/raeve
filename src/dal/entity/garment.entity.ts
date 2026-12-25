@@ -58,6 +58,13 @@ export class Garment extends ShareableId {
   @Property({ default: false })
   public shared: boolean & Opt = false;
 
+  /**
+   * True for a garment created from a bulk photo upload whose name and category
+   * have not been reviewed yet.  It behaves like any other garment meanwhile.
+   */
+  @Property({ default: false })
+  public needsDetails: Opt<boolean> = false;
+
   @Property({ type: 'json', nullable: true })
   public tags?: GarmentTags;
 
