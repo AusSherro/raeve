@@ -30,7 +30,7 @@
           {{else}}
           <input type="checkbox" name="outfitIds" value="{{this.id}}" class="checkbox checkbox-primary" />
           {{/ifContains}}
-          <span class="collection-picker__name">{{this.name}}</span>
+          <span class="collection-picker__name">{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</span>
           {{#if this.garments.length}}
           <span class="collection-picker__count">{{this.garments.length}}</span>
           {{/if}}

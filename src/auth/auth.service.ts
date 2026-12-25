@@ -1,6 +1,7 @@
 import { EntityManager, EntityRepository } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import {
+  ConflictException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -68,6 +69,18 @@ export class AuthService {
     } as Payload);
   }
 
+  /** Confirm that the credentials belong to this user, not just to any user. */
+  async verifyCredentials(
+    userId: number,
+    email: string,
+    password: string,
+  ): Promise<void> {
+    const user = await this.userRepository.findOne({ id: userId, email });
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      throw new UnauthorizedException();
+    }
+  }
+
   public async verifyPwf(payload: Payload) {
     // Verify password fingerprint, tokens invalidate on password change or if missing
     const user = await this.userRepository.findOneOrFail({
@@ -90,6 +103,10 @@ export class AuthService {
   }
 
   public async changeEmail(userId: number, newEmail: string) {
+    const existing = await this.userRepository.findOne({ email: newEmail });
+    if (existing && existing.id !== userId) {
+      throw new ConflictException('That email address is already in use');
+    }
     const user = await this.userRepository.findOneOrFail({ id: userId });
     user.email = newEmail;
     await this.em.persistAndFlush(user);

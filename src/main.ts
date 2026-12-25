@@ -36,6 +36,15 @@ async function bootstrap() {
     next();
   });
 
+  // Backups of a real wardrobe are far larger than the default 100kb limit.
+  app.useBodyParser('json', {
+    limit: '50mb',
+    type: (req) =>
+      req.url?.split('?')[0] === '/wardrobe/import' &&
+      /^application\/json\b/i.test(req.headers['content-type'] ?? ''),
+  });
+  app.useBodyParser('json');
+
   // https://docs.nestjs.com/techniques/compression
   app.use(compression());
 
