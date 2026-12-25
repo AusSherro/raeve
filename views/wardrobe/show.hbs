@@ -1,6 +1,6 @@
 {{>navbar}}
 
-<main class="app-page garment-detail-page">
+<main class="app-page garment-detail-page" data-wall="{{garment.color}}">
   <div class="garment-detail-bar">
     {{> back_link href="/wardrobe" label=(t 'lang.WARDROBE')}}
     <a href="/wardrobe/{{garment.id}}/edit" class="btn btn-outline">

@@ -16,7 +16,7 @@
   <div class="outfit-gallery">
     {{#each collection.outfits}}
     <article class="outfit-tile">
-      <a href="/outfits/{{this.id}}" class="outfit-tile__canvas" tabindex="-1" aria-hidden="true">
+      <a href="/outfits/{{this.id}}" class="outfit-tile__canvas" data-lift="look" tabindex="-1" aria-hidden="true">
         {{> look garments=this.garments}}
       </a>
       <h3 class="outfit-tile__heading"><a href="/outfits/{{this.id}}" class="outfit-tile__title">{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</a></h3>

@@ -20,7 +20,7 @@
   <section class="outfit-gallery">
     {{#each outfits}}
     <article class="outfit-tile">
-      <a href="/outfits/{{this.id}}" class="outfit-tile__canvas" tabindex="-1" aria-hidden="true">
+      <a href="/outfits/{{this.id}}" class="outfit-tile__canvas" data-lift="look" tabindex="-1" aria-hidden="true">
         {{> look garments=this.garments}}
       </a>
         <div class="outfit-tile__heading">
