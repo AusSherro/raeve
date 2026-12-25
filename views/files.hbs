@@ -15,7 +15,7 @@
         <div class="file-item__actions">
           <button
             class="btn btn-outline"
-            onclick="navigator.clipboard.writeText('{{../siteUrl}}/share?shareableId={{this.shareableId}}&type=file').then(() => showFileStatus('{{t 'lang.COPIED'}}'))"
+            onclick="navigator.clipboard.writeText(location.origin + '/share?shareableId={{this.shareableId}}&type=file').then(() => showFileStatus('{{t 'lang.COPIED'}}'))"
           >
             {{t 'lang.COPY_TEXT'}}
           </button>

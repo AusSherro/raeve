@@ -146,6 +146,9 @@ addEventListener('install', (_event: any) => {
     const eventData = JSON.parse(eventText);
     title = eventData.title;
 
+    // The server sends body and icon at the top level
+    options = { body: eventData.body, icon: eventData.icon };
+
     // Set specific options
     // @link https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/showNotification#parameters
     if (eventData.options) {
