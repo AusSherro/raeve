@@ -147,4 +147,21 @@
     align-items: stretch;
     flex-direction: column;
   }
+
+  .plan-suggestion .outfit-rating {
+    flex-wrap: wrap;
+  }
+
+  .plan-suggestion .outfit-rating p {
+    flex-basis: 100%;
+  }
+}
+
+.plan-suggestion .outfit-rating {
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.plan-suggestion .outfit-rating p {
+  font-size: 0.88rem;
 }

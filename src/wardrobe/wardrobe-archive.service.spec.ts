@@ -16,6 +16,7 @@ import { Garment } from '../dal/entity/garment.entity';
 import { GarmentLook } from '../dal/entity/garment-look.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
+import { OutfitRating } from '../dal/entity/outfit-rating.entity';
 import { PackingItem } from '../dal/entity/packing-item.entity';
 import { PackingList } from '../dal/entity/packing-list.entity';
 import { PasswordReset } from '../dal/entity/passwordReset.entity';
@@ -28,6 +29,7 @@ import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileService } from '../file/file-service.abstract';
 import { LocalFileService } from '../file/local-file/local-file.service';
 import { ProfileService } from '../profile/profile.service';
+import { GarmentColor } from './garment-color.enum';
 import { GarmentStatus } from './garment-status.enum';
 import { GarmentService } from './garment.service';
 import { SettingsService } from './settings.service';
@@ -40,6 +42,7 @@ const ENTITIES = [
   GarmentLook,
   Outfit,
   OutfitCalendar,
+  OutfitRating,
   PackingItem,
   PackingList,
   PasswordReset,
@@ -179,6 +182,14 @@ describe('WardrobeArchiveService', () => {
         garment: top,
       } as unknown as WearLog),
       em.create(TagConfig, { tags: { style: ['beachy'] } }),
+      em.create(OutfitRating, {
+        liked: true,
+        ratedAt: new Date('2026-01-13T08:15:30.123Z'),
+        pieces: [
+          { garmentId: top.id, color: GarmentColor.WHITE },
+          { garmentId: boots.id },
+        ],
+      }),
     ]);
     await em.flush();
     em.clear();
@@ -207,6 +218,7 @@ describe('WardrobeArchiveService', () => {
         PackingList,
         PackingItem,
         WardrobeSettings,
+        OutfitRating,
       ].map(async (entity) => [
         entity.name,
         await em.count(entity as typeof File),
@@ -225,6 +237,7 @@ describe('WardrobeArchiveService', () => {
     PackingList: 1,
     PackingItem: 2,
     WardrobeSettings: 1,
+    OutfitRating: 1,
   };
 
   beforeEach(async () => {
@@ -391,6 +404,11 @@ describe('WardrobeArchiveService', () => {
       .getItems()
       .find((garment) => garment.category === 'tops');
     expect(outfit.slots?.[0].garmentId).toBe(restored?.id);
+    const rating = await source.em.findOneOrFail(OutfitRating, { liked: true });
+    expect(rating.pieces.map(({ garmentId }) => garmentId)).toEqual([
+      restored?.id,
+      boots.id,
+    ]);
   });
 
   it('keeps current settings and lists, and leaves clothes unpacked', async () => {
@@ -411,6 +429,19 @@ describe('WardrobeArchiveService', () => {
     ).toBe('09:00');
     const items = await em.find(PackingItem, {}, { orderBy: { id: 'ASC' } });
     expect(items.map((item) => item.packed)).toEqual([false, true]);
+  });
+
+  it('keeps an opinion that changed since the backup', async () => {
+    const zipPath = await backUp(source);
+    const rating = await source.em.findOneOrFail(OutfitRating, { liked: true });
+    rating.liked = false;
+    rating.ratedAt = new Date('2026-02-01');
+    await source.em.flush();
+
+    await source.archive.restore(zipPath);
+    source.em.clear();
+    const ratings = await source.em.find(OutfitRating, {});
+    expect(ratings.map(({ liked }) => liked)).toEqual([false]);
   });
 
   it('gives another person their own copy', async () => {

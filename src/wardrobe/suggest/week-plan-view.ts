@@ -1,6 +1,7 @@
 import type { I18nContext } from 'nestjs-i18n';
 import type { Garment } from '../../dal/entity/garment.entity';
 import type { Reason } from './outfit-engine';
+import { ratingView } from './rating-view';
 import { DRESS_LEVELS, reasonText } from './shuffle-view';
 import type { PlanChoices, PlannedDay, WeekPlan } from './week-plan.service';
 
@@ -49,6 +50,11 @@ export function buildWeekPlanView(
         value: pair(
           date,
           garments.map(({ id }) => id),
+        ),
+        rating: ratingView(
+          garments.map(({ id }) => id),
+          day.liked,
+          date,
         ),
         seen: pair(date, seenFor(day, choices)),
         // A swapped day is wanted, even if it was unticked before.

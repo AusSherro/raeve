@@ -5,6 +5,7 @@ import { File } from '../../dal/entity/file.entity';
 import { Garment } from '../../dal/entity/garment.entity';
 import { OutfitCalendar } from '../../dal/entity/outfit-calendar.entity';
 import { Outfit } from '../../dal/entity/outfit.entity';
+import { OutfitRating } from '../../dal/entity/outfit-rating.entity';
 import { PasswordReset } from '../../dal/entity/passwordReset.entity';
 import { User } from '../../dal/entity/user.entity';
 import { UserDevice } from '../../dal/entity/userDevice.entity';
@@ -12,6 +13,7 @@ import { WearLog } from '../../dal/entity/wear-log.entity';
 import { GarmentStatus } from '../garment-status.enum';
 import { GarmentService } from '../garment.service';
 import { OutfitSuggestionService } from './outfit-suggestion.service';
+import { TasteService } from './taste.service';
 import { type PlanChoices, WeekPlanService } from './week-plan.service';
 
 const MONDAY = '2027-01-04';
@@ -21,6 +23,7 @@ describe('WeekPlanService', () => {
   let orm: MikroORM;
   let em: EntityManager;
   let service: WeekPlanService;
+  let suggestions: OutfitSuggestionService;
   let profilesEnabled: boolean;
 
   beforeEach(async () => {
@@ -33,6 +36,7 @@ describe('WeekPlanService', () => {
         Garment,
         Outfit,
         OutfitCalendar,
+        OutfitRating,
         PasswordReset,
         User,
         UserDevice,
@@ -55,11 +59,12 @@ describe('WeekPlanService', () => {
       undefined as any,
       profiles,
     );
-    const suggestions = new OutfitSuggestionService(
+    suggestions = new OutfitSuggestionService(
       garments,
       { findPhotoColors: () => Promise.resolve(new Map()) } as any,
       { get: () => Promise.resolve({ aiEnabled: false }) } as any,
       undefined as any,
+      new TasteService(em),
     );
     service = new WeekPlanService(
       em,
@@ -254,6 +259,43 @@ describe('WeekPlanService', () => {
       await save(me, { [MONDAY]: [top, theirs], [TUESDAY]: [top, lent] }),
     ).toEqual({ saved: [], missed: 2 });
     expect(await calendar(me)).toEqual([]);
+  });
+
+  it("learns from each person's own ratings", async () => {
+    const [me, partner] = [await addProfile(), await addProfile()];
+    const shared = { shared: true };
+    const plain = await add('tops', me, shared);
+    const loud = await add('tops', me, shared);
+    const jeans = await add('bottoms', me, shared);
+    const firstDays = async (user: User) => {
+      const seen = new Set<string>();
+      for (let i = 0; i < 25; i++) seen.add(String((await plan(user))[0].ids));
+      return [...seen].sort();
+    };
+
+    await suggestions.rate(me.id, [jeans, loud], false);
+    expect(await firstDays(me)).toEqual([`${plain},${jeans}`]);
+    expect(await firstDays(partner)).toHaveLength(2);
+
+    // Changing one's mind replaces the rating, and taking it back removes it
+    const outfits = new Map([[MONDAY, [loud, jeans]]]);
+    const likedOnMonday = async () => (await plan(me, { outfits }))[0].liked;
+    expect(await likedOnMonday()).toBe(false);
+    await suggestions.rate(me.id, [loud, jeans], true);
+    expect(await em.count(OutfitRating)).toBe(1);
+    expect(await likedOnMonday()).toBe(true);
+    await suggestions.rate(me.id, [loud, jeans], undefined);
+    expect(await em.count(OutfitRating)).toBe(0);
+  });
+
+  it("refuses to rate clothes this person can't see", async () => {
+    const [me, partner] = [await addProfile(), await addProfile()];
+    const mine = await add('tops', me);
+    const theirs = await add('bottoms', partner);
+    await expect(suggestions.rate(me.id, [mine, theirs], true)).rejects.toThrow(
+      'not available',
+    );
+    expect(await em.count(OutfitRating)).toBe(0);
   });
 
   it('keeps login accounts apart', async () => {

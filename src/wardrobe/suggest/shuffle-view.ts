@@ -1,6 +1,7 @@
 import type { I18nContext } from 'nestjs-i18n';
 import type { Garment } from '../../dal/entity/garment.entity';
 import type { DressLevel, Reason } from './outfit-engine';
+import { ratingView } from './rating-view';
 import type { OutfitSuggestion } from './outfit-suggestion.service';
 
 export const DRESS_LEVELS: DressLevel[] = ['casual', 'smart', 'formal'];
@@ -34,6 +35,7 @@ export function buildShuffleView(
     reasons: suggestion.reasons.map((reason) =>
       reasonText(reason, garments, i18n),
     ),
+    rating: ratingView(ids, suggestion.liked, 'today'),
     weather,
     weatherProblem: suggestion.weatherProblem,
     placeName: suggestion.placeName,
