@@ -3,7 +3,6 @@ import { InjectRepository } from '@mikro-orm/nestjs';
 import {
   ForbiddenException,
   Injectable,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { I18nContext } from 'nestjs-i18n';
@@ -16,8 +15,6 @@ import { CreateOutfitDto } from './dto/create-outfit.dto';
 import { UpdateOutfitDto } from './dto/update-outfit.dto';
 @Injectable()
 export class OutfitService {
-  private readonly logger = new Logger(OutfitService.name);
-
   constructor(
     @InjectRepository(Outfit)
     private readonly outfitRepository: EntityRepository<Outfit>,
@@ -57,15 +54,6 @@ export class OutfitService {
     return outfit;
   }
 
-  async findOneByShareableId(shareableId: string): Promise<Outfit> {
-    const outfit = await this.outfitRepository.findOne(
-      { shareableId },
-      { populate: ['garments', 'garments.photo'] },
-    );
-    if (!outfit) throw new NotFoundException('Outfit not found');
-    return outfit;
-  }
-
   /**
    * Log that this outfit was worn today, recording a wear for each of its
    * garments. Idempotent per day. Returns the number of garments newly logged.
@@ -96,6 +84,7 @@ export class OutfitService {
     if (garmentIds.length) {
       const garments = await this.garmentRepository.find({
         id: { $in: garmentIds },
+        owner: userId != null ? { id: userId } : null,
       });
       outfit.garments.set(garments);
     }
@@ -129,6 +118,7 @@ export class OutfitService {
         .filter((id): id is number => id !== null);
       const garments = await this.garmentRepository.find({
         id: { $in: garmentIds },
+        owner: userId != null ? { id: userId } : null,
       });
       outfit.garments.set(garments);
     }

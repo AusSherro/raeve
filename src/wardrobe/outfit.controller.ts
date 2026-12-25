@@ -5,7 +5,6 @@ import {
   Get,
   HttpCode,
   Inject,
-  Logger,
   Param,
   ParseIntPipe,
   Post,
@@ -24,11 +23,16 @@ import { CalendarService } from './calendar.service';
 import { OutfitSuggestionService } from './suggest/outfit-suggestion.service';
 import { buildShuffleView, DRESS_LEVELS } from './suggest/shuffle-view';
 
+/** Only link back into the app: "returnTo" may hold a javascript: or other URL. */
+function localPath(value: unknown, fallback: string): string {
+  return typeof value === 'string' && /^\/(?![/\\])/.test(value)
+    ? value
+    : fallback;
+}
+
 @UseGuards(ConditionalAuthGuard)
 @Controller('outfits')
 export class OutfitController {
-  private readonly logger = new Logger(OutfitController.name);
-
   constructor(
     @Inject()
     private readonly outfitService: OutfitService,
@@ -61,7 +65,7 @@ export class OutfitController {
       i18n,
     );
     const scheduleDate = (req.query['scheduleDate'] as string) || null;
-    const returnTo = (req.query['returnTo'] as string) || '/outfits';
+    const returnTo = localPath(req.query['returnTo'], '/outfits');
     return {
       outfit: null,
       scheduleDate,
@@ -160,12 +164,18 @@ export class OutfitController {
     @Req() req: Request,
     @I18n() i18n: I18nContext,
   ) {
-    const [outfit, garments] = await Promise.all([
+    const [outfit, owned] = await Promise.all([
       this.outfitService.findOne(id, this.userId(req)),
       this.garmentService.findAll(this.userId(req)),
     ]);
+    // Keep pieces since moved to the wishlist, or saving would drop them.
+    const ownedIds = new Set(owned.map((g) => g.id));
+    const garments = [
+      ...owned,
+      ...outfit.garments.getItems().filter((g) => !ownedIds.has(g.id)),
+    ];
     const selectedGarmentIds = outfit.garments.getItems().map((g) => g.id);
-    const returnTo = (req.query['returnTo'] as string) || `/outfits/${id}`;
+    const returnTo = localPath(req.query['returnTo'], `/outfits/${id}`);
     const returnToWeek = (req.query['returnToWeek'] as string) || null;
     return {
       outfit,

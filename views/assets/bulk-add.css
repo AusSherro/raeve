@@ -1,0 +1,109 @@
+/* Bulk photo upload and its review list. */
+.bulk-add__intro {
+  max-width: 60ch;
+  margin-block: 0.5rem 1.25rem;
+  color: color-mix(in oklch, var(--color-base-content) 70%, transparent);
+}
+
+.bulk-add__notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-weight: 600;
+}
+
+.bulk-add .form-field {
+  margin-block-end: 1.25rem;
+}
+
+.bulk-add__progress {
+  margin-block-start: 1.5rem;
+}
+
+.bulk-add__list,
+.bulk-review__list {
+  margin-block-start: 1.25rem;
+  border-block-start: 1px solid var(--color-base-300);
+}
+
+.bulk-add__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.6rem;
+  border-block-end: 1px solid var(--color-base-300);
+}
+
+.bulk-add__item img {
+  width: 3rem;
+  height: 3.75rem;
+  flex-shrink: 0;
+  object-fit: cover;
+  background: var(--color-base-200);
+}
+
+.bulk-add__name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bulk-add__status {
+  font-size: 0.85rem;
+  color: color-mix(in oklch, var(--color-base-content) 65%, transparent);
+}
+
+.bulk-add__item[data-state='done'] .bulk-add__status {
+  color: var(--color-secondary);
+}
+
+.bulk-add__item[data-state='failed'] .bulk-add__status {
+  color: var(--color-error);
+}
+
+.bulk-review__row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--color-base-300);
+}
+
+.bulk-review__row:has(input[type='checkbox']:checked) .bulk-review__photo {
+  opacity: 0.35;
+}
+
+.bulk-review__photo {
+  display: block;
+  aspect-ratio: 4 / 5;
+  background: var(--color-base-200);
+}
+
+.bulk-review__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bulk-review__fields {
+  display: grid;
+  gap: 0.5rem;
+  align-content: center;
+}
+
+.bulk-review__remove {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+@media (min-width: 48rem) {
+  .bulk-review__fields {
+    grid-template-columns: 2fr 1.3fr 1.2fr auto;
+    align-items: center;
+  }
+}

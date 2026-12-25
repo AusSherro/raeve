@@ -27,14 +27,10 @@ warmStrategyCache({
     FALLBACK_HTML_URL,
     '/modules/htmx.min.js',
     '/modules/_hyperscript.min.js',
-    '/modules/sse.js',
     '/modules/pwa-install.bundle.js',
   ],
   strategy: CACHE_STRATEGY,
 });
-
-// SSE is a streaming connection - bypass the service worker cache entirely
-registerRoute(({ url }) => url.pathname === '/sse', new NetworkOnly());
 
 // https://jakearchibald.com/2016/caching-best-practices/
 // https://web.dev/articles/service-worker-caching-and-http-caching
@@ -145,6 +141,9 @@ addEventListener('install', (_event: any) => {
   if (eventText.substr(0, 1) === '{') {
     const eventData = JSON.parse(eventText);
     title = eventData.title;
+
+    // The server sends body and icon at the top level
+    options = { body: eventData.body, icon: eventData.icon };
 
     // Set specific options
     // @link https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/showNotification#parameters

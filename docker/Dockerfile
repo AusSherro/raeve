@@ -38,7 +38,8 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/views ./views
 COPY --from=builder /app/public ./public
 
-COPY .env .
+# .env and .env.local are optional; the wildcard also matches .env.example
+COPY .env* ./
 
 # Set NODE_ENV to production
 ENV NODE_ENV=production
