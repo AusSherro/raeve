@@ -14,4 +14,6 @@ This changelog starts with Raeve.
 - Garment photos are cut out, straightened and eased of creases on the computer running Raeve, with the original always kept, and ChatGPT or Gemini can optionally iron them.
 - Photos of someone wearing clothes are cut down to the clothes themselves, one garment per piece if you like, and any cut-out can be fixed by hand.
 - Surprise me now builds outfits by colour, dressiness, weather and recent wear, with an optional AI service to read garment photos.
+- Plan my week suggests an outfit for every free day of the next seven, using each day's forecast, resting clothes between wears and never giving two people the same shared garment on one day.
+- Marking an earlier day's outfit as worn records that day, and an outfit both ticked in the calendar and logged the same day counts as one wear.
 - Weather: town search now works from slow or distant connections and understands "Newcastle NSW", and Settings shows today's forecast or says what is wrong.

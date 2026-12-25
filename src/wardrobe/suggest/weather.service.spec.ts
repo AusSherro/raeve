@@ -93,4 +93,28 @@ describe('WeatherService', () => {
       problem: 'offline',
     });
   });
+
+  it('gives each day its own forecast and leaves out unknown ones', async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({
+        daily: {
+          time: ['2026-12-25', '2026-12-26', '2026-12-27'],
+          apparent_temperature_max: [24.6, 18, null],
+          apparent_temperature_min: [14.2, 9, null],
+          precipitation_probability_max: [5, 80, null],
+        },
+      }),
+    );
+    const here = { latitude: 1, longitude: 2 };
+    expect((await service.daily(here)).days).toEqual(
+      new Map([
+        ['2026-12-25', { low: 14, high: 25, rainChance: 5 }],
+        ['2026-12-26', { low: 9, high: 18, rainChance: 80 }],
+      ]),
+    );
+    expect(await service.today(here)).toEqual({
+      weather: { low: 14, high: 25, rainChance: 5 },
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
