@@ -1,0 +1,122 @@
+{{>navbar}}
+
+<main class="app-page utility-page settings-page">
+  <header class="page-header">
+    <h1 class="page-title">{{t 'lang.SETTINGS'}}</h1>
+  </header>
+
+  <div class="settings-sections">
+    <section class="data-section" id="weather">
+      <h2>{{t 'lang.WEATHER_TITLE'}}</h2>
+      <p>{{t 'lang.WEATHER_DESC'}}</p>
+      {{#if placeProblem}}
+      <p role="alert" class="alert alert-warning">
+        {{#ifEquals placeProblem 'missing'}}{{t 'lang.WEATHER_TOWN_MISSING'}}{{else}}{{t 'lang.WEATHER_UNAVAILABLE'}}{{/ifEquals}}
+      </p>
+      {{/if}}
+      <form method="POST" action="/settings/place" class="settings-form">
+        <label class="settings-field">
+          <span>{{t 'lang.WEATHER_TOWN'}}</span>
+          <input type="text" name="place" class="input input-bordered w-full" value="{{placeName}}" autocomplete="address-level2" maxlength="100" />
+        </label>
+        <input type="hidden" name="latitude" />
+        <input type="hidden" name="longitude" />
+        <div class="settings-form__actions">
+          <button type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
+          <button type="button" class="btn btn-outline" id="use-location" hidden>{{t 'lang.WEATHER_USE_LOCATION'}}</button>
+        </div>
+        <p id="location-problem" class="alert alert-warning" role="alert" hidden>{{t 'lang.WEATHER_LOCATION_DENIED'}}</p>
+      </form>
+    </section>
+
+    <section class="data-section" id="ai">
+      <h2>{{t 'lang.AI_TITLE'}}</h2>
+      <p>{{t 'lang.AI_DESC'}}</p>
+      <form method="POST" action="/settings/ai" class="settings-form" id="ai-form">
+        <label class="settings-toggle">
+          <input type="checkbox" name="aiEnabled" value="true" class="toggle toggle-primary" {{#if aiEnabled}}checked{{/if}} />
+          <span>{{t 'lang.AI_ENABLE'}}</span>
+        </label>
+
+        <label class="settings-field">
+          <span>{{t 'lang.AI_SERVICE'}}</span>
+          <select name="provider" class="select select-bordered w-full">
+            {{#each providers}}
+            <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}{{#unless this.needsKey}} · {{t 'lang.AI_LOCAL_LABEL'}}{{/unless}}</option>
+            {{/each}}
+          </select>
+        </label>
+
+        {{#each providers}}
+        <fieldset class="settings-provider" data-provider="{{this.id}}" {{#unless this.selected}}hidden{{/unless}}>
+          {{#if this.needsKey}}
+          <p>{{t 'lang.AI_CLOUD_NOTE'}}</p>
+          <label class="settings-field">
+            <span>{{t 'lang.AI_KEY'}}</span>
+            <input type="password" name="apiKey-{{this.id}}" class="input input-bordered w-full" autocomplete="off" spellcheck="false" placeholder="{{#if this.hasKey}}{{t 'lang.AI_KEY_SAVED'}}{{/if}}" />
+          </label>
+          <a href="{{this.keyUrl}}" target="_blank" rel="noreferrer" class="link">{{t 'lang.AI_GET_KEY'}}</a>
+          {{#if this.hasKey}}
+          <label class="settings-toggle">
+            <input type="checkbox" name="forgetKey-{{this.id}}" value="true" class="checkbox checkbox-sm" />
+            <span>{{t 'lang.AI_FORGET_KEY'}}</span>
+          </label>
+          {{/if}}
+          {{else}}
+          <p>{{t 'lang.AI_LOCAL_NOTE'}}</p>
+          <label class="settings-field">
+            <span>{{t 'lang.AI_LOCAL_URL'}}</span>
+            <input type="url" name="localUrl" class="input input-bordered w-full" value="{{../localUrl}}" />
+          </label>
+          {{/if}}
+          <label class="settings-field">
+            <span>{{t 'lang.AI_MODEL'}}</span>
+            <input type="text" name="model-{{this.id}}" class="input input-bordered w-full" value="{{this.model}}" list="models-{{this.id}}" autocomplete="off" spellcheck="false" />
+            <datalist id="models-{{this.id}}">{{#each this.models}}<option value="{{this}}"></option>{{/each}}</datalist>
+          </label>
+        </fieldset>
+        {{/each}}
+
+        <div class="settings-form__actions">
+          <button type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
+        </div>
+      </form>
+      {{>photo_reading}}
+    </section>
+  </div>
+</main>
+
+<script>
+  (() => {
+    const form = document.getElementById('ai-form');
+    const showProvider = () => {
+      for (const group of form.querySelectorAll('[data-provider]')) {
+        group.hidden = group.dataset.provider !== form.provider.value;
+      }
+    };
+    form.provider.addEventListener('change', showProvider);
+    showProvider();
+
+    // Browsers only share a location with secure pages.
+    const button = document.getElementById('use-location');
+    if (!window.isSecureContext || !navigator.geolocation) return;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      button.disabled = true;
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          const place = button.form;
+          place.latitude.value = coords.latitude.toFixed(1);
+          place.longitude.value = coords.longitude.toFixed(1);
+          place.submit();
+        },
+        () => {
+          button.disabled = false;
+          document.getElementById('location-problem').hidden = false;
+        },
+      );
+    });
+  })();
+</script>
+
+{{>dock}}

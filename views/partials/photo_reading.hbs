@@ -1,0 +1,18 @@
+{{#if ready}}
+<div class="photo-reading" aria-live="polite" {{#if running}}hx-get="/settings/ai/progress" hx-trigger="every 2s" hx-swap="outerHTML"{{/if}}>
+  <p>{{t 'lang.AI_READ_COUNT' read=readCount total=photoCount}}</p>
+  <progress class="progress progress-primary w-full" value="{{readCount}}" max="{{photoCount}}"></progress>
+  {{#if running}}
+  <p><span class="loading loading-spinner loading-xs" aria-hidden="true"></span> {{t 'lang.AI_READING'}}</p>
+  {{else}}
+    {{#if problemKey}}<p role="alert" class="alert alert-warning">{{t problemKey}}</p>
+    {{else}}{{#if failed}}<p role="alert" class="alert alert-warning">{{t 'lang.AI_SOME_FAILED' count=failed}}</p>{{/if}}{{/if}}
+    {{#if unread}}
+    <form method="POST" action="/settings/ai/read">
+      <p>{{#if isLocal}}{{t 'lang.AI_READ_LOCAL' count=unread}}{{else}}{{t 'lang.AI_READ_CLOUD' count=unread service=serviceName}}{{/if}}</p>
+      <button type="submit" class="btn btn-outline">{{t 'lang.AI_READ_BUTTON'}}</button>
+    </form>
+    {{/if}}
+  {{/if}}
+</div>
+{{/if}}

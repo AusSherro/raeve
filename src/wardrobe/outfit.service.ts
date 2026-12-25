@@ -11,7 +11,6 @@ import { Garment } from '../dal/entity/garment.entity';
 import { Outfit, OutfitSlot } from '../dal/entity/outfit.entity';
 import { User } from '../dal/entity/user.entity';
 import { GarmentCategory } from './garment-category.enum';
-import { GarmentStatus } from './garment-status.enum';
 import { GarmentService } from './garment.service';
 import { CreateOutfitDto } from './dto/create-outfit.dto';
 import { UpdateOutfitDto } from './dto/update-outfit.dto';
@@ -65,47 +64,6 @@ export class OutfitService {
     );
     if (!outfit) throw new NotFoundException('Outfit not found');
     return outfit;
-  }
-
-  /**
-   * Pick one random available garment per core category to suggest an outfit.
-   * Draws only from owned (non-wishlist), available garments.
-   */
-  async shuffleGarments(userId?: number): Promise<Garment[]> {
-    const owner = userId != null ? { id: userId } : null;
-    const garments = await this.garmentRepository.find(
-      { owner, wishlist: false, status: GarmentStatus.AVAILABLE },
-      { populate: ['photo'] },
-    );
-
-    const grouped = new Map<string, Garment[]>();
-    for (const g of garments) {
-      const key = g.category.toLowerCase();
-      const list = grouped.get(key) ?? [];
-      list.push(g);
-      grouped.set(key, list);
-    }
-
-    // Preferred head-to-toe order first, then any remaining categories, so
-    // nothing owned is silently dropped from the suggestion.
-    const coreOrder = [
-      'dresses',
-      'tops',
-      'bottoms',
-      'outerwear',
-      'footwear',
-      'accessories',
-      'bags',
-    ];
-    const ordered = [
-      ...coreOrder.filter((c) => grouped.has(c)),
-      ...[...grouped.keys()].filter((c) => !coreOrder.includes(c)),
-    ];
-
-    return ordered.map((cat) => {
-      const items = grouped.get(cat)!;
-      return items[Math.floor(Math.random() * items.length)];
-    });
   }
 
   /**

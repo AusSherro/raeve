@@ -17,6 +17,13 @@ import { CalendarController } from './calendar.controller';
 import { CollectionController } from './collection.controller';
 import { WardrobeController } from './wardrobe.controller';
 import { OutfitController } from './outfit.controller';
+import { GarmentLook } from '../dal/entity/garment-look.entity';
+import { SuggestionSettings } from '../dal/entity/suggestion-settings.entity';
+import { GarmentLookService } from './suggest/garment-look.service';
+import { OutfitSuggestionService } from './suggest/outfit-suggestion.service';
+import { SettingsController } from './suggest/settings.controller';
+import { SuggestionSettingsService } from './suggest/suggestion-settings.service';
+import { WeatherService } from './suggest/weather.service';
 
 @Module({
   imports: [
@@ -30,6 +37,8 @@ import { OutfitController } from './outfit.controller';
       User,
       Collection,
       WearLog,
+      GarmentLook,
+      SuggestionSettings,
     ]),
   ],
   controllers: [
@@ -37,12 +46,17 @@ import { OutfitController } from './outfit.controller';
     OutfitController,
     CalendarController,
     CollectionController,
+    SettingsController,
   ],
   providers: [
     GarmentService,
     OutfitService,
     CalendarService,
     CollectionService,
+    GarmentLookService,
+    OutfitSuggestionService,
+    SuggestionSettingsService,
+    WeatherService,
   ],
   exports: [GarmentService, OutfitService, CalendarService, CollectionService],
 })

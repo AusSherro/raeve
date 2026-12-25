@@ -210,6 +210,30 @@ export class GarmentService {
     return map;
   }
 
+  /** Most recent wear per garment (calendar wears + ad-hoc logs). */
+  async getLastWornMap(userId?: number): Promise<Map<number, Date>> {
+    const where = userId != null ? { owner: { id: userId } } : { owner: null };
+    const [entries, logs] = await Promise.all([
+      this.calendarRepository.find(
+        { ...where, wornAt: { $ne: null } },
+        { populate: ['outfit', 'outfit.garments'] },
+      ),
+      this.wearLogRepository.find(where),
+    ]);
+    const map = new Map<number, Date>();
+    const record = (garmentId: number, date: Date) => {
+      const latest = map.get(garmentId);
+      if (!latest || date > latest) map.set(garmentId, date);
+    };
+    for (const entry of entries) {
+      for (const garment of entry.outfit.unwrap().garments.getItems()) {
+        record(garment.id, entry.wornAt!);
+      }
+    }
+    for (const log of logs) record(log.garment.id, log.date);
+    return map;
+  }
+
   private sortGarments(
     garments: Garment[],
     sort: GarmentSort,

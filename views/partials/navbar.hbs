@@ -24,6 +24,7 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
       </a>
       <div class="app-navbar__account hidden lg:block">
         <ul class="menu menu-horizontal p-0">
+          <li><a href="/settings">{{t 'lang.SETTINGS'}}</a></li>
           {{#if authEnabled}} {{#if user}}
           <li><a href="/auth/logout">{{t 'lang.LOGOUT'}}</a></li>
           <li><a href="/auth/profile">{{user.email}}</a></li>
@@ -43,6 +44,7 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
       <li><a href="/outfits">{{t 'lang.OUTFITS'}}</a></li>
       <li><a href="/calendar">{{t 'lang.CALENDAR'}}</a></li>
       <li><a href="/collections">{{t 'lang.COLLECTIONS'}}</a></li>
+      <li><a href="/settings">{{t 'lang.SETTINGS'}}</a></li>
       {{#if authEnabled}} {{#if user}}
       <li class="mt-auto"><a href="/auth/profile">{{user.email}}</a></li>
       <li><a href="/auth/logout">{{t 'lang.LOGOUT'}}</a></li>
