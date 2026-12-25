@@ -3,15 +3,20 @@
   "name": "Raeve",
   "icons": [
     {
-      "src": "/assets/raeve-icon.webp",
-      "sizes": "512x512",
-      "type": "image/webp"
+      "src": "/assets/raeve-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
     },
     {
       "src": "/assets/raeve-icon.png",
       "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/raeve-icon-maskable.png",
+      "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "maskable"
     }
   ],
   "id": "/wardrobe",
@@ -22,28 +27,81 @@
   "scope": "/",
   "shortcuts": [
     {
-      "name": "My Wardrobe",
-      "short_name": "Wardrobe",
-      "description": "Browse your clothing items",
-      "url": "/wardrobe"
+      "name": "Today’s outfit",
+      "short_name": "Today",
+      "url": "/calendar",
+      "icons": [
+        {
+          "src": "/assets/raeve-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
-      "name": "My Outfits",
-      "short_name": "Outfits",
-      "description": "Browse your saved outfits",
-      "url": "/outfits"
+      "name": "Add clothes",
+      "short_name": "Add",
+      "url": "/bulk-add",
+      "icons": [
+        {
+          "src": "/assets/raeve-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
-      "name": "Add Garment",
-      "short_name": "Add Garment",
-      "description": "Catalog a new clothing item",
-      "url": "/wardrobe/new"
+      "name": "Outfits",
+      "url": "/outfits",
+      "icons": [
+        {
+          "src": "/assets/raeve-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "description": "A private digital wardrobe for cataloging clothes, building outfits, and planning what to wear.",
-  "screenshots": [],
+  "screenshots": [
+    {
+      "src": "/assets/screenshots/wardrobe.jpg",
+      "sizes": "1080x2160",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Your wardrobe on the rail"
+    },
+    {
+      "src": "/assets/screenshots/garment.jpg",
+      "sizes": "1080x2160",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Everything about one garment"
+    }
+  ],
   "categories": [
     "lifestyle",
     "utilities"
-  ]
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "share_target": {
+    "action": "/bulk-add/shared",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "photos",
+          "accept": [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp"
+          ]
+        }
+      ]
+    }
+  }
 }

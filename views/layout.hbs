@@ -75,6 +75,8 @@ https://nestjs-i18n.com/quick-start --}}
     </script>
     <script type="module" src="/js/rail.js"></script>
     <script type="module" src="/js/photo-refresh.js"></script>
+    <script type="module" src="/js/connection.js"></script>
+    <script type="module" src="/js/phone.js"></script>
   </head>
 
   {{! hx-boost 'automagically' replaces all anchor tags with htmx logic that
@@ -93,6 +95,12 @@ https://nestjs-i18n.com/quick-start --}}
     (Progressive Web App) functionality. This script tag uses JavaScript
     modules, so the proper `type` attribute value is required.
     https://developer.chrome.com/docs/workbox/handling-service-worker-updates }}
+    {{! Shown by connection.js when the computer Raeve runs on doesn't answer }}
+    <div id="connection-notice" class="connection-notice" role="status" hidden>
+      <p data-when="down">{{t 'lang.CONNECTION_LOST'}}</p>
+      <p data-when="saved">{{t 'lang.CONNECTION_SAVED_COPY'}}</p>
+      <button type="button" data-try-again>{{t 'lang.CONNECTION_TRY_AGAIN'}}</button>
+    </div>
     {{! Progressive Share handler for [data-share] buttons — shares the
     generated poster image via the Web Share API with link/clipboard fallbacks. }}
     <script type="module" src="/js/share.js"></script>

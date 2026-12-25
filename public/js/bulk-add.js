@@ -6,6 +6,24 @@
  * then cuts them out in the background, unless it can't and the browser must.
  */
 
+import { keepPage } from './connection.js';
+
+/** Photos shared to Raeve from another app, left here by the service worker. */
+const takeSharedPhotos = async () => {
+  // Only secure pages have caches, or anything shared to them.
+  if (!window.caches || !(await caches.has('shared-photos'))) return [];
+  const cache = await caches.open('shared-photos');
+  const photos = await Promise.all(
+    (await cache.keys()).map(async (key) => {
+      const photo = await (await cache.match(key)).blob();
+      const name = decodeURIComponent(new URL(key.url).pathname.split('/')[3]);
+      return new File([photo], name, { type: photo.type });
+    }),
+  );
+  await caches.delete('shared-photos');
+  return photos;
+};
+
 const upload = async (photo, cutout, category) => {
   const body = new FormData();
   body.append('category', category);
@@ -112,17 +130,21 @@ export const wireUpBulkAdd = () => {
     return item;
   };
 
-  const addFrom = (picker) => {
-    const files = Array.from(picker.files ?? []);
-    // Cleared so the same photos can be picked again, or more added mid-run.
-    picker.value = '';
+  const add = (files) => {
     if (!files.length) return;
+    keepPage();
     total += files.length;
     files.map(addRow).forEach(enqueue);
     render();
     run();
   };
   for (const picker of [input, document.getElementById('bulk-add-camera')]) {
-    picker?.addEventListener('change', () => addFrom(picker));
+    picker?.addEventListener('change', () => {
+      const files = Array.from(picker.files ?? []);
+      // Cleared so the same photos can be picked again, or more added mid-run.
+      picker.value = '';
+      add(files);
+    });
   }
+  void takeSharedPhotos().then(add);
 };

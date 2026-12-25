@@ -8,7 +8,6 @@ import {
   ServiceUnavailableException,
   UseGuards,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
 import { type PushSubscription } from 'web-push';
 import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
@@ -16,17 +15,14 @@ import { NotificationService } from './notification.service';
 
 @Controller('notification')
 export class NotificationController {
-  constructor(
-    private notificationService: NotificationService,
-    private configService: ConfigService,
-  ) {}
+  constructor(private notificationService: NotificationService) {}
 
   @Get('vapid-public-key')
   getVapidPublicKey() {
     if (!this.notificationService.isEnabled()) {
       throw new ServiceUnavailableException('Web push is not configured');
     }
-    return this.configService.get<string>('PUBLIC_VAPID_KEY');
+    return this.notificationService.publicKey;
   }
 
   @UseGuards(ConditionalAuthGuard)
