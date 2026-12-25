@@ -2,6 +2,9 @@
  * Choosing photos for one garment. Camera shots and picked files build up in
  * one list with previews, mirrored into hidden photo0, photo1, … inputs that
  * the surrounding form submits.
+ *
+ * Returns `add(files)` and `remove(file)` for photos that come from elsewhere.
+ * The picker fires `photoschange` with `detail.files` when its list changes.
  */
 const MAX_PHOTOS = 8;
 
@@ -26,6 +29,13 @@ export const wireUpPhotoPicker = () => {
   let photos = [];
   let cutting = 0;
 
+  const announce = () =>
+    picker.dispatchEvent(
+      new CustomEvent('photoschange', {
+        detail: { files: photos.map(({ file }) => file) },
+      }),
+    );
+
   const render = () => {
     fields.replaceChildren(
       ...photos.flatMap(({ file, cutout }, index) => [
@@ -40,11 +50,20 @@ export const wireUpPhotoPicker = () => {
     if (hideWhenEmpty) submit.hidden = !photos.length;
   };
 
+  const removePhoto = (photo) => {
+    if (!photos.includes(photo)) return;
+    photos = photos.filter((other) => other !== photo);
+    URL.revokeObjectURL(photo.url);
+    render();
+    announce();
+  };
+
   const addPreview = (photo) => {
     const row = document.createElement('li');
     const image = document.createElement('img');
     const remove = document.createElement('button');
-    image.src = URL.createObjectURL(photo.file);
+    photo.url = URL.createObjectURL(photo.file);
+    image.src = photo.url;
     image.alt = '';
     remove.type = 'button';
     remove.textContent = '×';
@@ -52,11 +71,7 @@ export const wireUpPhotoPicker = () => {
       'aria-label',
       `${picker.dataset.removeLabel}: ${photo.file.name}`,
     );
-    remove.addEventListener('click', () => {
-      photos = photos.filter((other) => other !== photo);
-      URL.revokeObjectURL(image.src);
-      render();
-    });
+    remove.addEventListener('click', () => removePhoto(photo));
     row.append(image, remove);
     photo.row = row;
   };
@@ -67,6 +82,7 @@ export const wireUpPhotoPicker = () => {
       .map((file) => ({ file }));
     added.forEach(addPreview);
     photos.push(...added);
+    announce();
     if (!('cutOut' in picker.dataset)) return render();
 
     cutting++;
@@ -92,4 +108,12 @@ export const wireUpPhotoPicker = () => {
       void add(files);
     });
   }
+
+  return {
+    add,
+    remove: (file) =>
+      photos
+        .filter((photo) => photo.file === file)
+        .forEach((photo) => removePhoto(photo)),
+  };
 };
