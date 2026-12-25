@@ -116,6 +116,13 @@ html:not(.shares-files) .look-book__share {
   display: none;
 }
 
+/* On a phone, don't make anyone scroll past the whole book to save it. */
+@media (max-width: 55.99rem) {
+  .look-book__layout:has(.look-book__pages--many) .look-book__tools {
+    order: -1;
+  }
+}
+
 @media (min-width: 56rem) {
   .look-book__layout {
     grid-template-columns: minmax(0, 1fr) 22rem;

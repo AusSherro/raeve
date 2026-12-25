@@ -110,7 +110,8 @@ export class LookBookService {
       this.kept.delete(key);
       this.kept.set(key, drawn);
       if (this.kept.size > MAX_KEPT) {
-        this.kept.delete(this.kept.keys().next().value);
+        const [oldest] = this.kept.keys();
+        this.kept.delete(oldest);
       }
       return drawn;
     });

@@ -487,7 +487,7 @@ function designCover(pieces: Piece[], page: CoverPage): Design {
   const leading = 0.84;
   const base = PAGE.height - MARGIN;
   const subtitle = shorten(page.subtitle ?? '', 'body', 44, INNER - 220);
-  const lastLine = base - (subtitle === '' ? 0 : 100);
+  const lastLine = base - (subtitle === '' ? 0 : 130);
   const firstLine =
     lastLine - Math.max(title.lines.length - 1, 0) * title.size * leading;
   const railY = 150;
@@ -548,7 +548,7 @@ function hangPieces(
     left += width * reach;
     const shoulders = Math.min(width * 0.2, 130);
     const y = rail.railY + HOOK;
-    hangers += `<path d="M${x - 22} ${rail.railY - 14}a22 22 0 1 1 34 22c-8 6-12 10-12 22v${HOOK - 66}L${x - shoulders} ${y + 34}M${x} ${y - 30}L${x + shoulders} ${y + 34}" fill="none" stroke="${rail.color}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
+    hangers += `<path d="M${x - 22} ${rail.railY - 14}a22 22 0 1 1 34 22c-8 6-12 10-12 22v${HOOK - 50}L${x - shoulders} ${y + 54}M${x} ${y - 14}L${x + shoulders} ${y + 54}" fill="none" stroke="${rail.color}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
     return { index, x, y: y + height / 2, width, height, angle: 0 };
   });
   return { placed, hangers };

@@ -53,3 +53,24 @@ test('saves an outfit and a collection as a look book', async ({ page }) => {
   expect(pdf.headers()['content-type']).toContain('application/pdf');
   expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
 });
+
+test('shares the pictures themselves where the browser can', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.assign(navigator, {
+      canShare: () => true,
+      share: (data: { files: File[] }) => {
+        document.title = data.files.map((f) => `${f.name} ${f.type}`).join();
+        return Promise.resolve();
+      },
+    });
+  });
+  const garmentId = await addGarment(page, `Hat ${randomUUID()}`, 'hats');
+  const outfit = await page.request.post('/outfits', {
+    form: { name: 'Hat day', category: 'hats', garmentId },
+  });
+  await page.goto(outfit.url().replace('/outfits', '/look-book/outfits'));
+  await page.locator('.look-book__share').click();
+  await expect(page).toHaveTitle('Hat-day.jpg image/jpeg');
+});
