@@ -1,7 +1,7 @@
 import { EntityManager } from '@mikro-orm/core';
 import { getRepositoryToken } from '@mikro-orm/nestjs';
 import { ConfigService } from '@nestjs/config';
-import { UnauthorizedException } from '@nestjs/common';
+import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PasswordReset } from '../dal/entity/passwordReset.entity';
@@ -143,5 +143,23 @@ describe('AuthService', () => {
         passwordReset,
       ]);
     });
+  });
+
+  it('only accepts credentials belonging to the signed-in user', async () => {
+    userRepository.findOne.mockResolvedValue(null);
+    await expect(
+      service.verifyCredentials(2, 'user@example.com', 'Password1'),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(userRepository.findOne).toHaveBeenCalledWith({
+      id: 2,
+      email: 'user@example.com',
+    });
+  });
+
+  it('refuses to change to an email address already in use', async () => {
+    userRepository.findOne.mockResolvedValue({ id: 1 });
+    await expect(
+      service.changeEmail(2, 'user@example.com'),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 });
