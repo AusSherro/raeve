@@ -132,10 +132,11 @@ export abstract class FileService
     return !!(await this.readImage(this.pressedFileName(fileName)));
   }
 
-  /** False for photos added before the app kept cut-outs and tidied them. */
+  /** False for photos added before the app tidied them. */
   async wasTidied(fileName: string): Promise<boolean> {
     if (this.failedPhotos.has(fileName)) return true;
-    return !!(await this.readImage(this.cutoutFileName(fileName)));
+    // Photos restored from a backup have a style but no separate cut-out.
+    return (await this.getPhotoStyle(fileName)) !== null;
   }
 
   /** The photo to give an AI service: cut out, but never already pressed. */
