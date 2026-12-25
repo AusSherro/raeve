@@ -6,7 +6,7 @@ import { FileService } from './file-service.abstract';
 
 /** Minimal concrete subclass so the abstract FileService can be unit-tested. */
 class TestFileService extends FileService {
-  async onModuleInit(): Promise<void> {
+  onModuleInit(): void {
     // Skip background-removal model loading in tests.
   }
   storeImageFromFileUpload(): Promise<File> {

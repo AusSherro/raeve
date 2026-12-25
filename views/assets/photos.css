@@ -1,0 +1,131 @@
+/* Adding photos, and choosing which version of a photo is shown. */
+.photo-picker {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.photo-picker__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.photo-picker__buttons .btn {
+  cursor: pointer;
+}
+
+.photo-picker__buttons .btn:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* A camera button only helps on something you can point at clothes. */
+@media not (any-pointer: coarse) {
+  .photo-picker__buttons .photo-picker__camera {
+    display: none;
+  }
+}
+
+.photo-picker__previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.photo-picker__previews[hidden] {
+  display: none;
+}
+
+.photo-picker__previews li {
+  position: relative;
+  padding: 0.35rem;
+  background: var(--paper);
+  box-shadow: 0 0.25rem 0.6rem rgb(18 41 31 / 0.16);
+}
+
+.photo-picker__previews img {
+  width: 5.5rem;
+  height: 7rem;
+  object-fit: cover;
+}
+
+.photo-picker__previews button {
+  position: absolute;
+  top: -0.6rem;
+  right: -0.6rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.photo-look {
+  width: min(100%, 30rem);
+  min-height: 2.75rem;
+  margin-inline: auto;
+}
+
+.photo-look__panel {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.photo-look__styles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.photo-look__styles button {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-field);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.photo-look__styles button[aria-pressed='true'] {
+  background: var(--paper);
+  box-shadow: inset 0 -0.3rem var(--tape);
+}
+
+.photo-look__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.photo-look__press {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+}
+
+.photo-look__press p {
+  max-width: 42ch;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.garment-photo-update .photo-picker__buttons,
+.garment-photo-update .photo-picker__previews {
+  justify-content: center;
+}
+
+/* Previews make this taller than the hanger beside it, so keep it off the rail. */
+.garment-form__photo .garment-form__photo-control {
+  align-self: start;
+  padding-block-start: 4rem;
+}

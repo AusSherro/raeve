@@ -34,21 +34,9 @@
         <span class="hang__box"><span class="hang__cover">{{t 'lang.ADD_PHOTO'}}</span></span>
       </span>
       <div class="garment-form__photo-control">
-        <label id="photo-label" for="photoInput" class="field-label">{{t 'lang.PHOTOS'}}</label>
-        <input type="file" id="photoInput" class="file-input file-input-bordered w-full" multiple
-          accept="image/jpeg,image/png,image/gif,image/webp" />
+        <h2 id="photo-label" class="field-label">{{t 'lang.PHOTOS'}}</h2>
+        {{> photo_picker label=(t 'lang.CHOOSE_PHOTOS')}}
         <p class="garment-form__photo-hint">{{t 'lang.PHOTOS_HINT'}}</p>
-        <div id="photoUploadFields" hidden></div>
-        <div id="bgStatus" class="hidden bg-removal-status"
-          data-text-default="{{t 'lang.REMOVING_BACKGROUND'}}" data-text-downloading="{{t 'lang.BG_STAGE_DOWNLOADING'}}"
-          data-text-decoding="{{t 'lang.BG_STAGE_DECODING'}}" data-text-inference="{{t 'lang.BG_STAGE_INFERENCE'}}"
-          data-text-mask="{{t 'lang.BG_STAGE_MASK'}}" data-text-encoding="{{t 'lang.BG_STAGE_ENCODING'}}"
-          data-text-hint-typical="{{t 'lang.BG_HINT_TYPICAL_DURATION'}}"
-          data-text-hint-slow="{{t 'lang.BG_HINT_STILL_WORKING'}}">
-          <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
-          <span id="bgStatusText">{{t 'lang.REMOVING_BACKGROUND'}}</span>
-          <span id="bgStatusHint" class="text-xs">{{t 'lang.BG_HINT_TYPICAL_DURATION'}}</span>
-        </div>
       </div>
     </section>
     {{/unless}}
@@ -200,8 +188,8 @@
   </script>
   {{#unless garment}}
   <script type="module">
-    import { wireUpPhotoInput } from '/js/background-removal.js';
-    wireUpPhotoInput();
+    import { wireUpPhotoPicker } from '/js/photo-picker.js';
+    wireUpPhotoPicker();
   </script>
   {{/unless}}
 </main>

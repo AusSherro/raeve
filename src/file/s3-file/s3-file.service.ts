@@ -20,6 +20,7 @@ import { FileService } from '../file-service.abstract';
 
 @Injectable()
 export class S3FileService extends FileService {
+  protected readonly storageType = 'object';
   private bucketName: string;
 
   constructor(

@@ -26,12 +26,21 @@
   </div>
 
   <div class="form-control form-field">
-    <label class="field-label" for="bulk-add-photos">{{t 'lang.BULK_ADD_CHOOSE'}}</label>
-    <input type="file" id="bulk-add-photos" class="file-input file-input-bordered w-full" multiple
-      accept="image/jpeg,image/png,image/gif,image/webp" />
+    <span class="field-label">{{t 'lang.PHOTOS'}}</span>
+    <div class="photo-picker__buttons">
+      <label class="btn btn-neutral photo-picker__camera">
+        <input type="file" id="bulk-add-camera" class="sr-only" accept="image/jpeg" capture="environment" />
+        {{t 'lang.TAKE_PHOTO'}}
+      </label>
+      <label class="btn btn-outline">
+        <input type="file" id="bulk-add-photos" class="sr-only" multiple
+          accept="image/jpeg,image/png,image/gif,image/webp" />
+        {{t 'lang.BULK_ADD_CHOOSE'}}
+      </label>
+    </div>
   </div>
 
-  <section id="bulk-add-progress" class="bulk-add__progress" hidden
+  <section id="bulk-add-progress" class="bulk-add__progress" hidden {{#if cutOutInBrowser}}data-cut-out{{/if}}
     data-text-waiting="{{t 'lang.BULK_ADD_WAITING'}}"
     data-text-cutting="{{t 'lang.BULK_ADD_CUTTING'}}"
     data-text-saving="{{t 'lang.BULK_ADD_SAVING'}}"

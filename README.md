@@ -83,6 +83,21 @@ anything, copy `.env.example` to `.env.local` and set only what you need:
 
 The [`.env.example`](.env.example) file lists everything else — Postgres, object storage, email, and web-push settings.
 
+## Garment photos
+
+Take a photo or pick one, and save. Raeve shows it straight away, then cleans it up in the background on the computer it runs on: the background goes, a crooked garment is straightened, soft creases and shadows are eased out, and greyish whites are brightened. This takes several seconds and about 1 GB of memory per photo, one photo at a time, and nothing is sent anywhere.
+
+Each garment's page lets you switch between the freshened photo, the plain cut-out and the original, which is always kept. For photos added before this existed, use **Settings → Photos**.
+
+With ChatGPT or Gemini switched on in **Settings**, a garment's page also offers **Press with AI**, which irons the garment properly. It sends that one photo to the service each time you press it, and the result may differ from the garment in small details.
+
+For the best cut-out, lay the garment flat on a plain surface in a contrasting colour, with all of it in the picture.
+
+| Setting | Meaning |
+| --- | --- |
+| `SERVER_BG_REMOVAL_MODEL` | `medium` by default. `small` finds the garment less reliably and is no faster on most computers |
+| `SERVER_BG_REMOVAL_ENABLED` | `false` makes phones and browsers cut photos out themselves, which is slower for them |
+
 ## Outfit suggestions
 
 **Surprise me** builds a complete outfit from the clothes you have available. It matches colours, keeps the pieces about equally dressy, prefers clothes you haven't worn lately, and dresses for today's weather once you add your town in **Settings**. Tick **Keep this piece** to build around something.

@@ -13,16 +13,14 @@ import sharp from 'sharp';
 import { File } from 'src/dal/entity/file.entity';
 import Stream, { Readable, type Duplex } from 'stream';
 import { pipeline } from 'stream/promises';
+import { PhotoCleaner } from './cleanup/photo-cleaner';
 import { FileServiceInterface } from './file-service.interface';
-import { EmptyError, Observable, Subject, mergeMap } from 'rxjs';
+import { EmptyError, Observable } from 'rxjs';
 import { MultipartFileStream } from '@proventuslabs/nestjs-multipart-form';
 
-type BgJob = {
-  key: string;
-  inputFn: () => Promise<Buffer>;
-  resolve: (result: Readable) => void;
-  reject: (err: unknown) => void;
-};
+/** The versions of a photo that can be shown. */
+export const PHOTO_STYLES = ['fresh', 'cutout', 'original', 'pressed'] as const;
+export type PhotoStyle = (typeof PHOTO_STYLES)[number];
 
 /**
  * Names this app gives stored images: a single path segment with an image
@@ -37,133 +35,215 @@ export abstract class FileService
 {
   public logger = new Logger(FileService.name);
 
-  private bgQueue$ = new Subject<BgJob>();
-  private bgPendingJobs = new Map<string, { reject: (err: unknown) => void }>();
-  private removeBackgroundFn: typeof import('@imgly/background-removal-node').removeBackground;
+  protected abstract readonly storageType: 'local' | 'object';
+  private readonly cleaner: PhotoCleaner;
+  /** Photos being cleaned up right now or waiting for their turn. */
+  private readonly tidying = new Map<string, Promise<void>>();
+  /** Not tried again until the app restarts. */
+  private readonly failedPhotos = new Set<string>();
 
-  constructor(readonly configService: ConfigService) {}
+  constructor(readonly configService: ConfigService) {
+    this.cleaner = new PhotoCleaner(
+      configService.get<boolean>('SERVER_BG_REMOVAL_ENABLED', true)
+        ? configService.get('SERVER_BG_REMOVAL_MODEL', 'medium')
+        : 'off',
+    );
+  }
 
-  async onModuleInit() {
-    if (this.configService.get<boolean>('SERVER_BG_REMOVAL_ENABLED', true)) {
-      try {
-        const mod = await import('@imgly/background-removal-node');
-        this.removeBackgroundFn = mod.removeBackground;
-      } catch (err) {
-        this.logger.warn(
-          'Failed to load @imgly/background-removal-node — server-side background removal disabled.',
-          err,
-        );
-        return;
-      }
-
-      const concurrency = this.configService.get<number>(
-        'SERVER_BG_REMOVAL_CONCURRENCY',
-        2,
-      );
-
-      this.bgQueue$
-        .pipe(
-          mergeMap(async ({ inputFn, resolve, reject }) => {
-            try {
-              const input = await inputFn();
-              const { format } = await sharp(input).metadata();
-              const mimeType = `image/${format}`;
-              const inputBlob = new Blob([new Uint8Array(input)], {
-                type: mimeType,
-              });
-              const model = this.configService.get<string>(
-                'SERVER_BG_REMOVAL_MODEL',
-                'small',
-              ) as 'small' | 'medium' | 'large';
-              const blob = await this.removeBackgroundFn(inputBlob, {
-                model,
-                output: {
-                  format: mimeType as 'image/png' | 'image/jpeg' | 'image/webp',
-                },
-              });
-              const webpStream = Readable.fromWeb(
-                blob.stream() as Parameters<typeof Readable.fromWeb>[0],
-              );
-              resolve(webpStream);
-            } catch (err) {
-              reject(err);
-            }
-          }, concurrency),
-        )
-        .subscribe();
+  onModuleInit() {
+    // Both storage services are created, but only one is used.
+    if (
+      this.configService.get('FILE_STORAGE_TYPE', 'local') === this.storageType
+    ) {
+      this.cleaner.start();
     }
   }
 
   onModuleDestroy() {
-    const pending = this.bgPendingJobs.size;
-    if (pending > 0) {
-      this.logger.warn(
-        `Module destroying with ${pending} background removal job(s) still pending. Rejecting all.`,
-      );
-      for (const { reject } of this.bgPendingJobs.values()) {
-        reject(new Error('Service shutting down'));
-      }
-      this.bgPendingJobs.clear();
-    } else {
-      this.logger.log('Module destroying. No pending background removal jobs.');
-    }
-    this.bgQueue$.complete();
+    this.cleaner.close();
   }
 
-  protected async processBackground(
-    key: string,
-    inputFn: () => Promise<Buffer>,
-    thumbName: string,
+  /** Whether photos are cut out here. If not, the browser has to do it. */
+  get cutsOutPhotos(): boolean {
+    return this.cleaner.canCutOut;
+  }
+
+  isTidying(fileName: string): boolean {
+    return this.tidying.has(fileName);
+  }
+
+  /**
+   * Cut a photo out of its background and freshen it up. The original photo is
+   * kept, and so is the plain cut-out, so either can be shown instead.
+   */
+  tidy(fileName: string): Promise<void> {
+    const running = this.tidying.get(fileName);
+    if (running) return running;
+    const job = this.runTidy(fileName)
+      .then(() => void this.failedPhotos.delete(fileName))
+      .catch((err) => {
+        this.failedPhotos.add(fileName);
+        throw err;
+      })
+      .finally(() => this.tidying.delete(fileName));
+    this.tidying.set(fileName, job);
+    return job;
+  }
+
+  /** Tidy in the background. Until it's done, the original photo is shown. */
+  startTidying(fileName: string): void {
+    this.tidy(fileName).catch((err) =>
+      this.logger.warn(`Could not tidy ${fileName}: ${String(err)}`),
+    );
+  }
+
+  private async runTidy(fileName: string): Promise<void> {
+    const photo = await this.readImage(fileName);
+    if (!photo) throw new NotFoundException('File not found');
+    const cutoutName = this.cutoutFileName(fileName);
+    const cutout = await this.readImage(cutoutName);
+    if (!cutout && !(await this.cleaner.whenKnown())) {
+      throw new Error('Background removal is unavailable on this computer');
+    }
+    const result = await this.cleaner.clean(photo, cutout);
+
+    // The garment may have been deleted while its photo was being cleaned up.
+    if (!(await this.readImage(fileName))) return;
+    if (!cutout) {
+      await this.store(cutoutName, Readable.from([Buffer.from(result.cutout)]));
+    }
+    if (result.fresh) {
+      await this.showAs(fileName, Buffer.from(result.fresh), 'fresh');
+    } else {
+      await this.showAs(fileName, photo, 'original');
+    }
+  }
+
+  /** Which version of a photo the app shows, or null before it is tidied. */
+  async getPhotoStyle(fileName: string): Promise<PhotoStyle | null> {
+    const shown = await this.readImage(this.nobgFileName(fileName));
+    if (!shown) return null;
+    const { exif } = await sharp(shown).metadata();
+    const style = /raeve-photo:(\w+)/.exec(exif?.toString('latin1') ?? '')?.[1];
+    return PHOTO_STYLES.find((name) => name === style) ?? null;
+  }
+
+  async hasPressedPhoto(fileName: string): Promise<boolean> {
+    return !!(await this.readImage(this.pressedFileName(fileName)));
+  }
+
+  /** False for photos added before the app kept cut-outs and tidied them. */
+  async wasTidied(fileName: string): Promise<boolean> {
+    if (this.failedPhotos.has(fileName)) return true;
+    return !!(await this.readImage(this.cutoutFileName(fileName)));
+  }
+
+  /** The photo to give an AI service: cut out, but never already pressed. */
+  async getPhotoToPress(fileName: string): Promise<Buffer | undefined> {
+    return (
+      (await this.readImage(this.cutoutFileName(fileName))) ??
+      (await this.readImage(fileName))
+    );
+  }
+
+  /** Choose which version of a photo the app shows. */
+  async setPhotoStyle(fileName: string, style: PhotoStyle): Promise<void> {
+    // Otherwise a clean-up still running would undo the choice.
+    await this.tidying.get(fileName)?.catch(() => undefined);
+    if (style === 'fresh') return this.tidy(fileName);
+    if (style === 'cutout') {
+      const name = this.cutoutFileName(fileName);
+      if (!(await this.readImage(name))) await this.tidy(fileName);
+    }
+    const source = {
+      original: fileName,
+      cutout: this.cutoutFileName(fileName),
+      pressed: this.pressedFileName(fileName),
+    }[style];
+    const image = await this.readImage(source);
+    if (!image) throw new NotFoundException('File not found');
+    await this.showAs(fileName, image, style);
+  }
+
+  /** Keep a version pressed by an AI service, cut out again, and show it. */
+  async storePressedPhoto(fileName: string, image: Buffer): Promise<void> {
+    // Some services remove the background themselves.
+    const { isOpaque } = await sharp(image).stats();
+    const { cutout, fresh } =
+      !isOpaque || (await this.cleaner.whenKnown())
+        ? await this.cleaner.clean(image, isOpaque ? undefined : image)
+        : { cutout: image, fresh: null };
+    const pressed = await sharp(Buffer.from(fresh ?? cutout))
+      .resize(1080, 1080, { fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 95 })
+      .toBuffer();
+    if (!(await this.readImage(fileName))) return;
+    await this.store(this.pressedFileName(fileName), Readable.from([pressed]));
+    await this.showAs(fileName, pressed, 'pressed');
+  }
+
+  /**
+   * Make an image the shown version. Its style is written into the image
+   * itself, so backups carry it along without a database column.
+   */
+  private async showAs(
+    fileName: string,
+    image: Buffer,
+    style: PhotoStyle,
   ): Promise<void> {
-    if (!this.removeBackgroundFn) {
-      this.logger.warn(
-        'Background removal unavailable — skipping server-side processing.',
-      );
-      return;
-    }
-    if (this.bgPendingJobs.has(key)) {
-      this.logger.log(
-        `Background removal already in progress for ${key}, skipping duplicate.`,
-      );
-      return;
-    }
+    const tagged = await sharp(image)
+      .webp({ quality: 95 })
+      .withExif({ IFD0: { ImageDescription: `raeve-photo:${style}` } })
+      .toBuffer();
+    await this.store(this.nobgFileName(fileName), Readable.from([tagged]));
+    // Rebuilt from the new image on the next request.
+    await this.delete(this.thumbFileName(fileName));
+  }
+
+  private async readImage(fileName: string): Promise<Buffer | undefined> {
     try {
-      const outputStream = await new Promise<Readable>((resolve, reject) => {
-        this.bgPendingJobs.set(key, { reject });
-        this.logger.log(
-          `Background removal job queued. Queue depth: ${this.bgPendingJobs.size}`,
-        );
-        this.bgQueue$.next({ key, inputFn, resolve, reject });
-      });
-      await this.store(key, outputStream);
-      // Any existing thumbnail was made from the original photo; drop it so the
-      // next request rebuilds it from the cut-out.
-      await this.delete(thumbName).catch((err) => this.logger.warn(err));
-      this.bgPendingJobs.delete(key);
-      this.logger.log(
-        `Background removal job completed. Queue depth: ${this.bgPendingJobs.size}`,
-      );
+      const stream = await this.get(fileName);
+      return stream && (await this.streamToBuffer(stream));
     } catch (err) {
-      this.bgPendingJobs.delete(key);
-      this.logger.log(
-        `Background removal job failed. Queue depth: ${this.bgPendingJobs.size}`,
-      );
+      if (err instanceof NotFoundException) return undefined;
       throw err;
     }
   }
 
+  /** Every file kept for one photo. */
+  allVersions(fileName: string): string[] {
+    return [
+      fileName,
+      this.nobgFileName(fileName),
+      this.thumbFileName(fileName),
+      this.cutoutFileName(fileName),
+      this.pressedFileName(fileName),
+    ];
+  }
+
+  /** The version the app shows, whichever style that is. */
   public nobgFileName(fileName: string): string {
-    const extIndex = fileName.lastIndexOf('.');
-    return extIndex === -1
-      ? `${fileName}-nobg`
-      : `${fileName.slice(0, extIndex)}-nobg${fileName.slice(extIndex)}`;
+    return this.withSuffix(fileName, 'nobg');
   }
 
   public thumbFileName(fileName: string): string {
+    return this.withSuffix(fileName, 'thumb');
+  }
+
+  /** The photo without its background, otherwise untouched. */
+  private cutoutFileName(fileName: string): string {
+    return this.withSuffix(fileName, 'cutout');
+  }
+
+  private pressedFileName(fileName: string): string {
+    return this.withSuffix(fileName, 'pressed');
+  }
+
+  private withSuffix(fileName: string, suffix: string): string {
     const extIndex = fileName.lastIndexOf('.');
     return extIndex === -1
-      ? `${fileName}-thumb`
-      : `${fileName.slice(0, extIndex)}-thumb${fileName.slice(extIndex)}`;
+      ? `${fileName}-${suffix}`
+      : `${fileName.slice(0, extIndex)}-${suffix}${fileName.slice(extIndex)}`;
   }
 
   async getOrCreateThumbnail(fileName: string): Promise<Readable | null> {
@@ -172,11 +252,10 @@ export abstract class FileService
     const existing = await this.get(thumbName).catch(() => undefined);
     if (existing) return existing;
 
-    // Prefer the nobg variant as thumbnail source so grid cards show clean images
-    const nobgName = this.nobgFileName(fileName);
-    const source =
-      (await this.get(nobgName).catch(() => undefined)) ??
-      (await this.get(fileName).catch(() => undefined));
+    const shown = await this.getOrCreateNobgVariant(fileName, 'lazy');
+    // Don't make a thumbnail that is out of date a moment later.
+    if (!shown && this.isTidying(fileName)) return null;
+    const source = shown ?? (await this.get(fileName).catch(() => undefined));
     if (!source) return null;
 
     const transformer = sharp()
@@ -204,49 +283,21 @@ export abstract class FileService
       return existing;
     }
 
-    if (!this.configService.get<boolean>('SERVER_BG_REMOVAL_ENABLED', true)) {
-      // Client-side happy path didn't run (or is disabled) and server fallback is off — redirect to original.
+    if (this.failedPhotos.has(fileName)) return null;
+    if (mode === 'lazy') {
+      const photo = await this.get(fileName).catch(() => undefined);
+      photo?.destroy();
+      if (photo) this.startTidying(fileName);
       return null;
     }
-
-    const inputFn = async () => {
-      const original = await this.get(fileName);
-      if (!original) throw new Error(`File not found: ${fileName}`);
-      const chunks: Buffer<ArrayBufferLike>[] = [];
-      for await (const chunk of original) {
-        chunks.push(Buffer.from(chunk as Uint8Array));
-      }
-      return Buffer.concat(chunks);
-    };
-
-    if (mode === 'eager') {
-      try {
-        await this.processBackground(
-          nobgName,
-          inputFn,
-          this.thumbFileName(fileName),
-        );
-      } catch (err) {
-        // Fall back to the original photo rather than a broken image.
-        this.logger.error(
-          `Failed to generate nobg variant for ${fileName}`,
-          err,
-        );
-        return null;
-      }
-      return (await this.get(nobgName).catch(() => undefined)) ?? null;
+    try {
+      await this.tidy(fileName);
+    } catch (err) {
+      // Fall back to the original photo rather than a broken image.
+      this.logger.warn(`Could not tidy ${fileName}: ${String(err)}`);
+      return null;
     }
-
-    // lazy: kick off async, caller will 302
-    this.processBackground(
-      nobgName,
-      inputFn,
-      this.thumbFileName(fileName),
-    ).catch((err) =>
-      this.logger.error(`Failed to generate nobg variant for ${fileName}`, err),
-    );
-
-    return null;
+    return (await this.get(nobgName).catch(() => undefined)) ?? null;
   }
 
   abstract storeImageFromFileUpload(
@@ -256,17 +307,20 @@ export abstract class FileService
   ): Promise<File>;
   abstract delete(fileName: string): Promise<void>;
 
-  async storeNobgVariantFromStream(
+  /** Store a cut-out made in the browser. `tidy` then starts from it. */
+  async storeCutoutFromStream(
     stream: Readable,
     originalFileName: string,
   ): Promise<void> {
-    const nobgName = this.nobgFileName(originalFileName);
+    const cutoutName = this.cutoutFileName(originalFileName);
     const transformer = sharp()
       .webp({ quality: 100 })
       .resize(1080, 1080, { fit: sharp.fit.inside });
-    await this.storeTransformed(stream, transformer, nobgName).catch((err) => {
-      throw this.toUploadError(err);
-    });
+    await this.storeTransformed(stream, transformer, cutoutName).catch(
+      (err) => {
+        throw this.toUploadError(err);
+      },
+    );
   }
 
   /** Store image bytes as they are, for photos coming back from a backup. */

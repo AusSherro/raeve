@@ -581,9 +581,7 @@ export class GarmentService {
           }
           const name = nameForIndex(parsed.index);
           if (parsed.isNobg) {
-            return from(
-              this.fileService.storeNobgVariantFromStream(stream, name),
-            );
+            return from(this.fileService.storeCutoutFromStream(stream, name));
           }
           const filePromise = this.fileService.storeImageFromFileUpload(
             of(stream),
@@ -605,7 +603,11 @@ export class GarmentService {
     });
 
     const orderedIndexes = [...originalByIndex.keys()].sort((a, b) => a - b);
-    return Promise.all(orderedIndexes.map((i) => originalByIndex.get(i)!));
+    const files = await Promise.all(
+      orderedIndexes.map((i) => originalByIndex.get(i)!),
+    );
+    for (const file of files) this.fileService.startTidying(file.fileName);
+    return files;
   }
 
   /** Parse an upload field name into its photo slot and variant role. */
@@ -760,15 +762,8 @@ export class GarmentService {
   }
 
   private async deleteOldPhoto(garment: Garment) {
-    const oldFileName = garment.photo?.fileName;
-    if (oldFileName) {
-      await this.fileService
-        .delete(oldFileName)
-        .catch((err) => this.logger.warn(err));
-      const nobgFileName = this.fileService.nobgFileName(oldFileName);
-      await this.fileService
-        .delete(nobgFileName)
-        .catch((err) => this.logger.warn(err));
+    if (garment.photo) {
+      await this.deletePhysicalVariants([garment.photo.fileName]);
     }
   }
 
@@ -781,10 +776,7 @@ export class GarmentService {
     return lastValueFrom(
       nobgPhoto$.pipe(
         mergeMap((fileStream) =>
-          this.fileService.storeNobgVariantFromStream(
-            fileStream,
-            photoFileName,
-          ),
+          this.fileService.storeCutoutFromStream(fileStream, photoFileName),
         ),
       ),
       { defaultValue: undefined },
@@ -1091,14 +1083,10 @@ export class GarmentService {
     return this.collectGarmentFiles(garment);
   }
 
-  /** Delete a stored image plus its derived nobg and thumbnail variants. */
+  /** Delete a stored image and every version made from it. */
   private async deletePhysicalVariants(fileNames: string[]): Promise<void> {
     for (const fileName of fileNames) {
-      for (const name of [
-        fileName,
-        this.fileService.nobgFileName(fileName),
-        this.fileService.thumbFileName(fileName),
-      ]) {
+      for (const name of this.fileService.allVersions(fileName)) {
         await this.fileService
           .delete(name)
           .catch((err) => this.logger.warn(err));
@@ -1120,6 +1108,28 @@ export class GarmentService {
     garment.photo = target;
     await this.garmentRepository.getEntityManager().flush();
     return garment;
+  }
+
+  /** The person's own garments, with every photo loaded. */
+  findOwnedWithPhotos(userId?: number): Promise<Garment[]> {
+    return this.garmentRepository.find(
+      { owner: userId != null ? { id: userId } : null },
+      { populate: ['photo', 'photos'] },
+    );
+  }
+
+  /** One of a garment's photos, checked to belong to it. */
+  async findPhoto(
+    garmentId: number,
+    fileId: number,
+    userId?: number,
+  ): Promise<File> {
+    const garment = await this.findOne(garmentId, userId);
+    const file = this.collectGarmentFiles(garment).find(
+      ({ id }) => id === fileId,
+    );
+    if (!file) throw new NotFoundException('Photo not found');
+    return file;
   }
 
   /** Remove a single photo from a garment, reassigning the cover if needed. */
