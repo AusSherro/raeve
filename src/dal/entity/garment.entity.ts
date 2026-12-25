@@ -1,4 +1,6 @@
 import {
+  BeforeCreate,
+  BeforeUpdate,
   Collection,
   Entity,
   ManyToMany,
@@ -15,6 +17,7 @@ import { Outfit } from './outfit.entity';
 import { ShareableId } from './shareableId.entity';
 import { User } from './user.entity';
 import { GarmentColor } from '../../wardrobe/garment-color.enum';
+import { normalizeCategory } from '../../wardrobe/garment-category.enum';
 import { GarmentStatus } from '../../wardrobe/garment-status.enum';
 import type { GarmentTags } from '../../wardrobe/garment-tags';
 
@@ -22,6 +25,12 @@ export { GarmentColor };
 
 @Entity()
 export class Garment extends ShareableId {
+  @BeforeCreate()
+  @BeforeUpdate()
+  normalizeCategory() {
+    if (this.category) this.category = normalizeCategory(this.category);
+  }
+
   @PrimaryKey()
   public id!: number;
 

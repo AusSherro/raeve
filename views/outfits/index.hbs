@@ -21,7 +21,7 @@
     {{#each outfits}}
     <article class="outfit-tile">
       <a href="/outfits/{{this.id}}" class="outfit-tile__canvas" tabindex="-1" aria-hidden="true">
-        {{> look garments=this.garments}}
+        {{#if this.garments.length}}{{> look garments=this.garments}}{{else}}{{t 'lang.OUTFIT_EMPTY'}}{{/if}}
       </a>
         <div class="outfit-tile__heading">
           <a href="/outfits/{{this.id}}" class="outfit-tile__title">{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</a>

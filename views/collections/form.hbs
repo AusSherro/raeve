@@ -35,6 +35,8 @@
           <span class="collection-picker__count">{{this.garments.length}}</span>
           {{/if}}
         </label>
+        {{else}}
+        <p>{{t 'lang.NO_OUTFITS'}} <a href="/outfits/new" class="link">{{t 'lang.ADD_FIRST_OUTFIT'}}</a></p>
         {{/each}}
       </div>
     </fieldset>
