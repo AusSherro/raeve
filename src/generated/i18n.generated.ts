@@ -287,12 +287,6 @@ export type I18nTranslations = {
         "PACKING_BACK_HOME": string;
         "PACKING_UNPACK_HINT": string;
         "PACKING_UNPACK": string;
-        "PACKING_UNPACK_LAUNDRY": string;
-        "LAUNDRY": string;
-        "LAUNDRY_EMPTY": string;
-        "LAUNDRY_ALL_CLEAN": string;
-        "LAUNDRY_RULES": string;
-        "LAUNDRY_RULES_HINT": string;
         "BOUGHT_IT": string;
         "PURCHASE_DATE": string;
         "YEAR_TITLE": string;
