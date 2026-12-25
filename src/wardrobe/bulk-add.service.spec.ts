@@ -38,6 +38,13 @@ describe('BulkAddService', () => {
     fileService.tidy.mockResolvedValue(undefined);
   });
 
+  /** Photos are looked at in the background, after the upload is answered. */
+  const settled = async () => {
+    while (service.isReading(1)) await new Promise(setImmediate);
+  };
+  // Otherwise one test's background work would show up in the next.
+  afterEach(settled);
+
   const saved = (extra: object = {}) =>
     ({
       id: 1,
@@ -105,7 +112,7 @@ describe('BulkAddService', () => {
       });
       await service.addFromPhoto(Promise.resolve(category), EMPTY, 'en');
       expect(service.isReading(1)).toBe(true);
-      while (service.isReading(1)) await new Promise(setImmediate);
+      await settled();
       return nativeUpdate.mock.calls.map(
         ([, where, change]: [unknown, unknown, unknown]) => [where, change],
       );
