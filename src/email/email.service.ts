@@ -9,15 +9,12 @@ import mg from 'nodemailer-mailgun-transport';
 export class EmailService {
   private logger = new Logger(EmailService.name);
   private transporter: nodemailer.Transporter;
-  public readonly primaryEmailAddress?: string;
   private readonly transport?: string;
 
   constructor(private readonly configService: ConfigService) {
     this.logger.debug('constructor');
 
     this.transport = this.configService.get<string>('EMAIL_TRANSPORT');
-    this.primaryEmailAddress =
-      this.configService.get<string>('EMAIL_FROM_ADDRESS');
 
     if (this.transport === 'mailgun') {
       this.transporter = nodemailer.createTransport(

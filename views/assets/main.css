@@ -1543,42 +1543,6 @@ body > main {
   border-top: 1px solid var(--color-base-300);
 }
 
-.chat-page {
-  display: flex;
-  min-height: 100dvh;
-  flex-direction: column;
-}
-
-.chat-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--color-base-300);
-}
-
-.chat-messages {
-  min-height: 16rem;
-  flex: 1;
-  overflow-y: auto;
-  padding-block: 1.5rem;
-}
-
-.chat-composer {
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-base-300);
-}
-
-.chat-composer__form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.chat-composer__form .input {
-  width: 100%;
-}
-
 @media (max-width: 639px) {
   .file-upload-tool {
     grid-template-columns: 1fr;

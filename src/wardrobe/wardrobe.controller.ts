@@ -6,7 +6,6 @@ import {
   Get,
   HttpCode,
   Inject,
-  Logger,
   Param,
   ParseIntPipe,
   Post,
@@ -40,8 +39,6 @@ import { firstValueFrom, Observable, toArray } from 'rxjs';
 @UseGuards(ConditionalAuthGuard)
 @Controller('wardrobe')
 export class WardrobeController {
-  private readonly logger = new Logger(WardrobeController.name);
-
   constructor(
     @Inject()
     private readonly garmentService: GarmentService,
