@@ -244,10 +244,14 @@ export class WardrobeController {
   }
 
   /** Shared view-model (categories, colours, statuses, tags) for the garment form. */
-  private async newFormViewModel(req: Request, i18n: I18nContext) {
+  private async newFormViewModel(
+    req: Request,
+    i18n: I18nContext,
+    currentTags?: GarmentTags,
+  ) {
     const [filters, tagSuggestions] = await Promise.all([
       this.garmentService.findAvailableFilters(this.userId(req)),
-      this.garmentService.getTagSuggestions(this.userId(req)),
+      this.garmentService.getTagSuggestions(this.userId(req), currentTags),
     ]);
     const enumValues = Object.values(GarmentCategory) as string[];
     const customCategories = filters.categories.filter(
@@ -289,7 +293,7 @@ export class WardrobeController {
 
     if (result.duplicate) {
       return res.render('wardrobe/form', {
-        ...(await this.newFormViewModel(req, i18n)),
+        ...(await this.newFormViewModel(req, i18n, result.dto.tags)),
         garment: null,
         isOwner: true,
         values: result.dto,
@@ -391,10 +395,8 @@ export class WardrobeController {
     @Req() req: Request,
     @I18n() i18n: I18nContext,
   ) {
-    const [garment, viewModel] = await Promise.all([
-      this.garmentService.findOne(id, this.userId(req)),
-      this.newFormViewModel(req, i18n),
-    ]);
+    const garment = await this.garmentService.findOne(id, this.userId(req));
+    const viewModel = await this.newFormViewModel(req, i18n, garment.tags);
     return {
       ...viewModel,
       garment,

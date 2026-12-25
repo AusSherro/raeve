@@ -800,13 +800,20 @@ export class GarmentService {
   }
 
   /**
-   * Get tag suggestions per category from the user's saved config.
+   * Get tag suggestions per category from the user's saved config, plus any
+   * `current` tags missing from it.  A form that left those out would drop
+   * them from the garment on save.
    */
-  async getTagSuggestions(userId?: number): Promise<Record<string, string[]>> {
+  async getTagSuggestions(
+    userId?: number,
+    current?: GarmentTags,
+  ): Promise<Record<string, string[]>> {
     const config = await this.getOrCreateTagConfig(userId);
     const result: Record<string, string[]> = {};
     for (const cat of TAG_CATEGORIES) {
-      result[cat] = [...(config.tags?.[cat] ?? [])].sort();
+      result[cat] = [
+        ...new Set([...(config.tags?.[cat] ?? []), ...(current?.[cat] ?? [])]),
+      ].sort();
     }
     return result;
   }
