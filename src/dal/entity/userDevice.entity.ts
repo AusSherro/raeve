@@ -24,10 +24,12 @@ export class UserDevice {
   @Property({ type: 'json', nullable: true })
   webPushSubscription?: webpush.PushSubscription;
 
+  /** Empty when the app runs without accounts or profiles. */
   @ManyToOne({
     entity: () => User,
     deleteRule: 'cascade',
     ref: true,
+    nullable: true,
   })
-  public user!: Ref<User>;
+  public user?: Ref<User>;
 }

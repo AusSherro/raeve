@@ -46,9 +46,17 @@ export class Garment extends ShareableId {
   @Property({ type: 'float', nullable: true })
   public purchasePrice?: number;
 
+  /** Day it was bought, as YYYY-MM-DD. */
+  @Property({ type: 'date', nullable: true })
+  public purchasedAt?: string;
+
   /** Availability of an owned garment (available / in wash / packed / lent out). */
   @Property({ default: GarmentStatus.AVAILABLE })
   public status: GarmentStatus = GarmentStatus.AVAILABLE;
+
+  /** Wears counted towards the laundry rules; back to 0 once it is washed. */
+  @Property({ default: 0 })
+  public wearsSinceWash: number & Opt = 0;
 
   /** True for items on the wishlist (considering, not yet owned). */
   @Property({ default: false })

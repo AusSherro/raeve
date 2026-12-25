@@ -1,0 +1,46 @@
+{{>navbar}}
+
+<main class="app-page form-page collection-form-page">
+  <header class="form-page__header">
+    <a href="{{#if list}}/packing/{{list.id}}{{else}}/packing{{/if}}" class="app-icon-button" aria-label="{{t 'lang.CANCEL'}}">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+        class="size-4" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+      </svg>
+    </a>
+    <h1 class="page-title">{{#if list}}{{t 'lang.EDIT_PACKING_LIST'}}{{else}}{{t 'lang.NEW_PACKING_LIST'}}{{/if}}</h1>
+  </header>
+
+  <form method="post" action="/packing{{#if list}}/{{list.id}}{{/if}}" class="garment-form">
+    <div class="form-control form-field">
+      <label for="packing-name" class="field-label">{{t 'lang.NAME'}}</label>
+      <input id="packing-name" type="text" name="name" value="{{list.name}}" maxlength="255"
+        placeholder="{{t 'lang.PACKING_NAME_PLACEHOLDER'}}" class="input input-bordered w-full" required />
+    </div>
+
+    <div class="packing-form__dates">
+      <div class="form-control form-field">
+        <label for="packing-start" class="field-label">{{t 'lang.PACKING_START'}}</label>
+        <input id="packing-start" type="date" name="startDate" value="{{list.startDate}}" class="input input-bordered w-full"
+          _="on change set #packing-end's min to my value" />
+      </div>
+      <div class="form-control form-field">
+        <label for="packing-end" class="field-label">{{t 'lang.PACKING_END'}}</label>
+        <input id="packing-end" type="date" name="endDate" value="{{list.endDate}}" min="{{list.startDate}}" class="input input-bordered w-full"
+          _="on change set #packing-start's required to (my value is not '')" />
+      </div>
+    </div>
+    <p class="packing-hint">{{t 'lang.PACKING_DATES_HINT'}}</p>
+
+    <div class="form-control form-field">
+      <label for="packing-notes" class="field-label">{{t 'lang.NOTES'}}</label>
+      <textarea id="packing-notes" name="notes" maxlength="10000" class="textarea textarea-bordered w-full" rows="3">{{list.notes}}</textarea>
+    </div>
+
+    <div class="garment-form__actions">
+      <button type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
+    </div>
+  </form>
+</main>
+
+{{>dock}}

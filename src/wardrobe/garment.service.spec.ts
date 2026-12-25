@@ -6,11 +6,14 @@ import { Garment } from '../dal/entity/garment.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
+import { LaundryService } from './laundry.service';
+import { SettingsService } from './settings.service';
 import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileService } from '../file/file-service.abstract';
 import { ProfileService } from '../profile/profile.service';
 import { of } from 'rxjs';
 import { Outfit } from '../dal/entity/outfit.entity';
+import { PackingList } from '../dal/entity/packing-list.entity';
 
 describe('GarmentService', () => {
   let service: GarmentService;
@@ -21,6 +24,7 @@ describe('GarmentService', () => {
   let wearLogRepo: any;
   let fileService: any;
   let profileService: { isEnabled: jest.Mock };
+  let packingListRepo: any;
   let outfitRepo: any;
 
   const mockEntityManager = {
@@ -47,6 +51,7 @@ describe('GarmentService', () => {
       find: jest.fn().mockResolvedValue([]),
       create: jest.fn((data) => ({ ...data, id: 20 })),
     };
+    packingListRepo = { find: jest.fn().mockResolvedValue([]) };
     outfitRepo = {
       find: jest.fn().mockResolvedValue([]),
       create: jest.fn((data) => ({
@@ -56,7 +61,11 @@ describe('GarmentService', () => {
       })),
     };
     mockEntityManager.getRepository.mockImplementation((entity) =>
-      entity === Outfit ? outfitRepo : undefined,
+      entity === Outfit
+        ? outfitRepo
+        : entity === PackingList
+          ? packingListRepo
+          : undefined,
     );
     tagConfigRepo = {
       findOne: jest.fn(),
@@ -95,6 +104,11 @@ describe('GarmentService', () => {
         { provide: getRepositoryToken(User), useValue: userRepo },
         { provide: getRepositoryToken(WearLog), useValue: wearLogRepo },
         { provide: FileService, useValue: fileService },
+        {
+          provide: LaundryService,
+          useValue: { wearAdded: jest.fn(), wearRemoved: jest.fn() },
+        },
+        { provide: SettingsService, useValue: { find: jest.fn() } },
         { provide: ProfileService, useValue: profileService },
       ],
     }).compile();

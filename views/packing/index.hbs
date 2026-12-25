@@ -1,0 +1,28 @@
+{{>navbar}}
+
+<main class="app-page">
+  <header class="page-header">
+    <h1 class="page-title">{{t 'lang.PACKING_LISTS'}}</h1>
+    <a href="/packing/new" class="btn btn-primary">+ {{t 'lang.NEW_PACKING_LIST'}}</a>
+  </header>
+
+  {{#if lists.length}}
+  <section class="packing-lists">
+    {{#each lists}}
+    <a href="/packing/{{this.id}}" class="packing-card">
+      <h2 class="packing-card__title">{{this.name}}</h2>
+      {{>packing_dates}}
+      <p class="packing-card__count">{{this.packedCount}}/{{this.itemCount}} {{t 'lang.PACKING_PACKED'}}</p>
+      <progress class="progress progress-primary w-full" value="{{this.packedCount}}" max="{{#if this.itemCount}}{{this.itemCount}}{{else}}1{{/if}}"
+        aria-label="{{t 'lang.PACKING_PACKED'}}"></progress>
+    </a>
+    {{/each}}
+  </section>
+  {{else}}
+  <div class="wardrobe-empty">
+    <p>{{t 'lang.NO_PACKING_LISTS'}}</p>
+  </div>
+  {{/if}}
+</main>
+
+{{>dock}}

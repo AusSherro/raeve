@@ -12,6 +12,8 @@ export interface UpdateGarmentDto {
   size?: string;
   notes?: string;
   purchasePrice?: number;
+  /** YYYY-MM-DD */
+  purchasedAt?: string;
   status?: GarmentStatus;
   wishlist?: boolean;
   shared?: boolean;

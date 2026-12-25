@@ -83,6 +83,15 @@ anything, copy `.env.example` to `.env.local` and set only what you need:
 
 The [`.env.example`](.env.example) file lists everything else — Postgres, object storage, email, and web-push settings.
 
+### Morning outfit notification
+
+The calendar page can send the day's planned outfit to your phone or computer.
+It needs three things:
+
+1. Keys: run `npx web-push generate-vapid-keys` and put them in `.env.local` as `PUBLIC_VAPID_KEY` and `PRIVATE_VAPID_KEY`
+2. `PWA_ENABLED=true` and `SITE_URL` set to the address you open
+3. HTTPS, because browsers only allow notifications on secure pages (`localhost` also works). On iPhone, add Raeve to the home screen first
+
 ## Garment photos
 
 Take a photo or pick one, and save. Raeve shows it straight away, then cleans it up in the background on the computer it runs on: the background goes, a crooked garment is straightened, soft creases and shadows are eased out, and greyish whites are brightened. This takes several seconds and about 1 GB of memory per photo, one photo at a time, and nothing is sent anywhere.

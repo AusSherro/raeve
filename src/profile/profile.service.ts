@@ -13,6 +13,8 @@ import { File } from '../dal/entity/file.entity';
 import { SuggestionSettings } from '../dal/entity/suggestion-settings.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
+import { UserDevice } from '../dal/entity/userDevice.entity';
+import { WardrobeSettings } from '../dal/entity/wardrobe-settings.entity';
 
 export const PROFILE_COOKIE = 'profile';
 export const PROFILE_COLORS = [
@@ -30,7 +32,7 @@ const MAX_PROFILES = 12;
 const UNUSABLE_PASSWORD = '!';
 
 /** Settings kept once per person, so they are not merged into another profile. */
-const ONE_PER_PERSON: unknown[] = [TagConfig];
+const ONE_PER_PERSON: unknown[] = [TagConfig, WardrobeSettings];
 
 /** Shared by every profile, so the ownerless row must never get an owner. */
 const HOUSEHOLD: unknown[] = [SuggestionSettings];
@@ -105,6 +107,7 @@ export class ProfileService {
         for (const entity of this.ownedEntities()) {
           await em.nativeUpdate(entity, { owner: null }, { owner: created.id });
         }
+        await em.nativeUpdate(UserDevice, { user: null }, { user: created.id });
         // Restoring a backup matches photos by the person who added them
         await em.nativeUpdate(
           File,
@@ -136,6 +139,7 @@ export class ProfileService {
         await em.nativeUpdate(entity, { owner: id }, { owner: targetId });
       }
       await em.nativeUpdate(File, { createdBy: id }, { createdBy: targetId });
+      await em.nativeUpdate(UserDevice, { user: id }, { user: targetId });
       // Tag settings and anything else tied to the profile cascade with it.
       await em.nativeDelete(User, { id, isProfile: true });
     });

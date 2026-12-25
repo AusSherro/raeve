@@ -1,0 +1,412 @@
+/* Packing lists, laundry, the "Bought it" form, past-year insights and the
+   morning reminder. */
+
+.packing-lists {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+}
+
+.packing-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.1rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  color: inherit;
+}
+
+.packing-card:hover {
+  border-color: var(--color-base-content);
+}
+
+.packing-card__title,
+.packing-group > h2,
+.packing-add > h2,
+.packing-planned > h2,
+.laundry-rules > h2,
+.bought-form > h2 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.packing-dates,
+.packing-hint,
+.packing-card__count {
+  color: color-mix(in oklch, var(--color-base-content) 68%, transparent);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.packing-page,
+.laundry-page {
+  max-width: 46rem;
+}
+
+/* Trip names are free text, so keep them small enough not to split words */
+.packing-page .page-title.page-title {
+  font-size: clamp(1.6rem, 7vw, 3rem);
+  line-height: 1.1;
+}
+
+.packing-page > section {
+  margin-bottom: 2rem;
+}
+
+.packing-notes {
+  margin-bottom: 1.25rem;
+  white-space: pre-line;
+}
+
+.packing-empty {
+  padding-block: 1.5rem;
+}
+
+.packing-form__dates,
+.bought-form__fields {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+}
+
+.packing-progress__count {
+  margin-bottom: 0.4rem;
+}
+
+.packing-unpack summary,
+.packing-choices summary,
+.outfit-reminder summary {
+  display: flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 650;
+}
+
+.packing-unpack summary::before,
+.packing-choices summary::before,
+.outfit-reminder summary::before {
+  content: '+';
+  width: 1ch;
+}
+
+.packing-unpack[open] summary::before,
+.packing-choices[open] summary::before,
+.outfit-reminder[open] summary::before {
+  content: '–';
+}
+
+.packing-choices summary > span {
+  color: color-mix(in oklch, var(--color-base-content) 60%, transparent);
+  font-weight: 400;
+}
+
+.packing-unpack__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.packing-planned {
+  padding: 1.1rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+}
+
+.packing-planned form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.packing-planned__outfit {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.packing-planned__photos {
+  display: flex;
+}
+
+.packing-planned__photos img,
+.packing-row__toggle img {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  object-fit: contain;
+}
+
+.packing-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--color-base-300);
+}
+
+.packing-row__toggle {
+  min-width: 0;
+  flex: 1;
+}
+
+.packing-row__toggle > button {
+  display: flex;
+  width: 100%;
+  min-height: 3.5rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.8rem;
+  text-align: left;
+}
+
+.packing-row__box {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  place-items: center;
+  border: 2px solid currentColor;
+  border-radius: 0.3rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.is-packed .packing-row__box {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+
+.packing-row__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.is-packed .packing-row__name {
+  color: color-mix(in oklch, var(--color-base-content) 62%, transparent);
+  text-decoration: line-through;
+}
+
+.packing-add__extra {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-block: 0.75rem;
+}
+
+.packing-add__extra input {
+  width: 100%;
+}
+
+.packing-choices {
+  border-bottom: 1px solid var(--color-base-300);
+}
+
+.packing-choices__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-bottom: 1rem;
+}
+
+.packing-choices__garments {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  padding-bottom: 1rem;
+}
+
+.packing-garment {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+}
+
+.packing-garment__photo {
+  display: block;
+  height: 6.5rem;
+  border: 2px solid var(--color-base-300);
+  background: var(--color-base-100);
+}
+
+.packing-garment__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.packing-garment input:checked + .packing-garment__photo {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary);
+}
+
+.packing-garment input:focus-visible + .packing-garment__photo {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.packing-garment__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.packing-add__submit {
+  margin-top: 1rem;
+}
+
+.extras-row {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.4rem;
+  border-bottom: 1px solid var(--color-base-300);
+  color: inherit;
+}
+
+.extras-thumb {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+}
+
+.extras-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.laundry-rules {
+  margin-top: 2rem;
+}
+
+.laundry-rules form {
+  margin-top: 0.75rem;
+}
+
+.laundry-rule {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-base-300);
+}
+
+.laundry-rule input[type='number'] {
+  width: 5rem;
+}
+
+.laundry-rules .btn {
+  margin-top: 1rem;
+}
+
+.bought-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.1rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+}
+
+.bought-form__fields {
+  width: 100%;
+}
+
+.year-section {
+  grid-column: 1 / -1;
+}
+
+.year-heading {
+  margin-top: 0.75rem;
+  font-weight: 650;
+}
+
+.year-chart {
+  display: grid;
+  gap: 0.35rem;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.year-chart li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.year-chart__track {
+  display: flex;
+  width: 100%;
+  height: 8rem;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--color-base-content);
+}
+
+.year-chart__bar {
+  width: 100%;
+  background: var(--color-primary);
+}
+
+.year-chart__label {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.outfit-reminder {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--color-base-300);
+}
+
+.outfit-reminder__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.outfit-reminder__toggle {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.outfit-reminder__time {
+  display: grid;
+  min-width: 9.5rem;
+  gap: 0.25rem;
+}
+
+.outfit-reminder__time > input {
+  width: 100%;
+}
+
+.outfit-reminder__error {
+  width: 100%;
+  color: var(--color-error);
+}
+
+/* The header buttons no longer fit on one line on a phone */
+@media (max-width: 40rem) {
+  .wardrobe-page .page-header {
+    flex-wrap: wrap;
+  }
+
+  .wardrobe-page .page-actions {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}

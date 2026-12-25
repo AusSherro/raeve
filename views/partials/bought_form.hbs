@@ -1,0 +1,19 @@
+<form method="post" action="/wardrobe/{{garment.id}}/bought" class="bought-form">
+  <h2>{{t 'lang.BOUGHT_IT'}}</h2>
+  <div class="bought-form__fields">
+    <div class="form-field">
+      <label class="field-label" for="bought-price">{{t 'lang.PURCHASE_PRICE'}}</label>
+      <input id="bought-price" type="number" name="purchasePrice" value="{{garment.purchasePrice}}" min="0" step="0.01"
+        placeholder="0.00" class="input input-bordered w-full" />
+    </div>
+    <div class="form-field">
+      <label class="field-label" for="bought-date">{{t 'lang.PURCHASE_DATE'}}</label>
+      <input id="bought-date" type="date" name="purchasedAt" class="input input-bordered w-full" />
+    </div>
+  </div>
+  <button type="submit" class="btn btn-primary">{{t 'lang.BOUGHT_IT'}}</button>
+  <script>
+    // Today by this device's clock, not the server's
+    document.getElementById('bought-date').value = new Date().toLocaleDateString('en-CA');
+  </script>
+</form>

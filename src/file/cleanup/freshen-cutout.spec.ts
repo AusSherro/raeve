@@ -1,6 +1,9 @@
 import sharp from 'sharp';
 import { findTilt, freshenCutout } from './freshen-cutout';
 
+// These work on full-size images, which can pass Jest's 5 s limit on a busy machine.
+jest.setTimeout(30_000);
+
 /** A picture drawn as SVG, on a transparent background. */
 const draw = (shapes: string) =>
   sharp(
