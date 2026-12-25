@@ -18,7 +18,7 @@ import {
 
 /**
  * Runs in its own process, started by PhotoCleaner. Cutting out a photo needs
- * about a gigabyte of memory and several seconds of processor time, which
+ * one to three gigabytes of memory and several seconds of processor time, which
  * would otherwise freeze the app.
  */
 type RemoveBackground =
