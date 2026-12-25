@@ -5,6 +5,7 @@ import {
   ManyToOne,
   OneToMany,
   OneToOne,
+  type Opt,
   PrimaryKey,
   Property,
   type Ref,
@@ -52,6 +53,10 @@ export class Garment extends ShareableId {
   /** True for items on the wishlist (considering, not yet owned). */
   @Property({ default: false })
   public wishlist: boolean = false;
+
+  /** True when every household profile may see and use this garment. */
+  @Property({ default: false })
+  public shared: boolean & Opt = false;
 
   @Property({ type: 'json', nullable: true })
   public tags?: GarmentTags;

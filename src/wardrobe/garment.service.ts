@@ -1090,6 +1090,15 @@ export class GarmentService {
     return tag ? tag : undefined;
   }
 
+  /** Delete every garment a profile owns, including the stored photos. */
+  async removeAllOwnedBy(ownerId: number): Promise<void> {
+    const garments = await this.garmentRepository.find(
+      { owner: { id: ownerId } },
+      { populate: ['photo', 'photos'] },
+    );
+    if (garments.length) await this.bulkDelete(garments);
+  }
+
   private async bulkDelete(garments: Garment[]): Promise<void> {
     const em = this.garmentRepository.getEntityManager();
     const files: File[] = [];

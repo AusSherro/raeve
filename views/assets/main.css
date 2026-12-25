@@ -2,6 +2,7 @@
 that only contains the relivant tailwind code used in the application source. This is to minimize the bundle size
 and response bandwidth/latency. */
 @import 'tailwindcss';
+@import './profiles.css';
 @plugin "daisyui";
 
 @font-face {

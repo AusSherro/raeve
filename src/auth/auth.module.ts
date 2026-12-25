@@ -9,6 +9,7 @@ import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { User } from '../dal/entity/user.entity';
 import { PasswordReset } from '../dal/entity/passwordReset.entity';
 import { EmailModule } from '../email/email.module';
+import { ProfileModule } from '../profile/profile.module';
 import { accessTokenTtlSeconds } from './access-token.config';
 
 @Module({
@@ -26,9 +27,16 @@ import { accessTokenTtlSeconds } from './access-token.config';
     }),
     MikroOrmModule.forFeature([PasswordReset, User]),
     EmailModule,
+    ProfileModule,
   ],
   controllers: [AuthController],
   providers: [AuthService, AuthGuard, ConditionalAuthGuard],
-  exports: [JwtModule, AuthService, AuthGuard, ConditionalAuthGuard],
+  exports: [
+    JwtModule,
+    AuthService,
+    AuthGuard,
+    ConditionalAuthGuard,
+    ProfileModule,
+  ],
 })
 export class AuthModule {}

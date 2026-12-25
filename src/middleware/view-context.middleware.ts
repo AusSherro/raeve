@@ -7,6 +7,7 @@ import { Request, Response, NextFunction } from 'express';
 import { I18nContext } from 'nestjs-i18n';
 import { User } from '../dal/entity/user.entity';
 import { accessTokenFromRequest } from '../auth/access-token.config';
+import { ProfileService } from '../profile/profile.service';
 import { Payload } from '../auth/dto/payload.dto';
 
 @Injectable()
@@ -18,6 +19,7 @@ export class ViewContextMiddleware implements NestMiddleware {
     private readonly userRepository: EntityRepository<User>,
     private configService: ConfigService,
     private jwtService: JwtService,
+    private profileService: ProfileService,
   ) {}
 
   async use(req: Request, res: Response, next: NextFunction) {
@@ -48,6 +50,12 @@ export class ViewContextMiddleware implements NestMiddleware {
       es: 'es_ES',
     };
     res.locals.ogLocale = ogLocaleMap[lang] ?? `${lang}_${lang.toUpperCase()}`;
+    // Household profiles for the switcher; image requests never render a view.
+    if (!res.locals.authEnabled && !req.originalUrl.startsWith('/file/')) {
+      const { profiles, current } = await this.profileService.resolve(req);
+      res.locals.profiles = profiles;
+      res.locals.currentProfile = current;
+    }
     try {
       const token = accessTokenFromRequest(req);
       if (!token) throw new Error('Access token unavailable');
