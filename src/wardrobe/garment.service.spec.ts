@@ -637,6 +637,20 @@ describe('GarmentService', () => {
     });
   });
 
+  describe('getTagSuggestions', () => {
+    it("includes the garment's own tags that are not in the saved list", async () => {
+      tagConfigRepo.findOne.mockResolvedValue({
+        tags: { style: ['formal', 'casual'] },
+      });
+
+      const result = await service.getTagSuggestions(1, {
+        style: ['workwear', 'casual'],
+      });
+
+      expect(result.style).toEqual(['casual', 'formal', 'workwear']);
+    });
+  });
+
   describe('getOrCreateTagConfig', () => {
     it('should return existing config', async () => {
       const existing = { id: 1, tags: { style: ['casual'] } };
