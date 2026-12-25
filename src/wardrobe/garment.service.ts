@@ -19,6 +19,7 @@ import { File } from '../dal/entity/file.entity';
 import { User } from '../dal/entity/user.entity';
 import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileService } from '../file/file-service.abstract';
+import { ProfileService } from '../profile/profile.service';
 import { CreateGarmentDto } from './dto/create-garment.dto';
 import { UpdateGarmentDto } from './dto/update-garment.dto';
 import { SearchGarmentDto, GarmentSort } from './dto/search-garment.dto';
@@ -129,7 +130,43 @@ export class GarmentService {
     @InjectRepository(WearLog)
     private readonly wearLogRepository: EntityRepository<WearLog>,
     private readonly fileService: FileService,
+    private readonly profileService: ProfileService,
   ) {}
+
+  /**
+   * Garments a person may see and use: their own, plus those other household
+   * profiles have shared.  Login accounts never see each other's garments.
+   */
+  visibleTo(userId?: number): FilterQuery<Garment> {
+    if (userId == null) return { owner: null };
+    if (!this.profileService.isEnabled()) return { owner: { id: userId } };
+    return {
+      $or: [
+        { owner: { id: userId } },
+        { shared: true, owner: { isProfile: true } },
+      ],
+    };
+  }
+
+  /** Narrow a filter to what a person may see. */
+  withVisibility(
+    filters: FilterQuery<Garment>,
+    userId?: number,
+  ): FilterQuery<Garment> {
+    const visible = this.visibleTo(userId);
+    return '$or' in (visible as object)
+      ? { $and: [visible, filters] }
+      : {
+          ...(visible as object),
+          ...(filters as object),
+        };
+  }
+
+  private isSharedWithProfiles(garment: Garment): boolean {
+    return (
+      garment.shared && garment.owner != null && this.profileService.isEnabled()
+    );
+  }
 
   resolveCategoryLabel(value: string, i18n: I18nContext): string {
     const normalized = value.toLowerCase();
@@ -144,8 +181,7 @@ export class GarmentService {
     userId?: number,
   ): FilterQuery<Garment> {
     const normalizedSize = this.normalizeSize(dto.size);
-    return {
-      owner: userId != null ? { id: userId } : null,
+    const filters: FilterQuery<Garment> = {
       wishlist: dto.wishlist === 'true' || dto.wishlist === '1',
       ...(dto.category ? { category: dto.category } : {}),
       ...(dto.color ? { color: dto.color } : {}),
@@ -161,6 +197,7 @@ export class GarmentService {
           }
         : {}),
     };
+    return this.withVisibility(filters, userId);
   }
 
   async findAll(
@@ -223,6 +260,26 @@ export class GarmentService {
     return map;
   }
 
+  /** Wear counts for the given garments, whoever wore them. */
+  private async getWearCountsForGarments(
+    garments: Garment[],
+  ): Promise<Map<number, number>> {
+    const ids = garments.map((g) => g.id);
+    const [calEntries, logs] = await Promise.all([
+      this.calendarRepository.find(
+        { wornAt: { $ne: null }, outfit: { garments: { id: { $in: ids } } } },
+        { populate: ['outfit', 'outfit.garments'], populateWhere: 'all' },
+      ),
+      this.wearLogRepository.find({ garment: { $in: ids } }),
+    ]);
+    const map = this.garmentWearCounts(calEntries);
+    for (const log of logs) {
+      const gid = log.garment.id;
+      map.set(gid, (map.get(gid) ?? 0) + 1);
+    }
+    return map;
+  }
+
   private sortGarments(
     garments: Garment[],
     sort: GarmentSort,
@@ -263,11 +320,22 @@ export class GarmentService {
     });
     if (!garment) throw new NotFoundException('Garment not found');
     if (userId != null) {
-      // auth mode: must be the owner
-      if (garment.owner?.id !== userId) throw new ForbiddenException();
+      // must be the owner, unless a household profile shared it
+      if (garment.owner?.id !== userId && !this.isSharedWithProfiles(garment)) {
+        throw new ForbiddenException();
+      }
     } else {
       // no-auth mode: only allow ownerless garments
       if (garment.owner != null) throw new ForbiddenException();
+    }
+    return garment;
+  }
+
+  /** Like findOne, but shared garments of other profiles are refused too. */
+  async findOneOwned(id: number, userId?: number): Promise<Garment> {
+    const garment = await this.findOne(id, userId);
+    if (userId != null && garment.owner?.id !== userId) {
+      throw new ForbiddenException();
     }
     return garment;
   }
@@ -349,8 +417,7 @@ export class GarmentService {
     dto: CreateGarmentDto,
     userId?: number,
   ): Promise<Garment | null> {
-    const where = userId != null ? { owner: { id: userId } } : { owner: null };
-    const garments = await this.garmentRepository.find(where);
+    const garments = await this.garmentRepository.find(this.visibleTo(userId));
     return (
       garments.find(
         (garment) =>
@@ -541,6 +608,7 @@ export class GarmentService {
       purchasePrice: dto.purchasePrice,
       status: dto.status ?? GarmentStatus.AVAILABLE,
       wishlist: dto.wishlist ?? false,
+      shared: dto.shared ?? false,
       tags: dto.tags,
       photo: cover ?? undefined,
     });
@@ -565,8 +633,7 @@ export class GarmentService {
     categories: string[];
     tags: string[];
   }> {
-    const where = userId != null ? { owner: { id: userId } } : { owner: null };
-    const garments = await this.garmentRepository.find(where);
+    const garments = await this.garmentRepository.find(this.visibleTo(userId));
 
     const brands = [
       ...new Set(garments.map((g) => g.brand).filter(Boolean) as string[]),
@@ -639,6 +706,10 @@ export class GarmentService {
     }
 
     this.applyGarmentUpdates(garment, dto);
+    // Only the owner decides whether the household sees a garment
+    if (dto.shared !== undefined && garment.owner?.id === userId) {
+      garment.shared = dto.shared;
+    }
 
     await this.garmentRepository.getEntityManager().flush();
     return garment;
@@ -793,6 +864,7 @@ export class GarmentService {
     const { start, end } = this.dayRange(new Date());
     const existing = await this.wearLogRepository.findOne({
       garment: garment.id,
+      owner: userId ?? null,
       date: { $gte: start, $lt: end },
     });
     if (existing) return false;
@@ -821,13 +893,17 @@ export class GarmentService {
    * Aggregate wardrobe statistics for the insights dashboard.
    */
   async getStatistics(userId?: number) {
-    const where = userId != null ? { owner: { id: userId } } : { owner: null };
     // Wishlist items aren't owned yet, so they have no value or wear history.
-    const garments = await this.garmentRepository.find(
-      { ...where, wishlist: false },
+    // Totals cover the person's own garments; shared ones owned by others only
+    // appear in "most worn".
+    const visible = await this.garmentRepository.find(
+      this.withVisibility({ wishlist: false }, userId),
       { populate: ['photo'] },
     );
-    const garmentById = new Map(garments.map((g) => [g.id, g]));
+    const garments = visible.filter(
+      (g) => g.owner == null || g.owner.id === userId,
+    );
+    const garmentById = new Map(visible.map((g) => [g.id, g]));
 
     const totalGarments = garments.length;
     const totalValue = garments.reduce(
@@ -881,18 +957,23 @@ export class GarmentService {
         };
       });
 
+    // Wears by other profiles count towards a garment's value too
+    const allWears = garments.some((g) => g.shared)
+      ? await this.getWearCountsForGarments(garments)
+      : garmentWearMap;
+
     // Never worn garments
-    const wornGarmentIds = new Set(garmentWearMap.keys());
+    const wornGarmentIds = new Set(allWears.keys());
     const neverWorn = garments.filter((g) => !wornGarmentIds.has(g.id)).length;
 
     // Cost per wear (top 5 best value)
     const costPerWearItems = garments
-      .filter((g) => g.purchasePrice && garmentWearMap.has(g.id))
+      .filter((g) => g.purchasePrice && allWears.has(g.id))
       .map((g) => ({
         id: g.id,
         name: g.name || g.category,
-        costPerWear: g.purchasePrice! / garmentWearMap.get(g.id)!,
-        wearCount: garmentWearMap.get(g.id)!,
+        costPerWear: g.purchasePrice! / allWears.get(g.id)!,
+        wearCount: allWears.get(g.id)!,
         purchasePrice: g.purchasePrice!,
         photo: g.photo?.fileName ?? null,
       }))
@@ -942,7 +1023,7 @@ export class GarmentService {
   }
 
   async remove(id: number, userId?: number): Promise<void> {
-    const garment = await this.findOne(id, userId);
+    const garment = await this.findOneOwned(id, userId);
     const files = this.collectGarmentFiles(garment);
     const fileNames = files.map((file) => file.fileName);
     const em = this.garmentRepository.getEntityManager();
@@ -1053,10 +1134,13 @@ export class GarmentService {
     if (!ids.length) return { affected: 0 };
 
     const garments = await this.garmentRepository.find(
-      {
-        id: { $in: ids },
-        owner: userId != null ? { id: userId } : null,
-      },
+      // Shared garments can be edited by anyone but deleted only by their owner
+      action === 'delete'
+        ? {
+            id: { $in: ids },
+            owner: userId != null ? { id: userId } : null,
+          }
+        : this.withVisibility({ id: { $in: ids } }, userId),
       { populate: ['photo', 'photos'] },
     );
     if (!garments.length) return { affected: 0 };
@@ -1128,6 +1212,15 @@ export class GarmentService {
     return tag ? tag : undefined;
   }
 
+  /** Delete every garment a profile owns, including the stored photos. */
+  async removeAllOwnedBy(ownerId: number): Promise<void> {
+    const garments = await this.garmentRepository.find(
+      { owner: { id: ownerId } },
+      { populate: ['photo', 'photos'] },
+    );
+    if (garments.length) await this.bulkDelete(garments);
+  }
+
   private async bulkDelete(garments: Garment[]): Promise<void> {
     const em = this.garmentRepository.getEntityManager();
     const files: File[] = [];
@@ -1188,6 +1281,7 @@ export class GarmentService {
         purchasePrice: g.purchasePrice,
         status: g.status,
         wishlist: g.wishlist,
+        shared: g.shared,
         tags: g.tags,
         photoFileName: g.photo?.fileName,
         photoFileNames: this.buildGallery(g).map((file) => file.fileName),
@@ -1360,6 +1454,7 @@ export class GarmentService {
         purchasePrice: garmentData.purchasePrice,
         status: garmentData.status ?? GarmentStatus.AVAILABLE,
         wishlist: garmentData.wishlist ?? false,
+        shared: garmentData.shared ?? false,
         tags: garmentData.tags,
         owner,
       });

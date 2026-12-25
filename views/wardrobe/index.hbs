@@ -109,6 +109,9 @@
         <div class="garment-tile__meta">
           <h2 class="garment-tile__title">{{#if this.name}}{{this.name}}{{else}}{{this.category}}{{/if}}</h2>
           <p class="garment-tile__category capitalize">{{this.category}}</p>
+          {{#if this.shared}}
+          <div class="garment-tile__badges">{{> shared_badge garment=this}}</div>
+          {{/if}}
           {{#ifEquals this.status 'available'}}{{else}}
           <div class="garment-tile__badges">
             <span class="garment-badge garment-badge--{{this.status}}">{{t (concat 'lang.STATUS_' (toUpper this.status))}}</span>

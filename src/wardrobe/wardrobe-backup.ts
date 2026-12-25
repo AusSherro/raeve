@@ -16,6 +16,7 @@ export interface BackupGarment {
   purchasePrice?: number;
   status?: GarmentStatus;
   wishlist?: boolean;
+  shared?: boolean;
   tags?: GarmentTags;
   photoFileName?: string;
   photoFileNames?: string[];
@@ -125,6 +126,7 @@ const garmentV3 = garment.keys({
   photoFileNames: Joi.array().items(Joi.string().max(255)).max(1_000),
   status: Joi.string().valid(...GARMENT_STATUSES),
   wishlist: Joi.boolean(),
+  shared: Joi.boolean(),
 });
 
 const v2Slot = Joi.object({

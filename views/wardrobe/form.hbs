@@ -130,6 +130,7 @@
       <input type="checkbox" name="wishlist" value="true" class="checkbox checkbox-sm" {{#if values.wishlist}}checked{{/if}} />
       <span>{{t 'lang.ADD_TO_WISHLIST'}}</span>
     </label>
+    {{> share_with_household}}
 
     {{!-- Tags --}}
     {{#if tagCategories}}
