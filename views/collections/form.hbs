@@ -2,12 +2,7 @@
 
 <main class="app-page form-page collection-form-page">
   <header class="form-page__header">
-    <a href="/collections" class="app-icon-button" aria-label="{{t 'lang.CANCEL'}}">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-        class="size-4">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-      </svg>
-    </a>
+    {{> back_link href='/collections' label=(t 'lang.CANCEL')}}
     <h1 class="page-title">
       {{#if collection}}{{t 'lang.EDIT_COLLECTION'}}{{else}}{{t 'lang.NEW_COLLECTION'}}{{/if}}
     </h1>

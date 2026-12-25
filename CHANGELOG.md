@@ -4,6 +4,7 @@ This changelog starts with Raeve.
 
 ## Unreleased
 
+- Interface redesigned around a clothes rail: garments hang by category, outfits are shown as composed looks, and the calendar, collections, insights, sign-in and share cards follow the same style.
 - Initial private household baseline established.
 - Session security, same-origin write protection, backup validation, and full backup restoration added.
 - Application icons, homepage imagery, and product copy replaced with private-project assets.

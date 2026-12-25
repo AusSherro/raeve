@@ -1,20 +1,22 @@
 {{>navbar}}
 
-<main class="flex flex-col justify-center items-center h-full">
+<main class="tag-page">
+  <div class="on-rail">
+  <div class="swing-tag swing-tag--strung">
+  <div class="swing-tag__card">
+  <h1>{{t 'lang.REGISTER'}}</h1>
   <form hx-post="/auth/register" hx-indicator="#loading" hx-trigger="submit" hx-target="body">
     <fieldset
-      class="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4"
+      class="tag-page__form"
       hx-post="/auth/validate/register"
       hx-indicator="#loading"
       hx-trigger="change, blur delay:500ms"
       hx-include="input"
       hx-target="body"
     >
-      <legend class="fieldset-legend">{{t 'lang.REGISTER'}}</legend>
 
-      <label class="label">{{t 'lang.EMAIL'}}</label>
-      <label class="input {{#if (filterErrors validationErrors "email")}}input-error{{/if}}">
-        <input
+      <label class="field-label" for="email">{{t 'lang.EMAIL'}}</label>
+      <input class="input {{#if (filterErrors validationErrors "email")}}input-error{{/if}}"
           id="email"
           name="email"
           type="email"
@@ -22,14 +24,12 @@
           placeholder="{{t 'lang.EMAIL'}}"
           required
         />
-      </label>
       {{#each (filterErrors validationErrors "email")}}
       <p class="text-error">{{this}}</p>
       {{/each}}
 
-      <label class="label">{{t 'lang.PASSWORD'}}</label>
-      <label class="input {{#if (filterErrors validationErrors "password")}}input-error{{/if}}">
-        <input
+      <label class="field-label" for="password">{{t 'lang.PASSWORD'}}</label>
+      <input class="input {{#if (filterErrors validationErrors "password")}}input-error{{/if}}"
           id="password"
           name="password"
           type="password"
@@ -38,14 +38,12 @@
           placeholder="{{t 'lang.PASSWORD'}}"
           autocomplete="new-password"
         />
-      </label>
       {{#each (filterErrors validationErrors "password")}}
       <p class="text-error">{{this}}</p>
       {{/each}}
 
-      <label class="label">{{t 'lang.CONFIRM_PASSWORD'}}</label>
-      <label class="input {{#if (filterErrors validationErrors "confirmPassword")}}input-error{{/if}}">
-        <input
+      <label class="field-label" for="confirmPassword">{{t 'lang.CONFIRM_PASSWORD'}}</label>
+      <input class="input {{#if (filterErrors validationErrors "confirmPassword")}}input-error{{/if}}"
           id="confirmPassword"
           name="confirmPassword"
           type="password"
@@ -53,14 +51,16 @@
           required
           placeholder="{{t 'lang.PASSWORD'}}"
         />
-      </label>
       {{#each (filterErrors validationErrors "confirmPassword")}}
       <p class="text-error">{{this}}</p>
       {{/each}}
 
-      <button type="submit" id="submit" class="btn btn-neutral mt-4 {{#if validationErrors}}btn-disabled{{/if}}">{{t 'lang.REGISTER'}}</button>
+      <button type="submit" id="submit" class="btn btn-primary btn-lg {{#if validationErrors}}btn-disabled{{/if}}">{{t 'lang.REGISTER'}}</button>
     </fieldset>
   </form>
+  </div>
+  </div>
+  </div>
 </main>
 
 {{>dock}}

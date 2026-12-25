@@ -2,28 +2,24 @@
 
 <main class="app-page outfit-detail-page">
   <header class="form-page__header">
-    <a href="/outfits" class="app-icon-button" aria-label="{{t 'lang.OUTFITS'}}">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-        class="size-4" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-      </svg>
-    </a>
+    {{> back_link href='/outfits' label=(t 'lang.OUTFITS')}}
     <h1 class="page-title flex-1">{{t 'lang.SHUFFLE_TITLE'}}</h1>
   </header>
 
-  <nav class="suggest-filters" aria-label="{{t 'lang.DRESS_LABEL'}}">
-    {{#each dressOptions}}
-    <a href="{{this.href}}" class="btn btn-sm {{#if this.active}}btn-primary{{else}}btn-ghost{{/if}}" {{#if this.active}}aria-current="true"{{/if}}>{{this.label}}</a>
-    {{/each}}
-  </nav>
-
-  <p class="suggest-weather">
-    {{#if weather}}
-    {{placeName}}: {{t 'lang.WEATHER_TODAY' weather}}
-    {{else}}{{#if placeName}}{{t 'lang.WEATHER_UNAVAILABLE'}}{{else}}
-    <a href="/settings" class="link">{{t 'lang.WEATHER_ADD_TOWN'}}</a>
-    {{/if}}{{/if}}
-  </p>
+  <div class="suggest-context">
+    <nav class="suggest-filters" aria-label="{{t 'lang.DRESS_LABEL'}}">
+      {{#each dressOptions}}
+      <a href="{{this.href}}" {{#if this.active}}aria-current="true"{{/if}}>{{this.label}}</a>
+      {{/each}}
+    </nav>
+    <p class="suggest-note">
+      {{#if weather}}
+      {{placeName}}: {{t 'lang.WEATHER_TODAY' weather}}
+      {{else}}{{#if placeName}}{{t 'lang.WEATHER_UNAVAILABLE'}}{{else}}
+      <a href="/settings" class="link">{{t 'lang.WEATHER_ADD_TOWN'}}</a>
+      {{/if}}{{/if}}
+    </p>
+  </div>
 
   {{#if pieces.length}}
   <form method="GET" action="/outfits/shuffle" id="suggest-again" onsubmit="const kept = [...document.querySelectorAll('[data-keep]:checked')].map((box) => box.value); this.keep.value = kept.join(','); this.avoid.value = [...document.querySelectorAll('[data-keep]:not(:checked)')].map((box) => box.value).join(',');">
@@ -31,60 +27,55 @@
     <input type="hidden" name="keep" />
     <input type="hidden" name="avoid" />
   </form>
-  {{#if reasons.length}}
-  <ul class="suggest-reasons" aria-label="{{t 'lang.WHY_TITLE'}}">
-    {{#each reasons}}<li>{{this}}</li>{{/each}}
-  </ul>
-  {{/if}}
-  <section class="outfit-detail__composition suggest-pieces">
-    {{#each pieces}}
-    <div class="suggest-piece">
-    <a href="/wardrobe/{{this.id}}" class="outfit-detail__piece">
-      {{#if this.photo}}
-      <img src="/file/nobg/{{this.photo.fileName}}" alt="{{this.name}}" class="outfit-detail__image" />
-      {{else}}
-      <div class="outfit-detail__placeholder">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
-          class="size-8 text-base-content/30" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3" />
-        </svg>
-      </div>
+  <div class="outfit-detail-layout">
+    <div class="outfit-stage">{{> look garments=pieces}}</div>
+    <section>
+      {{#if reasons.length}}
+      <ul class="suggest-reasons" aria-label="{{t 'lang.WHY_TITLE'}}">
+        {{#each reasons}}<li>{{this}}</li>{{/each}}
+      </ul>
       {{/if}}
-      <span class="outfit-detail__name">{{this.name}}</span>
-    </a>
-    <label class="suggest-piece__keep">
-      <input type="checkbox" class="checkbox checkbox-sm" data-keep value="{{this.id}}" {{#if this.kept}}checked{{/if}} />
-      {{t 'lang.KEEP_PIECE'}}
-    </label>
-    </div>
-    {{/each}}
-  </section>
-
-  {{#if unread}}
-  <p class="suggest-weather"><a href="/settings#ai" class="link">{{t 'lang.AI_UNREAD_HINT'}}</a></p>
-  {{/if}}
-
-  <div class="outfit-shuffle__actions">
-    <button type="submit" form="suggest-again" class="btn btn-outline">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
-        class="size-4" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round"
-          d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
-      </svg>
-      {{t 'lang.SHUFFLE_AGAIN'}}
-    </button>
-    <form method="POST" action="/outfits" class="outfit-shuffle__save">
-      <input type="text" name="name" class="input input-bordered" placeholder="{{t 'lang.NAME'}}" />
-      {{#each pieces}}
-      <input type="hidden" name="category" value="{{this.category}}" />
-      <input type="hidden" name="garmentId" value="{{this.id}}" />
-      {{/each}}
-      <button type="submit" class="btn btn-primary">{{t 'lang.SAVE_AS_OUTFIT'}}</button>
-    </form>
+      <div class="outfit-pieces">
+        {{#each pieces}}
+        <div class="suggest-piece">
+          <a href="/wardrobe/{{this.id}}" class="outfit-piece">
+            <span class="piece-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" data-cloth="center" />{{/if}}</span>
+            <span class="outfit-piece__name">{{this.name}}</span>
+          </a>
+          <label class="suggest-piece__keep">
+            <input type="checkbox" class="checkbox checkbox-sm" data-keep value="{{this.id}}" {{#if this.kept}}checked{{/if}} />
+            {{t 'lang.KEEP_PIECE'}}
+          </label>
+        </div>
+        {{/each}}
+      </div>
+      {{#if unread}}
+      <p class="suggest-note"><a href="/settings#ai" class="link">{{t 'lang.AI_UNREAD_HINT'}}</a></p>
+      {{/if}}
+      <form method="POST" action="/outfits" class="outfit-shuffle__save">
+        <input type="text" name="name" class="input input-bordered" placeholder="{{t 'lang.NAME'}}" aria-label="{{t 'lang.NAME'}}" />
+        {{#each pieces}}
+        <input type="hidden" name="category" value="{{this.category}}" />
+        <input type="hidden" name="garmentId" value="{{this.id}}" />
+        {{/each}}
+        <button type="submit" class="btn btn-primary">{{t 'lang.SAVE_AS_OUTFIT'}}</button>
+      </form>
+      <button type="submit" form="suggest-again" class="btn btn-outline btn-lg outfit-shuffle__again">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+          class="size-4" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+        </svg>
+        {{t 'lang.SHUFFLE_AGAIN'}}
+      </button>
+    </section>
   </div>
   {{else}}
-  <div class="wardrobe-empty outfit-detail__empty">{{t 'lang.SHUFFLE_EMPTY'}}</div>
+  <div class="wardrobe-empty on-rail">
+    <span class="hang hang--hanger" data-hang aria-hidden="true"><span class="hang__hook"></span></span>
+    <p>{{t 'lang.SHUFFLE_EMPTY'}}</p>
+    <a href="/wardrobe/new" class="btn btn-primary btn-lg">{{t 'lang.NEW_GARMENT'}}</a>
+  </div>
   {{/if}}
 </main>
 

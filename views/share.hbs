@@ -2,106 +2,48 @@
 
 <main class="app-page public-share-page">
   {{#if file}}
-  <article class="public-share">
-    <figure class="public-share__media">
-      <img
-        src="/file/{{file.fileName}}"
-        alt="File upload"
-        class="public-share__image"
-      />
-    </figure>
-    <div class="public-share__body">
-      <h1>{{file.fileName}}</h1>
-      <p class="text-base-content/60 text-sm">{{file.mimetype}}</p>
+  <img src="/file/{{file.fileName}}" alt="{{file.fileName}}" class="public-share__file" />
+  {{/if}}
+
+  {{#if garment}}
+  <article class="public-share on-rail">
+    <div class="garment-stage">
+      <span class="hang hang--{{hangKind garment.category}}{{#unless garment.photo}} hang--bagged{{/unless}}" data-hang>
+        <span class="hang__hook" aria-hidden="true"></span>
+        <span class="hang__box">
+          {{#if garment.photo}}
+          <img src="/file/nobg/{{garment.photo.fileName}}?mode=eager" alt="{{garment.name}}" data-cloth />
+          {{else}}
+          <span class="hang__cover">{{garment.name}}</span>
+          {{/if}}
+        </span>
+      </span>
     </div>
-  </article>
-  {{/if}} {{#if garment}}
-  <article class="public-share">
-    {{#if garment.photo}}
-    <figure class="public-share__media">
-      <img
-        src="/file/nobg/{{garment.photo.fileName}}?mode=eager"
-        alt="{{garment.name}}"
-        class="public-share__image"
-      />
-    </figure>
-    {{else}}
-    <div
-      class="public-share__media public-share__media--empty"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke-width="1"
-        stroke="currentColor"
-        class="size-20"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3"
-        />
-      </svg>
-    </div>
-    {{/if}}
-    <div class="public-share__body">
+    <div>
       <h1>{{garment.name}}</h1>
-      <p class="capitalize text-base-content/60 text-sm">
-        {{garment.category}}
-      </p>
+      <p class="public-share__meta capitalize">{{garment.category}}</p>
       {{#if garment.brand}}
-      <p class="text-sm">{{garment.brand}}</p>
-      {{/if}}
-    </div>
-  </article>
-  {{/if}} {{#if outfit}}
-  <article class="public-share public-share--outfit">
-    <div class="public-share__body">
-      <h1>{{outfit.name}}</h1>
-      {{#if outfit.notes}}
-      <p class="text-base-content/60 text-sm">{{outfit.notes}}</p>
-      {{/if}} {{#if outfit.garments.length}}
-      <div class="public-share__outfit">
-        {{#each outfit.garments}} {{#if this.photo}}
-        <img
-          src="/file/nobg/{{this.photo.fileName}}"
-          alt="{{this.name}}"
-          class="public-share__outfit-image"
-        />
-        {{else}}
-        <div
-          class="public-share__outfit-placeholder"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            class="size-8"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3"
-            />
-          </svg>
-        </div>
-        {{/if}} {{/each}}
-      </div>
+      <p>{{garment.brand}}</p>
       {{/if}}
     </div>
   </article>
   {{/if}}
 
-  <footer class="public-share__byline">
-    <div class="flex flex-row gap-2 items-center justify-center">
-      {{#if createdBy}}
-      <p>{{t 'lang.SHARED_BY'}} {{#if createdBy.email}}{{createdBy.email}}{{else}}{{createdBy.firstName}}{{/if}}</p>
+  {{#if outfit}}
+  <article class="public-share">
+    <div class="outfit-stage">{{> look garments=outfit.garments}}</div>
+    <div>
+      <h1>{{outfit.name}}</h1>
+      {{#if outfit.notes}}
+      <p class="public-share__meta">{{outfit.notes}}</p>
       {{/if}}
     </div>
-  </footer>
+  </article>
+  {{/if}}
+
+  {{#if createdBy}}
+  <footer class="public-share__byline">{{t 'lang.SHARED_BY'}} {{#if createdBy.email}}{{createdBy.email}}{{else}}{{createdBy.firstName}}{{/if}}</footer>
+  {{/if}}
 </main>
 
 {{>dock}}
