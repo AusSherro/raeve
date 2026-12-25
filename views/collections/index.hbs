@@ -3,7 +3,10 @@
 <main class="app-page">
   <header class="page-header">
     <h1 class="page-title">{{t 'lang.COLLECTIONS'}}</h1>
-    <a href="/collections/new" class="btn btn-primary">+ {{t 'lang.NEW_COLLECTION'}}</a>
+    <div class="page-actions">
+      <a href="/packing" class="btn btn-ghost">{{t 'lang.PACKING_LISTS'}}</a>
+      <a href="/collections/new" class="btn btn-primary">+ {{t 'lang.NEW_COLLECTION'}}</a>
+    </div>
   </header>
 
   {{#if collections.length}}

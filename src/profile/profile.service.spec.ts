@@ -9,11 +9,14 @@ import { File } from '../dal/entity/file.entity';
 import { Garment } from '../dal/entity/garment.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
+import { PackingItem } from '../dal/entity/packing-item.entity';
+import { PackingList } from '../dal/entity/packing-list.entity';
 import { PasswordReset } from '../dal/entity/passwordReset.entity';
 import { SuggestionSettings } from '../dal/entity/suggestion-settings.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
 import { UserDevice } from '../dal/entity/userDevice.entity';
+import { WardrobeSettings } from '../dal/entity/wardrobe-settings.entity';
 import { WearLog } from '../dal/entity/wear-log.entity';
 import { ProfileService } from './profile.service';
 
@@ -37,11 +40,14 @@ describe('ProfileService', () => {
         Garment,
         Outfit,
         OutfitCalendar,
+        PackingItem,
+        PackingList,
         PasswordReset,
         SuggestionSettings,
         TagConfig,
         User,
         UserDevice,
+        WardrobeSettings,
         WearLog,
       ],
       allowGlobalContext: true,
@@ -129,6 +135,39 @@ describe('ProfileService', () => {
     expect(await ownerOf(id)).toBe(first.id);
     expect(await service.findAll()).toEqual([first]);
     await expect(service.remove(first.id)).rejects.toThrow('last profile');
+  });
+
+  it('keeps packing lists, settings and devices with their person', async () => {
+    const add = async (owner?: number) => {
+      orm.em.create(PackingList, { name: 'Trip', owner });
+      orm.em.create(WardrobeSettings, { laundryRules: { tops: 2 }, owner });
+      orm.em.create(UserDevice, {
+        pushEndpoint: `https://push.example/${owner}`,
+        userAgent: '',
+        user: owner,
+      });
+      await orm.em.flush();
+    };
+    const countFor = async (id: number | null) => {
+      const em = orm.em.fork();
+      return [
+        await em.count(PackingList, { owner: id }),
+        await em.count(WardrobeSettings, { owner: id }),
+        await em.count(UserDevice, { user: id }),
+      ];
+    };
+
+    await add();
+    const first = await service.create('Alex');
+    expect(await countFor(first.id)).toEqual([1, 1, 1]);
+    expect(await countFor(null)).toEqual([0, 0, 0]);
+
+    const second = await service.create('Sam');
+    await add(second.id);
+    await service.removeAndMove(second.id, first.id);
+    // Settings are one per person, so the removed profile's are dropped.
+    expect(await countFor(first.id)).toEqual([2, 1, 2]);
+    expect(await orm.em.fork().count(WardrobeSettings)).toBe(1);
   });
 
   it('never lists or edits login accounts', async () => {

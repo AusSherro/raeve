@@ -3,6 +3,9 @@ import Joi from 'joi';
 import { GarmentColor } from './garment-color.enum';
 import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import type { GarmentTags } from './garment-tags';
+import type { LaundryRules } from '../dal/entity/wardrobe-settings.entity';
+import { MAX_WEARS_BEFORE_WASH } from './laundry';
+import { isDateString, isTimeZone } from './local-date';
 import { type GarmentLookData, lookSchema } from './suggest/garment-look';
 
 export interface BackupGarment {
@@ -15,7 +18,9 @@ export interface BackupGarment {
   size?: string;
   notes?: string;
   purchasePrice?: number;
+  purchasedAt?: string;
   status?: GarmentStatus;
+  wearsSinceWash?: number;
   wishlist?: boolean;
   shared?: boolean;
   tags?: GarmentTags;
@@ -60,6 +65,31 @@ export interface BackupWearLog {
   outfitIndex: number | null;
 }
 
+export interface BackupPackingItem {
+  garmentIndex: number | null;
+  /** Set instead of an index when the garment is shared by someone else. */
+  sharedGarmentId?: string;
+  /** Set for items that are not garments. */
+  label?: string;
+  packed: boolean;
+}
+
+export interface BackupPackingList {
+  name: string;
+  startDate?: string;
+  endDate?: string;
+  notes?: string;
+  items: BackupPackingItem[];
+}
+
+export interface BackupSettings {
+  laundryRules?: LaundryRules;
+  reminderEnabled?: boolean;
+  reminderTime?: string;
+  reminderTimeZone?: string;
+  reminderLocale?: string;
+}
+
 export interface WardrobeBackup {
   version: 2 | 3;
   exportedAt: string;
@@ -69,6 +99,9 @@ export interface WardrobeBackup {
   /** Absent from backups made before collections and wear logs were included. */
   collections?: BackupCollection[];
   wearLogs?: BackupWearLog[];
+  /** Absent from backups made before packing lists were added. */
+  packingLists?: BackupPackingList[];
+  settings?: BackupSettings;
   /** The tag choices offered on the garment form. */
   tagConfig?: GarmentTags;
 }
@@ -103,6 +136,11 @@ const shortText = Joi.string().max(10_000).allow('').empty(null);
 const notes = Joi.string().max(100_000).allow('').empty(null);
 const tagValues = Joi.array().items(Joi.string().min(1).max(1_000)).max(1_000);
 const shareableId = Joi.string().guid().empty(null);
+const day = Joi.string()
+  .custom((value: string, helpers) =>
+    isDateString(value) ? value : helpers.error('any.invalid'),
+  )
+  .empty(null);
 const tags = Joi.object({
   style: tagValues,
   season: tagValues,
@@ -131,7 +169,9 @@ const garment = Joi.object({
 const garmentV3 = garment.keys({
   shareableId,
   photoFileNames: Joi.array().items(Joi.string().max(255)).max(1_000),
+  purchasedAt: day,
   status: Joi.string().valid(...GARMENT_STATUSES),
+  wearsSinceWash: Joi.number().integer().min(0),
   wishlist: Joi.boolean(),
   shared: Joi.boolean(),
   look: lookSchema.empty(null),
@@ -212,6 +252,47 @@ const v3Schema = Joi.object({
       }).unknown(false),
     )
     .max(200_000),
+  packingLists: Joi.array()
+    .items(
+      Joi.object({
+        name: Joi.string().max(10_000).required(),
+        startDate: day,
+        endDate: day,
+        notes,
+        items: Joi.array()
+          .items(
+            Joi.object({
+              garmentIndex: Joi.number()
+                .integer()
+                .min(0)
+                .allow(null)
+                .required(),
+              sharedGarmentId: shareableId,
+              label: shortText,
+              packed: Joi.boolean().required(),
+            }).unknown(false),
+          )
+          .max(10_000)
+          .required(),
+      }).unknown(false),
+    )
+    .max(10_000),
+  settings: Joi.object({
+    laundryRules: Joi.object()
+      .pattern(
+        Joi.string(),
+        Joi.number().integer().min(1).max(MAX_WEARS_BEFORE_WASH),
+      )
+      .empty(null),
+    reminderEnabled: Joi.boolean(),
+    reminderTime: Joi.string().pattern(/^([01]\d|2[0-3]):[0-5]\d$/),
+    reminderTimeZone: Joi.string().custom((value: string, helpers) =>
+      isTimeZone(value) ? value : helpers.error('any.invalid'),
+    ),
+    reminderLocale: Joi.string().max(35),
+  })
+    .unknown(false)
+    .empty(null),
   tagConfig: tags,
 }).unknown(false);
 
@@ -276,6 +357,11 @@ function assertReferencesExist(backup: WardrobeBackup): void {
   for (const log of backup.wearLogs ?? []) {
     check(log.garmentIndex, backup.garments, 'garment');
     check(log.outfitIndex, backup.outfits, 'outfit');
+  }
+  for (const list of backup.packingLists ?? []) {
+    for (const item of list.items) {
+      check(item.garmentIndex, backup.garments, 'garment');
+    }
   }
 }
 

@@ -1,0 +1,116 @@
+{{>navbar}}
+
+<main class="app-page form-page packing-page">
+  <header class="form-page__header">
+    <a href="/packing" class="app-icon-button" aria-label="{{t 'lang.PACKING_LISTS'}}">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+        class="size-4" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+      </svg>
+    </a>
+    <div class="flex-1">
+      <h1 class="page-title">{{list.name}}</h1>
+      {{>packing_dates startDate=list.startDate endDate=list.endDate}}
+    </div>
+    <a href="/packing/{{list.id}}/edit" class="btn btn-outline">{{t 'lang.EDIT'}}</a>
+  </header>
+
+  {{#if list.notes}}<p class="packing-notes">{{list.notes}}</p>{{/if}}
+
+  {{>packing_progress}}
+
+  {{#if planned.length}}
+  <section class="packing-planned">
+    <h2>{{t 'lang.PACKING_PLANNED'}}</h2>
+    <form method="post" action="/packing/{{list.id}}/items">
+      {{#each planned}}
+      <input type="hidden" name="outfitIds" value="{{this.id}}" />
+      <div class="packing-planned__outfit">
+        <span class="packing-planned__photos" aria-hidden="true">
+          {{#each this.garments}}{{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" loading="lazy" />{{/if}}{{/each}}
+        </span>
+        <span>{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</span>
+      </div>
+      {{/each}}
+      <button type="submit" class="btn btn-primary">{{t 'lang.PACKING_ADD_PLANNED'}}</button>
+    </form>
+  </section>
+  {{/if}}
+
+  {{#each groups}}
+  <section class="packing-group">
+    <h2>{{this.label}}</h2>
+    <ul>
+      {{#each this.items}}{{>packing_row}}{{/each}}
+    </ul>
+  </section>
+  {{else}}
+  <p class="packing-empty">{{t 'lang.PACKING_EMPTY'}}</p>
+  {{/each}}
+
+  <section class="packing-add">
+    <h2>{{t 'lang.PACKING_ADD'}}</h2>
+    <form method="post" action="/packing/{{list.id}}/items" class="packing-add__extra">
+      <label for="packing-label" class="sr-only">{{t 'lang.PACKING_EXTRA_LABEL'}}</label>
+      <input id="packing-label" type="text" name="label" maxlength="255" required class="input input-bordered"
+        placeholder="{{t 'lang.PACKING_EXTRA_LABEL'}}" autocomplete="off" />
+      <button type="submit" class="btn btn-outline">{{t 'lang.PACKING_ADD_BUTTON'}}</button>
+    </form>
+
+    {{#if garmentGroups.length}}
+    <form method="post" action="/packing/{{list.id}}/items">
+      {{#if outfits.length}}
+      <details class="packing-choices">
+        <summary>{{t 'lang.OUTFITS'}}</summary>
+        <div class="packing-choices__list">
+          {{#each outfits}}
+          <label class="filter-choice">
+            <input type="checkbox" name="outfitIds" value="{{this.id}}" class="sr-only" />
+            <span>{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</span>
+          </label>
+          {{/each}}
+        </div>
+      </details>
+      {{/if}}
+      {{#if collections.length}}
+      <details class="packing-choices">
+        <summary>{{t 'lang.COLLECTIONS'}}</summary>
+        <div class="packing-choices__list">
+          {{#each collections}}
+          <label class="filter-choice">
+            <input type="checkbox" name="collectionIds" value="{{this.id}}" class="sr-only" />
+            <span>{{this.name}}</span>
+          </label>
+          {{/each}}
+        </div>
+      </details>
+      {{/if}}
+      {{#each garmentGroups}}
+      <details class="packing-choices">
+        <summary>{{this.label}} <span>{{this.items.length}}</span></summary>
+        <div class="packing-choices__garments">
+          {{#each this.items}}
+          <label class="packing-garment">
+            <input type="checkbox" name="garmentIds" value="{{this.id}}" class="sr-only" />
+            <span class="packing-garment__photo">
+              {{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" loading="lazy" />{{/if}}
+            </span>
+            <span class="packing-garment__name">{{#if this.name}}{{this.name}}{{else}}{{this.category}}{{/if}}</span>
+          </label>
+          {{/each}}
+        </div>
+      </details>
+      {{/each}}
+      <button type="submit" class="btn btn-primary packing-add__submit">{{t 'lang.PACKING_ADD_SELECTED'}}</button>
+    </form>
+    {{/if}}
+  </section>
+
+  <div class="collection-show__danger">
+    <button class="btn btn-error btn-outline" hx-delete="/packing/{{list.id}}" hx-confirm="{{t 'lang.CONFIRM_DELETE'}}">
+      {{t 'lang.DELETE'}}
+    </button>
+  </div>
+</main>
+
+{{>dock}}

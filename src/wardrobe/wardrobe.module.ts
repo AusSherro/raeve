@@ -4,11 +4,15 @@ import { Collection } from '../dal/entity/collection.entity';
 import { Garment } from '../dal/entity/garment.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
+import { PackingItem } from '../dal/entity/packing-item.entity';
+import { PackingList } from '../dal/entity/packing-list.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
+import { WardrobeSettings } from '../dal/entity/wardrobe-settings.entity';
 import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileModule } from '../file/file.module';
 import { AuthModule } from '../auth/auth.module';
+import { NotificationModule } from '../notification/notification.module';
 import { BackupModule } from '../backup/backup.module';
 import { BackupController } from './backup.controller';
 import { WardrobeArchiveService } from './wardrobe-archive.service';
@@ -23,6 +27,14 @@ import { CollectionController } from './collection.controller';
 import { WardrobeController } from './wardrobe.controller';
 import { ProfileController } from './profile.controller';
 import { OutfitController } from './outfit.controller';
+import { LaundryController } from './laundry.controller';
+import { LaundryService } from './laundry.service';
+import { PackingController } from './packing.controller';
+import { PackingService } from './packing.service';
+import { ReminderController } from './reminder.controller';
+import { ReminderService } from './reminder.service';
+import { SettingsService } from './settings.service';
+import { YearInsightsService } from './year-insights.service';
 import { GarmentLook } from '../dal/entity/garment-look.entity';
 import { SuggestionSettings } from '../dal/entity/suggestion-settings.entity';
 import { GarmentLookService } from './suggest/garment-look.service';
@@ -36,6 +48,7 @@ import { WeatherService } from './suggest/weather.service';
     AuthModule,
     BackupModule,
     FileModule,
+    NotificationModule,
     MikroOrmModule.forFeature([
       Garment,
       Outfit,
@@ -44,6 +57,9 @@ import { WeatherService } from './suggest/weather.service';
       User,
       Collection,
       WearLog,
+      PackingItem,
+      PackingList,
+      WardrobeSettings,
       GarmentLook,
       SuggestionSettings,
     ]),
@@ -55,6 +71,9 @@ import { WeatherService } from './suggest/weather.service';
     OutfitController,
     CalendarController,
     CollectionController,
+    LaundryController,
+    PackingController,
+    ReminderController,
     SettingsController,
     ProfileController,
   ],
@@ -64,6 +83,11 @@ import { WeatherService } from './suggest/weather.service';
     OutfitService,
     CalendarService,
     CollectionService,
+    LaundryService,
+    PackingService,
+    ReminderService,
+    SettingsService,
+    YearInsightsService,
     GarmentLookService,
     OutfitSuggestionService,
     SuggestionSettingsService,

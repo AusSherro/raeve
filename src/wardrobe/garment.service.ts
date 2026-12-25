@@ -14,6 +14,8 @@ import { Collection } from '../dal/entity/collection.entity';
 import { Garment } from '../dal/entity/garment.entity';
 import { GarmentLook } from '../dal/entity/garment-look.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
+import { PackingItem } from '../dal/entity/packing-item.entity';
+import { PackingList } from '../dal/entity/packing-list.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { File } from '../dal/entity/file.entity';
@@ -29,10 +31,16 @@ import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import { type GarmentTags, TAG_CATEGORIES, DEFAULT_TAGS } from './garment-tags';
 import type { TagCategory } from './garment-tags';
 import type { MultipartFileStream } from '@proventuslabs/nestjs-multipart-form';
+import { visibleGarments, withVisibility } from './garment-visibility';
+import { changeStatus } from './laundry';
+import { LaundryService } from './laundry.service';
+import { SettingsService } from './settings.service';
+import { isDateString } from './local-date';
 import {
   backupPhotoNames,
   parseWardrobeBackup,
   type BackupOutfit,
+  type BackupPackingItem,
   type BackupWearLog,
   type WardrobeBackup,
 } from './wardrobe-backup';
@@ -132,6 +140,8 @@ export class GarmentService {
     @InjectRepository(WearLog)
     private readonly wearLogRepository: EntityRepository<WearLog>,
     private readonly fileService: FileService,
+    private readonly laundryService: LaundryService,
+    private readonly settingsService: SettingsService,
     private readonly profileService: ProfileService,
   ) {}
 
@@ -140,14 +150,7 @@ export class GarmentService {
    * profiles have shared.  Login accounts never see each other's garments.
    */
   visibleTo(userId?: number): FilterQuery<Garment> {
-    if (userId == null) return { owner: null };
-    if (!this.profileService.isEnabled()) return { owner: { id: userId } };
-    return {
-      $or: [
-        { owner: { id: userId } },
-        { shared: true, owner: { isProfile: true } },
-      ],
-    };
+    return visibleGarments(this.profileService.isEnabled(), userId);
   }
 
   /** Narrow a filter to what a person may see. */
@@ -155,13 +158,7 @@ export class GarmentService {
     filters: FilterQuery<Garment>,
     userId?: number,
   ): FilterQuery<Garment> {
-    const visible = this.visibleTo(userId);
-    return '$or' in (visible as object)
-      ? { $and: [visible, filters] }
-      : {
-          ...(visible as object),
-          ...(filters as object),
-        };
+    return withVisibility(filters, this.profileService.isEnabled(), userId);
   }
 
   private isSharedWithProfiles(garment: Garment): boolean {
@@ -632,6 +629,7 @@ export class GarmentService {
       size: this.normalizeSize(dto.size),
       notes: dto.notes,
       purchasePrice: dto.purchasePrice,
+      purchasedAt: dto.purchasedAt,
       status: dto.status ?? GarmentStatus.AVAILABLE,
       wishlist: dto.wishlist ?? false,
       shared: dto.shared ?? false,
@@ -745,7 +743,7 @@ export class GarmentService {
     if ('name' in dto) garment.name = dto.name;
     garment.category = dto.category ?? garment.category;
     garment.needsDetails = false;
-    if (dto.status) garment.status = dto.status;
+    if (dto.status) changeStatus(garment, dto.status);
     if ('wishlist' in dto) garment.wishlist = dto.wishlist ?? false;
     this.applyClearableFields(garment, dto);
   }
@@ -756,6 +754,7 @@ export class GarmentService {
     if ('size' in dto) garment.size = this.normalizeSize(dto.size);
     if ('notes' in dto) garment.notes = dto.notes;
     if ('purchasePrice' in dto) garment.purchasePrice = dto.purchasePrice;
+    if ('purchasedAt' in dto) garment.purchasedAt = dto.purchasedAt;
     if ('tags' in dto) garment.tags = dto.tags;
   }
 
@@ -789,6 +788,27 @@ export class GarmentService {
       ),
       { defaultValue: undefined },
     );
+  }
+
+  /** Move a wishlist item into the wardrobe with what it cost and when. */
+  async markBought(
+    id: number,
+    purchase: { price?: number; date?: string },
+    userId?: number,
+  ): Promise<Garment> {
+    const { price, date } = purchase;
+    if (price != null && !(Number.isFinite(price) && price >= 0)) {
+      throw new BadRequestException('Invalid price');
+    }
+    if (date && !isDateString(date)) {
+      throw new BadRequestException('Invalid date');
+    }
+    const garment = await this.findOne(id, userId);
+    garment.wishlist = false;
+    garment.purchasePrice = price ?? garment.purchasePrice;
+    garment.purchasedAt = date || garment.purchasedAt;
+    await this.garmentRepository.getEntityManager().flush();
+    return garment;
   }
 
   /**
@@ -912,6 +932,7 @@ export class GarmentService {
           : em.getReference(User, userId, { wrapped: true }),
     });
     await em.persistAndFlush(log);
+    await this.laundryService.wearAdded([garment]);
     return true;
   }
 
@@ -1217,7 +1238,9 @@ export class GarmentService {
     if (!value || !GARMENT_STATUSES.includes(value as GarmentStatus)) {
       throw new BadRequestException('Invalid status');
     }
-    for (const garment of garments) garment.status = value as GarmentStatus;
+    for (const garment of garments) {
+      changeStatus(garment, value as GarmentStatus);
+    }
   }
 
   private bulkTag(
@@ -1302,13 +1325,21 @@ export class GarmentService {
       populate: ['garment'],
     });
     const tagConfig = await this.tagConfigRepository.findOne(where);
+    const packingLists = await this.garmentRepository
+      .getEntityManager()
+      .getRepository(PackingList)
+      .find(where, { populate: ['items', 'items.garment'] });
+    const settings = await this.settingsService.find(userId);
 
     // Garments that belong to someone else are not part of this person's
-    // backup, so outfits and wears refer to them by id.
+    // backup, so outfits, wears and packing lists refer to them by id.
     const sharedIdById = new Map(
       [
         ...outfits.flatMap((outfit) => outfit.garments.getItems()),
         ...wearLogs.map((log) => log.garment.unwrap()),
+        ...packingLists.flatMap((list) =>
+          list.items.getItems().flatMap((item) => item.garment ?? []),
+        ),
       ]
         .filter((garment) => (garment.owner?.id ?? null) !== (userId ?? null))
         .map((garment) => [garment.id, garment.shareableId]),
@@ -1332,7 +1363,9 @@ export class GarmentService {
         size: g.size,
         notes: g.notes,
         purchasePrice: g.purchasePrice,
+        purchasedAt: g.purchasedAt,
         status: g.status,
+        wearsSinceWash: g.wearsSinceWash,
         wishlist: g.wishlist,
         shared: g.shared,
         tags: g.tags,
@@ -1395,6 +1428,31 @@ export class GarmentService {
           },
         ];
       }),
+      packingLists: packingLists.map((list) => ({
+        name: list.name,
+        startDate: list.startDate,
+        endDate: list.endDate,
+        notes: list.notes,
+        items: list.items.getItems().map((item) => ({
+          garmentIndex: item.garment
+            ? (garmentIndexById.get(item.garment.id) ?? null)
+            : null,
+          sharedGarmentId: item.garment
+            ? sharedIdById.get(item.garment.id)
+            : undefined,
+          label: item.label,
+          packed: item.packed,
+        })),
+      })),
+      settings: settings
+        ? {
+            laundryRules: settings.laundryRules,
+            reminderEnabled: settings.reminderEnabled,
+            reminderTime: settings.reminderTime,
+            reminderTimeZone: settings.reminderTimeZone,
+            reminderLocale: settings.reminderLocale,
+          }
+        : undefined,
       tagConfig: tagConfig?.tags,
     };
   }
@@ -1516,7 +1574,9 @@ export class GarmentService {
         size: garmentData.size,
         notes: garmentData.notes,
         purchasePrice: garmentData.purchasePrice,
+        purchasedAt: garmentData.purchasedAt,
         status: garmentData.status ?? GarmentStatus.AVAILABLE,
+        wearsSinceWash: garmentData.wearsSinceWash ?? 0,
         wishlist: garmentData.wishlist ?? false,
         shared: garmentData.shared ?? false,
         tags: garmentData.tags,
@@ -1590,6 +1650,17 @@ export class GarmentService {
       outfitMap,
       owner,
     );
+    await this.importPackingLists(
+      em,
+      backup,
+      new Set(newGarments.values()),
+      (item) => this.resolveGarment(item, garmentMap, sharedGarments),
+      owner,
+    );
+    // Current settings win over the ones in the backup
+    if (backup.settings && !(await this.settingsService.find(userId))) {
+      await this.settingsService.save(backup.settings, userId);
+    }
     await this.importTagConfig(em, backup, owner);
     await em.flush();
 
@@ -1629,6 +1700,7 @@ export class GarmentService {
     const ids = [
       ...backup.outfits.flatMap((outfit) => outfit.slots ?? []),
       ...(backup.wearLogs ?? []),
+      ...(backup.packingLists ?? []).flatMap((list) => list.items),
     ].flatMap((item) => item.sharedGarmentId ?? []);
     if (!ids.length) return new Map();
     const garments = await this.garmentRepository.find(
@@ -1781,6 +1853,67 @@ export class GarmentService {
           owner,
         }),
       );
+    }
+  }
+
+  /**
+   * Packing lists have no id either, so match them by name and dates. A list
+   * that is still there only gets back the garments that were just restored.
+   */
+  private async importPackingLists(
+    em: EntityManager,
+    backup: WardrobeBackup,
+    newGarments: Set<Garment>,
+    garmentFor: (item: BackupPackingItem) => Garment | undefined,
+    owner?: Garment['owner'],
+  ): Promise<void> {
+    if (!backup.packingLists?.length) return;
+    const key = (list: {
+      name: string;
+      startDate?: string;
+      endDate?: string;
+    }) => JSON.stringify([list.name, list.startDate ?? '', list.endDate ?? '']);
+    const present = new Map(
+      (
+        await em.find(
+          PackingList,
+          { owner: owner ?? null },
+          { populate: ['items'] },
+        )
+      ).map((list) => [key(list), list]),
+    );
+    for (const data of backup.packingLists) {
+      const existing = present.get(key(data));
+      const list =
+        existing ??
+        em.create(PackingList, {
+          name: data.name,
+          startDate: data.startDate,
+          endDate: data.endDate,
+          notes: data.notes,
+          owner,
+        });
+      em.persist(list);
+      const listed = new Set(
+        list.items.getItems().map((item) => item.garment?.id),
+      );
+      for (const item of data.items) {
+        const garment = garmentFor(item);
+        if (garment ? listed.has(garment.id) : !item.label) continue;
+        if (existing && !(garment && newGarments.has(garment))) continue;
+        listed.add(garment?.id);
+        em.persist(
+          em.create(PackingItem, {
+            list,
+            garment,
+            label: garment ? undefined : item.label,
+            // A garment that has left the suitcase since stays out of it
+            packed:
+              item.packed &&
+              (!garment || garment.status === GarmentStatus.PACKED),
+          }),
+        );
+      }
     }
   }
 

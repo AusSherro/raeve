@@ -115,7 +115,12 @@
         {{#if garment.purchasePrice}}
         <div><dt>{{t 'lang.PURCHASE_PRICE'}}</dt><dd>{{formatPrice garment.purchasePrice}}</dd></div>
         {{/if}}
+        {{#if garment.purchasedAt}}
+        <div><dt>{{t 'lang.PURCHASE_DATE'}}</dt><dd>{{formatDay garment.purchasedAt}}</dd></div>
+        {{/if}}
       </dl>
+
+      {{#if garment.wishlist}}{{>bought_form}}{{/if}}
 
       {{#if garment.notes}}
       <p class="garment-notes">{{garment.notes}}</p>

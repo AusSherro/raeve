@@ -4,16 +4,15 @@ import {
   Get,
   Headers,
   Post,
+  Req,
   ServiceUnavailableException,
   UseGuards,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { Request } from 'express';
 import { type PushSubscription } from 'web-push';
-import { AuthGuard } from '../auth/auth.guard';
-import { Payload } from '../auth/dto/payload.dto';
-import { User } from '../auth/user.decorator';
+import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import { NotificationService } from './notification.service';
-import { PushNotificationDto } from './dto/pushNotification.dto';
 
 @Controller('notification')
 export class NotificationController {
@@ -24,36 +23,36 @@ export class NotificationController {
 
   @Get('vapid-public-key')
   getVapidPublicKey() {
-    const publicKey = this.configService.get<string>('PUBLIC_VAPID_KEY');
-    if (!publicKey) {
+    if (!this.notificationService.isEnabled()) {
       throw new ServiceUnavailableException('Web push is not configured');
     }
-    return publicKey;
+    return this.configService.get<string>('PUBLIC_VAPID_KEY');
   }
 
-  @UseGuards(AuthGuard)
+  @UseGuards(ConditionalAuthGuard)
   @Post('subscribe')
   async postSubscribe(
     @Headers('user-agent') userAgent: string,
-    @User() payload: Payload,
+    @Req() req: Request,
     @Body() body: PushSubscription,
   ) {
     await this.notificationService.addUserWebPushNotificationSubscription(
-      payload.userId,
+      req.user?.userId,
       body,
       userAgent,
     );
   }
 
-  @UseGuards(AuthGuard)
+  @UseGuards(ConditionalAuthGuard)
   @Post('test')
-  async postTest(@User() payload: Payload) {
+  async postTest(@Req() req: Request) {
     await this.notificationService.sendWebPushNotification(
       {
         title: 'Test Web Push',
         body: 'body',
-      } as PushNotificationDto,
-      payload.userId,
+        click_action: '/',
+      },
+      req.user?.userId,
     );
   }
 }

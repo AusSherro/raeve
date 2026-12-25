@@ -16,16 +16,22 @@ import { Garment } from '../dal/entity/garment.entity';
 import { GarmentLook } from '../dal/entity/garment-look.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
+import { PackingItem } from '../dal/entity/packing-item.entity';
+import { PackingList } from '../dal/entity/packing-list.entity';
 import { PasswordReset } from '../dal/entity/passwordReset.entity';
 import { SuggestionSettings } from '../dal/entity/suggestion-settings.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
 import { UserDevice } from '../dal/entity/userDevice.entity';
+import { WardrobeSettings } from '../dal/entity/wardrobe-settings.entity';
 import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileService } from '../file/file-service.abstract';
 import { LocalFileService } from '../file/local-file/local-file.service';
 import { ProfileService } from '../profile/profile.service';
+import { GarmentStatus } from './garment-status.enum';
 import { GarmentService } from './garment.service';
+import { LaundryService } from './laundry.service';
+import { SettingsService } from './settings.service';
 import { WardrobeArchiveService } from './wardrobe-archive.service';
 
 const ENTITIES = [
@@ -35,11 +41,14 @@ const ENTITIES = [
   GarmentLook,
   Outfit,
   OutfitCalendar,
+  PackingItem,
+  PackingList,
   PasswordReset,
   SuggestionSettings,
   TagConfig,
   User,
   UserDevice,
+  WardrobeSettings,
   WearLog,
 ];
 
@@ -64,6 +73,8 @@ describe('WardrobeArchiveService', () => {
       ],
       providers: [
         GarmentService,
+        LaundryService,
+        SettingsService,
         { provide: ProfileService, useValue: { isEnabled: () => true } },
         WardrobeArchiveService,
         LocalFileService,
@@ -115,6 +126,8 @@ describe('WardrobeArchiveService', () => {
       status: 'packed',
       wishlist: false,
       purchasePrice: 80,
+      purchasedAt: '2025-11-02',
+      wearsSinceWash: 2,
       tags: { style: ['beachy'] },
     } as unknown as Garment);
     const boots = em.create(Garment, {
@@ -143,7 +156,22 @@ describe('WardrobeArchiveService', () => {
     await em.persistAndFlush(outfit);
     const collection = em.create(Collection, { name: 'Summer' } as Collection);
     collection.outfits.set([outfit]);
+    const trip = em.create(PackingList, {
+      name: 'Beach trip',
+      startDate: '2026-01-09',
+      endDate: '2026-01-11',
+      notes: 'Sunscreen',
+    });
     em.persist([
+      trip,
+      em.create(PackingItem, { list: trip, garment: top, packed: true }),
+      em.create(PackingItem, { list: trip, label: 'Charger', packed: true }),
+      em.create(WardrobeSettings, {
+        laundryRules: { tops: 3 },
+        reminderEnabled: true,
+        reminderTime: '06:45',
+        reminderTimeZone: 'Australia/Sydney',
+      }),
       collection,
       em.create(OutfitCalendar, {
         date: new Date('2026-01-10'),
@@ -173,9 +201,20 @@ describe('WardrobeArchiveService', () => {
   async function counts({ em }: Install) {
     em.clear();
     const entries = await Promise.all(
-      [Garment, Outfit, OutfitCalendar, Collection, WearLog, File].map(
-        async (entity) => [entity.name, await em.count(entity as typeof File)],
-      ),
+      [
+        Garment,
+        Outfit,
+        OutfitCalendar,
+        Collection,
+        WearLog,
+        File,
+        PackingList,
+        PackingItem,
+        WardrobeSettings,
+      ].map(async (entity) => [
+        entity.name,
+        await em.count(entity as typeof File),
+      ]),
     );
     return Object.fromEntries(entries) as Record<string, number>;
   }
@@ -187,6 +226,9 @@ describe('WardrobeArchiveService', () => {
     Collection: 1,
     WearLog: 1,
     File: 2,
+    PackingList: 1,
+    PackingItem: 2,
+    WardrobeSettings: 1,
   };
 
   beforeEach(async () => {
@@ -224,6 +266,21 @@ describe('WardrobeArchiveService', () => {
       return { ...data, exportedAt: '' };
     };
     expect(await strip(target)).toEqual(await strip(source));
+
+    expect(await target.garments.exportData()).toMatchObject({
+      garments: [{ purchasedAt: '2025-11-02', wearsSinceWash: 2 }, {}],
+      packingLists: [
+        {
+          name: 'Beach trip',
+          startDate: '2026-01-09',
+          items: [
+            { garmentIndex: 0, packed: true },
+            { label: 'Charger', packed: true },
+          ],
+        },
+      ],
+      settings: { laundryRules: { tops: 3 }, reminderTime: '06:45' },
+    });
 
     const [top] = await target.em.find(
       Garment,
@@ -340,6 +397,26 @@ describe('WardrobeArchiveService', () => {
     expect(outfit.slots?.[0].garmentId).toBe(restored?.id);
   });
 
+  it('keeps current settings and lists, and leaves clothes unpacked', async () => {
+    const zipPath = await backUp(source);
+    const { em } = source;
+    const settings = await em.findOneOrFail(WardrobeSettings, { owner: null });
+    settings.laundryRules = { tops: 9 };
+    const top = await em.findOneOrFail(Garment, { category: 'tops' });
+    top.status = GarmentStatus.AVAILABLE;
+    await em.flush();
+    await em.nativeDelete(PackingList, {});
+    em.clear();
+
+    await source.archive.restore(zipPath);
+    expect(await counts(source)).toEqual(FULL);
+    expect(
+      (await em.findOneOrFail(WardrobeSettings, { owner: null })).laundryRules,
+    ).toEqual({ tops: 9 });
+    const items = await em.find(PackingItem, {}, { orderBy: { id: 'ASC' } });
+    expect(items.map((item) => item.packed)).toEqual([false, true]);
+  });
+
   it('gives another person their own copy', async () => {
     const zipPath = await backUp(source);
     const user = source.em.create(User, { password: 'x' } as User);
@@ -377,11 +454,14 @@ describe('WardrobeArchiveService', () => {
       garment: coat,
       owner: me,
     } as unknown as WearLog);
-    await em.persistAndFlush([outfit, log]);
+    const trip = em.create(PackingList, { name: 'Hike', owner: me });
+    em.persist(em.create(PackingItem, { list: trip, garment: coat }));
+    await em.persistAndFlush([outfit, log, trip]);
 
     const zipPath = await backUp(source, me.id);
     await em.nativeDelete(WearLog, { owner: me.id });
     await em.nativeDelete(Outfit, { owner: me.id });
+    await em.nativeDelete(PackingList, { owner: me.id });
     const result = await source.archive.restore(zipPath, me.id);
     expect(result).toMatchObject({ garments: 0, outfits: 1 });
     em.clear();
@@ -393,6 +473,7 @@ describe('WardrobeArchiveService', () => {
     expect(restored.slots?.[0].garmentId).toBe(coat.id);
     expect(restored.garments.getItems()).toHaveLength(1);
     expect(await em.count(WearLog, { owner: me.id })).toBe(1);
+    expect(await em.count(PackingItem, { garment: coat.id })).toBe(1);
 
     // Somewhere the coat doesn't exist, the rest still restores.
     const target = await createInstall('target');
