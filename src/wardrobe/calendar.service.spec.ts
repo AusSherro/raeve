@@ -120,8 +120,16 @@ describe('CalendarService', () => {
       unwrap: () => ({ garments: { loadItems: () => Promise.resolve([]) } }),
     };
 
+    it('dates a wear on the planned day when that has passed', async () => {
+      const entry = { id: 1, date: new Date('2026-03-04'), owner: { id: 1 } };
+      calendarRepo.findOne.mockResolvedValue(entry);
+      const { wornAt } = await service.toggleWorn(1, 1);
+      expect(wornAt).toEqual(new Date(2026, 2, 4, 12));
+    });
+
     it('should set wornAt when null', async () => {
-      const entry = { id: 1, wornAt: null, owner: { id: 1 }, outfit };
+      const date = todayAsUtcDate();
+      const entry = { id: 1, date, wornAt: null, owner: { id: 1 }, outfit };
       calendarRepo.findOne.mockResolvedValue(entry);
       const result = await service.toggleWorn(1, 1);
       expect(result.wornAt).toBeDefined();

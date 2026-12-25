@@ -19,6 +19,7 @@ import { I18n, I18nContext } from 'nestjs-i18n';
 import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import { NotificationService } from '../notification/notification.service';
 import { CalendarService } from './calendar.service';
+import { isDateString } from './local-date';
 import { SettingsService } from './settings.service';
 
 @UseGuards(ConditionalAuthGuard)
@@ -41,6 +42,7 @@ export class CalendarController {
   async index(
     @Query('week') weekParam: string | undefined,
     @Query('calMonth') calMonthParam: string | undefined,
+    @Query('plannedTo') plannedTo: string | undefined,
     @Req() req: Request,
     @I18n() i18n: I18nContext,
   ) {
@@ -55,6 +57,8 @@ export class CalendarController {
     ]);
     return {
       ...viewModel,
+      // Shown once, after saving a planned week
+      plannedTo: isDateString(plannedTo) ? plannedTo : undefined,
       reminder: {
         available:
           this.notificationService.isEnabled() &&
