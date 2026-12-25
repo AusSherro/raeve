@@ -5,7 +5,6 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { type Response } from 'express';
 import { join } from 'path';
 import sharp from 'sharp';
 import { File } from 'src/dal/entity/file.entity';
@@ -26,8 +25,6 @@ export abstract class FileService
   implements FileServiceInterface, OnModuleInit, OnModuleDestroy
 {
   public logger = new Logger(FileService.name);
-
-  public watermark: Promise<Buffer<ArrayBufferLike>>;
 
   private bgQueue$ = new Subject<BgJob>();
   private bgPendingJobs = new Map<string, { reject: (err: unknown) => void }>();

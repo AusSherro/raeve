@@ -10,7 +10,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import Joi from 'joi';
 import * as path from 'path';
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { DalModule } from './dal/dal.module';
 import { NotificationModule } from './notification/notification.module';
@@ -190,7 +189,6 @@ import { SameOriginMiddleware } from './middleware/same-origin.middleware';
   ],
   controllers: [AppController],
   providers: [
-    AppService,
     // https://docs.nestjs.com/security/rate-limiting#rate-limiting
     {
       provide: APP_GUARD,

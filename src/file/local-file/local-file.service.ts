@@ -137,8 +137,4 @@ export class LocalFileService extends FileService {
     }
     this.logger.debug('uploads directory exists');
   }
-
-  private deleteFile(fileName: string): Promise<void> {
-    return fs.promises.unlink(path.join(this.directory, fileName));
-  }
 }

@@ -56,9 +56,6 @@ async function bootstrap() {
         .flatMap((e) => Object.values(e.constraints || {}));
     },
   );
-  hbs.registerHelper('json', function (context: unknown) {
-    return JSON.stringify(context);
-  });
   hbs.registerHelper('uri', (str: string) =>
     encodeURIComponent(String(str ?? '')),
   );
@@ -73,10 +70,6 @@ async function bootstrap() {
       return arg1 == arg2 ? options.fn(this) : options.inverse(this);
     },
   );
-  hbs.registerHelper('join', function (arr: unknown[], separator: string) {
-    if (!Array.isArray(arr)) return '';
-    return arr.join(separator ?? ', ');
-  });
   hbs.registerHelper('formatPrice', function (value: number) {
     if (value == null) return '';
     return Number(value).toFixed(2);
@@ -91,13 +84,6 @@ async function bootstrap() {
       day: 'numeric',
     });
   });
-  hbs.registerHelper(
-    'tagsForCategory',
-    function (tags: Record<string, string[]> | undefined, category: string) {
-      if (!tags) return [];
-      return tags[category] ?? [];
-    },
-  );
   hbs.registerHelper(
     'hasTag',
     function (
@@ -149,9 +135,6 @@ async function bootstrap() {
    * https://htmx.org/docs/#installing
    * https://blog.wesleyac.com/posts/why-not-javascript-cdn */
   app.useStaticAssets(join(__dirname, '..', 'node_modules/htmx.org/dist'), {
-    prefix: '/modules/',
-  });
-  app.useStaticAssets(join(__dirname, '..', 'node_modules/htmx-ext-sse/'), {
     prefix: '/modules/',
   });
   app.useStaticAssets(

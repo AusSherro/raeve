@@ -259,15 +259,6 @@ export class GarmentService {
     return garment;
   }
 
-  async findOneByShareableId(shareableId: string): Promise<Garment> {
-    const garment = await this.garmentRepository.findOne(
-      { shareableId },
-      { populate: ['photo'] },
-    );
-    if (!garment) throw new NotFoundException('Garment not found');
-    return garment;
-  }
-
   async create(dto: CreateGarmentDto, userId?: number): Promise<Garment> {
     let photo: File | undefined = undefined;
     if (dto.photo$) {

@@ -5,7 +5,6 @@ import {
   Get,
   HttpCode,
   Inject,
-  Logger,
   Param,
   ParseIntPipe,
   Post,
@@ -25,8 +24,6 @@ import { CalendarService } from './calendar.service';
 @UseGuards(ConditionalAuthGuard)
 @Controller('outfits')
 export class OutfitController {
-  private readonly logger = new Logger(OutfitController.name);
-
   constructor(
     @Inject()
     private readonly outfitService: OutfitService,

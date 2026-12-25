@@ -7,13 +7,10 @@ import { Path } from "nestjs-i18n";
 export type I18nTranslations = {
     "lang": {
         "APP_DESCRIPTION": string;
-        "HOME": string;
-        "PROFILE": string;
         "FILES": string;
         "LOGOUT": string;
         "REGISTER": string;
         "LOGIN": string;
-        "SEND": string;
         "EMAIL": string;
         "NEW_EMAIL": string;
         "CONFIRM_EMAIL": string;
@@ -22,13 +19,10 @@ export type I18nTranslations = {
         "UPDATE_EMAIL": string;
         "UPDATE": string;
         "CHANGE_PASSWORD": string;
-        "CURRENT_PASSWORD": string;
-        "NEW_PASSWORD": string;
         "FORGOT_PASSWORD": string;
         "RESET_PASSWORD": string;
         "RESET_CODE": string;
         "SEND_RESET_CODE": string;
-        "CHANGE": string;
         "DELETE_ACCOUNT": string;
         "DELETE_ACCOUNT_CONFIRMATION": string;
         "ERROR": string;
@@ -36,9 +30,6 @@ export type I18nTranslations = {
         "TIME": string;
         "RETURN_TO_HOME": string;
         "FORCE_PWA": string;
-        "TEST_WEB_PUSH": string;
-        "YOUR_MESSAGE": string;
-        "SW_UPDATE_PROMPT": string;
         "COPY_TEXT": string;
         "SHARE": string;
         "UPLOAD": string;
