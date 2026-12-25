@@ -62,6 +62,8 @@ The [`.env.example`](.env.example) file lists everything else — Postgres, obje
 
 With SQLite, Raeve also keeps its own copies in `DATA_PATH/backups`: one a day for the last seven days, and one before any upgrade that changes the database. These sit on the same drive as the originals, so set `BACKUP_PATH` to another drive to survive a disk failure. `DAILY_BACKUP_ENABLED=false` turns the daily copies off. Postgres needs its own backups, such as `pg_dump`.
 
+The copies are complete databases, so treat the folder as privately as `DATA_PATH` itself.
+
 To go back to one of those copies:
 
 1. Stop Raeve, and keep a copy of your current data folder.

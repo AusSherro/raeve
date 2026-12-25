@@ -37,8 +37,6 @@ export abstract class FileService
 {
   public logger = new Logger(FileService.name);
 
-  public watermark: Promise<Buffer<ArrayBufferLike>>;
-
   private bgQueue$ = new Subject<BgJob>();
   private bgPendingJobs = new Map<string, { reject: (err: unknown) => void }>();
   private removeBackgroundFn: typeof import('@imgly/background-removal-node').removeBackground;

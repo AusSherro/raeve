@@ -27,14 +27,10 @@ warmStrategyCache({
     FALLBACK_HTML_URL,
     '/modules/htmx.min.js',
     '/modules/_hyperscript.min.js',
-    '/modules/sse.js',
     '/modules/pwa-install.bundle.js',
   ],
   strategy: CACHE_STRATEGY,
 });
-
-// SSE is a streaming connection - bypass the service worker cache entirely
-registerRoute(({ url }) => url.pathname === '/sse', new NetworkOnly());
 
 // Backups can be gigabytes, so never keep one in the browser's cache
 registerRoute(
