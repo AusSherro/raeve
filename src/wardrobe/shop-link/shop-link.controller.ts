@@ -17,7 +17,7 @@ import {
   ShopLinkService,
 } from './shop-link.service';
 
-const MESSAGES: Record<ShopLinkProblem, string> = {
+export const SHOP_LINK_MESSAGES: Record<ShopLinkProblem, string> = {
   invalid: 'SHOP_LINK_INVALID',
   private: 'SHOP_LINK_PRIVATE',
   unreachable: 'SHOP_LINK_UNREACHABLE',
@@ -88,7 +88,7 @@ export class ShopLinkController {
       this.logger.debug(err.message);
       return res.status(422).json({
         problem: err.problem,
-        message: i18n.t(`lang.${MESSAGES[err.problem]}`),
+        message: i18n.t(`lang.${SHOP_LINK_MESSAGES[err.problem]}`),
       });
     }
   }

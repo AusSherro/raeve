@@ -1,0 +1,50 @@
+{{>navbar}}
+
+<main class="app-page form-page shop-check">
+  <header class="form-page__header">
+    {{#if request.garmentId}}
+    {{> back_link href=(concat '/wardrobe/' request.garmentId) label=(t 'lang.CLOSE')}}
+    {{else}}
+    {{> back_link href='/wardrobe?wishlist=true' label=(t 'lang.WISHLIST')}}
+    {{/if}}
+    <h1 class="page-title">{{t 'lang.CHECK_TITLE'}}</h1>
+  </header>
+
+  {{#unless request.garmentId}}
+  <form method="GET" action="/shop-check" class="shop-link shop-check__link">
+    <label class="field-label" for="check-link">{{t 'lang.SHOP_LINK'}}</label>
+    <div class="shop-link__row">
+      <input id="check-link" type="text" name="link" inputmode="url" autocomplete="off" autocapitalize="none"
+        spellcheck="false" enterkeyhint="go" class="input input-bordered" value="{{request.link}}"
+        placeholder="https://" aria-describedby="check-hint" required />
+      <button type="submit" class="btn {{#if checking}}btn-neutral{{else}}btn-primary{{/if}}">{{t 'lang.CHECK_GO'}}</button>
+    </div>
+    <p id="check-hint" class="shop-link__status">{{t 'lang.CHECK_HINT'}}</p>
+  </form>
+  {{/unless}}
+
+  <div id="check-result" aria-live="polite">
+    {{#if checking}}
+    <form hx-post="/shop-check" hx-trigger="load" hx-target="#check-result" hx-push-url="false"
+      hx-on::response-error="this.classList.add('is-failed')" hx-on::send-error="this.classList.add('is-failed')">
+      <input type="hidden" name="garment" value="{{request.garmentId}}" />
+      <input type="hidden" name="link" value="{{request.link}}" />
+      <input type="hidden" name="name" value="{{request.name}}" />
+      <input type="hidden" name="category" value="{{request.category}}" />
+      <input type="hidden" name="color" value="{{request.color}}" />
+      <div class="wardrobe-empty on-rail">
+        <span class="hang hang--hanger" data-hang aria-hidden="true"><span class="hang__hook"></span></span>
+        <p class="shop-check__waiting">{{t 'lang.CHECK_READING'}}</p>
+        <p class="shop-check__failed">{{t 'lang.CHECK_FAILED'}}</p>
+      </div>
+    </form>
+    {{else}}
+    <details class="shop-check__details">
+      <summary>{{t 'lang.CHECK_BY_HAND'}}</summary>
+      {{> shop_check_details}}
+    </details>
+    {{/if}}
+  </div>
+</main>
+
+{{>dock}}

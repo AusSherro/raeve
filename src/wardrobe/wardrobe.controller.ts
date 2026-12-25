@@ -260,13 +260,23 @@ export class WardrobeController {
   async newForm(
     @Req() req: Request,
     @I18n() i18n: I18nContext,
-    @Query('wishlist') wishlist?: string,
+    @Query() query: Record<string, unknown> = {},
   ) {
+    const text = (value: unknown) =>
+      typeof value === 'string' && value ? value : undefined;
+    const shopLink = text(query.shopLink);
     return {
       ...(await this.newFormViewModel(req, i18n)),
       garment: null,
       isOwner: true,
-      values: { wishlist: wishlist === 'true' },
+      values: {
+        wishlist: query.wishlist === 'true',
+        shopLink,
+        name: text(query.name),
+        category: text(query.category),
+        color: text(query.color),
+      },
+      readShopLink: !!shopLink,
     };
   }
 

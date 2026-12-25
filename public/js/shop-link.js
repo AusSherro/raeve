@@ -101,4 +101,6 @@ export const wireUpShopLink = (photoPicker) => {
     event.preventDefault();
     void start();
   });
+  // Sent here with a link that is known to work.
+  if ('start' in text) void start();
 };

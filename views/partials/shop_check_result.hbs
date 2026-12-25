@@ -1,0 +1,91 @@
+{{!-- What a check found out. Replaces the waiting message on the page. --}}
+{{#if problem}}
+<div class="shop-check__problem" role="alert">
+  <p>{{problem}}</p>
+</div>
+<h2 class="shop-check__heading">{{t 'lang.CHECK_BY_HAND'}}</h2>
+{{> shop_check_details}}
+{{else}}
+<div class="shop-check__find on-rail" data-wall="{{find.color}}">
+  <span class="hang hang--{{hangKind find.category}}{{#unless find.photo}} hang--bagged{{/unless}}" data-hang>
+    <span class="hang__hook" aria-hidden="true"></span>
+    <span class="hang__box">
+      {{#if find.photo}}
+      <img src="{{#if find.photo.src}}{{find.photo.src}}{{else}}/file/nobg/{{find.photo.fileName}}{{/if}}" alt="{{garmentName find}}" data-cloth />
+      {{else}}
+      <span class="hang__cover">{{garmentName find}}</span>
+      {{/if}}
+    </span>
+  </span>
+  <div class="shop-check__answer">
+    {{#if verdict}}<h2 class="shop-check__verdict">{{verdict}}</h2>{{/if}}
+    {{#if needs}}<h2 class="shop-check__verdict">{{needs}}</h2>{{/if}}
+    <p class="shop-check__about">
+      {{#if find.name}}<strong>{{find.name}}</strong>{{/if}}
+      <span>{{#if find.brand}}{{find.brand}} {{/if}}{{#if find.price}}{{formatPrice find.price}}{{#if find.currency}} {{find.currency}}{{/if}}{{/if}}</span>
+    </p>
+    {{#if matches.length}}
+    <h3 class="field-label">{{t 'lang.CHECK_GOES_WITH'}}</h3>
+    <dl class="garment-facts">
+      {{#each matches}}
+      <div><dt>{{categoryName this.category}}</dt><dd>{{this.count}}</dd></div>
+      {{/each}}
+    </dl>
+    {{/if}}
+    <div class="shop-check__actions">
+      {{#if wishLink}}<a href="{{wishLink}}" class="btn btn-primary">{{t 'lang.CHECK_ADD_WISH'}}</a>{{/if}}
+      {{#if find.url}}<a href="{{find.url}}" class="btn btn-outline" target="_blank" rel="noopener noreferrer">{{t 'lang.CHECK_OPEN_SHOP'}}</a>{{/if}}
+    </div>
+    {{#if request.garmentId}}
+    <a href="/wardrobe/{{request.garmentId}}/edit" class="link">{{t 'lang.CHECK_FIX'}}</a>
+    {{else}}
+    <details class="shop-check__details" {{#if needs}}open{{/if}}>
+      <summary>{{t 'lang.CHECK_FIX'}}</summary>
+      {{> shop_check_details}}
+    </details>
+    {{/if}}
+  </div>
+</div>
+
+{{#if find.category}}
+<section class="shop-check__section">
+  <h2 class="shop-check__heading">{{t 'lang.CHECK_SIMILAR_TITLE'}}</h2>
+  {{#if similar.length}}
+  <div class="wardrobe-grid">
+    {{#each similar}}
+    <div class="garment-tile-wrap on-rail">
+      <a href="/wardrobe/{{this.id}}" class="garment-tile" data-lift>
+        {{> hang category=this.category photo=this.photo.fileName name=this.name}}
+        <div class="garment-tile__meta">
+          <h3 class="garment-tile__title">{{garmentName this}}</h3>
+        </div>
+      </a>
+    </div>
+    {{/each}}
+  </div>
+  {{else}}
+  <p>{{t 'lang.CHECK_NO_SIMILAR'}}</p>
+  {{/if}}
+</section>
+{{/if}}
+
+{{#if verdict}}
+<section class="shop-check__section">
+  <h2 class="shop-check__heading">{{t 'lang.CHECK_OUTFITS_TITLE'}}</h2>
+  {{#if outfits.length}}
+  <div class="outfit-gallery">
+    {{#each outfits}}
+    <article class="outfit-tile">
+      <div class="outfit-tile__canvas">{{> look garments=this}}</div>
+      <ul class="shop-check__pieces">
+        {{#each this}}{{#if this.id}}<li><a href="/wardrobe/{{this.id}}">{{garmentName this}}</a></li>{{/if}}{{/each}}
+      </ul>
+    </article>
+    {{/each}}
+  </div>
+  {{else}}
+  <p>{{t 'lang.CHECK_NO_OUTFITS'}}</p>
+  {{/if}}
+</section>
+{{/if}}
+{{/if}}

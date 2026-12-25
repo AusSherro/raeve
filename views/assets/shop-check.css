@@ -1,0 +1,144 @@
+/* "Should I buy it?": something from a shop beside the clothes at home. */
+.shop-check {
+  --page-width: 84rem;
+}
+
+.shop-check__link {
+  margin-bottom: 2rem;
+}
+
+.shop-check__failed,
+.is-failed .shop-check__waiting {
+  display: none;
+}
+
+.is-failed .shop-check__failed {
+  display: block;
+}
+
+.shop-check__find {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.shop-check__find > .hang {
+  width: 12rem;
+  margin-inline: auto;
+}
+
+.shop-check__answer {
+  display: flex;
+  min-width: 0;
+  max-width: 36rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.shop-check__verdict {
+  font-size: clamp(2.4rem, 7vw, 4rem);
+  font-weight: 800;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.shop-check__about {
+  display: grid;
+  gap: 0.15rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.shop-check__about span {
+  color: var(--ink-soft);
+}
+
+.shop-check__answer .garment-facts {
+  width: 100%;
+  margin-top: -0.75rem;
+}
+
+/* All four side by side where there is room. */
+.shop-check .outfit-gallery {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+}
+
+.shop-check__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.shop-check__details {
+  width: 100%;
+}
+
+.shop-check__details summary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.shop-check__fields {
+  display: grid;
+  max-width: 36rem;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.shop-check__fields .form-field {
+  width: 100%;
+}
+
+.shop-check__problem {
+  max-width: 44rem;
+  margin-bottom: 1.5rem;
+  color: var(--thread);
+  line-height: 1.5;
+}
+
+.shop-check__section {
+  margin-top: 3rem;
+}
+
+.shop-check__heading {
+  margin-bottom: 1rem;
+  font-size: 2.25rem;
+}
+
+.shop-check__pieces {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.1rem;
+  padding-top: 0.5rem;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.shop-check__pieces a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+}
+
+.shop-check__pieces a:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 768px) {
+  .shop-check__find {
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  }
+
+  .shop-check__find > .hang {
+    width: 100%;
+  }
+
+  .shop-check__answer {
+    padding-top: 3.5rem;
+  }
+}
