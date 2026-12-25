@@ -8,7 +8,7 @@ import mg from 'nodemailer-mailgun-transport';
 @Injectable()
 export class EmailService {
   private logger = new Logger(EmailService.name);
-  private transporter: nodemailer.Transporter;
+  private transporter: nodemailer.Transporter<unknown>;
   private readonly transport?: string;
 
   constructor(private readonly configService: ConfigService) {

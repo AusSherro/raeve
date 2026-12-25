@@ -39,7 +39,7 @@
   {{#if profiles.length}}
   <details class="profile-panel">
     <summary>{{t 'lang.PROFILES_MANAGE'}}</summary>
-    {{#each profiles}}
+    {{#each profiles as |person|}}
     <section class="profile-manage" aria-label="{{this.name}}">
       <form method="POST" action="/profiles/{{this.id}}" class="profile-form">
         <label class="field-label" for="profile-name-{{this.id}}">{{t 'lang.NAME'}}</label>
@@ -58,7 +58,7 @@
       <form method="POST" action="/profiles/{{this.id}}/delete" class="profile-form" hx-confirm="{{t 'lang.PROFILES_CONFIRM_DELETE'}}">
         <label class="field-label" for="profile-items-{{this.id}}">{{t 'lang.PROFILES_DELETE_ITEMS'}}</label>
         <select id="profile-items-{{this.id}}" name="items" class="select select-bordered">
-          {{#each ../profiles}}{{#ifEquals this.id ../id}}{{else}}
+          {{#each ../profiles}}{{#ifEquals this.id person.id}}{{else}}
           <option value="{{this.id}}">{{t 'lang.PROFILES_MOVE_TO'}} {{this.name}}</option>
           {{/ifEquals}}{{/each}}
           <option value="delete">{{t 'lang.PROFILES_DELETE_ALL'}}</option>

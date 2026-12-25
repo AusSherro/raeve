@@ -113,3 +113,20 @@ jobs:
 
       - name: check for dependency updates
         run: npx npm-check-updates
+
+  docker:
+    name: docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image and wait until it is healthy
+        run: docker compose up -d --build --wait --wait-timeout 90
+
+      - name: Load the homepage
+        run: curl -fsS http://localhost:3000/ > /dev/null
+
+      - name: Show logs
+        if: failure()
+        run: docker compose logs
