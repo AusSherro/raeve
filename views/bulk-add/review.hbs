@@ -1,0 +1,74 @@
+{{>navbar}}
+
+<main class="app-page form-page bulk-add">
+  <header class="form-page__header">
+    {{> back_link href='/wardrobe' label=(t 'lang.WARDROBE')}}
+    <h1 class="page-title">{{t 'lang.BULK_ADD_REVIEW_TITLE'}}</h1>
+  </header>
+
+  {{#if rows.length}}
+  <p class="bulk-add__notice">{{t 'lang.BULK_ADD_REMAINING'}}: {{remaining}}</p>
+  <p class="bulk-add__intro">{{t 'lang.BULK_ADD_REVIEW_INTRO'}}</p>
+
+  <form method="POST" action="/bulk-add/review" class="bulk-review">
+    <div class="form-control form-field">
+      <label class="field-label" for="bulk-review-fill">{{t 'lang.BULK_ADD_FILL_BLANKS'}}</label>
+      <select id="bulk-review-fill" class="select select-bordered w-full">
+        <option value="">{{t 'lang.BULK_ADD_PICK_CATEGORY'}}</option>
+        {{#each categories}}
+        <option value="{{this.value}}">{{this.label}}</option>
+        {{/each}}
+      </select>
+    </div>
+
+    <ul class="bulk-review__list">
+      {{#each rows}}
+      <li class="bulk-review__row">
+        <a href="/wardrobe/{{this.id}}" class="bulk-review__photo">
+          {{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="{{t 'lang.VIEW_PHOTO'}}" loading="lazy" />{{/if}}
+        </a>
+        <div class="bulk-review__fields">
+          <input type="text" name="items[g{{this.id}}][name]" value="{{this.name}}" class="input input-bordered w-full"
+            placeholder="{{t 'lang.NAME'}}" aria-label="{{t 'lang.NAME'}}" />
+          <select name="items[g{{this.id}}][category]" class="select select-bordered w-full" data-review-category
+            aria-label="{{t 'lang.CATEGORY'}}">
+            <option value="">{{t 'lang.BULK_ADD_PICK_CATEGORY'}}</option>
+            {{#each ../categories}}
+            <option value="{{this.value}}" {{#ifEquals this.value ../category}}selected{{/ifEquals}}>{{this.label}}</option>
+            {{/each}}
+          </select>
+          <select name="items[g{{this.id}}][color]" class="select select-bordered w-full capitalize"
+            aria-label="{{t 'lang.COLOR'}}">
+            <option value="">{{t 'lang.SELECT_COLOR'}}</option>
+            {{#each ../colors}}
+            <option value="{{this}}" {{#ifEquals this ../color}}selected{{/ifEquals}}>{{this}}</option>
+            {{/each}}
+          </select>
+          <label class="bulk-review__remove">
+            <input type="checkbox" name="items[g{{this.id}}][remove]" value="true" class="checkbox checkbox-sm" />
+            <span>{{t 'lang.BULK_ADD_REMOVE'}}</span>
+          </label>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+
+    <div class="garment-form__actions">
+      <button type="submit" class="btn btn-primary btn-lg">{{t 'lang.BULK_ADD_SAVE'}}</button>
+    </div>
+  </form>
+
+  <script>
+    document.getElementById('bulk-review-fill').addEventListener('change', function (event) {
+      document.querySelectorAll('[data-review-category]').forEach(function (select) {
+        if (!select.value) select.value = event.target.value;
+      });
+    });
+  </script>
+  {{else}}
+  <p class="bulk-add__intro">{{t 'lang.BULK_ADD_EMPTY'}}</p>
+  <a href="/bulk-add" class="btn btn-primary">{{t 'lang.BULK_ADD_TITLE'}}</a>
+  {{/if}}
+</main>
+
+{{>dock}}

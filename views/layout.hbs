@@ -56,7 +56,6 @@ https://nestjs-i18n.com/quick-start --}}
     <script src="/modules/htmx.min.js"></script>
     <script src="/modules/_hyperscript.min.js"></script>
     <script src="/modules/Sortable.min.js"></script>
-    <script src="/modules/sse.js"></script>
     <script type="importmap">
       {
         "imports": {
@@ -82,7 +81,7 @@ https://nestjs-i18n.com/quick-start --}}
   user experience where the body gets swapped out without a full page reload
   similar to a SPA. https://htmx.org/attributes/hx-boost/
   https://htmx.org/quirks/#some-people-don-t-like-hx-boost }}
-  <body hx-boost="true" hx-ext="sse" class="app-body min-h-screen flex flex-col">
+  <body hx-boost="true" class="app-body min-h-screen flex flex-col">
     {{! Caution: Triple brackets in handlebarsjs disables auto-escaping and may
     pose a XSS risk with HTMX. However the exception to this rule is when
     loading hbs rendered content which is pre-santized by the handlebars

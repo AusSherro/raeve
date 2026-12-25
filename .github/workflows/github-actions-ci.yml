@@ -9,13 +9,28 @@ jobs:
     name: back-end-ci
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: postgres-test
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: Password123
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d postgres-test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Use Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: npm
 
       - name: npm install & build
         run: |
@@ -27,15 +42,15 @@ jobs:
           npm run format:check
 
       - name: npm lint
-        run: |
-          npm run lint
+        # The lint script passes --fix, which would hide problems here
+        run: npx eslint "{src,apps,libs,test}/**/*.ts"
 
       - name: npm test:cov
         run: |
           npm run test:cov
 
       - name: Install Playwright Browsers
-        run: npx playwright install --with-deps
+        run: npx playwright install --with-deps chromium
 
       - name: npm test:e2e:smoke local
         run: |
@@ -50,28 +65,24 @@ jobs:
           DATABASE_TYPE: sqlite
           FILE_STORAGE_TYPE: local
 
-      - name: start postgresql db
-        uses: harmon758/postgresql-action@v1
-        with:
-          postgresql version: "11" # See https://hub.docker.com/_/postgres for available versions
-          postgresql db: "postgres-test"
-          postgresql user: "test"
-          postgresql password: "Password123"
-
-      - name: start minio s3 object storage
+      - name: start s3 object storage
+        env:
+          AWS_ACCESS_KEY_ID: ci-access-key
+          AWS_SECRET_ACCESS_KEY: ci-secret-key
+          AWS_DEFAULT_REGION: us-east-1
+          AWS_EC2_METADATA_DISABLED: "true"
         run: |
-          docker run -d -p 9000:9000 --name minio \
-                      -e "MINIO_ACCESS_KEY=minioadmin" \
-                      -e "MINIO_SECRET_KEY=minioadmin" \
-                      -v /tmp/data:/data \
-                      -v /tmp/config:/root/.minio \
-                      minio/minio server /data
+          docker run -d -p 9000:9000 --name object-storage \
+                      -e ROOT_ACCESS_KEY="$AWS_ACCESS_KEY_ID" \
+                      -e ROOT_SECRET_KEY="$AWS_SECRET_ACCESS_KEY" \
+                      versity/versitygw:v1.12.0 --port :9000 posix /tmp
 
-          export AWS_ACCESS_KEY_ID=minioadmin
-          export AWS_SECRET_ACCESS_KEY=minioadmin
-          export AWS_EC2_METADATA_DISABLED=true
-
-          aws --endpoint-url http://127.0.0.1:9000/ s3 mb s3://private-wardrobe-test
+          for attempt in $(seq 1 15); do
+            aws --endpoint-url http://127.0.0.1:9000 s3 mb s3://private-wardrobe-test && exit 0
+            sleep 1
+          done
+          docker logs object-storage
+          exit 1
 
       - name: npm test:e2e:smoke remote
         run: |
@@ -92,8 +103,8 @@ jobs:
           DATABASE_SSL: "false"
           FILE_STORAGE_TYPE: object
           OBJECT_STORAGE_BUCKET_NAME: private-wardrobe-test
-          OBJECT_STORAGE_ACCESS_KEY_ID: minioadmin
-          OBJECT_STORAGE_SECRET_ACCESS_KEY: minioadmin
+          OBJECT_STORAGE_ACCESS_KEY_ID: ci-access-key
+          OBJECT_STORAGE_SECRET_ACCESS_KEY: ci-secret-key
           OBJECT_STORAGE_ENDPOINT: http://127.0.0.1:9000
 
       # Performance, best practices, and health check

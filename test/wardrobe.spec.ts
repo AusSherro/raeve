@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { test, expect } from '@playwright/test';
 
 test.describe('Wardrobe CRUD', () => {
@@ -13,10 +14,13 @@ test.describe('Wardrobe CRUD', () => {
   });
 
   test('can create a garment', async ({ page }) => {
+    // Every browser project shares one database, and saving a garment that looks
+    // like an existing one asks for confirmation, so each run needs its own name.
+    const garmentName = `E2E Test Shirt ${randomUUID()}`;
     await page.goto('/wardrobe/new');
 
     // Fill in the form
-    await page.fill('input[name="name"]', 'E2E Test Shirt');
+    await page.fill('input[name="name"]', garmentName);
     await page
       .selectOption('select[name="category"], input[name="category"]', {
         label: 'Tops',
@@ -30,7 +34,7 @@ test.describe('Wardrobe CRUD', () => {
 
     // Should redirect to garment detail page
     await page.waitForURL(/\/wardrobe\/\d+/);
-    await expect(page.locator('body')).toContainText('E2E Test Shirt');
+    await expect(page.locator('body')).toContainText(garmentName);
   });
 
   test('can navigate to wardrobe stats', async ({ page }) => {

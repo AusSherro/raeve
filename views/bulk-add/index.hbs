@@ -1,0 +1,54 @@
+{{>navbar}}
+
+<main class="app-page form-page bulk-add">
+  <header class="form-page__header">
+    {{> back_link href='/wardrobe' label=(t 'lang.WARDROBE')}}
+    <h1 class="page-title">{{t 'lang.BULK_ADD_HEADING'}}</h1>
+  </header>
+
+  {{#if remaining}}
+  <p class="bulk-add__notice">
+    <span>{{t 'lang.BULK_ADD_REMAINING'}}: {{remaining}}</span>
+    <a href="/bulk-add/review" class="btn btn-primary">{{t 'lang.BULK_ADD_REVIEW'}}</a>
+  </p>
+  {{/if}}
+
+  <p class="bulk-add__intro lede">{{t 'lang.BULK_ADD_INTRO'}}</p>
+
+  <div class="form-control form-field">
+    <label class="field-label" for="bulk-add-category">{{t 'lang.BULK_ADD_CATEGORY'}}</label>
+    <select id="bulk-add-category" class="select select-bordered w-full">
+      <option value="">{{t 'lang.BULK_ADD_LATER'}}</option>
+      {{#each categories}}
+      <option value="{{this.value}}">{{this.label}}</option>
+      {{/each}}
+    </select>
+  </div>
+
+  <div class="form-control form-field">
+    <label class="field-label" for="bulk-add-photos">{{t 'lang.BULK_ADD_CHOOSE'}}</label>
+    <input type="file" id="bulk-add-photos" class="file-input file-input-bordered w-full" multiple
+      accept="image/jpeg,image/png,image/gif,image/webp" />
+  </div>
+
+  <section id="bulk-add-progress" class="bulk-add__progress" hidden
+    data-text-waiting="{{t 'lang.BULK_ADD_WAITING'}}"
+    data-text-cutting="{{t 'lang.BULK_ADD_CUTTING'}}"
+    data-text-saving="{{t 'lang.BULK_ADD_SAVING'}}"
+    data-text-done="{{t 'lang.BULK_ADD_DONE'}}"
+    data-text-failed="{{t 'lang.BULK_ADD_FAILED'}}"
+    data-text-retry="{{t 'lang.BULK_ADD_RETRY'}}">
+    <p role="status"><strong id="bulk-add-count"></strong> {{t 'lang.BULK_ADD_COUNT'}}</p>
+    <progress id="bulk-add-bar" class="progress progress-primary w-full" value="0" max="1"></progress>
+    <p id="bulk-add-keep-open" class="bulk-add__intro">{{t 'lang.BULK_ADD_KEEP_OPEN'}}</p>
+    <a id="bulk-add-review" href="/bulk-add/review" class="btn btn-primary" hidden>{{t 'lang.BULK_ADD_REVIEW'}}</a>
+    <ul id="bulk-add-list" class="bulk-add__list on-rail"></ul>
+  </section>
+
+  <script type="module">
+    import { wireUpBulkAdd } from '/js/bulk-add.js';
+    wireUpBulkAdd();
+  </script>
+</main>
+
+{{>dock}}

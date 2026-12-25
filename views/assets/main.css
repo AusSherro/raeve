@@ -2,6 +2,7 @@
 that only contains the relivant tailwind code used in the application source. This is to minimize the bundle size
 and response bandwidth/latency. */
 @import 'tailwindcss';
+@import './bulk-add.css';
 @plugin "daisyui";
 
 @font-face {
@@ -478,6 +479,13 @@ textarea {
 
 .page-actions .btn-primary {
   margin-left: 0.5rem;
+}
+
+@media (max-width: 639px) {
+  .wardrobe-page .page-actions .btn {
+    flex: 1 1 calc(50% - 0.5rem);
+    margin-left: 0;
+  }
 }
 
 .form-page {

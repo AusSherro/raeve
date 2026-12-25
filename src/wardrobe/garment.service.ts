@@ -260,15 +260,6 @@ export class GarmentService {
     return garment;
   }
 
-  async findOneByShareableId(shareableId: string): Promise<Garment> {
-    const garment = await this.garmentRepository.findOne(
-      { shareableId },
-      { populate: ['photo'] },
-    );
-    if (!garment) throw new NotFoundException('Garment not found');
-    return garment;
-  }
-
   async create(dto: CreateGarmentDto, userId?: number): Promise<Garment> {
     let photo: File | undefined = undefined;
     if (dto.photo$) {
@@ -644,6 +635,7 @@ export class GarmentService {
   private applyGarmentUpdates(garment: Garment, dto: UpdateGarmentDto): void {
     if ('name' in dto) garment.name = dto.name;
     garment.category = dto.category ?? garment.category;
+    garment.needsDetails = false;
     if (dto.status) garment.status = dto.status;
     if ('wishlist' in dto) garment.wishlist = dto.wishlist ?? false;
     this.applyClearableFields(garment, dto);

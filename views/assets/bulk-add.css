@@ -1,0 +1,164 @@
+/* Bulk photo upload and its review list. */
+.bulk-add__intro {
+  max-width: 60ch;
+  margin-block: 0 1.75rem;
+  color: var(--ink-soft);
+}
+
+.bulk-add__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-block-end: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.bulk-add__notice .btn {
+  font-family: var(--font-body);
+}
+
+.bulk-add .form-field {
+  max-width: 32rem;
+  margin-block-end: 1.25rem;
+}
+
+.bulk-add__progress {
+  margin-block-start: 2.5rem;
+}
+
+.bulk-add__progress > p[role='status'] {
+  margin-block-end: 0.5rem;
+}
+
+#bulk-add-count {
+  margin-inline-end: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+#bulk-add-bar {
+  height: 0.75rem;
+  margin-block-end: 1rem;
+}
+
+/* Photos are clipped to the rail as prints while they upload. */
+.bulk-add__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 1.75rem 1.25rem;
+  margin-block-start: 2rem;
+}
+
+.bulk-add__item {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  padding: 0.5rem 0.5rem 0.75rem;
+  margin-block-start: 1rem;
+  background: var(--paper);
+  box-shadow: 0 0.35rem 0.75rem rgb(18 41 31 / 0.16);
+}
+
+.bulk-add__item::before {
+  content: '';
+  position: absolute;
+  top: -1.1rem;
+  left: calc(50% - 0.45rem);
+  width: 0.9rem;
+  height: 1.6rem;
+  background: var(--ink);
+  border-radius: 2px;
+}
+
+.bulk-add__item img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  margin-block-end: 0.35rem;
+  object-fit: cover;
+  background: var(--wall);
+}
+
+.bulk-add__item[data-state='waiting'] img,
+.bulk-add__item[data-state='working'] img {
+  opacity: 0.55;
+}
+
+.bulk-add__name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bulk-add__status {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.bulk-add__item[data-state='failed'] .bulk-add__status {
+  color: var(--thread);
+  font-weight: 650;
+}
+
+.bulk-add__item .btn {
+  margin-block-start: 0.35rem;
+}
+
+.bulk-review__list {
+  margin-block-start: 2rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.bulk-review__row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 1.25rem;
+  padding-block: 1.25rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.bulk-review__row:has(input[type='checkbox']:checked) .bulk-review__photo {
+  opacity: 0.35;
+}
+
+.bulk-review__photo {
+  display: block;
+  aspect-ratio: 4 / 5;
+}
+
+.bulk-review__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bulk-review__fields {
+  display: grid;
+  gap: 0.5rem;
+  align-content: center;
+}
+
+.bulk-review__remove {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+@media (min-width: 48rem) {
+  .bulk-review__fields {
+    grid-template-columns: 2fr 1.3fr 1.2fr auto;
+    align-items: center;
+  }
+}

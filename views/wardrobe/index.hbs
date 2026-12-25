@@ -35,7 +35,10 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
         </svg>
       </button>
+      <a href="/bulk-add" class="btn btn-outline">{{t 'lang.BULK_ADD_TITLE'}}</a>
       <a href="/wardrobe/new" class="btn btn-primary">+ {{t 'lang.NEW_GARMENT'}}</a>
+      {{else}}
+      <a href="/bulk-add" class="btn btn-outline">{{t 'lang.BULK_ADD_TITLE'}}</a>
       {{/if}}
     </div>
   </header>
@@ -102,8 +105,8 @@
       <a href="/wardrobe/{{this.id}}" class="garment-tile" data-lift>
         {{> hang category=this.category photo=this.photo.fileName name=this.name}}
         <div class="garment-tile__meta">
-          <h2 class="garment-tile__title">{{#if this.name}}{{this.name}}{{else}}{{this.category}}{{/if}}</h2>
-          <p class="garment-tile__category capitalize">{{this.category}}</p>
+          <h2 class="garment-tile__title">{{#if this.name}}{{this.name}}{{else}}<span class="capitalize">{{this.category}}</span>{{/if}}</h2>
+          {{#if this.name}}<p class="garment-tile__category capitalize">{{this.category}}</p>{{/if}}
           {{#ifEquals this.status 'available'}}{{else}}
           <div class="garment-tile__badges">
             <span class="garment-badge garment-badge--{{this.status}}">{{t (concat 'lang.STATUS_' (toUpper this.status))}}</span>
