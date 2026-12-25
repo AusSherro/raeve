@@ -70,7 +70,7 @@ export type I18nTranslations = {
         "PATH": string;
         "TIME": string;
         "RETURN_TO_HOME": string;
-        "FORCE_PWA": string;
+        "INSTALL_APP": string;
         "COPY_TEXT": string;
         "SHARE": string;
         "UPLOAD": string;
@@ -168,6 +168,13 @@ export type I18nTranslations = {
         "CATEGORY_LINGERIE": string;
         "OFFLINE_TITLE": string;
         "OFFLINE_DESC": string;
+        "CONNECTION_LOST": string;
+        "CONNECTION_SAVED_COPY": string;
+        "CONNECTION_TRY_AGAIN": string;
+        "PHONE_TITLE": string;
+        "PHONE_DESC": string;
+        "PHONE_INSTALLED": string;
+        "PHONE_INSECURE": string;
         "SHARED_BY": string;
         "UNTITLED_OUTFIT": string;
         "MONTH_JAN": string;
