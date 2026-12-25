@@ -35,9 +35,12 @@ import { ReminderController } from './reminder.controller';
 import { ReminderService } from './reminder.service';
 import { SettingsService } from './settings.service';
 import { YearInsightsService } from './year-insights.service';
+import { OutfitRating } from '../dal/entity/outfit-rating.entity';
 import { GarmentLook } from '../dal/entity/garment-look.entity';
 import { SuggestionSettings } from '../dal/entity/suggestion-settings.entity';
 import { GarmentLookService } from './suggest/garment-look.service';
+import { TasteController } from './suggest/taste.controller';
+import { TasteService } from './suggest/taste.service';
 import { OutfitSuggestionService } from './suggest/outfit-suggestion.service';
 import { SettingsController } from './suggest/settings.controller';
 import { SuggestionSettingsService } from './suggest/suggestion-settings.service';
@@ -71,6 +74,7 @@ import { ShopLinkService } from './shop-link/shop-link.service';
       WardrobeSettings,
       GarmentLook,
       SuggestionSettings,
+      OutfitRating,
     ]),
   ],
   controllers: [
@@ -87,6 +91,7 @@ import { ShopLinkService } from './shop-link/shop-link.service';
     PackingController,
     ReminderController,
     SettingsController,
+    TasteController,
     ProfileController,
     ShopLinkController,
   ],
@@ -103,6 +108,7 @@ import { ShopLinkService } from './shop-link/shop-link.service';
     GarmentLookService,
     OutfitSuggestionService,
     SuggestionSettingsService,
+    TasteService,
     WeatherService,
     WeekPlanService,
     PhotoPressService,

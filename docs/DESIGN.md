@@ -43,6 +43,7 @@ Raeve is a NestJS app that renders HTML with Handlebars. htmx swaps parts of pag
 | `Collection` | A group of outfits. A look book is drawn from one and isn't stored |
 | `PackingList`, `PackingItem` | A trip, and the garments or other things on its list |
 | `GarmentLook` | What an AI service noted about a garment's cover photo |
+| `OutfitRating` | A thumbs up or down for a suggested outfit, with the garments and their colours at the time |
 | `SuggestionSettings` | Town and AI service, including its key |
 | `WardrobeSettings` | Morning reminder |
 | `TagConfig` | A person's own tags |
@@ -56,6 +57,7 @@ Wears come from both `OutfitCalendar` and `WearLog`. Always count them through `
 
 - **Fetching an address someone typed** must go through `fetchPublic` in `src/wardrobe/shop-link/public-fetch.ts`. It keeps Raeve from reaching devices on the home network.
 - **Filling in the add form** goes through `suggestFields` in `public/js/suggest-fields.js`.
+- **Taste** is worked out from a person's ratings each time, in `src/wardrobe/suggest/taste.ts`. Likes are kept much weaker than dislikes on purpose: stronger ones leave only a couple of outfits to suggest.
 - **AI keys** must never end up in an export.
 - **Text** lives in `src/i18n/<language>/lang.json`. A test fails if any language lacks a string.
 - **Categories** that come with Raeve are stored in lower case. People can add their own.

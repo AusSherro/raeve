@@ -37,6 +37,17 @@
       </form>
     </section>
 
+    <section class="data-section" id="taste">
+      <h2>{{t 'lang.TASTE_TITLE'}}</h2>
+      <p>{{t 'lang.TASTE_DESC'}}</p>
+      <p class="settings-weather">{{t 'lang.TASTE_COUNT'}}: {{ratedCount}}</p>
+      {{#if ratedCount}}
+      <form method="POST" action="/taste/forget" hx-confirm="{{t 'lang.TASTE_FORGET_CONFIRM'}}">
+        <button type="submit" class="btn btn-outline">{{t 'lang.TASTE_FORGET'}}</button>
+      </form>
+      {{/if}}
+    </section>
+
     <section class="data-section" id="photos">
       <h2>{{t 'lang.PHOTO_TIDY_TITLE'}}</h2>
       <p>{{t 'lang.PHOTO_TIDY_DESC'}}</p>

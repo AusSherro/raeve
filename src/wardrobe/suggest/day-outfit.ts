@@ -8,6 +8,7 @@ import {
   suggestOutfit,
   type Suggestion,
 } from './outfit-engine';
+import type { Taste } from './taste';
 import type { DayWeather } from './weather.service';
 
 /** Fewest days before wearing a piece again. Other slots may repeat freely. */
@@ -27,6 +28,7 @@ export interface DayRequest {
   replace?: number[];
   /** Other pieces already turned down for this day. */
   avoid?: number[];
+  taste?: Taste;
   random?: () => number;
 }
 
@@ -71,6 +73,7 @@ export function explainDay(
   uses: Uses,
   date: string,
   weather?: DayWeather | null,
+  taste?: Taste,
 ): Suggestion['reasons'] {
   return explain(
     outfit.map((piece) => {
@@ -79,6 +82,7 @@ export function explainDay(
       return { ...piece, daysSinceWorn: closestUse(dates, date) };
     }),
     weather,
+    taste,
   );
 }
 

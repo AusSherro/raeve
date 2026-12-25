@@ -34,7 +34,7 @@ Every garment has its own page with photos, price, wear count and cost per wear.
 
 ### Put outfits together
 
-Build looks yourself, or press **Surprise me** for one that matches in colour, suits today's weather and uses clothes you haven't worn lately.
+Build looks yourself, or press **Surprise me** for one that matches in colour, suits today's weather and uses clothes you haven't worn lately. Give it a thumbs up or down and it learns your taste.
 
 <div align="center">
 <img src="docs/images/outfits.webp" alt="Saved outfits, each laid out as it would be worn" width="820" />
