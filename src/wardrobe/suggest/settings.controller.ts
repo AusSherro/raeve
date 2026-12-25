@@ -17,6 +17,7 @@ import { GarmentService } from '../garment.service';
 import { GarmentLookService } from './garment-look.service';
 import { DEFAULT_LOCAL_URL, PROVIDER_IDS, PROVIDERS } from './look-provider';
 import { SuggestionSettingsService } from './suggestion-settings.service';
+import { TasteService } from './taste.service';
 import { WeatherService } from './weather.service';
 
 /** Why a town couldn't be saved. */
@@ -30,6 +31,7 @@ export class SettingsController {
     private readonly lookService: GarmentLookService,
     private readonly weatherService: WeatherService,
     private readonly garmentService: GarmentService,
+    private readonly tasteService: TasteService,
   ) {}
 
   @Get()
@@ -48,6 +50,7 @@ export class SettingsController {
         : null;
     return {
       ...(await this.readingView(req)),
+      ratedCount: await this.tasteService.count(this.userId(req)),
       aiEnabled: settings.aiEnabled,
       placeName,
       placeProblem,

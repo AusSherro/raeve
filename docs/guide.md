@@ -65,6 +65,8 @@ To change several garments at once, choose **Select** in the **⋯** menu.
 
 **Surprise me** builds a complete outfit from the clothes you have available. It matches colours, keeps the pieces about equally dressy, prefers clothes you haven't worn lately, and dresses for today's weather once you add your town in **Settings**. Tick **Keep this piece** to build around something.
 
+Give a suggestion a thumbs up or down, here or in **Plan my week**, and Raeve learns which clothes and colours you like together. An outfit you turn down rarely comes back, and one you like comes up a little more often. Press the same thumb again to take it back. Everyone's taste is their own, it works without AI, and **Settings** has a button to start over.
+
 <img src="images/suggestion.webp" alt="Today's suggestion: a denim shirt, chestnut skirt, biker jacket, trainers and trilby, with the reasons for the choice" width="820" />
 
 ## Planning the week
@@ -126,7 +128,7 @@ Profiles give each person in the household their own wardrobe, outfits, calendar
 
 ## Backups
 
-**Export / Import** (`/wardrobe/data`) downloads one `.zip` with everything in your wardrobe, photos included, along with what an AI service noted about each photo. Outfit suggestion settings are left out, so an AI key never ends up in that file; enter it again after moving to a new computer. Restoring only adds what is missing: garments and outfits you still have are left as they are. Older `.json` exports can still be imported.
+**Export / Import** (`/wardrobe/data`) downloads one `.zip` with everything in your wardrobe, photos included, along with what an AI service noted about each photo and your thumbs up and down. Outfit suggestion settings are left out, so an AI key never ends up in that file; enter it again after moving to a new computer. Restoring only adds what is missing: garments and outfits you still have are left as they are. Older `.json` exports can still be imported.
 
 With SQLite, Raeve also keeps its own copies in `DATA_PATH/backups`: one a day for the last seven days, and one before any upgrade that changes the database. These sit on the same drive as the originals, so set `BACKUP_PATH` to another drive to survive a disk failure. `DAILY_BACKUP_ENABLED=false` turns the daily copies off. Postgres needs its own backups, such as `pg_dump`.
 

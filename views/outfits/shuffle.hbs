@@ -30,6 +30,7 @@
   <div class="outfit-detail-layout">
     <div class="outfit-stage">{{> look garments=pieces}}</div>
     <section>
+      {{> outfit_rating rating}}
       {{#if reasons.length}}
       <ul class="suggest-reasons" aria-label="{{t 'lang.WHY_TITLE'}}">
         {{#each reasons}}<li>{{this}}</li>{{/each}}

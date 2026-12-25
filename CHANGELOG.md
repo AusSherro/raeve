@@ -17,6 +17,7 @@ This changelog starts with Raeve.
 - Colors are now filled in for garments added from another garment's photo.
 - Surprise me now builds outfits by colour, dressiness, weather and recent wear, with an optional AI service to read garment photos.
 - Plan my week suggests an outfit for every free day of the next seven, using each day's forecast, resting clothes between wears and never giving two people the same shared garment on one day.
+- Thumbs up or down on suggested outfits, in Surprise me and Plan my week: Raeve learns each person's taste in clothes and colours, without AI.
 - Marking an earlier day's outfit as worn records that day, and an outfit both ticked in the calendar and logged the same day counts as one wear.
 - Weather: town search now works from slow or distant connections and understands "Newcastle NSW", and Settings shows today's forecast or says what is wrong.
 - Look books: any outfit becomes a styled picture (flat lay, magazine, stickers or colour blocks), and a collection becomes a book with a cover, saved as pictures or one PDF.

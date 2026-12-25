@@ -79,6 +79,19 @@ export interface BackupPackingList {
   items: BackupPackingItem[];
 }
 
+export interface BackupRatedPiece {
+  garmentIndex: number | null;
+  /** Set instead of an index when the garment is shared by someone else. */
+  sharedGarmentId?: string;
+  color?: GarmentColor;
+}
+
+export interface BackupRating {
+  liked: boolean;
+  ratedAt: string;
+  pieces: BackupRatedPiece[];
+}
+
 export interface BackupSettings {
   reminderEnabled?: boolean;
   reminderTime?: string;
@@ -97,6 +110,8 @@ export interface WardrobeBackup {
   wearLogs?: BackupWearLog[];
   /** Absent from backups made before packing lists were added. */
   packingLists?: BackupPackingList[];
+  /** Absent from backups made before suggestions could be rated. */
+  ratings?: BackupRating[];
   settings?: BackupSettings;
   /** The tag choices offered on the garment form. */
   tagConfig?: GarmentTags;
@@ -275,6 +290,30 @@ const v3Schema = Joi.object({
       }).unknown(false),
     )
     .max(10_000),
+  ratings: Joi.array()
+    .items(
+      Joi.object({
+        liked: Joi.boolean().required(),
+        ratedAt: Joi.string().isoDate().required(),
+        pieces: Joi.array()
+          .items(
+            Joi.object({
+              garmentIndex: Joi.number()
+                .integer()
+                .min(0)
+                .allow(null)
+                .required(),
+              sharedGarmentId: shareableId,
+              color: Joi.string()
+                .valid(...Object.values(GarmentColor))
+                .empty(null),
+            }).unknown(false),
+          )
+          .max(100)
+          .required(),
+      }).unknown(false),
+    )
+    .max(100_000),
   settings: Joi.object({
     laundryRules: removed,
     reminderEnabled: Joi.boolean(),
@@ -354,6 +393,11 @@ function assertReferencesExist(backup: WardrobeBackup): void {
   for (const list of backup.packingLists ?? []) {
     for (const item of list.items) {
       check(item.garmentIndex, backup.garments, 'garment');
+    }
+  }
+  for (const rating of backup.ratings ?? []) {
+    for (const piece of rating.pieces) {
+      check(piece.garmentIndex, backup.garments, 'garment');
     }
   }
 }

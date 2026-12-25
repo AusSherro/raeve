@@ -1,5 +1,6 @@
 import { hexToOklch, type Oklch } from '../photo-colors';
 import type { Slot } from './garment-look';
+import { findFavourite, matchTaste, pieceTaste, type Taste } from './taste';
 import type { DayWeather } from './weather.service';
 
 /** Everything the engine knows about one garment. Unknown facts are left out. */
@@ -28,13 +29,15 @@ export interface SuggestOptions {
   keep?: number[];
   /** Pieces from the last suggestion, used again only if little else fits. */
   avoid?: number[];
+  /** What the wearer likes, learned from their ratings. */
+  taste?: Taste;
   /** Replaceable for tests. */
   random?: () => number;
 }
 
 export type Reason =
   | { kind: 'neutral' | 'tonal' | 'contrast' }
-  | { kind: 'accent' | 'rested'; pieceId: number }
+  | { kind: 'accent' | 'rested' | 'liked'; pieceId: number }
   | { kind: 'cold' | 'mild' | 'hot' | 'rain' };
 
 export interface Suggestion {
@@ -82,7 +85,9 @@ export function suggestOutfit(
     noise.get(piece.id)! -
     (avoid.has(piece.id) ? 0.5 : 0);
   const score = (outfit: Piece[]) =>
-    matchScore(outfit) + average(outfit.map(own)) * 1.4;
+    matchScore(outfit) +
+    (options.taste ? matchTaste(options.taste, outfit) : 0) +
+    average(outfit.map(own)) * 1.4;
 
   const slots = shortlist(pieces, options.keep ?? [], own);
   let outfits = baseOutfits(slots);
@@ -104,7 +109,10 @@ export function suggestOutfit(
     .reduce((a, b) => (b.value > a.value ? b : a)).outfit;
 
   best.sort((a, b) => WEAR_ORDER.indexOf(a.slot) - WEAR_ORDER.indexOf(b.slot));
-  return { pieces: best, reasons: explain(best, options.weather) };
+  return {
+    pieces: best,
+    reasons: explain(best, options.weather, options.taste),
+  };
 }
 
 /** The best few pieces per slot. A kept piece is the only choice in its slot. */
@@ -209,6 +217,7 @@ function lastResort(pieces: Piece[], random: () => number): Suggestion | null {
 /** How well a piece suits the day on its own. */
 function pieceScore(piece: Piece, options: SuggestOptions): number {
   let score = restScore(piece.daysSinceWorn);
+  if (options.taste) score += pieceTaste(options.taste, piece);
   if (options.dress && piece.formality != null) {
     score -= Math.abs(piece.formality - DRESS_TARGET[options.dress]) * 0.7;
   }
@@ -318,15 +327,18 @@ function isSameColor(a: Oklch, b: Oklch): boolean {
 export function explain(
   outfit: Piece[],
   weather?: DayWeather | null,
+  taste?: Taste,
 ): Reason[] {
   const rested = outfit.find(
     (piece) =>
       isClothing(piece) &&
       (piece.daysSinceWorn == null || piece.daysSinceWorn >= RESTED_DAYS),
   );
+  const favourite = taste && findFavourite(taste, outfit);
   return [
     explainColors(outfit),
     weather ? explainWeather(outfit, weather) : undefined,
+    favourite && { kind: 'liked' as const, pieceId: favourite.id },
     rested && { kind: 'rested' as const, pieceId: rested.id },
   ].filter((reason): reason is Reason => reason != null);
 }
