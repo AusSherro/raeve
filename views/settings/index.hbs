@@ -46,7 +46,7 @@
     {{#if pwaEnabled}}
     <section class="data-section" id="phone">
       <h2>{{t 'lang.PHONE_TITLE'}}</h2>
-      <div data-install="ready" hidden>
+      <div data-install="ready" class="grid justify-items-start gap-4" hidden>
         <p>{{t 'lang.PHONE_DESC'}}</p>
         <button type="button" class="btn btn-primary" onclick="pwaInstall.showDialog(true)">{{t 'lang.INSTALL_APP'}}</button>
       </div>
