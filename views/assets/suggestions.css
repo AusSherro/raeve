@@ -73,8 +73,8 @@
 
 .settings-sections {
   display: grid;
-  max-width: 40rem;
-  gap: 2.5rem;
+  max-width: 44rem;
+  gap: 1rem;
 }
 
 .settings-form,

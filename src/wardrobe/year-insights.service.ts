@@ -145,7 +145,8 @@ export class YearInsightsService {
   private toRow(garment: Garment) {
     return {
       id: garment.id,
-      name: garment.name || garment.category,
+      name: garment.name,
+      category: garment.category,
       photo: garment.photo?.fileName,
     };
   }

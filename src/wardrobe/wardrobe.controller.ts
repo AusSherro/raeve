@@ -156,7 +156,17 @@ export class WardrobeController {
       search: query,
       returnTo: req.originalUrl,
       activeFilters: this.activeFilters(query, i18n),
+      filtered: this.isFiltered(query),
     };
+  }
+
+  /** True when an empty result means "nothing matches", not "nothing here". */
+  private isFiltered(query: SearchGarmentDto): boolean {
+    const { keyword, category, color, size, tag, status, sort } = query;
+    return (
+      [keyword, category, color, size, tag, status].some(Boolean) ||
+      sort === 'never_worn'
+    );
   }
 
   /** Active filters, each with a link that removes it and keeps the rest. */
@@ -172,6 +182,8 @@ export class WardrobeController {
       let label: string = value;
       if (key === 'category') {
         label = this.garmentService.resolveCategoryLabel(value, i18n);
+      } else if (key === 'color') {
+        label = i18n.t(`lang.COLOR_${value.toUpperCase()}`);
       } else if (key === 'status') {
         label = i18n.t(`lang.STATUS_${value.toUpperCase()}`);
       }
@@ -247,8 +259,8 @@ export class WardrobeController {
   @Render('wardrobe/form')
   async newForm(
     @Req() req: Request,
-    @Query('wishlist') wishlist: unknown,
     @I18n() i18n: I18nContext,
+    @Query('wishlist') wishlist?: string,
   ) {
     return {
       ...(await this.newFormViewModel(req, i18n)),
@@ -402,6 +414,7 @@ export class WardrobeController {
     const garment = await this.garmentService.findOne(id, this.userId(req));
     const { count: wearCount, lastWornAt } =
       await this.garmentService.getWearInfo(id);
+    const today = await this.garmentService.wearToday([id], this.userId(req));
     const costPerWear =
       garment.purchasePrice && wearCount > 0
         ? garment.purchasePrice / wearCount
@@ -418,6 +431,7 @@ export class WardrobeController {
       gallery,
       wearCount,
       lastWornAt,
+      wornToday: today.garmentIds.has(id),
       costPerWear,
       categoryLabel: this.garmentService.resolveCategoryLabel(
         garment.category,
@@ -568,5 +582,15 @@ export class WardrobeController {
   ) {
     await this.garmentService.logWear(id, this.userId(req));
     return res.redirect(`/wardrobe/${id}`);
+  }
+
+  @Post(':id/wear/undo')
+  async undoWear(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    await this.garmentService.undoWear(id, this.userId(req));
+    return res.redirect(303, `/wardrobe/${id}`);
   }
 }

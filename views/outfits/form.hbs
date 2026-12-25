@@ -26,19 +26,15 @@
         {{#each categoryRows}}{{> outfit_row row=this}}{{/each}}
       </div>
       <div class="outfit-composer__add">
-        <input
-          type="text"
+        <select
           id="add-row-input"
-          list="add-row-suggestions"
-          class="input input-bordered flex-1"
-          placeholder="{{t 'lang.TYPE_OR_SELECT_CATEGORY'}}"
-          autocomplete="off"
-        />
-        <datalist id="add-row-suggestions">
+          class="select select-bordered flex-1"
+          aria-label="{{t 'lang.ADD_ROW'}}"
+        >
           {{#each allCategoryRows}}
-          <option value="{{this.value}}"></option>
+          <option value="{{this.value}}">{{this.label}}</option>
           {{/each}}
-        </datalist>
+        </select>
         <button
           type="button"
           class="btn btn-outline"
@@ -46,7 +42,6 @@
              set cat to the value of #add-row-input
              if cat is not ''
                js(cat) htmx.ajax('GET', '/outfits/row-fragment?category=' + encodeURIComponent(cat), {target: '#outfit-rows-list', swap: 'beforeend'}) end
-               set the value of #add-row-input to ''
              end"
         >
           {{t 'lang.ADD_ROW'}}
@@ -91,6 +86,7 @@
     </div>
     </div>
 
+    <p id="outfit-empty" class="alert alert-warning mt-6" role="alert" hidden>{{t 'lang.OUTFIT_PICK_ONE'}}</p>
     <div class="garment-form__actions mt-6">
       {{#unless outfit}}
       <a href="/outfits/new" class="btn btn-ghost">{{t 'lang.START_OVER'}}</a>
@@ -101,6 +97,33 @@
     </div>
     </div>
   </form>
+  <script>
+    (function () {
+      var form = document.querySelector('.outfit-builder');
+      var rows = document.getElementById('outfit-rows-list');
+      // An outfit needs at least one piece. Enter in a field also clicks Save.
+      form.querySelector('[type=submit]').addEventListener('click', function (event) {
+        var picked = Array.from(form.querySelectorAll('[name=garmentId]')).some(function (input) { return input.value; });
+        document.getElementById('outfit-empty').hidden = picked;
+        if (!picked) event.preventDefault();
+      });
+      // Stepping through a row replaces it, which would drop keyboard focus.
+      var focused = null;
+      rows.addEventListener('htmx:beforeRequest', function (event) {
+        var step = event.target.dataset.step;
+        focused = step && document.activeElement === event.target
+          ? { index: Array.from(rows.children).indexOf(event.target.closest('.outfit-row')), step: step }
+          : null;
+      });
+      rows.addEventListener('htmx:afterSettle', function () {
+        if (!focused) return;
+        var row = rows.children[focused.index];
+        var button = row && row.querySelector('[data-step=' + focused.step + ']');
+        if (button) button.focus({ preventScroll: true });
+        focused = null;
+      });
+    })();
+  </script>
 
   {{else}}
   <div class="wardrobe-empty on-rail">

@@ -177,6 +177,21 @@ async function bootstrap() {
       });
     },
   );
+  // A garment without a name goes by its category
+  hbs.registerHelper(
+    'garmentName',
+    (
+      garment: { name?: string; category?: string } | undefined,
+      options: HelperOptions,
+    ) =>
+      garment?.name ||
+      (
+        hbs.handlebars.helpers.categoryName as (
+          category: string | undefined,
+          options: HelperOptions,
+        ) => string
+      )(garment?.category, options),
+  );
   hbs.registerHelper('hangKind', (category: string) => hangKind(category));
   hbs.registerHelper(
     'inSlot',
