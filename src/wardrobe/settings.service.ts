@@ -24,7 +24,6 @@ export class SettingsService {
     changes: Partial<
       Pick<
         WardrobeSettings,
-        | 'laundryRules'
         | 'reminderEnabled'
         | 'reminderTime'
         | 'reminderTimeZone'

@@ -127,6 +127,17 @@ describe('parseWardrobeBackup', () => {
     expect(backup.garments[0]).toEqual({ category: 'tops' });
   });
 
+  it('still accepts backups made while there were laundry rules', () => {
+    const backup = parseWardrobeBackup(
+      v3({
+        garments: [{ category: 'tops', status: 'laundry', wearsSinceWash: 2 }],
+        settings: { laundryRules: { tops: 3 }, reminderTime: '06:45' },
+      }),
+    );
+    expect(backup.garments).toEqual([{ category: 'tops', status: 'laundry' }]);
+    expect(backup.settings).toEqual({ reminderTime: '06:45' });
+  });
+
   it.each([
     { outfits: [{ slots: [{ category: 'tops', garmentIndex: 3 }] }] },
     { calendarEntries: [{ date: '2026-07-25', outfitIndex: 0, wornAt: null }] },

@@ -6,7 +6,6 @@ import { todayAsUtcDate } from './local-date';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
 import { User } from '../dal/entity/user.entity';
-import { LaundryService } from './laundry.service';
 
 describe('CalendarService', () => {
   let service: CalendarService;
@@ -42,10 +41,6 @@ describe('CalendarService', () => {
         { provide: getRepositoryToken(OutfitCalendar), useValue: calendarRepo },
         { provide: getRepositoryToken(Outfit), useValue: outfitRepo },
         { provide: getRepositoryToken(User), useValue: userRepo },
-        {
-          provide: LaundryService,
-          useValue: { wearAdded: jest.fn(), wearRemoved: jest.fn() },
-        },
       ],
     }).compile();
 

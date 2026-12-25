@@ -12,11 +12,8 @@ import { User } from '../dal/entity/user.entity';
 import { UserDevice } from '../dal/entity/userDevice.entity';
 import { WardrobeSettings } from '../dal/entity/wardrobe-settings.entity';
 import { WearLog } from '../dal/entity/wear-log.entity';
-import { CalendarService } from './calendar.service';
 import { GarmentService } from './garment.service';
 import { GarmentStatus } from './garment-status.enum';
-import { parseLaundryRules } from './laundry';
-import { LaundryService } from './laundry.service';
 import { isDateString, isTimeZone, localDateTime } from './local-date';
 import { PackingService } from './packing.service';
 import { ReminderService } from './reminder.service';
@@ -25,14 +22,12 @@ import { YearInsightsService } from './year-insights.service';
 
 // These features are mostly about what ends up in the database, so they run
 // against a real in-memory one.
-describe('packing, laundry, insights and reminders', () => {
+describe('packing, insights and reminders', () => {
   let orm: MikroORM;
   let em: EntityManager;
   let settings: SettingsService;
-  let laundry: LaundryService;
   let packing: PackingService;
   let garments: GarmentService;
-  let calendar: CalendarService;
   let profilesEnabled: boolean;
 
   beforeEach(async () => {
@@ -61,7 +56,6 @@ describe('packing, laundry, insights and reminders', () => {
     profilesEnabled = false;
     const profiles = { isEnabled: () => profilesEnabled } as any;
     settings = new SettingsService(repo(WardrobeSettings), repo(User));
-    laundry = new LaundryService(repo(Garment), settings, profiles);
     garments = new GarmentService(
       repo(Garment),
       repo(OutfitCalendar),
@@ -69,17 +63,10 @@ describe('packing, laundry, insights and reminders', () => {
       repo(User),
       repo(WearLog),
       undefined as any,
-      laundry,
       settings,
       profiles,
     );
-    packing = new PackingService(em, laundry, garments);
-    calendar = new CalendarService(
-      repo(OutfitCalendar),
-      repo(Outfit),
-      repo(User),
-      laundry,
-    );
+    packing = new PackingService(em, garments);
   });
 
   afterEach(() => orm.close(true));
@@ -188,14 +175,12 @@ describe('packing, laundry, insights and reminders', () => {
       expect(await orm.em.fork().count(PackingItem)).toBe(0);
     });
 
-    it('unpacks worn items into the laundry and does not touch lent ones', async () => {
-      await laundry.saveRules({ tops: 1 });
-      const worn = await addGarment({ wearsSinceWash: 1 });
+    it('unpacks everything except items lent since', async () => {
       const clean = await addGarment();
       const lent = await addGarment();
       const list = await packing.create({ name: 'Trip' });
       await packing.addItems(list.id, {
-        garmentIds: [worn.id, clean.id, lent.id],
+        garmentIds: [clean.id, lent.id],
       });
       for (const item of await itemsOf(list.id)) {
         await packing.setPacked(list.id, item.id, true);
@@ -203,8 +188,7 @@ describe('packing, laundry, insights and reminders', () => {
       await garments.update(lent.id, { status: GarmentStatus.LENT });
       em.clear();
 
-      await packing.unpack(list.id, false);
-      expect((await reload(worn)).status).toBe(GarmentStatus.LAUNDRY);
+      await packing.unpack(list.id);
       expect((await reload(clean)).status).toBe(GarmentStatus.AVAILABLE);
       expect((await reload(lent)).status).toBe(GarmentStatus.LENT);
       expect((await itemsOf(list.id)).some((item) => item.packed)).toBe(false);
@@ -297,16 +281,6 @@ describe('packing, laundry, insights and reminders', () => {
       ).toBe(1);
     });
 
-    it("follow the owner's laundry rules and show up for both", async () => {
-      await laundry.saveRules({ tops: 1 }, owner.id);
-      em.clear();
-      await garments.logWear(shared.id, partner.id);
-      expect((await reload(shared)).status).toBe(GarmentStatus.LAUNDRY);
-      await garments.logWear(secret.id, owner.id);
-      expect(await laundry.findInLaundry(partner.id)).toHaveLength(1);
-      expect(await laundry.findInLaundry(owner.id)).toHaveLength(2);
-    });
-
     it('are not called unworn when the other profile wears them', async () => {
       shared.purchasedAt = '2020-01-01';
       secret.purchasedAt = '2020-01-01';
@@ -319,59 +293,6 @@ describe('packing, laundry, insights and reminders', () => {
       const year = await new YearInsightsService(em).getPastYear(owner.id);
       expect(year.wearCount).toBe(0);
       expect(year.unworn.map((row) => row.name)).toEqual(['Private']);
-    });
-  });
-
-  describe('laundry', () => {
-    it('keeps only sensible rules', () => {
-      expect(
-        parseLaundryRules({ Tops: '2', bottoms: '', bags: '0', other: '1.5' }),
-      ).toEqual({ tops: 2 });
-    });
-
-    it('moves a garment after the chosen number of wears and resets once washed', async () => {
-      await laundry.saveRules({ tops: 2 });
-      const shirt = await addGarment();
-      const coat = await addGarment({ category: 'outerwear' });
-      await laundry.wearAdded([shirt, coat]);
-      expect((await reload(shirt)).status).toBe(GarmentStatus.AVAILABLE);
-      await laundry.wearAdded([shirt, coat]);
-      expect((await reload(shirt)).status).toBe(GarmentStatus.LAUNDRY);
-      expect((await reload(coat)).status).toBe(GarmentStatus.AVAILABLE);
-
-      expect(await laundry.markAllClean()).toBe(1);
-      expect(await reload(shirt)).toMatchObject({
-        status: GarmentStatus.AVAILABLE,
-        wearsSinceWash: 0,
-      });
-    });
-
-    it('moves nothing until a rule is set', async () => {
-      const shirt = await addGarment({ wearsSinceWash: 50 });
-      await laundry.wearAdded([shirt]);
-      expect((await reload(shirt)).status).toBe(GarmentStatus.AVAILABLE);
-    });
-
-    it('undoes the move when a calendar wear is unmarked', async () => {
-      await laundry.saveRules({ tops: 1 });
-      const shirt = await addGarment();
-      const entry = await plan(await addOutfit([shirt]), '2026-03-01');
-      em.clear();
-      await calendar.toggleWorn(entry.id);
-      expect((await reload(shirt)).status).toBe(GarmentStatus.LAUNDRY);
-      em.clear();
-      await calendar.toggleWorn(entry.id);
-      expect(await reload(shirt)).toMatchObject({
-        status: GarmentStatus.AVAILABLE,
-        wearsSinceWash: 0,
-      });
-    });
-
-    it('counts "wore today" once per day', async () => {
-      const shirt = await addGarment();
-      await garments.logWear(shirt.id);
-      await garments.logWear(shirt.id);
-      expect((await reload(shirt)).wearsSinceWash).toBe(1);
     });
   });
 

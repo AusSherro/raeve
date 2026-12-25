@@ -14,8 +14,6 @@ import { PackingList } from '../dal/entity/packing-list.entity';
 import { User } from '../dal/entity/user.entity';
 import { GarmentStatus } from './garment-status.enum';
 import { GarmentService } from './garment.service';
-import { changeStatus } from './laundry';
-import { LaundryService } from './laundry.service';
 import { isDateString } from './local-date';
 
 const MAX_TEXT_LENGTH = 255;
@@ -40,7 +38,6 @@ export interface PackingAdditions {
 export class PackingService {
   constructor(
     private readonly em: EntityManager,
-    private readonly laundryService: LaundryService,
     private readonly garmentService: GarmentService,
   ) {}
 
@@ -133,7 +130,7 @@ export class PackingService {
     if (item.packed === packed) return list;
     if (packed) {
       item.packed = true;
-      if (item.garment) changeStatus(item.garment, GarmentStatus.PACKED);
+      if (item.garment) item.garment.status = GarmentStatus.PACKED;
     } else {
       await this.releaseGarments([item]);
     }
@@ -148,17 +145,10 @@ export class PackingService {
     await this.em.removeAndFlush(item);
   }
 
-  /**
-   * Back from the trip: untick everything so the list can be used again.
-   * Garments due for a wash go to the laundry, or all of them if asked.
-   */
-  async unpack(
-    id: number,
-    allToLaundry: boolean,
-    userId?: number,
-  ): Promise<void> {
+  /** Back from the trip: untick everything so the list can be used again. */
+  async unpack(id: number, userId?: number): Promise<void> {
     const list = await this.findOne(id, userId);
-    await this.releaseGarments(list.items.getItems(), allToLaundry);
+    await this.releaseGarments(list.items.getItems());
     await this.em.flush();
   }
 
@@ -261,34 +251,21 @@ export class PackingService {
 
   /** Untick items and put their garments back, unless another list still has
    *  the garment packed or its status was changed by hand. */
-  private async releaseGarments(
-    items: PackingItem[],
-    allToLaundry = false,
-  ): Promise<void> {
+  private async releaseGarments(items: PackingItem[]): Promise<void> {
     const packed = items.filter((item) => item.packed);
     if (!packed.length) return;
-    const [isDue, elsewhere] = await Promise.all([
-      this.laundryService.dueCheck(
-        packed.flatMap((item) => item.garment ?? []),
-      ),
-      this.em.find(PackingItem, {
-        id: { $nin: packed.map((item) => item.id) },
-        garment: { $in: packed.flatMap((item) => item.garment?.id ?? []) },
-        packed: true,
-      }),
-    ]);
+    const elsewhere = await this.em.find(PackingItem, {
+      id: { $nin: packed.map((item) => item.id) },
+      garment: { $in: packed.flatMap((item) => item.garment?.id ?? []) },
+      packed: true,
+    });
     const stillPacked = new Set(elsewhere.map((item) => item.garment?.id));
     for (const item of packed) {
       item.packed = false;
       const garment = item.garment;
       if (garment?.status !== GarmentStatus.PACKED) continue;
       if (stillPacked.has(garment.id)) continue;
-      changeStatus(
-        garment,
-        allToLaundry || isDue(garment)
-          ? GarmentStatus.LAUNDRY
-          : GarmentStatus.AVAILABLE,
-      );
+      garment.status = GarmentStatus.AVAILABLE;
     }
   }
 

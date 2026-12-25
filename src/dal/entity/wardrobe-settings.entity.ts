@@ -8,9 +8,6 @@ import {
 } from '@mikro-orm/core';
 import { User } from './user.entity';
 
-/** Wears before washing, by garment category. A missing category never moves. */
-export type LaundryRules = Record<string, number>;
-
 /** Preferences for one wardrobe (one row per owner, or one ownerless row). */
 @Entity()
 export class WardrobeSettings {
@@ -25,8 +22,9 @@ export class WardrobeSettings {
   })
   public owner?: Ref<User>;
 
+  /** No longer used. Kept so that an update doesn't drop existing data. */
   @Property({ type: 'json', nullable: true })
-  public laundryRules?: LaundryRules;
+  public laundryRules?: Record<string, number>;
 
   @Property({ default: false })
   public reminderEnabled: boolean & Opt = false;
