@@ -64,7 +64,7 @@
         name="name"
         class="input input-bordered w-full"
         value="{{#if outfit}}{{outfit.name}}{{/if}}"
-        placeholder="e.g. Summer Date Night"
+        placeholder="{{t 'lang.OUTFIT_NAME_PLACEHOLDER'}}"
       />
     </div>
 
@@ -75,7 +75,7 @@
         name="notes"
         class="textarea textarea-bordered w-full"
         rows="2"
-        placeholder="Occasion, weather, etc."
+        placeholder="{{t 'lang.OUTFIT_NOTES_PLACEHOLDER'}}"
       >{{#if outfit}}{{outfit.notes}}{{/if}}</textarea>
     </div>
 

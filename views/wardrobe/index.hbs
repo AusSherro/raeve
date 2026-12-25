@@ -110,8 +110,8 @@
       <a href="/wardrobe/{{this.id}}" class="garment-tile" data-lift>
         {{> hang category=this.category photo=this.photo.fileName name=this.name}}
         <div class="garment-tile__meta">
-          <h2 class="garment-tile__title">{{#if this.name}}{{this.name}}{{else}}<span class="capitalize">{{this.category}}</span>{{/if}}</h2>
-          {{#if this.name}}<p class="garment-tile__category capitalize">{{this.category}}</p>{{/if}}
+          <h2 class="garment-tile__title">{{#if this.name}}{{this.name}}{{else}}<span class="capitalize">{{categoryName this.category}}</span>{{/if}}</h2>
+          {{#if this.name}}<p class="garment-tile__category capitalize">{{categoryName this.category}}</p>{{/if}}
           {{#if this.shared}}
           <div class="garment-tile__badges">{{> shared_badge garment=this}}</div>
           {{/if}}
@@ -214,7 +214,7 @@
 <dialog id="filter-modal" class="modal modal-bottom sm:modal-middle">
   <div class="modal-box">
     <form method="dialog">
-      <button class="app-icon-button absolute right-3 top-3" aria-label="close">&times;</button>
+      <button class="app-icon-button absolute right-3 top-3" aria-label="{{t 'lang.CLOSE'}}">&times;</button>
     </form>
     <h2 class="text-5xl mb-6">{{t 'lang.FILTERS'}}</h2>
 
@@ -240,7 +240,7 @@
         <label class="filter-choice">
           <input type="radio" name="modal-color" value="{{this}}" class="sr-only peer"
             {{#ifEquals this ../search.color}}checked{{/ifEquals}}>
-          <span class="capitalize select-none">{{this}}</span>
+          <span class="capitalize select-none">{{t (concat 'lang.COLOR_' (toUpper this))}}</span>
         </label>
         {{/each}}
       </div>
@@ -350,7 +350,7 @@
     </div>
   </div>
   <form method="dialog" class="modal-backdrop">
-    <button>close</button>
+    <button>{{t 'lang.CLOSE'}}</button>
   </form>
 </dialog>
 

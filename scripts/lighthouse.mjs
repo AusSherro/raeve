@@ -45,10 +45,44 @@ function startServer() {
   return { server, ready };
 }
 
+/** Categories Lighthouse could not score, which is not the same as scoring 0. */
+function unmeasured(result) {
+  return Object.keys(scoreThresholds).filter(
+    (category) => typeof result.lhr.categories[category]?.score !== 'number',
+  );
+}
+
+function printAuditErrors(result) {
+  if (result.lhr.runtimeError) {
+    console.log(`runtime error: ${result.lhr.runtimeError.message}`);
+  }
+  for (const audit of Object.values(result.lhr.audits)) {
+    if (audit.scoreDisplayMode === 'error') {
+      console.log(`${audit.id}: ${audit.errorMessage}`);
+    }
+  }
+}
+
+async function measure(port) {
+  const result = await lighthouse(url, {
+    port,
+    output: ['html', 'json'],
+    logLevel: 'error',
+  });
+  if (!result || !Array.isArray(result.report)) {
+    throw new Error('Lighthouse did not return HTML and JSON reports');
+  }
+  return result;
+}
+
 function assertScores(result) {
   const failures = [];
   for (const [category, threshold] of Object.entries(scoreThresholds)) {
-    const score = result.lhr.categories[category]?.score ?? 0;
+    const score = result.lhr.categories[category]?.score;
+    if (typeof score !== 'number') {
+      failures.push(`${category} could not be measured`);
+      continue;
+    }
     console.log(`${category}: ${Math.round(score * 100)}`);
     if (score < threshold) {
       failures.push(`${category} ${score} < ${threshold}`);
@@ -66,15 +100,14 @@ const { server, ready } = startServer();
 try {
   await ready;
   chrome = await launch({ chromeFlags: ['--headless', '--no-sandbox'] });
-  const result = await lighthouse(url, {
-    port: chrome.port,
-    output: ['html', 'json'],
-    logLevel: 'error',
-  });
-
-  if (!result || !Array.isArray(result.report)) {
-    throw new Error('Lighthouse did not return HTML and JSON reports');
+  let result = await measure(chrome.port);
+  // A low score is final; only a failed measurement is worth repeating.
+  for (let retries = 2; retries > 0 && unmeasured(result).length; retries--) {
+    console.log(`Could not measure ${unmeasured(result).join(', ')}, retrying`);
+    printAuditErrors(result);
+    result = await measure(chrome.port);
   }
+  if (unmeasured(result).length) printAuditErrors(result);
 
   await mkdir(reportDirectory, { recursive: true });
   await Promise.all([

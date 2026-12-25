@@ -41,7 +41,7 @@
             aria-label="{{t 'lang.COLOR'}}">
             <option value="">{{t 'lang.SELECT_COLOR'}}</option>
             {{#each ../colors}}
-            <option value="{{this}}" {{#ifEquals this ../color}}selected{{/ifEquals}}>{{this}}</option>
+            <option value="{{this}}" {{#ifEquals this ../color}}selected{{/ifEquals}}>{{t (concat 'lang.COLOR_' (toUpper this))}}</option>
             {{/each}}
           </select>
           <label class="bulk-review__remove">
