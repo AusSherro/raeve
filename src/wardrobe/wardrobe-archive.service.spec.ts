@@ -30,7 +30,6 @@ import { LocalFileService } from '../file/local-file/local-file.service';
 import { ProfileService } from '../profile/profile.service';
 import { GarmentStatus } from './garment-status.enum';
 import { GarmentService } from './garment.service';
-import { LaundryService } from './laundry.service';
 import { SettingsService } from './settings.service';
 import { WardrobeArchiveService } from './wardrobe-archive.service';
 
@@ -73,7 +72,6 @@ describe('WardrobeArchiveService', () => {
       ],
       providers: [
         GarmentService,
-        LaundryService,
         SettingsService,
         { provide: ProfileService, useValue: { isEnabled: () => true } },
         WardrobeArchiveService,
@@ -127,7 +125,6 @@ describe('WardrobeArchiveService', () => {
       wishlist: false,
       purchasePrice: 80,
       purchasedAt: '2025-11-02',
-      wearsSinceWash: 2,
       tags: { style: ['beachy'] },
     } as unknown as Garment);
     const boots = em.create(Garment, {
@@ -167,7 +164,6 @@ describe('WardrobeArchiveService', () => {
       em.create(PackingItem, { list: trip, garment: top, packed: true }),
       em.create(PackingItem, { list: trip, label: 'Charger', packed: true }),
       em.create(WardrobeSettings, {
-        laundryRules: { tops: 3 },
         reminderEnabled: true,
         reminderTime: '06:45',
         reminderTimeZone: 'Australia/Sydney',
@@ -268,7 +264,7 @@ describe('WardrobeArchiveService', () => {
     expect(await strip(target)).toEqual(await strip(source));
 
     expect(await target.garments.exportData()).toMatchObject({
-      garments: [{ purchasedAt: '2025-11-02', wearsSinceWash: 2 }, {}],
+      garments: [{ purchasedAt: '2025-11-02' }, {}],
       packingLists: [
         {
           name: 'Beach trip',
@@ -279,7 +275,7 @@ describe('WardrobeArchiveService', () => {
           ],
         },
       ],
-      settings: { laundryRules: { tops: 3 }, reminderTime: '06:45' },
+      settings: { reminderTime: '06:45' },
     });
 
     const [top] = await target.em.find(
@@ -401,7 +397,7 @@ describe('WardrobeArchiveService', () => {
     const zipPath = await backUp(source);
     const { em } = source;
     const settings = await em.findOneOrFail(WardrobeSettings, { owner: null });
-    settings.laundryRules = { tops: 9 };
+    settings.reminderTime = '09:00';
     const top = await em.findOneOrFail(Garment, { category: 'tops' });
     top.status = GarmentStatus.AVAILABLE;
     await em.flush();
@@ -411,8 +407,8 @@ describe('WardrobeArchiveService', () => {
     await source.archive.restore(zipPath);
     expect(await counts(source)).toEqual(FULL);
     expect(
-      (await em.findOneOrFail(WardrobeSettings, { owner: null })).laundryRules,
-    ).toEqual({ tops: 9 });
+      (await em.findOneOrFail(WardrobeSettings, { owner: null })).reminderTime,
+    ).toBe('09:00');
     const items = await em.find(PackingItem, {}, { orderBy: { id: 'ASC' } });
     expect(items.map((item) => item.packed)).toEqual([false, true]);
   });

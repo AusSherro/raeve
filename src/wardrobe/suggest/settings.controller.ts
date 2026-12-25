@@ -3,7 +3,6 @@ import {
   Body,
   Controller,
   Get,
-  Logger,
   Post,
   Query,
   Render,
@@ -20,11 +19,12 @@ import { DEFAULT_LOCAL_URL, PROVIDER_IDS, PROVIDERS } from './look-provider';
 import { SuggestionSettingsService } from './suggestion-settings.service';
 import { WeatherService } from './weather.service';
 
+/** Why a town couldn't be saved. */
+const PLACE_PROBLEMS = ['missing', 'busy', 'offline'] as const;
+
 @UseGuards(ConditionalAuthGuard)
 @Controller('settings')
 export class SettingsController {
-  private readonly logger = new Logger(SettingsController.name);
-
   constructor(
     private readonly settingsService: SuggestionSettingsService,
     private readonly lookService: GarmentLookService,
@@ -34,13 +34,27 @@ export class SettingsController {
 
   @Get()
   @Render('settings/index')
-  async index(@Req() req: Request, @Query('place') place?: string) {
+  async index(
+    @Req() req: Request,
+    @Query('place') place?: string,
+    @Query('town') town?: string,
+  ) {
     const settings = await this.settingsService.get(this.userId(req));
+    const { placeName, latitude, longitude } = settings;
+    const placeProblem = PLACE_PROBLEMS.find((problem) => problem === place);
+    const forecast =
+      latitude != null && longitude != null
+        ? await this.weatherService.today({ latitude, longitude })
+        : null;
     return {
       ...(await this.readingView(req)),
       aiEnabled: settings.aiEnabled,
-      placeName: settings.placeName,
-      placeProblem: place === 'missing' || place === 'offline' ? place : null,
+      placeName,
+      placeProblem,
+      // After a failed search, keep what was typed so it can be corrected.
+      town: placeProblem && typeof town === 'string' ? town : placeName,
+      weather: forecast?.weather,
+      weatherProblem: forecast?.problem,
       localUrl: settings.localUrl ?? DEFAULT_LOCAL_URL,
       // Keys stay on the server: the page only learns whether one is saved.
       providers: PROVIDER_IDS.map((id) => ({
@@ -99,12 +113,12 @@ export class SettingsController {
     }
     try {
       const place = await this.weatherService.findPlace(name, i18n.lang);
-      if (!place) return res.redirect('/settings?place=missing');
+      if (!place) return res.redirect(this.placeProblemUrl('missing', name));
       await this.settingsService.savePlace(userId, place);
       return res.redirect('/settings');
     } catch (err) {
-      this.logger.warn(`Town lookup failed: ${String(err)}`);
-      return res.redirect('/settings?place=offline');
+      const problem = this.weatherService.explain('Town search', err);
+      return res.redirect(this.placeProblemUrl(problem, name));
     }
   }
 
@@ -132,6 +146,14 @@ export class SettingsController {
       layout: false,
       ...(await this.readingView(req)),
     });
+  }
+
+  private placeProblemUrl(
+    problem: (typeof PLACE_PROBLEMS)[number],
+    town: string,
+  ): string {
+    const query = new URLSearchParams({ place: problem, town });
+    return `/settings?${query}`;
   }
 
   private async readingView(req: Request) {

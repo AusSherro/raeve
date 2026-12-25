@@ -6,7 +6,6 @@ import { Garment } from '../dal/entity/garment.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
-import { LaundryService } from './laundry.service';
 import { SettingsService } from './settings.service';
 import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileService } from '../file/file-service.abstract';
@@ -105,10 +104,6 @@ describe('GarmentService', () => {
         { provide: getRepositoryToken(User), useValue: userRepo },
         { provide: getRepositoryToken(WearLog), useValue: wearLogRepo },
         { provide: FileService, useValue: fileService },
-        {
-          provide: LaundryService,
-          useValue: { wearAdded: jest.fn(), wearRemoved: jest.fn() },
-        },
         { provide: SettingsService, useValue: { find: jest.fn() } },
         { provide: ProfileService, useValue: profileService },
       ],

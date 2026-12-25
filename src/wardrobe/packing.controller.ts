@@ -183,15 +183,10 @@ export class PackingController {
   @Post(':id/unpack')
   async unpack(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: { laundry?: string },
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    await this.packingService.unpack(
-      id,
-      body.laundry === 'true',
-      this.userId(req),
-    );
+    await this.packingService.unpack(id, this.userId(req));
     return res.redirect(303, `/packing/${id}`);
   }
 

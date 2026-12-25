@@ -33,8 +33,6 @@ import { type GarmentTags, TAG_CATEGORIES, DEFAULT_TAGS } from './garment-tags';
 import type { TagCategory } from './garment-tags';
 import type { MultipartFileStream } from '@proventuslabs/nestjs-multipart-form';
 import { visibleGarments, withVisibility } from './garment-visibility';
-import { changeStatus } from './laundry';
-import { LaundryService } from './laundry.service';
 import { SettingsService } from './settings.service';
 import { isDateString } from './local-date';
 import {
@@ -141,7 +139,6 @@ export class GarmentService {
     @InjectRepository(WearLog)
     private readonly wearLogRepository: EntityRepository<WearLog>,
     private readonly fileService: FileService,
-    private readonly laundryService: LaundryService,
     private readonly settingsService: SettingsService,
     private readonly profileService: ProfileService,
   ) {}
@@ -784,7 +781,7 @@ export class GarmentService {
     if ('name' in dto) garment.name = dto.name;
     garment.category = dto.category ?? garment.category;
     garment.needsDetails = false;
-    if (dto.status) changeStatus(garment, dto.status);
+    if (dto.status) garment.status = dto.status;
     if ('wishlist' in dto) garment.wishlist = dto.wishlist ?? false;
     this.applyClearableFields(garment, dto);
   }
@@ -963,7 +960,6 @@ export class GarmentService {
           : em.getReference(User, userId, { wrapped: true }),
     });
     await em.persistAndFlush(log);
-    await this.laundryService.wearAdded([garment]);
     return true;
   }
 
@@ -1288,7 +1284,7 @@ export class GarmentService {
       throw new BadRequestException('Invalid status');
     }
     for (const garment of garments) {
-      changeStatus(garment, value as GarmentStatus);
+      garment.status = value as GarmentStatus;
     }
   }
 
@@ -1414,7 +1410,6 @@ export class GarmentService {
         purchasePrice: g.purchasePrice,
         purchasedAt: g.purchasedAt,
         status: g.status,
-        wearsSinceWash: g.wearsSinceWash,
         wishlist: g.wishlist,
         shared: g.shared,
         tags: g.tags,
@@ -1495,7 +1490,6 @@ export class GarmentService {
       })),
       settings: settings
         ? {
-            laundryRules: settings.laundryRules,
             reminderEnabled: settings.reminderEnabled,
             reminderTime: settings.reminderTime,
             reminderTimeZone: settings.reminderTimeZone,
@@ -1625,7 +1619,6 @@ export class GarmentService {
         purchasePrice: garmentData.purchasePrice,
         purchasedAt: garmentData.purchasedAt,
         status: garmentData.status ?? GarmentStatus.AVAILABLE,
-        wearsSinceWash: garmentData.wearsSinceWash ?? 0,
         wishlist: garmentData.wishlist ?? false,
         shared: garmentData.shared ?? false,
         tags: garmentData.tags,

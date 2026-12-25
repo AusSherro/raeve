@@ -14,6 +14,15 @@ export interface DayWeather {
   rainChance: number;
 }
 
+/** 'busy' is an error from the service, 'offline' is never reaching it. */
+export type WeatherProblem = 'busy' | 'offline';
+
+export interface Forecast {
+  weather: DayWeather | null;
+  /** Why there is no weather. */
+  problem?: WeatherProblem;
+}
+
 interface FoundPlace {
   name: string;
   admin1?: string;
@@ -26,10 +35,20 @@ interface FoundPlace {
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const PLACE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
-const TIMEOUT_MS = 4000;
+const TIMEOUT_MS = 10_000;
 const CACHE_MS = 30 * 60_000;
 /** After a failure, wait before trying again so pages don't stall. */
 const RETRY_MS = 60_000;
+/** "Newcastle New South Wales Australia" is the longest usual form. */
+const MAX_AREA_WORDS = 4;
+/** Short names that are neither the start of a word nor its initials. */
+const SHORT_NAMES: Record<string, string> = {
+  qld: 'queensland',
+  usa: 'us',
+};
+
+/** The service answered, but not with what was asked for. */
+class ServiceError extends Error {}
 
 /** Weather from Open-Meteo, which needs no account or key. */
 @Injectable()
@@ -37,28 +56,35 @@ export class WeatherService {
   private readonly logger = new Logger(WeatherService.name);
   private readonly cache = new Map<
     string,
-    { until: number; weather: DayWeather | null }
+    { until: number; forecast: Forecast }
   >();
 
-  /** Null when the forecast can't be fetched; suggestions work without it. */
-  async today(
-    place: Pick<Place, 'latitude' | 'longitude'>,
-  ): Promise<DayWeather | null> {
+  /** Never fails: suggestions work without a forecast. */
+  async today(place: Pick<Place, 'latitude' | 'longitude'>): Promise<Forecast> {
     const key = `${place.latitude},${place.longitude}`;
     const cached = this.cache.get(key);
-    if (cached && cached.until > Date.now()) return cached.weather;
+    if (cached && cached.until > Date.now()) return cached.forecast;
 
-    let weather: DayWeather | null = null;
+    let forecast: Forecast;
     try {
-      weather = await this.fetchToday(place);
+      forecast = { weather: await this.fetchToday(place) };
     } catch (err) {
-      this.logger.warn(`Forecast unavailable: ${String(err)}`);
+      forecast = { weather: null, problem: this.explain('Forecast', err) };
     }
     this.cache.set(key, {
-      until: Date.now() + (weather ? CACHE_MS : RETRY_MS),
-      weather,
+      until: Date.now() + (forecast.weather ? CACHE_MS : RETRY_MS),
+      forecast,
     });
-    return weather;
+    return forecast;
+  }
+
+  /** Logs the underlying reason, which fetch hides in `cause`. */
+  explain(what: string, err: unknown): WeatherProblem {
+    const cause = err instanceof Error ? err.cause : undefined;
+    this.logger.warn(
+      `${what} unavailable: ${String(err)}${cause ? ` (${describe(cause)})` : ''}`,
+    );
+    return err instanceof ServiceError ? 'busy' : 'offline';
   }
 
   private async fetchToday(
@@ -77,7 +103,8 @@ export class WeatherService {
     };
     const high = body.daily?.apparent_temperature_max?.[0];
     const low = body.daily?.apparent_temperature_min?.[0];
-    if (high == null || low == null) throw new Error('No forecast for today');
+    if (high == null || low == null)
+      throw new ServiceError('No forecast for today');
     return {
       low: Math.round(low),
       high: Math.round(high),
@@ -86,19 +113,36 @@ export class WeatherService {
   }
 
   /**
-   * Look up a town, such as "Newcastle" or "Newcastle, England". Picks the
-   * most populated match, since the service's own order can put a tiny place
-   * first. Null when there is no match.
+   * Look up a town, such as "Newcastle", "Newcastle NSW" or "Newcastle,
+   * England". Picks the most populated match, since the service's own order can
+   * put a tiny place first. Null when there is no match.
    */
   async findPlace(input: string, language: string): Promise<Place | null> {
-    const [name, ...areas] = input.split(',').map((part) => part.trim());
+    const [first, ...areas] = input.split(',').map((part) => part.trim());
+    const words = first.split(/\s+/);
+    // The service only knows town names, so move words after the name, one at a
+    // time, to what narrows the search.
+    for (let moved = 0; moved <= MAX_AREA_WORDS; moved++) {
+      const name = words.slice(0, words.length - moved).join(' ');
+      // Postcodes repeat between countries, so they would find the wrong place.
+      if (!/\p{L}/u.test(name)) return null;
+      const area = [...words.slice(words.length - moved), ...areas].join(' ');
+      const place = await this.searchPlace(name, area, language);
+      if (place) return place;
+    }
+    return null;
+  }
+
+  private async searchPlace(
+    name: string,
+    area: string,
+    language: string,
+  ): Promise<Place | null> {
     const query = new URLSearchParams({ name, count: '50', language });
     const body = (await this.getJson(`${PLACE_URL}?${query}`)) as {
       results?: FoundPlace[];
     };
-    const matches = (body.results ?? []).filter((place) =>
-      areas.every((area) => isIn(place, area)),
-    );
+    const matches = (body.results ?? []).filter((place) => isIn(place, area));
     if (!matches.length) return null;
     const match = matches.reduce((a, b) =>
       (b.population ?? 0) > (a.population ?? 0) ? b : a,
@@ -116,14 +160,40 @@ export class WeatherService {
     const response = await fetch(url, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    if (!response.ok) throw new ServiceError(`HTTP ${response.status}`);
     return response.json();
   }
 }
 
+/** Whether every word of `area`, postcodes aside, fits the place's region. */
 function isIn(place: FoundPlace, area: string): boolean {
-  const wanted = area.toLowerCase();
-  return [place.admin1, place.country, place.country_code].some((part) =>
-    part?.toLowerCase().startsWith(wanted),
+  const regions = [place.admin1, place.country, place.country_code]
+    .filter((part) => part != null)
+    .map(plainWords);
+  const known = regions.flatMap((words) => [
+    ...words,
+    words.map((word) => word[0]).join(''),
+  ]);
+  return plainWords(area)
+    .filter((word) => !/\d/.test(word))
+    .map((word) => SHORT_NAMES[word] ?? word)
+    .every((word) => known.some((part) => part.startsWith(word)));
+}
+
+/** Lower-case words without accents or punctuation. */
+function plainWords(text: string): string[] {
+  return (
+    text
+      .normalize('NFD')
+      .replace(/[\p{M}.]/gu, '')
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]+/gu) ?? []
   );
+}
+
+function describe(cause: unknown): string {
+  if (cause instanceof AggregateError) {
+    return cause.errors.map(describe).join('; ');
+  }
+  return String(cause);
 }

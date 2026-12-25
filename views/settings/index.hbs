@@ -11,13 +11,20 @@
       <p>{{t 'lang.WEATHER_DESC'}}</p>
       {{#if placeProblem}}
       <p role="alert" class="alert alert-warning">
-        {{#ifEquals placeProblem 'missing'}}{{t 'lang.WEATHER_TOWN_MISSING'}}{{else}}{{t 'lang.WEATHER_UNAVAILABLE'}}{{/ifEquals}}
+        {{#ifEquals placeProblem 'missing'}}{{t 'lang.WEATHER_TOWN_MISSING'}}{{else}}{{#ifEquals placeProblem 'busy'}}{{t 'lang.WEATHER_BUSY'}}{{else}}{{t 'lang.WEATHER_UNAVAILABLE'}}{{/ifEquals}}{{/ifEquals}}
       </p>
-      {{/if}}
+      {{else}}{{#if weatherProblem}}
+      <p role="alert" class="alert alert-warning">{{#ifEquals weatherProblem 'busy'}}{{t 'lang.WEATHER_BUSY'}}{{else}}{{t 'lang.WEATHER_UNAVAILABLE'}}{{/ifEquals}}</p>
+      {{/if}}{{/if}}
+      {{#if weather}}
+      <p class="settings-weather">{{placeName}}: {{t 'lang.WEATHER_TODAY' weather}}</p>
+      {{else}}{{#unless placeName}}
+      <p class="settings-weather">{{t 'lang.WEATHER_NO_TOWN'}}</p>
+      {{/unless}}{{/if}}
       <form method="POST" action="/settings/place" class="settings-form">
         <label class="settings-field">
           <span>{{t 'lang.WEATHER_TOWN'}}</span>
-          <input type="text" name="place" class="input input-bordered w-full" value="{{placeName}}" autocomplete="address-level2" maxlength="200" />
+          <input type="text" name="place" class="input input-bordered w-full" value="{{town}}" placeholder="{{t 'lang.WEATHER_TOWN_EXAMPLE'}}" autocomplete="address-level2" maxlength="200" />
         </label>
         <input type="hidden" name="latitude" />
         <input type="hidden" name="longitude" />
@@ -25,6 +32,7 @@
           <button type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
           <button type="button" class="btn btn-outline" id="use-location" hidden>{{t 'lang.WEATHER_USE_LOCATION'}}</button>
         </div>
+        <p id="location-insecure" hidden>{{t 'lang.WEATHER_LOCATION_INSECURE'}}</p>
         <p id="location-problem" class="alert alert-warning" role="alert" hidden>{{t 'lang.WEATHER_LOCATION_DENIED'}}</p>
       </form>
     </section>
@@ -106,7 +114,11 @@
 
     // Browsers only share a location with secure pages.
     const button = document.getElementById('use-location');
-    if (!window.isSecureContext || !navigator.geolocation) return;
+    if (!window.isSecureContext) {
+      document.getElementById('location-insecure').hidden = false;
+      return;
+    }
+    if (!navigator.geolocation) return;
     button.hidden = false;
     button.addEventListener('click', () => {
       button.disabled = true;

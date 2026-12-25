@@ -54,7 +54,7 @@ export class Garment extends ShareableId {
   @Property({ default: GarmentStatus.AVAILABLE })
   public status: GarmentStatus = GarmentStatus.AVAILABLE;
 
-  /** Wears counted towards the laundry rules; back to 0 once it is washed. */
+  /** No longer used. Kept so that an update doesn't drop existing data. */
   @Property({ default: 0 })
   public wearsSinceWash: number & Opt = 0;
 

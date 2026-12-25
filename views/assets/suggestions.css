@@ -67,6 +67,10 @@
   cursor: pointer;
 }
 
+.settings-weather {
+  font-weight: 650;
+}
+
 .settings-sections {
   display: grid;
   max-width: 40rem;

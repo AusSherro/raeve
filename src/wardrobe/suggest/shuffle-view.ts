@@ -34,6 +34,7 @@ export function buildShuffleView(
       reasonText(reason, suggestion, i18n),
     ),
     weather,
+    weatherProblem: suggestion.weatherProblem,
     placeName: suggestion.placeName,
     unread: suggestion.unread,
     dress: chosen.dress,
