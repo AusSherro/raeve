@@ -29,13 +29,13 @@ export class OutfitService {
     if (userId != null) {
       return this.outfitRepository.find(
         { owner: { id: userId } },
-        { populate: ['garments', 'garments.photo'] },
+        { populate: ['garments', 'garments.photo'], orderBy: { id: 'DESC' } },
       );
     }
     // AUTH_ENABLED=false: only return outfits that belong to no user
     return this.outfitRepository.find(
       { owner: null },
-      { populate: ['garments', 'garments.photo'] },
+      { populate: ['garments', 'garments.photo'], orderBy: { id: 'DESC' } },
     );
   }
 
@@ -67,6 +67,12 @@ export class OutfitService {
       }
     }
     return logged;
+  }
+
+  /** Take back a wear logged from this outfit today. */
+  async undoWear(id: number, userId?: number): Promise<void> {
+    const outfit = await this.findOne(id, userId);
+    await this.garmentService.undoOutfitWear(outfit, userId);
   }
 
   async create(dto: CreateOutfitDto, userId?: number): Promise<Outfit> {

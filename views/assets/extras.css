@@ -386,3 +386,28 @@
     flex-wrap: wrap;
   }
 }
+
+/* Shown in place of the "Wore it" button once today is logged */
+.worn-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 3.5rem;
+  padding: 0.35rem 0.35rem 0.35rem 1.25rem;
+  border-radius: var(--radius-field);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 650;
+}
+
+form.worn-today .btn {
+  width: auto;
+  color: inherit;
+}
+
+form.worn-today .btn:hover {
+  border-color: transparent;
+  background: rgb(252 253 249 / 0.14);
+}

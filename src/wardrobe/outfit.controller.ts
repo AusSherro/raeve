@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -95,6 +96,10 @@ export class OutfitController {
       body.garmentId,
     );
 
+    // A new outfit needs something in it; the form says so before sending.
+    if (!slots.some((slot) => slot.garmentId)) {
+      throw new BadRequestException('Pick at least one garment');
+    }
     const outfit = await this.outfitService.create(
       { name: body.name, notes: body.notes, slots },
       this.userId(req),
@@ -153,8 +158,17 @@ export class OutfitController {
   @Get(':id')
   @Render('outfits/show')
   async show(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
-    const outfit = await this.outfitService.findOne(id, this.userId(req));
-    return { outfit };
+    const userId = this.userId(req);
+    const outfit = await this.outfitService.findOne(id, userId);
+    const garmentIds = outfit.garments.getItems().map((g) => g.id);
+    const wear = await this.garmentService.wearToday(garmentIds, userId);
+    return {
+      outfit,
+      wornToday:
+        garmentIds.length > 0 &&
+        garmentIds.every((garmentId) => wear.garmentIds.has(garmentId)),
+      canUndoWear: wear.outfitIds.has(id),
+    };
   }
 
   @Get(':id/edit')
@@ -250,5 +264,15 @@ export class OutfitController {
   ) {
     await this.outfitService.logWear(id, this.userId(req));
     return res.redirect(`/outfits/${id}`);
+  }
+
+  @Post(':id/wear/undo')
+  async undoWear(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    await this.outfitService.undoWear(id, this.userId(req));
+    return res.redirect(303, `/outfits/${id}`);
   }
 }

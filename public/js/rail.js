@@ -145,6 +145,16 @@ function matchStatusBar() {
 document.addEventListener('htmx:afterSettle', matchStatusBar);
 matchStatusBar();
 
+// ── Touch ───────────────────────────────────────────────────────────────────
+// A small tick under the thumb for logging a wear and for picking garments.
+const tick = () => navigator.vibrate?.(12);
+document.addEventListener('submit', (event) => {
+  if (event.target.action?.endsWith('/wear')) tick();
+});
+document.addEventListener('change', (event) => {
+  if (event.target.matches('.bulk-check')) tick();
+});
+
 // ── Sway ────────────────────────────────────────────────────────────────────
 document.addEventListener('pointerover', (event) => {
   const hang = event.target.closest?.('[data-hang]');

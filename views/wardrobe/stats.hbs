@@ -71,7 +71,7 @@
       {{#each mostWorn}}
       <a href="/wardrobe/{{this.id}}" class="outfit-piece">
         <span class="piece-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="" data-cloth="center" />{{/if}}</span>
-        <span class="outfit-piece__name">{{this.name}}</span>
+        <span class="outfit-piece__name">{{garmentName this}}</span>
         <span class="outfit-piece__figure">{{this.wearCount}}×</span>
       </a>
       {{/each}}
@@ -87,7 +87,7 @@
       {{#each costPerWearItems}}
       <a href="/wardrobe/{{this.id}}" class="outfit-piece">
         <span class="piece-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="" data-cloth="center" />{{/if}}</span>
-        <span class="outfit-piece__name">{{this.name}}</span>
+        <span class="outfit-piece__name">{{garmentName this}}</span>
         <span class="outfit-piece__detail">{{formatPrice this.purchasePrice}} ÷ {{this.wearCount}}</span>
         <span class="outfit-piece__figure">{{formatPrice this.costPerWear}}</span>
       </a>

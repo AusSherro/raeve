@@ -95,9 +95,16 @@
       </div>
 
       <section class="garment-wear" aria-label="{{t 'lang.WEAR'}}">
+        {{#if wornToday}}
+        <form method="POST" action="/wardrobe/{{garment.id}}/wear/undo" class="garment-wear__log worn-today">
+          <p role="status">✓ {{t 'lang.WORN_TODAY'}}</p>
+          <button type="submit" class="btn btn-ghost">{{t 'lang.UNDO'}}</button>
+        </form>
+        {{else}}
         <form method="POST" action="/wardrobe/{{garment.id}}/wear" class="garment-wear__log">
           <button type="submit" class="btn btn-primary btn-lg">{{t 'lang.WORE_TODAY'}}</button>
         </form>
+        {{/if}}
         <div class="garment-wear__figures">
           <div>
             <strong>{{wearCount}}</strong>
