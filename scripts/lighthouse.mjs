@@ -75,6 +75,11 @@ function printMetrics(result) {
   for (const id of ids) {
     console.log(`${id}: ${result.lhr.audits[id]?.displayValue}`);
   }
+  for (const task of result.lhr.audits['long-tasks']?.details?.items ?? []) {
+    console.log(
+      `long task: ${Math.round(task.duration)} ms at ${Math.round(task.startTime)} ms, ${task.url}`,
+    );
+  }
   console.log(`benchmark index: ${result.lhr.environment?.benchmarkIndex}`);
 }
 
