@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import hbs from 'hbs';
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { join } from 'path';
 import { AppModule } from './app.module';
 import { ValidationError } from '@nestjs/common';
@@ -29,6 +30,10 @@ function dateLocale(options: HelperOptions): string {
 }
 
 async function bootstrap() {
+  // Node gives each address of a server 250 ms to connect, which distant ones
+  // miss: from Australia, the town search needs about 330 ms.
+  setDefaultAutoSelectFamilyAttemptTimeout(2500);
+
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bufferLogs: true,
   });

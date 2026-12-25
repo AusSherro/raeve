@@ -10,7 +10,11 @@ import {
   type SuggestOptions,
 } from './outfit-engine';
 import { SuggestionSettingsService } from './suggestion-settings.service';
-import { type DayWeather, WeatherService } from './weather.service';
+import {
+  type DayWeather,
+  type WeatherProblem,
+  WeatherService,
+} from './weather.service';
 
 const DAY_MS = 24 * 60 * 60_000;
 
@@ -18,6 +22,7 @@ export interface OutfitSuggestion {
   garments: Garment[];
   reasons: Reason[];
   weather: DayWeather | null;
+  weatherProblem?: WeatherProblem;
   placeName?: string;
   /** Photos the switched-on AI service hasn't described. 0 while it's off. */
   unread: number;
@@ -44,7 +49,7 @@ export class OutfitSuggestionService {
       ? await this.lookService.findLooks(garments)
       : new Map<number, never>();
     const { latitude, longitude } = settings;
-    const [photoColors, lastWorn, weather] = await Promise.all([
+    const [photoColors, lastWorn, forecast] = await Promise.all([
       this.lookService.findPhotoColors(
         garments.filter((g) => !looks.has(g.id)),
       ),
@@ -54,6 +59,7 @@ export class OutfitSuggestionService {
         : null,
     ]);
 
+    const weather = forecast?.weather ?? null;
     const now = Date.now();
     const pieces = garments.map((garment) => {
       const worn = lastWorn.get(garment.id);
@@ -73,6 +79,7 @@ export class OutfitSuggestionService {
       garments: (suggestion?.pieces ?? []).map(({ id }) => byId.get(id)!),
       reasons: suggestion?.reasons ?? [],
       weather,
+      weatherProblem: forecast?.problem,
       placeName: settings.placeName,
       unread: this.settingsService.providerConfig(settings)
         ? garments.filter((g) => g.photo && !looks.has(g.id)).length
