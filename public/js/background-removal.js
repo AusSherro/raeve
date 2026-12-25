@@ -161,6 +161,29 @@ const processOnePhoto = async (file, index, container, ui) => {
   }
 };
 
+/**
+ * Cut one photo out of its background, or resolve to null when that fails or
+ * takes longer than `timeoutMs`, so a batch never stalls on a single photo.
+ */
+export const cutOutPhoto = async (file, timeoutMs = 90000) => {
+  let timer;
+  try {
+    const { removeBackground } = await loadBackgroundRemoval();
+    const blob = await Promise.race([
+      removeBackground(file, config),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Timed out')), timeoutMs);
+      }),
+    ]);
+    return new File([blob], 'nobg.webp', { type: 'image/webp' });
+  } catch (err) {
+    console.warn('[bg-removal] Processing failed, using server fallback:', err);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
 export const wireUpPhotoInput = async () => {
   const photoInput = document.getElementById('photoInput');
   const container = document.getElementById('photoUploadFields');
@@ -204,5 +227,6 @@ export const wireUpPhotoInput = async () => {
 
 export default {
   initBackgroundRemoval,
+  cutOutPhoto,
   wireUpPhotoInput,
 };
