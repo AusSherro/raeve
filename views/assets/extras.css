@@ -12,13 +12,15 @@
   flex-direction: column;
   gap: 0.35rem;
   padding: 1.1rem;
-  border: 1px solid var(--color-base-300);
-  background: var(--color-base-100);
+  border-radius: var(--radius-box);
+  background: var(--paper);
+  box-shadow: var(--lift);
   color: inherit;
+  transition: box-shadow 200ms;
 }
 
 .packing-card:hover {
-  border-color: var(--color-base-content);
+  box-shadow: var(--lift-high);
 }
 
 .packing-card__title,
@@ -169,7 +171,7 @@
   flex: none;
   place-items: center;
   border: 2px solid currentColor;
-  border-radius: 0.3rem;
+  border-radius: 50%;
   font-weight: 800;
   line-height: 1;
 }
@@ -186,7 +188,7 @@
 }
 
 .is-packed .packing-row__name {
-  color: color-mix(in oklch, var(--color-base-content) 62%, transparent);
+  color: var(--ink-soft);
   text-decoration: line-through;
 }
 

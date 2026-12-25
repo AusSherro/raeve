@@ -6,6 +6,7 @@
     <h1 class="page-title">{{t 'lang.STATS_TITLE'}}</h1>
   </header>
 
+  {{#if totalGarments}}
   {{!-- Overview cards --}}
   <section class="insight-summary">
     <div class="insight-summary__item">
@@ -96,6 +97,13 @@
   {{/if}}
   {{>year_insights year}}
   </div>
+  {{else}}
+  <div class="wardrobe-empty on-rail">
+    <span class="hang hang--hanger" data-hang aria-hidden="true"><span class="hang__hook"></span></span>
+    <p>{{t 'lang.NO_GARMENTS'}}</p>
+    <a href="/wardrobe/new" class="btn btn-primary">{{t 'lang.ADD_FIRST_GARMENT'}}</a>
+  </div>
+  {{/if}}
 </main>
 
 {{>dock}}

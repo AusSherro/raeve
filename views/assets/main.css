@@ -181,6 +181,13 @@ and response bandwidth/latency. */
   );
 }
 
+/* Arrows and plus signs, drawn once and used as masks. */
+:root {
+  --icon-previous: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E");
+  --icon-next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
+  --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+}
+
 /* A page can repaint the wall to flatter one garment: put data-wall, with the
    garment's colour, on any element. White clothes get a deeper wall. */
 :root:has([data-wall='red']) {
@@ -397,6 +404,36 @@ textarea {
     scale 260ms var(--spring);
 }
 
+/* Step backwards and forwards through garments, weeks and months. */
+:is(
+  .outfit-row__arrow,
+  .calendar-week-nav .app-icon-button,
+  .mini-calendar .app-icon-button
+) {
+  background: rgb(18 41 31 / 0.07);
+  font-size: 0;
+}
+
+:is(
+  .outfit-row__arrow,
+  .calendar-week-nav .app-icon-button,
+  .mini-calendar .app-icon-button
+)::before {
+  content: '';
+  width: 1.35rem;
+  height: 1.35rem;
+  background: currentColor;
+  mask: var(--icon-previous) center / contain no-repeat;
+}
+
+:is(
+  .outfit-row__arrow ~ .outfit-row__arrow,
+  .calendar-week-nav .app-icon-button ~ .app-icon-button,
+  .mini-calendar .app-icon-button ~ .app-icon-button
+)::before {
+  mask-image: var(--icon-next);
+}
+
 .app-icon-button:hover {
   background: rgb(18 41 31 / 0.1);
 }
@@ -528,7 +565,7 @@ body:has(.htmx-request) .app-navbar::after {
   border-radius: 1.5rem;
   background: var(--ink);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
     var(--lift-high);
   color: var(--paper);
   view-transition-name: dock;
@@ -618,6 +655,10 @@ body:has(> .app-dock):not(:has(.home-features))::after {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem;
+}
+
+.page-actions .btn-ghost {
+  background: rgb(252 253 249 / 0.6);
 }
 
 .page-actions .btn-primary {
@@ -1846,8 +1887,9 @@ img[data-cloth] {
   z-index: 20;
   width: 17rem;
   margin-bottom: 0.25rem;
+  border-radius: var(--radius-box);
   background: var(--paper);
-  box-shadow: 0 1rem 2.5rem rgb(18 41 31 / 0.3);
+  box-shadow: var(--lift-high);
 }
 
 .outfit-schedule__content {
@@ -2016,7 +2058,7 @@ img[data-cloth] {
 }
 
 .outfit-row[data-category='footwear'] {
-  --row: 6.5rem;
+  --row: 8rem;
 }
 
 .outfit-row:has(.outfit-row__selection--empty) {
@@ -2050,14 +2092,11 @@ img[data-cloth] {
 }
 
 .outfit-row__arrow {
-  width: 100%;
-  height: 100%;
-  min-height: 2.75rem;
-  border-radius: 0;
-  font-family: var(--font-display);
-  font-size: 3.25rem;
-  font-weight: 700;
-  line-height: 1;
+  justify-self: center;
+}
+
+.outfit-row:not(:has(.outfit-row__selection--empty)) .outfit-row__arrow {
+  margin-top: 1rem;
 }
 
 .outfit-row__arrow:hover {
@@ -2142,6 +2181,10 @@ button.outfit-row__selection {
   gap: 1.25rem;
 }
 
+#garment-color:not(:has(option[value='']:checked)) {
+  text-transform: capitalize;
+}
+
 /* ── Forms ────────────────────────────────────────────────────────────────── */
 .garment-form {
   display: flex;
@@ -2210,6 +2253,7 @@ button.outfit-row__selection {
 .field-label {
   display: block;
   margin-bottom: 0.4rem;
+  font-family: var(--font-body);
   font-size: 0.92rem;
   font-weight: 650;
 }
@@ -2308,14 +2352,6 @@ button.outfit-row__selection {
   gap: 0.25rem;
 }
 
-.calendar-week-nav .app-icon-button,
-.mini-calendar .app-icon-button {
-  font-family: var(--font-display);
-  font-size: 2.25rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
 .calendar-week-label {
   margin-right: 0.75rem;
   font-family: var(--font-display);
@@ -2373,6 +2409,13 @@ button.outfit-row__selection {
 
 .calendar-day--today .calendar-day__disc {
   background: var(--tape);
+  box-shadow:
+    0 0 0 0.35rem rgb(255 208 40 / 0.35),
+    var(--lift);
+}
+
+.calendar-day--today .calendar-day__name {
+  font-weight: 800;
 }
 
 .calendar-day__name {
@@ -2389,8 +2432,8 @@ button.outfit-row__selection {
   min-width: 0;
   flex-direction: column;
   grid-column: 2;
-  gap: 1rem;
-  padding-bottom: 1.75rem;
+  gap: 0.75rem;
+  padding-bottom: 1.5rem;
 }
 
 .calendar-entry-group {
@@ -2453,15 +2496,46 @@ button.outfit-row__selection {
   color: var(--paper);
 }
 
+/* An empty day is a gap on the rail, waiting for an outfit. */
 .calendar-day__plan {
   display: inline-flex;
-  min-height: 2.75rem;
+  min-height: 3.5rem;
   align-items: center;
-  align-self: flex-start;
-  font-size: 0.88rem;
+  align-self: stretch;
+  gap: 0.6rem;
+  padding-inline: 1rem;
+  border: 1.5px dashed rgb(18 41 31 / 0.35);
+  border-radius: 1rem;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  transition: background-color 140ms;
+}
+
+.calendar-day__plan::before {
+  content: '';
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+  background: currentColor;
+  mask: var(--icon-plus) center / contain no-repeat;
+}
+
+.calendar-day__plan:hover {
+  background: rgb(252 253 249 / 0.6);
+  color: var(--ink);
+}
+
+/* Once the day has an outfit, adding another shrinks to a plus. */
+.calendar-entry-group ~ .calendar-day__plan {
+  width: 2.75rem;
+  min-height: 2.75rem;
+  align-self: flex-start;
+  justify-content: center;
+  padding: 0;
+  gap: 0;
+  border-radius: 50%;
+  font-size: 0;
 }
 
 .mini-calendar {
@@ -2803,7 +2877,8 @@ button.outfit-row__selection {
 /* ── Data, tags, files ──────────────────────────────────────────────── */
 .data-sections {
   display: grid;
-  gap: 3rem clamp(2rem, 6vw, 6rem);
+  align-items: start;
+  gap: 1rem;
 }
 
 .data-section {
@@ -2811,6 +2886,11 @@ button.outfit-row__selection {
   align-items: flex-start;
   flex-direction: column;
   gap: 1rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border-radius: var(--radius-box);
+  background: var(--paper);
+  box-shadow: var(--lift);
+  scroll-margin-top: calc(var(--app-header-height) + 1rem);
 }
 
 .data-section > h2 {
@@ -3259,8 +3339,18 @@ button.outfit-row__selection {
   }
 
   .calendar-day__plan {
-    align-self: center;
+    justify-content: center;
+    padding: 0.75rem;
     text-align: center;
+  }
+
+  .calendar-day__plan:first-child {
+    min-height: 9rem;
+    flex-direction: column;
+  }
+
+  .calendar-entry-group ~ .calendar-day__plan {
+    align-self: center;
   }
 }
 
@@ -3320,12 +3410,12 @@ button.outfit-row__selection {
     margin-block: 0.25rem 1.25rem;
   }
 
-  /* While choosing clothes, the actions take the dock's place. */
+  /* The dock steps aside for the selection bar and for the menu. */
   .app-dock {
     transition: translate 260ms var(--glide);
   }
 
-  body:has(.wardrobe-page.selecting) .app-dock {
+  body:has(.wardrobe-page.selecting, #my-drawer-2:checked) .app-dock {
     translate: 0 8rem;
   }
 
@@ -3349,6 +3439,38 @@ button.outfit-row__selection {
 
   .garment-form__actions .btn {
     min-width: 0;
+  }
+
+  .outfit-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 0.85rem;
+  }
+
+  .outfit-tile__heading {
+    gap: 0.25rem;
+    padding-top: 0.5rem;
+  }
+
+  .outfit-tile__title {
+    font-size: 1.4rem;
+  }
+
+  .outfit-tile__notes {
+    font-size: 0.82rem;
+  }
+
+  /* The date picker spans the screen, whichever column it opened from. */
+  .dropdown > .outfit-schedule__panel {
+    position: fixed;
+    top: auto;
+    right: 0.75rem;
+    bottom: calc(
+      var(--app-dock-height) + env(safe-area-inset-bottom, 0px) + 0.5rem
+    );
+    left: 0.75rem;
+    width: auto;
+    margin: 0;
+    translate: none;
   }
 
   .modal-box {
