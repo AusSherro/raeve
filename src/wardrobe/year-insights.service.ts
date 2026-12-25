@@ -3,14 +3,10 @@ import { Injectable } from '@nestjs/common';
 import { Garment } from '../dal/entity/garment.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { WearLog } from '../dal/entity/wear-log.entity';
+import { toWears, type Wear } from './wears';
 
 const MONTHS = 12;
 const TOP_COUNT = 5;
-
-interface Wear {
-  garmentId: number;
-  date: Date;
-}
 
 /** Wear and spending figures for the past 12 months. */
 @Injectable()
@@ -43,7 +39,7 @@ export class YearInsightsService {
     const sharedWears = shared.length ? await this.findWears(shared) : [];
 
     const ownedIds = new Set(garments.map((garment) => garment.id));
-    const wears = this.toWears(entries, logs).filter((wear) =>
+    const wears = toWears(entries, logs).filter((wear) =>
       ownedIds.has(wear.garmentId),
     );
 
@@ -109,19 +105,7 @@ export class YearInsightsService {
       ),
       this.em.find(WearLog, { garment: { $in: ids } }),
     ]);
-    return this.toWears(entries, logs);
-  }
-
-  private toWears(entries: OutfitCalendar[], logs: WearLog[]): Wear[] {
-    return [
-      ...entries.flatMap((entry) =>
-        entry.outfit
-          .unwrap()
-          .garments.getItems()
-          .map((garment) => ({ garmentId: garment.id, date: entry.wornAt! })),
-      ),
-      ...logs.map((log) => ({ garmentId: log.garment.id, date: log.date })),
-    ];
+    return toWears(entries, logs);
   }
 
   private byMonth(wears: Wear[], since: Date, locale: string) {

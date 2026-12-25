@@ -145,10 +145,18 @@ describe('GarmentService', () => {
     });
 
     it('sums calendar and ad-hoc wears in getWearInfo', async () => {
-      calendarRepo.find.mockResolvedValue([{ wornAt: new Date('2026-01-01') }]);
+      const garment = { id: 1 };
+      calendarRepo.find.mockResolvedValue([
+        {
+          wornAt: new Date('2026-01-01'),
+          outfit: {
+            unwrap: () => ({ garments: { getItems: () => [garment] } }),
+          },
+        },
+      ]);
       wearLogRepo.find.mockResolvedValue([
-        { date: new Date('2026-02-01') },
-        { date: new Date('2026-03-01') },
+        { garment, date: new Date('2026-02-01') },
+        { garment, date: new Date('2026-03-01') },
       ]);
       const info = await service.getWearInfo(1);
       expect(info.count).toBe(3);
@@ -699,7 +707,13 @@ describe('GarmentService', () => {
 
   describe('getWearCount', () => {
     it('should count calendar entries where worn', async () => {
-      calendarRepo.find.mockResolvedValue([{ id: 1 }, { id: 2 }]);
+      const outfit = {
+        unwrap: () => ({ garments: { getItems: () => [{ id: 1 }] } }),
+      };
+      calendarRepo.find.mockResolvedValue([
+        { id: 1, outfit, wornAt: new Date('2026-01-01') },
+        { id: 2, outfit, wornAt: new Date('2026-01-02') },
+      ]);
       const count = await service.getWearCount(1);
       expect(count).toBe(2);
     });

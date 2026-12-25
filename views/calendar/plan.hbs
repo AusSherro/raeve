@@ -1,0 +1,103 @@
+{{>navbar}}
+
+<main class="app-page calendar-page">
+  <header class="form-page__header">
+    {{> back_link href=(concat '/calendar?week=' from) label=(t 'lang.CALENDAR')}}
+    <h1 class="page-title flex-1">{{t 'lang.PLAN_TITLE'}}</h1>
+  </header>
+
+  {{#if hasGarments}}
+  <form id="week-plan" method="POST" action="/calendar/plan" hx-disabled-elt="#plan-save">
+    <input type="hidden" name="from" value="{{from}}" />
+
+    {{#if missed}}<p class="plan-notice" role="status">{{t 'lang.PLAN_MISSED'}}</p>{{/if}}
+    <div class="plan-intro">
+      {{#if allPlanned}}<p>{{t 'lang.PLAN_FULL'}}</p>{{/if}}
+      {{#if canSave}}<p>{{t 'lang.PLAN_INTRO'}}</p>{{/if}}
+      {{#if weatherProblem}}
+      <p class="suggest-note">{{#ifEquals weatherProblem 'busy'}}{{t 'lang.WEATHER_BUSY'}}{{else}}{{t 'lang.WEATHER_UNAVAILABLE'}}{{/ifEquals}}</p>
+      {{else}}{{#unless hasPlace}}
+      <p class="suggest-note"><a href="/settings" class="link">{{t 'lang.WEATHER_ADD_TOWN'}}</a></p>
+      {{/unless}}{{/if}}
+    </div>
+
+    <div class="calendar-week plan-week">
+      {{#each days}}
+      <article class="calendar-day {{#if this.isToday}}calendar-day--today{{/if}}">
+        <span class="calendar-day__disc" aria-hidden="true">{{this.dayNum}}</span>
+        <h2 class="calendar-day__name">{{this.dayName}}<span class="sr-only"> {{this.dayNum}}</span></h2>
+
+        <div class="calendar-day__body">
+          {{#if this.weather}}<p class="plan-weather">{{t 'lang.WEATHER_TODAY' this.weather}}</p>{{/if}}
+
+          {{#if this.planned}}
+          {{#each this.planned}}
+          <div class="calendar-entry-group">
+            <a class="calendar-entry" href="/outfits/{{this.id}}">
+              {{#if this.garments.length}}{{> look garments=this.garments}}{{/if}}
+              <span class="calendar-entry__name">{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</span>
+            </a>
+            <p class="plan-already">{{t 'lang.PLAN_ALREADY'}}</p>
+          </div>
+          {{/each}}
+          {{else}}
+          <input type="hidden" name="seen" value="{{this.seen}}" />
+          <div class="calendar-entry-group plan-suggestion">
+            {{#if this.garments}}
+            <input type="hidden" name="day" value="{{this.value}}" />
+            <div class="calendar-entry">
+              {{> look garments=this.garments}}
+              <div class="plan-details">
+                <ul class="plan-pieces">
+                  {{#each this.garments}}<li>{{this.name}}</li>{{/each}}
+                </ul>
+                {{#each this.notes}}<p>{{this}}</p>{{/each}}
+              </div>
+            </div>
+            {{else}}
+            <p class="plan-nothing">{{t 'lang.PLAN_NOTHING'}}</p>
+            {{/if}}
+            <div class="plan-actions" {{#unless this.garments}}hidden{{/unless}}>
+              <select name="dress" id="dress-{{this.date}}" class="select" autocomplete="off"
+                aria-label="{{t 'lang.DRESS_LABEL'}}: {{this.dayName}}"
+                hx-get="/calendar/plan" hx-trigger="change" hx-include="#week-plan" hx-vals='{"swap": "{{this.date}}"}'
+                hx-target="#week-plan" hx-select="#week-plan" hx-swap="outerHTML transition:false"
+                hx-sync="#week-plan:drop" hx-replace-url="true">
+                {{#each this.dressOptions}}<option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>{{/each}}
+              </select>
+              <button type="submit" id="swap-{{this.date}}" class="btn btn-ghost" name="swap" value="{{this.date}}"
+                formmethod="get" formaction="/calendar/plan" aria-label="{{t 'lang.PLAN_SWAP'}}: {{this.dayName}}"
+                hx-get="/calendar/plan" hx-include="#week-plan"
+                hx-target="#week-plan" hx-select="#week-plan" hx-swap="outerHTML transition:false"
+                hx-sync="#week-plan:drop" hx-replace-url="true">{{t 'lang.PLAN_SWAP'}}</button>
+            </div>
+            {{#if this.garments}}
+            <label class="plan-include">
+              <input type="checkbox" name="save" value="{{this.date}}" class="checkbox checkbox-sm" autocomplete="off" {{#if this.ticked}}checked{{/if}} />
+              {{t 'lang.PLAN_INCLUDE'}}
+            </label>
+            {{/if}}
+          </div>
+          {{/if}}
+        </div>
+      </article>
+      {{/each}}
+    </div>
+
+    {{#if canSave}}
+    <div class="plan-save">
+      <a href="/calendar/plan?from={{from}}" class="btn btn-ghost">{{t 'lang.PLAN_RESTART'}}</a>
+      <button type="submit" id="plan-save" class="btn btn-primary">{{t 'lang.PLAN_SAVE'}}</button>
+    </div>
+    {{/if}}
+  </form>
+  {{else}}
+  <div class="wardrobe-empty on-rail">
+    <span class="hang hang--hanger" data-hang aria-hidden="true"><span class="hang__hook"></span></span>
+    <p>{{t 'lang.SHUFFLE_EMPTY'}}</p>
+    <a href="/wardrobe/new" class="btn btn-primary btn-lg">{{t 'lang.NEW_GARMENT'}}</a>
+  </div>
+  {{/if}}
+</main>
+
+{{>dock}}

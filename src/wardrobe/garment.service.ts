@@ -34,6 +34,7 @@ import type { TagCategory } from './garment-tags';
 import type { MultipartFileStream } from '@proventuslabs/nestjs-multipart-form';
 import { visibleGarments, withVisibility } from './garment-visibility';
 import { SettingsService } from './settings.service';
+import { countWears } from './wears';
 import { isDateString } from './local-date';
 import {
   backupPhotoNames,
@@ -258,12 +259,7 @@ export class GarmentService {
       ),
       this.wearLogRepository.find(where),
     ]);
-    const map = this.garmentWearCounts(calEntries);
-    for (const log of wearLogs) {
-      const gid = log.garment.id;
-      map.set(gid, (map.get(gid) ?? 0) + 1);
-    }
-    return map;
+    return countWears(calEntries, wearLogs);
   }
 
   /** Most recent wear per garment (calendar wears + ad-hoc logs). */
@@ -302,12 +298,7 @@ export class GarmentService {
       ),
       this.wearLogRepository.find({ garment: { $in: ids } }),
     ]);
-    const map = this.garmentWearCounts(calEntries);
-    for (const log of logs) {
-      const gid = log.garment.id;
-      map.set(gid, (map.get(gid) ?? 0) + 1);
-    }
-    return map;
+    return countWears(calEntries, logs);
   }
 
   private sortGarments(
@@ -917,10 +908,10 @@ export class GarmentService {
     garmentId: number,
   ): Promise<{ count: number; lastWornAt: Date | null }> {
     const [calEntries, logs] = await Promise.all([
-      this.calendarRepository.find({
-        wornAt: { $ne: null },
-        outfit: { garments: { id: garmentId } },
-      }),
+      this.calendarRepository.find(
+        { wornAt: { $ne: null }, outfit: { garments: { id: garmentId } } },
+        { populate: ['outfit', 'outfit.garments'], populateWhere: 'all' },
+      ),
       this.wearLogRepository.find({ garment: garmentId }),
     ]);
     const dates: Date[] = [
@@ -931,7 +922,10 @@ export class GarmentService {
       (max, d) => (max == null || d > max ? d : max),
       null,
     );
-    return { count: calEntries.length + logs.length, lastWornAt };
+    return {
+      count: countWears(calEntries, logs).get(garmentId) ?? 0,
+      lastWornAt,
+    };
   }
 
   /**
@@ -1056,15 +1050,9 @@ export class GarmentService {
       { populate: ['outfit', 'outfit.garments'] },
     );
 
-    // Count wears per garment
-    const garmentWearMap = this.garmentWearCounts(calEntries);
-
-    // Fold in ad-hoc wear logs (garment/outfit wears not on the calendar)
+    // Ad-hoc wear logs are garment/outfit wears not on the calendar
     const wearLogs = await this.wearLogRepository.find(calWhere);
-    for (const log of wearLogs) {
-      const gid = log.garment.id;
-      garmentWearMap.set(gid, (garmentWearMap.get(gid) ?? 0) + 1);
-    }
+    const garmentWearMap = countWears(calEntries, wearLogs);
 
     // Most worn garments (top 5)
     const mostWorn = [...garmentWearMap.entries()]
@@ -1134,16 +1122,6 @@ export class GarmentService {
     for (const garment of garments) {
       const value = getValue(garment);
       if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
-    }
-    return counts;
-  }
-
-  private garmentWearCounts(entries: OutfitCalendar[]): Map<number, number> {
-    const counts = new Map<number, number>();
-    for (const entry of entries) {
-      for (const garment of entry.outfit.unwrap().garments.getItems()) {
-        counts.set(garment.id, (counts.get(garment.id) ?? 0) + 1);
-      }
     }
     return counts;
   }
