@@ -184,3 +184,39 @@ test.describe('Navigation', () => {
     await expect(sidebar.locator('a[href="/collections"]')).toBeAttached();
   });
 });
+
+test.describe('Week planner', () => {
+  test('suggests outfits to swap and saves the ticked ones', async ({
+    page,
+  }) => {
+    for (const [name, category] of [
+      ['Planner shirt', 'tops'],
+      ['Planner jeans', 'bottoms'],
+    ]) {
+      await page.goto('/wardrobe/new');
+      await page.fill('input[name="name"]', `${name} ${randomUUID()}`);
+      await page.fill('input[name="category"]', category);
+      await page.click('button[type="submit"]');
+      await page.waitForURL(/\/wardrobe\/\d+$/);
+    }
+    // Far ahead and random, since every browser shares one calendar.
+    const days = 400 + Math.floor(Math.random() * 20_000);
+    const from = new Date(Date.now() + days * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    await page.goto(`/calendar/plan?from=${from}`);
+    await expect(page.locator('h1')).toContainText('Plan the week');
+    await expect(page.locator('input[name="day"]')).toHaveCount(7);
+
+    await page.locator('input[name="save"]').nth(6).uncheck();
+    await page.getByRole('button', { name: /^Swap/ }).first().click();
+    await expect(page).toHaveURL(new RegExp(`swap=${from}`));
+    await expect(page.locator('input[name="save"]:checked')).toHaveCount(6);
+
+    await page.getByRole('button', { name: 'Save to calendar' }).click();
+    await expect(page.locator('.plan-notice')).toContainText('Saved');
+    await page.goto(`/calendar/plan?from=${from}`);
+    await expect(page.locator('.plan-already')).toHaveCount(6);
+    await expect(page.locator('input[name="day"]')).toHaveCount(1);
+  });
+});

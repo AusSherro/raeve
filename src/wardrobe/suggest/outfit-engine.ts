@@ -233,7 +233,8 @@ function restScore(days: number | null): number {
   return days <= 7 ? -0.4 : 0;
 }
 
-function idealWarmth(weather: DayWeather): number {
+/** The clothing warmth, 1 to 5, that suits a day. */
+export function idealWarmth(weather: DayWeather): number {
   const feels = weather.high * 0.6 + weather.low * 0.4;
   return Math.min(5, Math.max(1, 5 - feels / 7.5));
 }
@@ -314,7 +315,10 @@ function isSameColor(a: Oklch, b: Oklch): boolean {
   return hueDistance(a, b) < 20 && Math.abs(a.l - b.l) < 0.2;
 }
 
-function explain(outfit: Piece[], weather?: DayWeather | null): Reason[] {
+export function explain(
+  outfit: Piece[],
+  weather?: DayWeather | null,
+): Reason[] {
   const rested = outfit.find(
     (piece) =>
       isClothing(piece) &&

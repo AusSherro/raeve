@@ -41,34 +41,20 @@ export class OutfitSuggestionService {
     userId: number | undefined,
     options: Pick<SuggestOptions, 'dress' | 'keep' | 'avoid'>,
   ): Promise<OutfitSuggestion> {
-    const settings = await this.settingsService.get(userId);
-    const garments = await this.garmentService.findAll(userId, {
-      status: GarmentStatus.AVAILABLE,
-    });
-    const looks = settings.aiEnabled
-      ? await this.lookService.findLooks(garments)
-      : new Map<number, never>();
+    const { garments, lastWorn, settings, looks, describe } =
+      await this.loadWardrobe(userId);
     const { latitude, longitude } = settings;
-    const [photoColors, lastWorn, forecast] = await Promise.all([
-      this.lookService.findPhotoColors(
-        garments.filter((g) => !looks.has(g.id)),
-      ),
-      this.garmentService.getLastWornMap(userId),
+    const forecast =
       latitude != null && longitude != null
-        ? this.weatherService.today({ latitude, longitude })
-        : null,
-    ]);
+        ? await this.weatherService.today({ latitude, longitude })
+        : null;
 
     const weather = forecast?.weather ?? null;
     const now = Date.now();
     const pieces = garments.map((garment) => {
       const worn = lastWorn.get(garment.id);
-      return describePiece(
+      return describe(
         garment,
-        {
-          look: looks.get(garment.id),
-          photoColors: photoColors.get(garment.id),
-        },
         worn ? Math.max(0, Math.floor((now - worn.getTime()) / DAY_MS)) : null,
       );
     });
@@ -85,5 +71,32 @@ export class OutfitSuggestionService {
         ? garments.filter((g) => g.photo && !looks.has(g.id)).length
         : 0,
     };
+  }
+
+  /** The available clothes, with everything known about how they look. */
+  async loadWardrobe(userId: number | undefined) {
+    const settings = await this.settingsService.get(userId);
+    const garments = await this.garmentService.findAll(userId, {
+      status: GarmentStatus.AVAILABLE,
+    });
+    const looks = settings.aiEnabled
+      ? await this.lookService.findLooks(garments)
+      : new Map<number, never>();
+    const [photoColors, lastWorn] = await Promise.all([
+      this.lookService.findPhotoColors(
+        garments.filter((g) => !looks.has(g.id)),
+      ),
+      this.garmentService.getLastWornMap(userId),
+    ]);
+    const describe = (garment: Garment, daysSinceWorn: number | null) =>
+      describePiece(
+        garment,
+        {
+          look: looks.get(garment.id),
+          photoColors: photoColors.get(garment.id),
+        },
+        daysSinceWorn,
+      );
+    return { garments, lastWorn, settings, looks, describe };
   }
 }
