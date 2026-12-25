@@ -5,6 +5,9 @@
     {{> back_link href='/collections' label=(t 'lang.COLLECTIONS')}}
     <h1 class="page-title flex-1">{{collection.name}}</h1>
     <a href="/collections/{{collection.id}}/edit" class="btn btn-outline">{{t 'lang.EDIT'}}</a>
+    {{#if collection.outfits.length}}
+    <a href="/look-book/collections/{{collection.id}}" class="btn btn-primary">{{t 'lang.LOOK_BOOK'}}</a>
+    {{/if}}
   </header>
 
   {{#if collection.description}}

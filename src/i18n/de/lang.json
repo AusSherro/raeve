@@ -508,5 +508,20 @@
   "COLOR_GOLD": "Gold",
   "COLOR_SILVER": "Silber",
   "COLOR_PATTERN": "Gemustert",
-  "COLOR_OTHER": "Andere"
+  "COLOR_OTHER": "Andere",
+  "LOOK_BOOK": "Lookbook",
+  "LOOK_STYLE": "Stil",
+  "LOOK_STYLE_FLATLAY": "Ausgelegt",
+  "LOOK_STYLE_MAGAZINE": "Magazin",
+  "LOOK_STYLE_STICKERS": "Sticker",
+  "LOOK_STYLE_BLOCKS": "Farbflächen",
+  "LOOK_TITLE": "Titel",
+  "LOOK_TITLE_HINT": "Leer lassen für keinen Titel",
+  "LOOK_NAME_PIECES": "Teile benennen",
+  "LOOK_SAVE_PICTURE": "Bild speichern",
+  "LOOK_SAVE_PDF": "Als PDF speichern",
+  "LOOK_SAVE_HINT": "Auf dem Handy kannst du ein Bild auch gedrückt halten, um es zu speichern oder zu senden.",
+  "LOOK_SHARE_AGAIN": "Die Bilder sind fertig. Tippe noch einmal auf Teilen.",
+  "LOOK_COVER": "Titelseite",
+  "LOOK_EMPTY": "Füge diesen Outfits Kleidung hinzu, um ein Lookbook zu erstellen."
 }

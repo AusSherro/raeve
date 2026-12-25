@@ -1,0 +1,154 @@
+/* Look book pages: outfits as pictures to save or send. */
+
+.look-book__layout {
+  display: grid;
+  gap: 1.75rem clamp(1.5rem, 4vw, 4rem);
+}
+
+.look-book__page img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-box);
+  background: var(--wall-deep);
+  box-shadow: var(--lift-high);
+}
+
+.look-book__pages--many {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+}
+
+.look-book__page figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.look-book__page figcaption > span {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.look-book__page figcaption > .btn {
+  flex: none;
+}
+
+.look-book__tools,
+.look-book__tools form {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+}
+
+.look-book__styles {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.look-book__styles legend {
+  margin-bottom: 0.5rem;
+}
+
+.look-style {
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.look-style img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 0.4rem;
+  border-radius: var(--radius-box);
+  background: var(--wall-deep);
+  outline: 1px solid var(--line);
+}
+
+.look-style > input:checked ~ img {
+  outline: 4px solid var(--tape);
+  box-shadow: 0 0 0 6px var(--ink);
+}
+
+.look-style > input:checked ~ span {
+  font-weight: 700;
+}
+
+.look-style > input:focus-visible ~ img {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}
+
+.look-book__captions {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.look-book__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.look-book__actions .btn {
+  flex: 1 1 10rem;
+}
+
+.look-book__hint {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* Browsers only share files on secure addresses, which home ones often aren't. */
+html:not(.shares-files) .look-book__share {
+  display: none;
+}
+
+/* On a phone, don't make anyone scroll past the whole book to save it. */
+@media (max-width: 55.99rem) {
+  .look-book__layout:has(.look-book__pages--many) .look-book__tools {
+    order: -1;
+  }
+}
+
+@media (min-width: 56rem) {
+  .look-book__layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+
+  .look-book__layout:not(:has(.look-book__pages--many)) {
+    max-width: 64rem;
+    grid-template-columns: minmax(0, 36rem) minmax(18rem, 1fr);
+  }
+
+  .look-book__tools {
+    position: sticky;
+    top: calc(var(--app-header-height) + 1.5rem);
+    align-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .look-book__page img {
+    animation: look-book-arrive 0.5s var(--glide);
+  }
+}
+
+@keyframes look-book-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}

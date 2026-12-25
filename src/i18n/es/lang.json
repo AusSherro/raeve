@@ -508,5 +508,20 @@
   "COLOR_GOLD": "dorado",
   "COLOR_SILVER": "plateado",
   "COLOR_PATTERN": "estampado",
-  "COLOR_OTHER": "otro"
+  "COLOR_OTHER": "otro",
+  "LOOK_BOOK": "Lookbook",
+  "LOOK_STYLE": "Estilo",
+  "LOOK_STYLE_FLATLAY": "En plano",
+  "LOOK_STYLE_MAGAZINE": "Revista",
+  "LOOK_STYLE_STICKERS": "Pegatinas",
+  "LOOK_STYLE_BLOCKS": "Bloques de color",
+  "LOOK_TITLE": "Título",
+  "LOOK_TITLE_HINT": "Déjalo vacío para no poner título",
+  "LOOK_NAME_PIECES": "Nombrar las prendas",
+  "LOOK_SAVE_PICTURE": "Guardar imagen",
+  "LOOK_SAVE_PDF": "Guardar como PDF",
+  "LOOK_SAVE_HINT": "En el móvil también puedes mantener pulsada una imagen para guardarla o enviarla.",
+  "LOOK_SHARE_AGAIN": "Las imágenes están listas. Vuelve a tocar Compartir.",
+  "LOOK_COVER": "Portada",
+  "LOOK_EMPTY": "Añade ropa a estos conjuntos para crear un lookbook."
 }

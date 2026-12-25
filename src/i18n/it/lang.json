@@ -508,5 +508,20 @@
   "COLOR_GOLD": "oro",
   "COLOR_SILVER": "argento",
   "COLOR_PATTERN": "fantasia",
-  "COLOR_OTHER": "altro"
+  "COLOR_OTHER": "altro",
+  "LOOK_BOOK": "Lookbook",
+  "LOOK_STYLE": "Stile",
+  "LOOK_STYLE_FLATLAY": "Disteso",
+  "LOOK_STYLE_MAGAZINE": "Rivista",
+  "LOOK_STYLE_STICKERS": "Adesivi",
+  "LOOK_STYLE_BLOCKS": "Blocchi di colore",
+  "LOOK_TITLE": "Titolo",
+  "LOOK_TITLE_HINT": "Lascia vuoto per non avere un titolo",
+  "LOOK_NAME_PIECES": "Indica i capi",
+  "LOOK_SAVE_PICTURE": "Salva immagine",
+  "LOOK_SAVE_PDF": "Salva come PDF",
+  "LOOK_SAVE_HINT": "Sul telefono puoi anche tenere premuta un'immagine per salvarla o inviarla.",
+  "LOOK_SHARE_AGAIN": "Le immagini sono pronte. Tocca di nuovo Condividi.",
+  "LOOK_COVER": "Copertina",
+  "LOOK_EMPTY": "Aggiungi capi a questi outfit per creare un lookbook."
 }

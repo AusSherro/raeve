@@ -17,7 +17,7 @@ A private, offline-ready digital wardrobe for cataloging clothes, composing outf
 - **Catalog** — a photo-first grid with categories, colors, sizes, brands, prices, and tags. Keep several photos per garment, remove backgrounds in one tap, edit in bulk, and catch duplicates as you add them
 - **Compose** — a visual outfit builder and collections to group looks by season, trip, or mood
 - **Plan** — a weekly calendar with wear tracking and cost-per-wear
-- **Share** — per-item links and generated poster images made for the share sheet
+- **Share** — look book pages of your outfits in four styles, whole collections as a PDF, and a poster for any garment
 - **Yours to run** — installable offline PWA, optional accounts, SQLite or PostgreSQL, local or S3 storage, six languages
 
 <div align="center">

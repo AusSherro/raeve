@@ -508,5 +508,20 @@
   "COLOR_GOLD": "золотой",
   "COLOR_SILVER": "серебряный",
   "COLOR_PATTERN": "с узором",
-  "COLOR_OTHER": "другой"
+  "COLOR_OTHER": "другой",
+  "LOOK_BOOK": "Лукбук",
+  "LOOK_STYLE": "Стиль",
+  "LOOK_STYLE_FLATLAY": "Раскладка",
+  "LOOK_STYLE_MAGAZINE": "Журнал",
+  "LOOK_STYLE_STICKERS": "Стикеры",
+  "LOOK_STYLE_BLOCKS": "Цветные блоки",
+  "LOOK_TITLE": "Заголовок",
+  "LOOK_TITLE_HINT": "Оставьте пустым, чтобы убрать заголовок",
+  "LOOK_NAME_PIECES": "Подписать вещи",
+  "LOOK_SAVE_PICTURE": "Сохранить картинку",
+  "LOOK_SAVE_PDF": "Сохранить как PDF",
+  "LOOK_SAVE_HINT": "На телефоне можно также нажать и удерживать картинку, чтобы сохранить или отправить её.",
+  "LOOK_SHARE_AGAIN": "Картинки готовы. Нажмите «Поделиться» ещё раз.",
+  "LOOK_COVER": "Обложка",
+  "LOOK_EMPTY": "Добавьте вещи в эти образы, чтобы создать лукбук."
 }
