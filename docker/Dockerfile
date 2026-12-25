@@ -1,15 +1,8 @@
 # Build stage
 FROM node:22 AS builder
 
-# Create app directory
 WORKDIR /app
 
-# Install app dependencies
-# A wildcard is used to ensure both package.json AND package-lock.json are copied
-# where available (npm@5+)
-#
-# Note when using COPY with more than one source file,
-# the destination must be a directory and end with a /
 COPY package*.json ./
 COPY patches ./patches
 RUN npm ci
@@ -22,28 +15,27 @@ COPY nest-cli.json .
 COPY tailwind.config.js .
 COPY workbox-config.js .
 
-RUN npm run build
+RUN npm run build && npm prune --omit=dev
 
 # Production stage
 FROM node:22-slim
 
 WORKDIR /app
 
-COPY package*.json ./
-COPY patches ./patches
-RUN npm ci
-
-# Copy built application from builder stage
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/views ./views
 COPY --from=builder /app/public ./public
 
-# .env and .env.local are optional; the wildcard also matches .env.example
-COPY .env* ./
-
-# Set NODE_ENV to production
+# Settings are passed in when the container starts, never stored in the image.
+# Mount /app/data to keep the database and photos.
 ENV NODE_ENV=production
+ENV DATA_PATH=/app/data
 
 EXPOSE 3000
 
-CMD [ "npm", "run", "start:prod" ]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --start-interval=2s \
+  CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT || 3000}/manifest.json`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+
+CMD ["node", "dist/main"]

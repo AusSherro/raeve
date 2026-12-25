@@ -1,0 +1,16 @@
+# Local settings and data must never end up in an image
+.env*
+data
+
+.git
+.github
+.vscode
+node_modules
+dist
+coverage
+docs
+test
+test-results
+playwright-report
+.lighthouseci
+**/*.log

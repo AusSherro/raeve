@@ -41,6 +41,33 @@ npm run start:prod
 
 Open <http://localhost:3000>. For live reload, use `npm run start:dev`.
 
+### With Docker
+
+No Node.js needed:
+
+```bash
+docker compose up -d --build
+```
+
+Open <http://localhost:3000>. Run the same command after an update. Settings
+come from `.env.local` if you have one, and are never stored in the image. If
+port 3000 is taken, set `RAEVE_PORT`.
+
+The database and photos live in a Docker volume called `raeve-data`.
+`docker compose down` keeps it; `docker compose down -v` deletes it.
+
+To bring in a wardrobe you already have in `data/`, stop Raeve, then copy it
+before the first start:
+
+```bash
+docker compose create --build
+docker compose cp data/. raeve:/app/data
+docker compose up -d
+```
+
+To copy it back out, run `docker compose stop`, then
+`docker compose cp raeve:/app/data/. backup`.
+
 ## Configuration
 
 Raeve runs with zero configuration on SQLite and local storage. To change
@@ -79,12 +106,6 @@ Create migrations (keep all MikroORM packages on the same exact version):
 npm run build
 npx mikro-orm migration:create --config mikro-orm.sqlite.cli-config.ts
 npx mikro-orm migration:create --config mikro-orm.postgres.cli-config.ts
-```
-
-Build the Docker image:
-
-```bash
-docker build --no-cache -f docker/Dockerfile . -t raeve:latest
 ```
 
 ## License

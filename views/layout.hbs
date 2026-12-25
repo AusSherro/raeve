@@ -165,7 +165,8 @@ https://nestjs-i18n.com/quick-start --}}
         });
       }
     </script>
-    <pwa-install id="pwa-install" manifest-url="/manifest.json"></pwa-install>
+    {{! manual-*: open only from the home page's install button, never over the page by itself }}
+    <pwa-install id="pwa-install" manifest-url="/manifest.json" manual-chrome manual-apple></pwa-install>
     <script type="text/javascript">
       var pwaInstall = document.getElementById('pwa-install');
     </script>
