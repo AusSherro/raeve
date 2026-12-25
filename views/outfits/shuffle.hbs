@@ -31,7 +31,12 @@
     <input type="hidden" name="keep" />
     <input type="hidden" name="avoid" />
   </form>
-  <section class="outfit-detail__composition">
+  {{#if reasons.length}}
+  <ul class="suggest-reasons" aria-label="{{t 'lang.WHY_TITLE'}}">
+    {{#each reasons}}<li>{{this}}</li>{{/each}}
+  </ul>
+  {{/if}}
+  <section class="outfit-detail__composition suggest-pieces">
     {{#each pieces}}
     <div class="suggest-piece">
     <a href="/wardrobe/{{this.id}}" class="outfit-detail__piece">
@@ -56,11 +61,6 @@
     {{/each}}
   </section>
 
-  {{#if reasons.length}}
-  <ul class="suggest-reasons" aria-label="{{t 'lang.WHY_TITLE'}}">
-    {{#each reasons}}<li>{{this}}</li>{{/each}}
-  </ul>
-  {{/if}}
   {{#if unread}}
   <p class="suggest-weather"><a href="/settings#ai" class="link">{{t 'lang.AI_UNREAD_HINT'}}</a></p>
   {{/if}}

@@ -267,7 +267,7 @@
   "WHY_RAIN": "Includes a layer for the rain.",
   "AI_UNREAD_HINT": "Some photos haven't been read yet. Read them for better matches.",
   "AI_TITLE": "Read my clothes photos with AI",
-  "AI_DESC": "An AI service looks at each garment photo and notes its colours, pattern, style, warmth and how dressy it is. Surprise me uses those notes. When this is off, no photos are sent, and colours are read on this device's server instead.",
+  "AI_DESC": "An AI service looks at each garment photo and notes its colours, pattern, style, warmth and how dressy it is. Surprise me uses those notes. When this is off, no photos are sent, and Raeve reads the colours itself instead.",
   "AI_ENABLE": "Use AI for outfit suggestions",
   "AI_SERVICE": "AI service",
   "AI_LOCAL_LABEL": "runs at home",

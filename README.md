@@ -56,6 +56,21 @@ anything, copy `.env.example` to `.env.local` and set only what you need:
 
 The [`.env.example`](.env.example) file lists everything else — Postgres, object storage, email, and web-push settings.
 
+## Outfit suggestions
+
+**Surprise me** builds a complete outfit from the clothes you have available. It matches colours, keeps the pieces about equally dressy, prefers clothes you haven't worn lately, and dresses for today's weather once you add your town in **Settings**. Tick **Keep this piece** to build around something.
+
+By default Raeve reads colours from your photos itself and sends them nowhere. In **Settings** you can also switch on an AI service that notes each garment's pattern, style, warmth and dressiness:
+
+| Service | Where photos go | Needs |
+| --- | --- | --- |
+| Claude, ChatGPT or Gemini | To that company, billed to your account | An API key |
+| Ollama | Nowhere outside your network | [Ollama](https://ollama.com) and a model that can read images |
+
+Photos are only sent when you press **Read photos**, and each one is read once. API keys are stored unencrypted in the database, so keep your data folder private. If Raeve runs in Docker, use `http://host.docker.internal:11434/v1` to reach Ollama on the same machine.
+
+Forecasts come from [Open-Meteo](https://open-meteo.com), which receives your town's position rounded to about 10 km.
+
 ## Tech stack
 
 NestJS 11 · TypeScript · Handlebars + htmx · Tailwind CSS + daisyUI · MikroORM (SQLite/PostgreSQL) · sharp · Workbox PWA

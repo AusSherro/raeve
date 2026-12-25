@@ -2565,6 +2565,7 @@ body > main {
 
   .app-navbar {
     left: var(--app-rail-width);
+    width: auto;
   }
 
   .app-dock {

@@ -89,7 +89,10 @@ export class SettingsController {
       return res.redirect('/settings');
     }
 
-    const name = body.place?.trim().slice(0, 100);
+    const name = body.place?.trim().slice(0, 200);
+    const { placeName } = await this.settingsService.get(userId);
+    // Saving an unchanged town must not look up its full display name.
+    if (name && name === placeName) return res.redirect('/settings');
     if (!name) {
       await this.settingsService.savePlace(userId, null);
       return res.redirect('/settings');
@@ -140,15 +143,22 @@ export class SettingsController {
     );
     const unread = (await this.lookService.findUnread(garments)).length;
     const progress = this.lookService.progress(userId);
+    const failed = progress?.running ? 0 : (progress?.failed ?? 0);
     return {
       ready: true,
       isLocal: settings.provider === 'local',
-      serviceName: PROVIDERS[settings.provider].name,
       photoCount: garments.length,
       readCount: garments.length - unread,
       unread,
       running: progress?.running ?? false,
-      failed: progress?.running ? 0 : (progress?.failed ?? 0),
+      failed,
+      textArgs: {
+        read: garments.length - unread,
+        total: garments.length,
+        count: unread,
+        service: PROVIDERS[settings.provider].name,
+      },
+      failedArgs: { count: failed },
       problemKey: progress?.problem
         ? `lang.AI_PROBLEM_${progress.problem.toUpperCase()}`
         : null,
