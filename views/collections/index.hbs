@@ -7,37 +7,29 @@
   </header>
 
   {{#if collections.length}}
-  <section class="collection-grid">
+  <section class="collection-list">
     {{#each collections}}
-    <a href="/collections/{{this.id}}"
-      class="collection-tile">
+    <a href="/collections/{{this.id}}" class="collection-tile">
       <div class="collection-tile__copy">
         <h2 class="collection-tile__title">{{this.name}}</h2>
+        <p class="collection-tile__count">{{this.outfits.length}} {{t 'lang.OUTFITS'}}</p>
         {{#if this.description}}
         <p class="collection-tile__description">{{this.description}}</p>
         {{/if}}
-        <p class="collection-tile__count">{{this.outfits.length}} {{t 'lang.OUTFITS'}}</p>
       </div>
-        {{#if this.outfits.length}}
-        <div class="collection-tile__preview" aria-hidden="true">
-          {{#each this.outfits}}
-          {{#each this.garments}}
-          {{#if this.photo}}
-          <img src="/file/thumb/{{this.photo.fileName}}" alt="" loading="lazy" />
-          {{/if}}
-          {{/each}}
-          {{/each}}
-        </div>
-        {{/if}}
+      <div class="packed-rail on-rail" aria-hidden="true">
+        {{#each this.outfits}}{{#each this.garments}}
+        {{> hang category=this.category photo=this.photo.fileName name=this.name}}
+        {{/each}}{{/each}}
+      </div>
     </a>
     {{/each}}
   </section>
   {{else}}
-  <div class="wardrobe-empty">
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-16">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
-    </svg>
+  <div class="wardrobe-empty on-rail">
+    <span class="hang hang--hanger" data-hang aria-hidden="true"><span class="hang__hook"></span></span>
     <p>{{t 'lang.NO_COLLECTIONS'}}</p>
+    <a href="/collections/new" class="btn btn-primary btn-lg">{{t 'lang.ADD_FIRST_COLLECTION'}}</a>
   </div>
   {{/if}}
 </main>

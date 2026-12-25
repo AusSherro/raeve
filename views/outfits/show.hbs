@@ -2,74 +2,34 @@
 
 <main class="app-page outfit-detail-page">
   <header class="form-page__header">
-    <a href="/outfits" class="app-icon-button" aria-label="{{t 'lang.OUTFITS'}}">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke-width="2"
-        stroke="currentColor"
-        class="size-4"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"
-        />
-      </svg>
-    </a>
+    {{> back_link href='/outfits' label=(t 'lang.OUTFITS')}}
     <h1 class="page-title flex-1">{{#if outfit.name}}{{outfit.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</h1>
   </header>
 
-  {{#if outfit.notes}}
-  <p class="outfit-detail__notes">{{outfit.notes}}</p>
-  {{/if}}
-  <h2 class="outfit-detail__heading">{{t 'lang.GARMENTS_IN_OUTFIT'}}</h2>
-  {{#if outfit.garments.length}}
-  <section class="outfit-detail__composition">
-    {{#each outfit.garments}}
-    <a
-      href="/wardrobe/{{this.id}}"
-      class="outfit-detail__piece"
-    >
-      {{#if this.photo}}
-      <img
-        src="/file/nobg/{{this.photo.fileName}}"
-        alt="{{this.name}}"
-        class="outfit-detail__image"
-      />
+  <div class="outfit-detail-layout">
+    <div class="outfit-stage">
+      {{#if outfit.garments.length}}
+      {{> look garments=outfit.garments}}
       {{else}}
-      <div
-        class="outfit-detail__placeholder"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="1.5"
-          stroke="currentColor"
-          class="size-8 text-base-content/30"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3"
-          />
-        </svg>
-      </div>
+      <p>{{t 'lang.NO_GARMENTS_FOR_BUILDER'}}</p>
       {{/if}}
-      <span class="outfit-detail__name"
-        >{{this.name}}</span
-      >
-    </a>
-    {{/each}}
-  </section>
-  {{else}}
-  <div class="wardrobe-empty outfit-detail__empty">{{t 'lang.NO_GARMENTS_FOR_BUILDER'}}</div>
-  {{/if}}
+    </div>
+    <section>
+      {{#if outfit.notes}}
+      <p class="lede">{{outfit.notes}}</p>
+      {{/if}}
+      <h2 class="outfit-detail__heading">{{t 'lang.GARMENTS_IN_OUTFIT'}}</h2>
+      <div class="outfit-pieces">
+        {{#each outfit.garments}}
+        <a href="/wardrobe/{{this.id}}" class="outfit-piece">
+          <span class="piece-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" data-cloth="center" />{{/if}}</span>
+          <span class="outfit-piece__name">{{this.name}}</span>
+        </a>
+        {{/each}}
+      </div>
   <div class="outfit-detail__actions">
     <form method="POST" action="/outfits/{{outfit.id}}/wear" class="outfit-detail__wear">
-      <button type="submit" class="btn btn-primary">
+      <button type="submit" class="btn btn-primary btn-lg">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
@@ -155,6 +115,8 @@
     </button>
   </div>
   <p id="outfit-share-status" class="outfit-share-status hidden" aria-live="polite">{{t 'lang.COPIED'}}</p>
+    </section>
+  </div>
 </main>
 
 {{>dock}}
