@@ -1,0 +1,140 @@
+# User guide
+
+How to use Raeve day to day. To install it, see the [README](../README.md#quick-start).
+
+- [Adding clothes](#adding-clothes)
+- [Garment photos](#garment-photos)
+- [Finding and wearing clothes](#finding-and-wearing-clothes)
+- [Outfits](#outfits)
+- [Planning the week](#planning-the-week)
+- [Reading photos with AI](#reading-photos-with-ai)
+- [Collections and look books](#collections-and-look-books)
+- [Packing lists](#packing-lists)
+- [Profiles](#profiles)
+- [Backups](#backups)
+
+## Adding clothes
+
+Press **New Garment** and choose a photo. Raeve suggests a name, category and colour from it, marked "From the photo". It never replaces something you typed. Only the category is required.
+
+<img src="images/new-garment.webp" alt="The add form with a photo of a green shirt, and its name, category and colour filled in from the photo" width="820" />
+
+- **Shop link:** paste the address of a product page and press **Fill in** to get the shop's photo, name, brand, price and colour. Raeve only opens public websites, never devices on your network. Some shops block it, and then you fill in the form yourself.
+- **Add many**, in the wardrobe's **⋯** menu: pick all your photos at once. Each one becomes a garment, and you check the suggested details afterwards.
+- **Wishlist:** tick **On my wishlist** for something you don't own yet. When you buy it, press **Bought it** on its page.
+
+If a new garment looks like one you already have, Raeve asks before saving it.
+
+## Garment photos
+
+<img src="images/photo-clean-up.webp" alt="Before and after: a denim shirt photographed on a wooden floor, and the same shirt cut out" width="720" />
+
+Take a photo or pick one, and save. Raeve shows it straight away, then cleans it up in the background on the computer it runs on: the background goes, a crooked garment is straightened, soft creases, shadows and uneven light are eased out, and greyish whites are brightened. This takes several seconds and about 1 GB of memory per photo (up to 3 GB with a person in it), one photo at a time, and nothing is sent anywhere.
+
+Someone can be wearing the clothes. Raeve then keeps only the clothes, without skin, face or hair. If the photo shows several pieces, such as a shirt and jeans, it picks the one that matches the garment's category. On the garment's page you can choose another piece, or add the others as garments of their own. The first photo like this makes Raeve download a clothes model (176 MB, once) from GitHub to `DATA_PATH/models`. Without it, clothes are still found, but less precisely, and shoes, bags and hats are never picked out by themselves.
+
+If a cut-out isn't right, **Fix the cut-out by hand** lets you paint away what should go or bring back what is missing. If Raeve got it wrong whether someone is wearing the garment, the page has a button to say so.
+
+Raeve also suggests a category, a colour and a name such as "Blue striped shirt" from each new photo, both on the add form and in **Add many**. It never replaces something you typed. This happens on the computer Raeve runs on, without sending the photo anywhere, and takes about a second. The first time, Raeve downloads an image model (352 MB, once) to `DATA_PATH/models`.
+
+Each garment's page lets you switch between the freshened photo, the plain cut-out and the original, which is always kept. For photos added before this existed, or cleaned up by an older version, use **Settings → Photos**.
+
+With ChatGPT or Gemini switched on in **Settings**, a garment's page also offers **Make a flat photo with AI**, which irons the garment properly and shows it as if laid flat, even if it was worn in the photo. It sends only the cut-out garment to the service each time you press it, and the result may differ from the garment in small details. If there is no clean cut-out, Raeve warns you first that anyone in the photo may be sent too.
+
+For the best cut-out, lay the garment flat on a plain surface in a contrasting colour, with all of it in the picture. When someone is wearing it, have them face the camera with their arms away from their body and their hair behind their shoulders.
+
+The settings for all of this are in the [README](../README.md#configuration).
+
+## Finding and wearing clothes
+
+<img src="images/garment.webp" alt="A garment page with its photo on a hanger, wear count, cost per wear and details" width="820" />
+
+Search matches every word against names, notes, brands, colours, categories, sizes and tags, so "white cotton" works. Filters narrow the wardrobe by colour, size, tag or status. A garment can be available, in the wash, packed or lent out, and only available ones are suggested in outfits.
+
+Press **Wore it today** on a garment or an outfit to count a wear. **Undo** takes it back. Outfits ticked as worn in the calendar count too, and the same outfit counts once a day.
+
+To change several garments at once, choose **Select** in the **⋯** menu.
+
+**Insights**, in the same menu, shows what you own by category and colour, what you wear most, cost per wear, and the past 12 months: wears by month, what you spent, and what you haven't worn.
+
+<img src="images/insights.webp" alt="Wardrobe insights with totals, categories, colours and the most worn garments" width="820" />
+
+## Outfits
+
+**Build Outfit** lets you flick through your clothes one category at a time. Saved outfits are laid out as they would be worn.
+
+**Surprise me** builds a complete outfit from the clothes you have available. It matches colours, keeps the pieces about equally dressy, prefers clothes you haven't worn lately, and dresses for today's weather once you add your town in **Settings**. Tick **Keep this piece** to build around something.
+
+<img src="images/suggestion.webp" alt="Today's suggestion: a denim shirt, chestnut skirt, biker jacket, trainers and trilby, with the reasons for the choice" width="820" />
+
+## Planning the week
+
+The calendar shows the outfits planned for each day. Tick **Worn?** once you have worn one.
+
+<img src="images/calendar.webp" alt="The outfit calendar with a planned outfit under each day" width="820" />
+
+**Plan my week**, on the calendar page, does the same for the next seven days. It follows each day's forecast, gives clothes a rest between wears, skips days you have already planned, and never picks a shared garment somebody else is wearing that day. Swap or untick any day, then save.
+
+<img src="images/plan-my-week.webp" alt="Seven days of suggested outfits, each with its forecast and a button to swap it" width="820" />
+
+**Morning reminder**, at the bottom of the calendar, sends the day's outfit as a notification. It needs a secure address, as explained in [On your phone](../README.md#on-your-phone).
+
+## Reading photos with AI
+
+This is optional and off until you switch it on. By default Raeve reads colours from your photos itself and sends them nowhere. In **Settings** you can also switch on an AI service that notes each garment's pattern, style, warmth and dressiness:
+
+| Service | Where photos go | Needs |
+| --- | --- | --- |
+| Claude, ChatGPT or Gemini | To that company, billed to your account | An API key |
+| Ollama | Nowhere outside your network | [Ollama](https://ollama.com) and a model that can read images |
+
+Photos are only sent when you press **Read photos**, and each one is read once. API keys are stored unencrypted in the database, so keep your data folder private. If Raeve runs in Docker, use `http://host.docker.internal:11434/v1` to reach Ollama on the same machine.
+
+Ollama doesn't have to run on the same computer as Raeve, and an older laptop will struggle with image models. To use a faster computer at home, set `OLLAMA_HOST=0.0.0.0` there so it accepts connections from your network, then enter `http://<its address>:11434/v1` in Settings.
+
+Forecasts come from [Open-Meteo](https://open-meteo.com), which receives your town's position rounded to about 10 km.
+
+## Collections and look books
+
+A collection groups outfits by season, trip or mood.
+
+<img src="images/collections.webp" alt="Collections, each shown as a rail of its clothes" width="820" />
+
+**Share** on an outfit, or **Look book** on a collection, makes pages to save or send. Choose flat lay, magazine, stickers or colour blocks, change the title of an outfit's page, and decide whether to name the pieces. A collection gets a cover and one page per outfit, and can be saved as one PDF.
+
+<img src="images/look-book.webp" alt="A look book page in the magazine style, with the other styles to choose from" width="820" />
+
+Pages are drawn on the computer Raeve runs on and shared as pictures, never as links, because friends can't open an address in your home. The **Share** button on that page only appears on secure (`https`) addresses. Elsewhere, use **Save picture**, or press and hold the picture on a phone.
+
+## Packing lists
+
+<img src="images/packing.webp" alt="A packing list on a phone, half ticked off" width="300" />
+
+Open **Packing lists** from the Collections page, or from the menu on a phone. Give the trip its dates and Raeve offers the outfits planned for those days. You can also add garments, outfits, whole collections, and other things such as a phone charger.
+
+Ticking a garment marks it as packed. Back home, **Unpack** unticks the list and makes the clothes available again.
+
+## Profiles
+
+<img src="images/profiles.webp" alt="Who's dressing? Two profiles, Alex and Sam" width="820" />
+
+Profiles give each person in the household their own wardrobe, outfits, calendar and insights. Add them at `/profiles`, or from **Profiles** in the menu on a phone. Everything already in Raeve moves to the first profile you add.
+
+- Tick **Share with everyone in the household** on a garment to let everyone see it and use it in outfits.
+- Profiles have no passwords, so anyone using Raeve can open any of them. For separate logins, set `AUTH_ENABLED=true` instead. The two can't be used together.
+- When you delete a profile, you choose whether to move its things to someone else or delete them.
+
+## Backups
+
+**Export / Import** (`/wardrobe/data`) downloads one `.zip` with everything in your wardrobe, photos included, along with what an AI service noted about each photo. Outfit suggestion settings are left out, so an AI key never ends up in that file; enter it again after moving to a new computer. Restoring only adds what is missing: garments and outfits you still have are left as they are. Older `.json` exports can still be imported.
+
+With SQLite, Raeve also keeps its own copies in `DATA_PATH/backups`: one a day for the last seven days, and one before any upgrade that changes the database. These sit on the same drive as the originals, so set `BACKUP_PATH` to another drive to survive a disk failure. `DAILY_BACKUP_ENABLED=false` turns the daily copies off. Postgres needs its own backups, such as `pg_dump`.
+
+The copies are complete databases, saved AI keys included, so treat the folder as privately as `DATA_PATH` itself.
+
+To go back to one of those copies:
+
+1. Stop Raeve, and keep a copy of your current data folder.
+2. Delete `sqlite3.db`, `sqlite3.db-wal` and `sqlite3.db-shm` from `DATA_PATH`.
+3. Copy `sqlite3.db` from the dated folder, and everything in `backups/photos`, into `DATA_PATH`.
+4. Start Raeve.

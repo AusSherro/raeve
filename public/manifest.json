@@ -77,6 +77,13 @@
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Everything about one garment"
+    },
+    {
+      "src": "/assets/screenshots/outfits.jpg",
+      "sizes": "1080x2160",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Outfits laid out as you wear them"
     }
   ],
   "categories": [
