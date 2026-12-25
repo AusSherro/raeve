@@ -140,7 +140,7 @@ describe('ProfileService', () => {
   it('keeps packing lists, settings and devices with their person', async () => {
     const add = async (owner?: number) => {
       orm.em.create(PackingList, { name: 'Trip', owner });
-      orm.em.create(WardrobeSettings, { laundryRules: { tops: 2 }, owner });
+      orm.em.create(WardrobeSettings, { reminderTime: '06:45', owner });
       orm.em.create(UserDevice, {
         pushEndpoint: `https://push.example/${owner}`,
         userAgent: '',

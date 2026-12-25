@@ -3,8 +3,6 @@ import Joi from 'joi';
 import { GarmentColor } from './garment-color.enum';
 import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import type { GarmentTags } from './garment-tags';
-import type { LaundryRules } from '../dal/entity/wardrobe-settings.entity';
-import { MAX_WEARS_BEFORE_WASH } from './laundry';
 import { isDateString, isTimeZone } from './local-date';
 import { type GarmentLookData, lookSchema } from './suggest/garment-look';
 
@@ -20,7 +18,6 @@ export interface BackupGarment {
   purchasePrice?: number;
   purchasedAt?: string;
   status?: GarmentStatus;
-  wearsSinceWash?: number;
   wishlist?: boolean;
   shared?: boolean;
   tags?: GarmentTags;
@@ -83,7 +80,6 @@ export interface BackupPackingList {
 }
 
 export interface BackupSettings {
-  laundryRules?: LaundryRules;
   reminderEnabled?: boolean;
   reminderTime?: string;
   reminderTimeZone?: string;
@@ -136,6 +132,8 @@ const shortText = Joi.string().max(10_000).allow('').empty(null);
 const notes = Joi.string().max(100_000).allow('').empty(null);
 const tagValues = Joi.array().items(Joi.string().min(1).max(1_000)).max(1_000);
 const shareableId = Joi.string().guid().empty(null);
+// Written by earlier versions; accepted, but no longer used
+const removed = Joi.any().strip();
 const day = Joi.string()
   .custom((value: string, helpers) =>
     isDateString(value) ? value : helpers.error('any.invalid'),
@@ -171,7 +169,7 @@ const garmentV3 = garment.keys({
   photoFileNames: Joi.array().items(Joi.string().max(255)).max(1_000),
   purchasedAt: day,
   status: Joi.string().valid(...GARMENT_STATUSES),
-  wearsSinceWash: Joi.number().integer().min(0),
+  wearsSinceWash: removed,
   wishlist: Joi.boolean(),
   shared: Joi.boolean(),
   look: lookSchema.empty(null),
@@ -278,12 +276,7 @@ const v3Schema = Joi.object({
     )
     .max(10_000),
   settings: Joi.object({
-    laundryRules: Joi.object()
-      .pattern(
-        Joi.string(),
-        Joi.number().integer().min(1).max(MAX_WEARS_BEFORE_WASH),
-      )
-      .empty(null),
+    laundryRules: removed,
     reminderEnabled: Joi.boolean(),
     reminderTime: Joi.string().pattern(/^([01]\d|2[0-3]):[0-5]\d$/),
     reminderTimeZone: Joi.string().custom((value: string, helpers) =>

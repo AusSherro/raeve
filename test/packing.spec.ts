@@ -44,10 +44,11 @@ test('packs a trip and unpacks it again', async ({ page }) => {
 
   await page.goto(listUrl);
   await page.locator('.packing-unpack summary').click();
-  await page.locator('.packing-unpack button[name="laundry"]').click();
+  await page.locator('.packing-unpack button').click();
   await expect(page.locator('.packing-row.is-packed')).toHaveCount(0);
   await page.goto(garmentUrl);
-  await expect(page.locator('.garment-badge--laundry')).toBeVisible();
+  await expect(page.locator('.garment-detail-name')).toBeVisible();
+  await expect(page.locator('.garment-badge--packed')).toHaveCount(0);
 });
 
 test('moves a wishlist item into the wardrobe', async ({ page }) => {
@@ -67,25 +68,21 @@ test('moves a wishlist item into the wardrobe', async ({ page }) => {
   await expect(page.locator('.garment-facts')).toContainText('Feb 3, 2026');
 });
 
-test('moves a garment to the laundry once it is due', async ({ page }) => {
-  // A category of its own, so other tests are not affected by the rule
-  const category = `gym-${randomUUID().slice(0, 8)}`;
-  const garmentUrl = await addGarment(page, `Top ${category}`, category);
-  await page.goto('/laundry');
-  await page
-    .locator('.laundry-rule', { hasText: category })
-    .locator('input[type="number"]')
-    .fill('1');
-  await page.locator('.laundry-rules button').click();
-  await expect(
-    page
-      .locator('.laundry-rule', { hasText: category })
-      .locator('input[type="number"]'),
-  ).toHaveValue('1');
-
-  await page.goto(garmentUrl);
-  await page.locator('.garment-wear__log button').click();
+test('puts a garment in the wash back from the wardrobe', async ({ page }) => {
+  const id = randomUUID();
+  const garmentUrl = await addGarment(page, `Socks ${id}`, 'socks');
+  await page.goto(`${garmentUrl}/edit`);
+  await page.selectOption('#garment-status', 'laundry');
+  await page.click('button[type="submit"]');
   await expect(page.locator('.garment-badge--laundry')).toBeVisible();
-  await page.goto('/laundry');
-  await expect(page.locator('.laundry-list')).toContainText(category);
+
+  await page.goto(`/wardrobe?status=laundry&keyword=${id}`);
+  await page.locator('.wardrobe-select-toggle').click();
+  await page.locator('#bulk-bar button', { hasText: 'Select all' }).click();
+  await page.selectOption('#bulk-status', 'available');
+  await page.locator('#bulk-bar button', { hasText: 'Set status' }).click();
+  await expect(page.locator('.bulk-check')).toHaveCount(0);
+  await page.goto(garmentUrl);
+  await expect(page.locator('.garment-detail-name')).toBeVisible();
+  await expect(page.locator('.garment-badge--laundry')).toHaveCount(0);
 });

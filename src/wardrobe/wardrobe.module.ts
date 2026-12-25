@@ -27,8 +27,6 @@ import { CollectionController } from './collection.controller';
 import { WardrobeController } from './wardrobe.controller';
 import { ProfileController } from './profile.controller';
 import { OutfitController } from './outfit.controller';
-import { LaundryController } from './laundry.controller';
-import { LaundryService } from './laundry.service';
 import { PackingController } from './packing.controller';
 import { PackingService } from './packing.service';
 import { ReminderController } from './reminder.controller';
@@ -74,7 +72,6 @@ import { WeatherService } from './suggest/weather.service';
     CalendarController,
     CollectionController,
     PhotoLookController,
-    LaundryController,
     PackingController,
     ReminderController,
     SettingsController,
@@ -86,7 +83,6 @@ import { WeatherService } from './suggest/weather.service';
     OutfitService,
     CalendarService,
     CollectionService,
-    LaundryService,
     PackingService,
     ReminderService,
     SettingsService,

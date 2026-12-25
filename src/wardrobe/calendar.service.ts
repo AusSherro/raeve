@@ -14,7 +14,6 @@ import { CreateCalendarEntryDto } from './dto/create-calendar-entry.dto';
 import { CalendarDay } from './view-models/calendar-day.view-model';
 import { WeekSchedule } from './view-models/week-schedule.view-model';
 import { I18nContext } from 'nestjs-i18n';
-import { LaundryService } from './laundry.service';
 import { todayAsUtcDate } from './local-date';
 import { WeekNavBoundaries } from './view-models/week-nav-boundaries';
 
@@ -56,7 +55,6 @@ export class CalendarService {
     private readonly outfitRepository: EntityRepository<Outfit>,
     @InjectRepository(User)
     private readonly userRepository: EntityRepository<User>,
-    private readonly laundryService: LaundryService,
   ) {}
 
   /**
@@ -142,14 +140,6 @@ export class CalendarService {
     const entry = await this.findOneOwned(id, userId);
     entry.wornAt = entry.wornAt == null ? new Date() : undefined;
     await this.calendarRepository.getEntityManager().flush();
-    const garments = (await entry.outfit.unwrap().garments.loadItems()).filter(
-      (garment) => !garment.wishlist,
-    );
-    if (entry.wornAt) {
-      await this.laundryService.wearAdded(garments);
-    } else {
-      await this.laundryService.wearRemoved(garments);
-    }
     return entry;
   }
 
