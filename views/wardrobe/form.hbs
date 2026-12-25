@@ -2,12 +2,11 @@
 
 <main class="app-page form-page">
   <header class="form-page__header">
-    <a href="{{#if garment}}/wardrobe/{{garment.id}}{{else}}/wardrobe{{/if}}" class="app-icon-button" aria-label="{{t 'lang.CANCEL'}}">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-        class="size-5" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-      </svg>
-    </a>
+    {{#if garment}}
+    {{> back_link href=(concat '/wardrobe/' garment.id) label=(t 'lang.CANCEL')}}
+    {{else}}
+    {{> back_link href='/wardrobe' label=(t 'lang.CANCEL')}}
+    {{/if}}
     <h1 class="page-title">
       {{#if garment}}{{t 'lang.EDIT_GARMENT'}}{{else}}{{t 'lang.NEW_GARMENT'}}{{/if}}
     </h1>
@@ -29,12 +28,11 @@
     {{/unless}}
 
     {{#unless garment}}
-    <section class="garment-form__photo" aria-labelledby="photo-label">
-      <div class="garment-form__photo-preview" aria-hidden="true">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-16">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3" />
-        </svg>
-      </div>
+    <section class="garment-form__photo on-rail" aria-labelledby="photo-label">
+      <span class="hang hang--hanger" data-hang aria-hidden="true">
+        <span class="hang__hook"></span>
+        <span class="hang__box"><span class="hang__cover">{{t 'lang.ADD_PHOTO'}}</span></span>
+      </span>
       <div class="garment-form__photo-control">
         <label id="photo-label" for="photoInput" class="field-label">{{t 'lang.PHOTOS'}}</label>
         <input type="file" id="photoInput" class="file-input file-input-bordered w-full" multiple

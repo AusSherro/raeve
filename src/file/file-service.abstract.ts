@@ -168,7 +168,7 @@ export abstract class FileService
     if (!source) return null;
 
     const transformer = sharp()
-      .resize(300, 300, { fit: sharp.fit.inside })
+      .resize(640, 640, { fit: sharp.fit.inside })
       .webp({ quality: 75 });
 
     const passThrough = new Stream.PassThrough();
@@ -380,8 +380,8 @@ export abstract class FileService
   }
 
   /**
-   * Render a shareable, editorial "poster" card (1080×1350 PNG) that composites
-   * garment cut-outs onto a branded gradient with the item name and metadata.
+   * Render a shareable "poster" card (1080×1350 PNG): garment cut-outs hanging
+   * below a clothes rail, above a paper tag with the item name and metadata.
    * Used by the Share action so users get a good-looking image, not just a link.
    */
   async composeShareCard(opts: {
@@ -403,6 +403,7 @@ export abstract class FileService
       eyebrow: (opts.eyebrow ?? '').trim(),
       subtitle: (opts.subtitle ?? '').trim(),
       hasImage: images.length > 0,
+      hasHanger: images.length === 1,
     });
 
     return sharp(Buffer.from(svg)).composite(composites).png().toBuffer();
@@ -414,9 +415,10 @@ export abstract class FileService
   ): Promise<sharp.OverlayOptions[]> {
     if (!images.length) return [];
     const areaX = layout.margin;
-    const areaY = 140;
+    const single = images.length === 1;
+    const areaY = single ? 176 : 150;
     const areaW = layout.width - layout.margin * 2;
-    const areaH = 760;
+    const areaH = 900 - areaY;
     const cols = images.length === 1 ? 1 : 2;
     const rows = Math.ceil(images.length / cols);
     const gap = images.length === 1 ? 0 : 24;
@@ -428,7 +430,7 @@ export abstract class FileService
     for (let i = 0; i < images.length; i++) {
       const col = i % cols;
       const row = Math.floor(i / cols);
-      const buf = await sharp(images[i])
+      const buf = await sharp(await this.trimCutOut(images[i]))
         .resize(cellW, cellH, {
           fit: sharp.fit.inside,
           background: transparent,
@@ -440,10 +442,26 @@ export abstract class FileService
       composites.push({
         input: buf,
         left: Math.round(cellX + (cellW - (meta.width ?? cellW)) / 2),
-        top: Math.round(cellY + (cellH - (meta.height ?? cellH)) / 2),
+        // A single garment hangs from its hanger; several are laid out centred.
+        top: single
+          ? cellY
+          : Math.round(cellY + (cellH - (meta.height ?? cellH)) / 2),
       });
     }
     return composites;
+  }
+
+  /** Drop the empty margin around a cut-out; leave ordinary photos alone. */
+  private async trimCutOut(image: Buffer): Promise<Buffer> {
+    try {
+      const { hasAlpha } = await sharp(image).metadata();
+      if (!hasAlpha) return image;
+      return await sharp(image)
+        .trim({ background: { r: 0, g: 0, b: 0, alpha: 0 } })
+        .toBuffer();
+    } catch {
+      return image;
+    }
   }
 
   private buildShareCardSvg(opts: {
@@ -455,14 +473,20 @@ export abstract class FileService
     eyebrow: string;
     subtitle: string;
     hasImage: boolean;
+    hasHanger: boolean;
   }): string {
     const { width: W, height: H, margin: M } = opts;
-    const { brandName, title, eyebrow, subtitle, hasImage } = opts;
+    const { brandName, title, eyebrow, subtitle, hasImage, hasHanger } = opts;
+
+    const display =
+      "'Sofia Sans Extra Condensed', 'Arial Narrow', 'Liberation Sans Narrow', Arial, sans-serif";
+    const body = "Onest, 'Helvetica Neue', Arial, sans-serif";
+    const ink = '#12291f';
 
     const titleLines = this.wrapText(title, 20, 2);
-    const titleSize = titleLines.length > 1 ? 56 : 72;
-    const titleLineHeight = titleSize + 6;
-    const titleBaseY = 1052;
+    const titleSize = titleLines.length > 1 ? 72 : 96;
+    const titleLineHeight = titleSize;
+    const titleBaseY = titleLines.length > 1 ? 1086 : 1100;
     const titleTspans = titleLines
       .map(
         (line, i) =>
@@ -470,39 +494,42 @@ export abstract class FileService
       )
       .join('');
     const subtitleY =
-      titleBaseY + (titleLines.length - 1) * titleLineHeight + 52;
+      titleBaseY + (titleLines.length - 1) * titleLineHeight + 54;
     const monogram = (title[0] || brandName[0] || 'R').toUpperCase();
 
     const monogramEl = hasImage
       ? ''
-      : `<text x="${W / 2}" y="640" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="360" fill="#b26a4d" fill-opacity="0.16">${this.escapeXml(monogram)}</text>`;
+      : `<text x="${W / 2}" y="660" text-anchor="middle" font-family="${display}" font-weight="800" font-size="480" fill="${ink}" fill-opacity="0.12">${this.escapeXml(monogram)}</text>`;
+    const hangerEl = hasHanger
+      ? `<g transform="translate(${W / 2 - 200} 58) scale(2.5)" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M69 13a11 11 0 1 1 15 10c-3 1.200-4 3-4 6v5M80 34 14 58h132Z"/></g>`
+      : '';
     const eyebrowEl = eyebrow
-      ? `<text x="${M}" y="972" font-family="'Helvetica Neue', Arial, sans-serif" font-size="24" letter-spacing="6" fill="#b26a4d">${this.escapeXml(eyebrow.toUpperCase())}</text>`
+      ? `<text x="${M}" y="1000" font-family="${body}" font-size="30" fill="#3c5346">${this.escapeXml(eyebrow[0].toUpperCase() + eyebrow.slice(1))}</text>`
       : '';
     const subtitleEl = subtitle
-      ? `<text x="${M}" y="${subtitleY}" font-family="'Helvetica Neue', Arial, sans-serif" font-size="30" fill="#8c7d6b">${this.escapeXml(subtitle)}</text>`
+      ? `<text x="${M}" y="${subtitleY}" font-family="${body}" font-size="32" fill="#3c5346">${this.escapeXml(subtitle)}</text>`
       : '';
 
     return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f5efe6"/>
-      <stop offset="1" stop-color="#e3d6c4"/>
+    <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d7468"/>
+      <stop offset="0.28" stop-color="#f4f8f2"/>
+      <stop offset="0.48" stop-color="#cdd8cf"/>
+      <stop offset="0.82" stop-color="#6b8276"/>
+      <stop offset="1" stop-color="#42574b"/>
     </linearGradient>
-    <radialGradient id="halo" cx="50%" cy="36%" r="58%">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.8"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </radialGradient>
   </defs>
-  <rect width="${W}" height="${H}" fill="url(#bg)"/>
-  <rect width="${W}" height="${H}" fill="url(#halo)"/>
-  <rect x="40" y="40" width="${W - 80}" height="${H - 80}" fill="none" stroke="#b26a4d" stroke-opacity="0.35" stroke-width="2"/>
+  <rect width="${W}" height="${H}" fill="#c9d9c6"/>
+  <rect y="72" width="${W}" height="22" fill="url(#rail)"/>
+  ${hangerEl}
   ${monogramEl}
+  <rect y="940" width="${W}" height="${H - 940}" fill="#fcfdf9"/>
+  <rect y="940" width="${W}" height="12" fill="#ffd028"/>
   ${eyebrowEl}
-  <text font-family="Georgia, 'Times New Roman', serif" font-size="${titleSize}" font-weight="600" fill="#2b2320">${titleTspans}</text>
+  <text font-family="${display}" font-size="${titleSize}" font-weight="800" fill="${ink}">${titleTspans}</text>
   ${subtitleEl}
-  <line x1="${M}" y1="1244" x2="${W - M}" y2="1244" stroke="#b26a4d" stroke-opacity="0.4" stroke-width="1.5"/>
-  <text x="${W / 2}" y="1300" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" letter-spacing="10" fill="#2b2320">${this.escapeXml(brandName.toUpperCase())}</text>
+  <text x="${W - M}" y="1300" text-anchor="end" font-family="${display}" font-size="44" font-weight="900" fill="${ink}">${this.escapeXml(brandName)}</text>
 </svg>`;
   }
 }

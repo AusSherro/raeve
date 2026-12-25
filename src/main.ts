@@ -9,6 +9,7 @@ import { ErrorViewFilter } from './error-view.filter';
 import compression from 'compression';
 import { Logger } from 'nestjs-pino';
 import type { NextFunction, Request, Response } from 'express';
+import { hangKind, lookSlot } from './wardrobe/garment-presentation';
 
 interface BlockHelperOptions {
   fn(context: unknown): string;
@@ -132,6 +133,20 @@ async function bootstrap() {
       .charAt(0)
       .toUpperCase();
   });
+  hbs.registerHelper('hangKind', (category: string) => hangKind(category));
+  hbs.registerHelper(
+    'inSlot',
+    function (
+      this: unknown,
+      category: string,
+      slot: string,
+      options: BlockHelperOptions,
+    ) {
+      return lookSlot(category) === slot
+        ? options.fn(this)
+        : options.inverse(this);
+    },
+  );
   hbs.registerHelper(
     'ifContains',
     function (
@@ -200,9 +215,9 @@ async function bootstrap() {
     join(
       __dirname,
       '..',
-      'node_modules/@fontsource-variable/bodoni-moda/files',
+      'node_modules/@fontsource-variable/sofia-sans-extra-condensed/files',
     ),
-    { prefix: '/fonts/bodoni-moda' },
+    { prefix: '/fonts/sofia-sans-extra-condensed' },
   );
 
   app.useGlobalFilters(new ErrorViewFilter());

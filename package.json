@@ -36,8 +36,8 @@
   },
   "dependencies": {
     "@aws-sdk/lib-storage": "^3.1009.0",
-    "@fontsource-variable/bodoni-moda": "^5.2.7",
     "@fontsource-variable/onest": "^5.2.11",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1",
     "@imgly/background-removal": "^1.7.0",
     "@imgly/background-removal-data": "https://staticimgly.com/@imgly/background-removal-data/1.7.0/package.tgz",
     "@imgly/background-removal-node": "^1.4.5",

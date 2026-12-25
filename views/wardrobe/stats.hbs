@@ -2,12 +2,7 @@
 
 <main class="app-page utility-page insights-page">
   <header class="form-page__header">
-    <a href="/wardrobe" class="app-icon-button" aria-label="{{t 'lang.WARDROBE'}}">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-        class="size-4">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-      </svg>
-    </a>
+    {{> back_link href='/wardrobe' label=(t 'lang.WARDROBE')}}
     <h1 class="page-title">{{t 'lang.STATS_TITLE'}}</h1>
   </header>
 
@@ -31,73 +26,75 @@
     </div>
   </section>
 
-  {{!-- Category breakdown --}}
+  {{!-- Category breakdown: one tick of the tape per garment --}}
   {{#if categoryBreakdown.length}}
   <section class="insight-section">
-      <h2>{{t 'lang.STATS_BY_CATEGORY'}}</h2>
+    <h2>{{t 'lang.STATS_BY_CATEGORY'}}</h2>
+    <dl class="tape-chart" style="--max: {{categoryBreakdown.0.count}}">
       {{#each categoryBreakdown}}
-      <div class="flex items-center gap-3">
-        <span class="text-sm capitalize flex-1">{{this.label}}</span>
-        <div class="flex-1">
-          <progress class="progress progress-primary w-full" value="{{this.count}}" max="{{../totalGarments}}"></progress>
-        </div>
-        <span class="text-sm font-medium w-8 text-right">{{this.count}}</span>
+      <div class="tape-chart__row">
+        <dt class="tape-chart__label">{{this.label}}</dt>
+        <dd class="tape-chart__track" style="--n: {{this.count}}">
+          <span class="tape-chart__tape" aria-hidden="true"></span>
+          <span class="tape-chart__count">{{this.count}}</span>
+        </dd>
       </div>
       {{/each}}
+    </dl>
   </section>
   {{/if}}
 
   {{!-- Color distribution --}}
   {{#if colorDistribution.length}}
   <section class="insight-section">
-      <h2>{{t 'lang.STATS_BY_COLOR'}}</h2>
-      <div class="insight-colors">
-        {{#each colorDistribution}}
-        <div class="insight-color">
-          <span class="inline-block w-3 h-3 rounded-full border border-base-300" style="background-color: {{this.color}};"></span>
-          {{this.color}} ({{this.count}})
-        </div>
-        {{/each}}
-      </div>
+    <h2>{{t 'lang.STATS_BY_COLOR'}}</h2>
+    <div class="swatch-strip" aria-hidden="true">
+      {{#each colorDistribution}}
+      <span data-swatch="{{this.color}}" style="--n: {{this.count}}" title="{{this.color}}: {{this.count}}"></span>
+      {{/each}}
+    </div>
+    <ul class="swatch-key">
+      {{#each colorDistribution}}
+      <li data-swatch="{{this.color}}"><i aria-hidden="true"></i>{{this.color}} <strong>{{this.count}}</strong></li>
+      {{/each}}
+    </ul>
   </section>
   {{/if}}
 
+  <div class="insight-columns">
   {{!-- Most worn --}}
   {{#if mostWorn.length}}
   <section class="insight-section">
-      <h2>{{t 'lang.STATS_MOST_WORN'}}</h2>
+    <h2>{{t 'lang.STATS_MOST_WORN'}}</h2>
+    <div class="outfit-pieces">
       {{#each mostWorn}}
-      <a href="/wardrobe/{{this.id}}" class="insight-garment">
-        <div class="w-10 h-10 rounded bg-base-200 overflow-hidden flex-shrink-0">
-          {{#if this.photo}}
-          <img src="/file/thumb/{{this.photo}}" alt="{{this.name}}" class="w-full h-full object-contain" />
-          {{/if}}
-        </div>
-        <span class="text-sm flex-1 truncate">{{this.name}}</span>
-        <span class="badge badge-primary badge-sm">{{this.wearCount}}×</span>
+      <a href="/wardrobe/{{this.id}}" class="outfit-piece">
+        <span class="piece-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="" data-cloth="center" />{{/if}}</span>
+        <span class="outfit-piece__name">{{this.name}}</span>
+        <span class="outfit-piece__figure">{{this.wearCount}}×</span>
       </a>
       {{/each}}
+    </div>
   </section>
   {{/if}}
 
   {{!-- Best cost per wear --}}
   {{#if costPerWearItems.length}}
   <section class="insight-section">
-      <h2>{{t 'lang.STATS_BEST_VALUE'}}</h2>
+    <h2>{{t 'lang.STATS_BEST_VALUE'}}</h2>
+    <div class="outfit-pieces">
       {{#each costPerWearItems}}
-      <a href="/wardrobe/{{this.id}}" class="insight-garment">
-        <div class="w-10 h-10 rounded bg-base-200 overflow-hidden flex-shrink-0">
-          {{#if this.photo}}
-          <img src="/file/thumb/{{this.photo}}" alt="{{this.name}}" class="w-full h-full object-contain" />
-          {{/if}}
-        </div>
-        <span class="text-sm flex-1 truncate">{{this.name}}</span>
-        <span class="text-xs text-base-content/60">{{formatPrice this.purchasePrice}} ÷ {{this.wearCount}}</span>
-        <span class="badge badge-success badge-sm">{{formatPrice this.costPerWear}}/wear</span>
+      <a href="/wardrobe/{{this.id}}" class="outfit-piece">
+        <span class="piece-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="" data-cloth="center" />{{/if}}</span>
+        <span class="outfit-piece__name">{{this.name}}</span>
+        <span class="outfit-piece__detail">{{formatPrice this.purchasePrice}} ÷ {{this.wearCount}}</span>
+        <span class="outfit-piece__figure">{{formatPrice this.costPerWear}}</span>
       </a>
       {{/each}}
+    </div>
   </section>
   {{/if}}
+  </div>
 </main>
 
 {{>dock}}

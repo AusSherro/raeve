@@ -2,16 +2,11 @@
 
 <main class="app-page utility-page tags-page">
   <header class="form-page__header">
-    <a href="/wardrobe" class="app-icon-button" aria-label="{{t 'lang.WARDROBE'}}">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-        class="size-4">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-      </svg>
-    </a>
+    {{> back_link href='/wardrobe' label=(t 'lang.WARDROBE')}}
     <h1 class="page-title">{{t 'lang.MANAGE_TAGS'}}</h1>
   </header>
 
-  <p class="text-sm text-base-content/60 mb-6">{{t 'lang.MANAGE_TAGS_DESC'}}</p>
+  <p class="lede">{{t 'lang.MANAGE_TAGS_DESC'}}</p>
 
   <form method="POST" action="/wardrobe/tags" class="tag-editor" data-remove-label="{{t 'lang.DELETE'}}">
     {{#each tagCategories}}

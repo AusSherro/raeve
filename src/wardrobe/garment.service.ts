@@ -851,6 +851,7 @@ export class GarmentService {
       .map((g) => ({
         id: g.id,
         name: g.name ?? 'Unknown',
+        category: g.category,
         costPerWear: g.purchasePrice! / garmentWearMap.get(g.id)!,
         wearCount: garmentWearMap.get(g.id)!,
         purchasePrice: g.purchasePrice!,
