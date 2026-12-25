@@ -45,9 +45,6 @@ export class LocalFileService extends FileService {
       .autoOrient()
       .webp({ quality: 100 })
       .resize(1080, 1080, { fit: sharp.fit.inside });
-    const writeStream = fs.createWriteStream(
-      path.join(this.directory, storedFileName),
-    );
 
     try {
       // https://rxjs.dev/api/index/function/lastValueFrom
@@ -59,18 +56,14 @@ export class LocalFileService extends FileService {
               throw new HttpException('Wrong filetype', HttpStatus.BAD_REQUEST);
             }
           }),
-          // transform and write using node stream pipeline which returns a Promise
           // https://rxjs.dev/api/operators/mergeMap
           mergeMap((fileStream: MultipartFileStream) =>
-            // https://stackoverflow.com/questions/58875655/whats-the-difference-between-pipe-and-pipeline-on-streams
-            pipeline(fileStream, transformer, writeStream),
+            this.storeTransformed(fileStream, transformer, storedFileName),
           ),
         ),
       );
-      writeStream.destroy();
     } catch (error) {
-      writeStream.destroy();
-      throw error;
+      throw this.toUploadError(error);
     }
 
     // repository.create => save pattern used to so that the @BeforeInsert decorated method
@@ -87,28 +80,28 @@ export class LocalFileService extends FileService {
     return file;
   }
 
-  async get(fileName: string): Promise<Readable | undefined> {
-    if (fs.existsSync(path.join(this.directory, fileName))) {
-      return new Promise((resolve) =>
-        resolve(fs.createReadStream(path.join(this.directory, fileName))),
-      );
-    } else {
-      throw new NotFoundException(fileName);
-    }
+  /** Absolute path of a stored image; refuses any other file in DATA_PATH. */
+  private imagePath(fileName: string): string {
+    this.assertStoredImageName(fileName);
+    return path.join(this.directory, fileName);
   }
 
-  async getByShareableId(shareableId: string): Promise<Readable> {
-    const file = await this.fileRepository.findOneOrFail({ shareableId });
-    if (fs.existsSync(path.join(this.directory, file.fileName))) {
-      return fs.createReadStream(path.join(this.directory, file.fileName));
-    } else {
-      throw new NotFoundException(file.fileName);
-    }
+  // eslint-disable-next-line @typescript-eslint/require-await
+  async get(fileName: string): Promise<Readable | undefined> {
+    const filePath = this.imagePath(fileName);
+    if (!fs.existsSync(filePath)) throw new NotFoundException('File not found');
+    return fs.createReadStream(filePath);
+  }
+
+  async getByShareableId(shareableId: string): Promise<Readable | undefined> {
+    const file = await this.fileRepository.findOne({ shareableId });
+    if (!file) throw new NotFoundException('File not found');
+    return this.get(file.fileName);
   }
 
   async delete(fileName: string): Promise<void> {
     return fs.promises
-      .unlink(path.join(this.directory, fileName))
+      .rm(this.imagePath(fileName), { force: true })
       .catch((err) => this.logger.warn(err));
   }
 
@@ -118,16 +111,23 @@ export class LocalFileService extends FileService {
       createdBy: userId,
     });
     await fs.promises
-      .unlink(path.join(this.directory, file.fileName))
+      .rm(this.imagePath(file.fileName), { force: true })
       .catch((err) => this.logger.warn(err));
     await this.fileRepository.getEntityManager().removeAndFlush(file);
   }
 
   protected async store(fileName: string, stream: Readable): Promise<void> {
-    await pipeline(
-      stream,
-      fs.createWriteStream(path.join(this.directory, fileName)),
-    );
+    const filePath = this.imagePath(fileName);
+    // Write beside the target and rename, so a failed or half-finished write is
+    // never served as the finished image.
+    const tempPath = `${filePath}.${randomUUID()}.tmp`;
+    try {
+      await pipeline(stream, fs.createWriteStream(tempPath));
+      await fs.promises.rename(tempPath, filePath);
+    } catch (error) {
+      await fs.promises.rm(tempPath, { force: true });
+      throw error;
+    }
   }
 
   setupDir() {
