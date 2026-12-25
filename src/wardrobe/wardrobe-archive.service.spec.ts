@@ -1,0 +1,387 @@
+import { BetterSqliteDriver } from '@mikro-orm/better-sqlite';
+import { EntityManager, MikroORM } from '@mikro-orm/core';
+import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { BadRequestException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Test } from '@nestjs/testing';
+import * as fs from 'node:fs';
+import { tmpdir } from 'node:os';
+import * as path from 'node:path';
+import { buffer } from 'node:stream/consumers';
+import sharp from 'sharp';
+import * as yazl from 'yazl';
+import { Collection } from '../dal/entity/collection.entity';
+import { File } from '../dal/entity/file.entity';
+import { Garment } from '../dal/entity/garment.entity';
+import { Outfit } from '../dal/entity/outfit.entity';
+import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
+import { PasswordReset } from '../dal/entity/passwordReset.entity';
+import { TagConfig } from '../dal/entity/tag-config.entity';
+import { User } from '../dal/entity/user.entity';
+import { UserDevice } from '../dal/entity/userDevice.entity';
+import { WearLog } from '../dal/entity/wear-log.entity';
+import { FileService } from '../file/file-service.abstract';
+import { LocalFileService } from '../file/local-file/local-file.service';
+import { ProfileService } from '../profile/profile.service';
+import { GarmentService } from './garment.service';
+import { WardrobeArchiveService } from './wardrobe-archive.service';
+
+const ENTITIES = [
+  Collection,
+  File,
+  Garment,
+  Outfit,
+  OutfitCalendar,
+  PasswordReset,
+  TagConfig,
+  User,
+  UserDevice,
+  WearLog,
+];
+
+/** Runs against a real SQLite database and real files in a scratch folder. */
+describe('WardrobeArchiveService', () => {
+  let root: string;
+  let source: Awaited<ReturnType<typeof createInstall>>;
+  const installs: MikroORM[] = [];
+
+  async function createInstall(name: string) {
+    const directory = path.join(root, name);
+    fs.mkdirSync(directory);
+    const module = await Test.createTestingModule({
+      imports: [
+        MikroOrmModule.forRoot({
+          driver: BetterSqliteDriver,
+          dbName: ':memory:',
+          entities: ENTITIES,
+          allowGlobalContext: true,
+        }),
+        MikroOrmModule.forFeature(ENTITIES),
+      ],
+      providers: [
+        GarmentService,
+        { provide: ProfileService, useValue: { isEnabled: () => true } },
+        WardrobeArchiveService,
+        LocalFileService,
+        { provide: FileService, useExisting: LocalFileService },
+        {
+          provide: ConfigService,
+          useValue: {
+            get: (_key: string, fallback: unknown) => fallback,
+            getOrThrow: () => directory,
+          },
+        },
+      ],
+    }).compile();
+    const orm = module.get(MikroORM);
+    installs.push(orm);
+    await orm.schema.createSchema();
+    return {
+      directory,
+      em: module.get(EntityManager),
+      garments: module.get(GarmentService),
+      archive: module.get(WardrobeArchiveService),
+    };
+  }
+
+  type Install = typeof source;
+
+  const image = (background: string) =>
+    sharp({ create: { width: 8, height: 8, channels: 3, background } })
+      .webp()
+      .toBuffer();
+
+  const images = (install: Install) =>
+    fs.readdirSync(install.directory).filter((name) => name.endsWith('.webp'));
+
+  async function addPhoto(install: Install, name: string, garment?: Garment) {
+    fs.writeFileSync(path.join(install.directory, name), await image('red'));
+    return install.em.create(File, {
+      fileName: name,
+      createdOn: '2026-01-01',
+      garment,
+    } as File);
+  }
+
+  async function fillWardrobe(install: Install) {
+    const { em } = install;
+    const top = em.create(Garment, {
+      name: 'Linen shirt',
+      category: 'tops',
+      status: 'packed',
+      wishlist: false,
+      purchasePrice: 80,
+      tags: { style: ['beachy'] },
+    } as unknown as Garment);
+    const boots = em.create(Garment, {
+      category: 'shoes',
+      wishlist: true,
+    } as Garment);
+    await em.persistAndFlush([top, boots]);
+    // The cover is deliberately not the first photo.
+    const back = await addPhoto(install, 'back.webp', top);
+    const front = await addPhoto(install, 'front.webp', top);
+    fs.writeFileSync(
+      path.join(install.directory, 'front-nobg.webp'),
+      await image('blue'),
+    );
+    await em.persistAndFlush([back, front]);
+    top.photo = front;
+
+    const outfit = em.create(Outfit, {
+      name: 'Beach day',
+      slots: [
+        { category: 'tops', garmentId: top.id },
+        { category: 'shoes', garmentId: boots.id },
+      ],
+    } as Outfit);
+    outfit.garments.set([top, boots]);
+    await em.persistAndFlush(outfit);
+    const collection = em.create(Collection, { name: 'Summer' } as Collection);
+    collection.outfits.set([outfit]);
+    em.persist([
+      collection,
+      em.create(OutfitCalendar, {
+        date: new Date('2026-01-10'),
+        wornAt: new Date('2026-01-10'),
+        outfit,
+      } as unknown as OutfitCalendar),
+      em.create(WearLog, {
+        date: new Date('2026-01-12T09:00:00Z'),
+        garment: top,
+      } as unknown as WearLog),
+      em.create(TagConfig, { tags: { style: ['beachy'] } }),
+    ]);
+    await em.flush();
+    em.clear();
+  }
+
+  async function backUp(install: Install, userId?: number): Promise<string> {
+    const zipPath = path.join(root, `backup-${Date.now()}-${Math.random()}`);
+    fs.writeFileSync(
+      zipPath,
+      await buffer(await install.archive.create(userId)),
+    );
+    install.em.clear();
+    return zipPath;
+  }
+
+  async function counts({ em }: Install) {
+    em.clear();
+    const entries = await Promise.all(
+      [Garment, Outfit, OutfitCalendar, Collection, WearLog, File].map(
+        async (entity) => [entity.name, await em.count(entity as typeof File)],
+      ),
+    );
+    return Object.fromEntries(entries) as Record<string, number>;
+  }
+
+  const FULL = {
+    Garment: 2,
+    Outfit: 1,
+    OutfitCalendar: 1,
+    Collection: 1,
+    WearLog: 1,
+    File: 2,
+  };
+
+  beforeEach(async () => {
+    root = fs.mkdtempSync(path.join(tmpdir(), 'raeve-archive-test-'));
+    source = await createInstall('source');
+    await fillWardrobe(source);
+  });
+
+  afterEach(async () => {
+    await Promise.all(installs.splice(0).map((orm) => orm.close()));
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  it('restores everything, photos included, into an empty install', async () => {
+    const zipPath = await backUp(source);
+    const target = await createInstall('target');
+
+    expect(await target.archive.restore(zipPath)).toEqual({
+      garments: 2,
+      outfits: 1,
+      calendarEntries: 1,
+      alreadyPresent: 0,
+      photos: 2,
+      missingPhotos: 0,
+    });
+    expect(await counts(target)).toEqual(FULL);
+
+    // Exporting the restored copy gives the same data, apart from file names.
+    const strip = async (install: Install) => {
+      const data = await install.garments.exportData();
+      for (const garment of data.garments) {
+        delete garment.photoFileName;
+        garment.photoFileNames = garment.photoFileNames?.map(() => 'photo');
+      }
+      return { ...data, exportedAt: '' };
+    };
+    expect(await strip(target)).toEqual(await strip(source));
+
+    const [top] = await target.em.find(
+      Garment,
+      { category: 'tops' },
+      { populate: ['photo'] },
+    );
+    const read = (install: Install, name: string) =>
+      fs.readFileSync(path.join(install.directory, name));
+    const cover = top.photo!.fileName;
+    expect(read(target, cover)).toEqual(read(source, 'front.webp'));
+    expect(read(target, cover.replace('.webp', '-nobg.webp'))).toEqual(
+      read(source, 'front-nobg.webp'),
+    );
+  });
+
+  it('adds nothing when everything is still there', async () => {
+    const result = await source.archive.restore(await backUp(source));
+    expect(result).toEqual({
+      garments: 0,
+      outfits: 0,
+      calendarEntries: 0,
+      alreadyPresent: 3,
+      photos: 0,
+      missingPhotos: 0,
+    });
+    expect(await counts(source)).toEqual(FULL);
+    expect(images(source)).toHaveLength(3);
+  });
+
+  it('brings back a deleted garment and keeps later edits', async () => {
+    const zipPath = await backUp(source);
+    const top = await source.em.findOneOrFail(Garment, { category: 'tops' });
+    const boots = await source.em.findOneOrFail(Garment, { category: 'shoes' });
+    boots.name = 'Renamed since';
+    await source.garments.remove(top.id);
+    source.em.clear();
+
+    const result = await source.archive.restore(zipPath);
+    expect(result).toMatchObject({ garments: 1, outfits: 0, photos: 2 });
+    expect(await counts(source)).toEqual(FULL);
+
+    const outfit = await source.em.findOneOrFail(
+      Outfit,
+      { name: 'Beach day' },
+      { populate: ['garments'] },
+    );
+    const names = outfit.garments.getItems().map((garment) => garment.name);
+    expect(names.sort()).toEqual(['Linen shirt', 'Renamed since']);
+    const restored = outfit.garments
+      .getItems()
+      .find((garment) => garment.category === 'tops');
+    expect(outfit.slots?.[0].garmentId).toBe(restored?.id);
+  });
+
+  it('gives another person their own copy', async () => {
+    const zipPath = await backUp(source);
+    const user = source.em.create(User, { password: 'x' } as User);
+    await source.em.persistAndFlush(user);
+
+    const result = await source.archive.restore(zipPath, user.id);
+    expect(result).toMatchObject({ garments: 2, photos: 2 });
+    source.em.clear();
+    const all = await source.em.find(Garment, {});
+    expect(all.filter((garment) => garment.owner == null)).toHaveLength(2);
+    expect(new Set(all.map((garment) => garment.shareableId)).size).toBe(4);
+    expect(images(source)).toHaveLength(6);
+  });
+
+  it("links outfits and wears to another person's shared garment", async () => {
+    const { em } = source;
+    const profile = () =>
+      em.create(User, { password: '!', isProfile: true } as User);
+    const [me, partner] = [profile(), profile()];
+    const coat = em.create(Garment, {
+      name: 'Shared coat',
+      category: 'outerwear',
+      shared: true,
+      owner: partner,
+    } as unknown as Garment);
+    await em.persistAndFlush([me, partner, coat]);
+    const outfit = em.create(Outfit, {
+      name: 'Rainy day',
+      slots: [{ category: 'outerwear', garmentId: coat.id }],
+      owner: me,
+    } as unknown as Outfit);
+    outfit.garments.set([coat]);
+    const log = em.create(WearLog, {
+      date: new Date('2026-02-01'),
+      garment: coat,
+      owner: me,
+    } as unknown as WearLog);
+    await em.persistAndFlush([outfit, log]);
+
+    const zipPath = await backUp(source, me.id);
+    await em.nativeDelete(WearLog, { owner: me.id });
+    await em.nativeDelete(Outfit, { owner: me.id });
+    const result = await source.archive.restore(zipPath, me.id);
+    expect(result).toMatchObject({ garments: 0, outfits: 1 });
+    em.clear();
+    const restored = await em.findOneOrFail(
+      Outfit,
+      { name: 'Rainy day' },
+      { populate: ['garments'] },
+    );
+    expect(restored.slots?.[0].garmentId).toBe(coat.id);
+    expect(restored.garments.getItems()).toHaveLength(1);
+    expect(await em.count(WearLog, { owner: me.id })).toBe(1);
+
+    // Somewhere the coat doesn't exist, the rest still restores.
+    const target = await createInstall('target');
+    expect(await target.archive.restore(zipPath)).toMatchObject({ outfits: 1 });
+    expect(await counts(target)).toMatchObject({ Garment: 0, WearLog: 0 });
+  });
+
+  it('leaves nothing behind when the import fails', async () => {
+    const zipPath = await backUp(source);
+    const target = await createInstall('target');
+    jest
+      .spyOn(target.garments as any, 'importTagConfig')
+      .mockRejectedValue(new Error('disk full'));
+
+    await expect(target.archive.restore(zipPath)).rejects.toThrow('disk full');
+    expect(Object.values(await counts(target)).every((n) => n === 0)).toBe(
+      true,
+    );
+    expect(images(target)).toEqual([]);
+  });
+
+  it('restores the rest when a photo is missing or not an image', async () => {
+    const zip = new yazl.ZipFile();
+    const data = await source.garments.exportData();
+    zip.addBuffer(Buffer.from(JSON.stringify(data)), 'wardrobe.json');
+    zip.addBuffer(Buffer.from('<svg/>'), 'photos/front.webp');
+    zip.end();
+    const zipPath = path.join(root, 'partial.zip');
+    fs.writeFileSync(zipPath, await buffer(zip.outputStream));
+
+    const target = await createInstall('target');
+    expect(await target.archive.restore(zipPath)).toMatchObject({
+      garments: 2,
+      photos: 0,
+      missingPhotos: 2,
+    });
+    expect(images(target)).toEqual([]);
+  });
+
+  it('refuses incomplete and unrelated files', async () => {
+    const whole = fs.readFileSync(await backUp(source));
+    const cut = path.join(root, 'cut.zip');
+    fs.writeFileSync(cut, whole.subarray(0, whole.length / 2));
+    await expect(source.archive.restore(cut)).rejects.toThrow(
+      BadRequestException,
+    );
+
+    const other = new yazl.ZipFile();
+    other.addBuffer(Buffer.from('hello'), 'readme.txt');
+    other.end();
+    const otherPath = path.join(root, 'other.zip');
+    fs.writeFileSync(otherPath, await buffer(other.outputStream));
+    await expect(source.archive.restore(otherPath)).rejects.toThrow(
+      'not a Raeve backup',
+    );
+    expect(await counts(source)).toEqual(FULL);
+  });
+});

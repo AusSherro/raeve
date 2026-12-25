@@ -28,8 +28,13 @@ import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import { type GarmentTags, TAG_CATEGORIES, DEFAULT_TAGS } from './garment-tags';
 import type { TagCategory } from './garment-tags';
 import type { MultipartFileStream } from '@proventuslabs/nestjs-multipart-form';
-import { parseWardrobeBackup, type WardrobeBackup } from './wardrobe-backup';
-import type { BackupGarment } from './wardrobe-backup';
+import {
+  backupPhotoNames,
+  parseWardrobeBackup,
+  type BackupOutfit,
+  type BackupWearLog,
+  type WardrobeBackup,
+} from './wardrobe-backup';
 
 const CANONICAL_SIZES = [
   'XX-Small',
@@ -101,6 +106,14 @@ const SIZE_ALIASES: Record<string, string> = {
   '2xsmall': 'XX-Small',
   xxsmall: 'XX-Small',
 };
+
+/** What a restore added, and how much of the backup was already there. */
+export interface ImportResult {
+  garments: number;
+  outfits: number;
+  calendarEntries: number;
+  alreadyPresent: number;
+}
 
 @Injectable()
 export class GarmentService {
@@ -1245,8 +1258,21 @@ export class GarmentService {
       .getEntityManager()
       .getRepository(Collection)
       .find(where, { populate: ['outfits'] });
-    const wearLogs = await this.wearLogRepository.find(where);
+    const wearLogs = await this.wearLogRepository.find(where, {
+      populate: ['garment'],
+    });
+    const tagConfig = await this.tagConfigRepository.findOne(where);
 
+    // Garments that belong to someone else are not part of this person's
+    // backup, so outfits and wears refer to them by id.
+    const sharedIdById = new Map(
+      [
+        ...outfits.flatMap((outfit) => outfit.garments.getItems()),
+        ...wearLogs.map((log) => log.garment.unwrap()),
+      ]
+        .filter((garment) => (garment.owner?.id ?? null) !== (userId ?? null))
+        .map((garment) => [garment.id, garment.shareableId]),
+    );
     const garmentIndexById = new Map(
       garments.map((garment, index) => [garment.id, index]),
     );
@@ -1258,6 +1284,7 @@ export class GarmentService {
       exportedAt: new Date().toISOString(),
       version: 3,
       garments: garments.map((g) => ({
+        shareableId: g.shareableId,
         name: g.name,
         category: g.category,
         color: g.color,
@@ -1273,6 +1300,7 @@ export class GarmentService {
         photoFileNames: this.buildGallery(g).map((file) => file.fileName),
       })),
       outfits: outfits.map((o) => ({
+        shareableId: o.shareableId,
         name: o.name,
         notes: o.notes,
         slots: (o.slots ?? []).map((slot) => ({
@@ -1281,6 +1309,10 @@ export class GarmentService {
             slot.garmentId == null
               ? null
               : (garmentIndexById.get(slot.garmentId) ?? null),
+          sharedGarmentId:
+            slot.garmentId == null
+              ? undefined
+              : sharedIdById.get(slot.garmentId),
         })),
       })),
       calendarEntries: calEntries.flatMap((entry) => {
@@ -1304,40 +1336,134 @@ export class GarmentService {
           .filter((index): index is number => index != null),
       })),
       wearLogs: wearLogs.flatMap((log) => {
-        const garmentIndex = garmentIndexById.get(log.garment.id);
-        if (garmentIndex == null) return [];
+        const garmentIndex = garmentIndexById.get(log.garment.id) ?? null;
+        const sharedGarmentId = sharedIdById.get(log.garment.id);
+        if (garmentIndex == null && !sharedGarmentId) return [];
         return [
           {
             date: log.date.toISOString(),
             garmentIndex,
+            sharedGarmentId,
             outfitIndex: log.outfit
               ? (outfitIndexById.get(log.outfit.id) ?? null)
               : null,
           },
         ];
       }),
+      tagConfig: tagConfig?.tags,
     };
   }
 
   /**
+   * The person's own garments that a backup already covers, by backup index.
+   * Backups made before ids were included never match.
+   */
+  async findBackedUpGarments(
+    backup: WardrobeBackup,
+    userId?: number,
+  ): Promise<Map<number, Garment>> {
+    return this.matchById(
+      backup.garments,
+      await this.garmentRepository.find(
+        {
+          shareableId: { $in: this.backupIds(backup.garments) },
+          owner: userId ?? null,
+        },
+        { populate: ['photo'] },
+      ),
+    );
+  }
+
+  private backupIds(items: { shareableId?: string }[]): string[] {
+    return items.flatMap((item) => item.shareableId ?? []);
+  }
+
+  private matchById<T extends { shareableId?: string }>(
+    items: { shareableId?: string }[],
+    existing: T[],
+  ): Map<number, T> {
+    const byId = new Map(
+      existing.map((entity) => [entity.shareableId, entity]),
+    );
+    const matches = new Map<number, T>();
+    for (const [index, item] of items.entries()) {
+      const match = item.shareableId ? byId.get(item.shareableId) : undefined;
+      if (match) matches.set(index, match);
+    }
+    return matches;
+  }
+
+  /**
    * Import wardrobe data from a previously exported JSON payload.
-   * Creates new garments and outfits (does not merge/deduplicate).
+   *
+   * Only adds: garments and outfits that are still in the wardrobe are kept as
+   * they are now, and nothing is overwritten or deleted. It either completes
+   * or, on any error, leaves the database untouched.
+   *
+   * `restoredPhotos` maps photo names in the backup to the names of copies
+   * already placed in storage. Without it, photos are matched by name.
    */
   async importData(
     data: unknown,
     userId?: number,
-  ): Promise<{ garments: number; outfits: number; calendarEntries: number }> {
+    restoredPhotos?: Map<string, string>,
+  ): Promise<ImportResult> {
     const backup = parseWardrobeBackup(data);
-    const em = this.garmentRepository.getEntityManager();
+    return this.garmentRepository
+      .getEntityManager()
+      .transactional((em) =>
+        this.importBackup(em, backup, userId, restoredPhotos),
+      );
+  }
+
+  private async importBackup(
+    em: EntityManager,
+    backup: WardrobeBackup,
+    userId?: number,
+    restoredPhotos?: Map<string, string>,
+  ): Promise<ImportResult> {
     const owner =
       userId != null
         ? this.userRepository.getReference(userId, { wrapped: true })
         : undefined;
+    const outfitRepository = em.getRepository(Outfit);
 
-    // Import garments — track old index → new entity for outfit re-linking
-    const garmentMap = new Map<number, Garment>();
+    const existingGarments = await this.findBackedUpGarments(backup, userId);
+    const existingOutfits = this.matchById(
+      backup.outfits,
+      await outfitRepository.find(
+        {
+          shareableId: { $in: this.backupIds(backup.outfits) },
+          owner: userId ?? null,
+        },
+        { populate: ['garments'] },
+      ),
+    );
+
+    // An id can already belong to someone else's copy of the same garment, for
+    // example after restoring one person's backup into another's wardrobe.
+    const takenIds = new Set<string | undefined>();
+    for (const [repository, items] of [
+      [this.garmentRepository, backup.garments],
+      [outfitRepository, backup.outfits],
+    ] as const) {
+      const rows = await (
+        repository as EntityRepository<Garment | Outfit>
+      ).find({ shareableId: { $in: this.backupIds(items) } });
+      for (const row of rows) takenIds.add(row.shareableId);
+    }
+    const claimId = (id?: string): string | undefined => {
+      if (!id || takenIds.has(id)) return undefined;
+      takenIds.add(id);
+      return id;
+    };
+
+    // Import garments — track old index → entity for outfit re-linking
+    const newGarments = new Map<number, Garment>();
     for (const [index, garmentData] of backup.garments.entries()) {
+      if (existingGarments.has(index)) continue;
       const garment = this.garmentRepository.create({
+        shareableId: claimId(garmentData.shareableId),
         name: garmentData.name,
         category: garmentData.category,
         color: garmentData.color,
@@ -1352,27 +1478,35 @@ export class GarmentService {
         owner,
       });
       em.persist(garment);
-      garmentMap.set(index, garment);
+      newGarments.set(index, garment);
     }
     await em.flush();
+    const garmentMap = new Map([...existingGarments, ...newGarments]);
+    const sharedGarments = await this.findSharedGarments(backup, userId);
 
-    await this.relinkImportedPhotos(em, backup, garmentMap, userId);
+    if (restoredPhotos) {
+      await this.attachRestoredPhotos(
+        em,
+        backup,
+        newGarments,
+        restoredPhotos,
+        userId,
+      );
+    } else {
+      await this.relinkImportedPhotos(em, backup, newGarments, userId);
+    }
 
     // Import outfits
-    const outfitRepository = em.getRepository(Outfit);
-    const outfitMap = new Map<number, Outfit>();
+    const newOutfits = new Map<number, Outfit>();
     for (const [index, outfitData] of backup.outfits.entries()) {
+      const existing = existingOutfits.get(index);
+      if (existing) {
+        await this.refillOutfit(existing, outfitData, newGarments);
+        continue;
+      }
       const linkedGarments: Garment[] = [];
       const slots = outfitData.slots?.map((slot) => {
-        const garment =
-          slot.garmentIndex == null
-            ? undefined
-            : garmentMap.get(slot.garmentIndex);
-        if (slot.garmentIndex != null && !garment) {
-          throw new BadRequestException(
-            `Outfit references missing garment index ${slot.garmentIndex}`,
-          );
-        }
+        const garment = this.resolveGarment(slot, garmentMap, sharedGarments);
         if (garment && !linkedGarments.includes(garment)) {
           linkedGarments.push(garment);
         }
@@ -1383,6 +1517,7 @@ export class GarmentService {
       });
 
       const outfit = outfitRepository.create({
+        shareableId: claimId(outfitData.shareableId),
         name: outfitData.name,
         notes: outfitData.notes,
         slots,
@@ -1390,32 +1525,154 @@ export class GarmentService {
       });
       outfit.garments.set(linkedGarments);
       em.persist(outfit);
-      outfitMap.set(index, outfit);
+      newOutfits.set(index, outfit);
     }
     await em.flush();
+    const outfitMap = new Map([...existingOutfits, ...newOutfits]);
 
-    let calendarEntryCount = 0;
-    for (const entryData of backup.calendarEntries) {
-      const outfit = outfitMap.get(entryData.outfitIndex);
-      if (!outfit) {
-        throw new BadRequestException(
-          `Calendar entry references missing outfit index ${entryData.outfitIndex}`,
-        );
-      }
+    const calendarEntryCount = await this.importCalendar(
+      em,
+      backup,
+      outfitMap,
+      owner,
+    );
+    await this.importCollections(em, backup, newOutfits, outfitMap, owner);
+    await this.importWearLogs(
+      em,
+      backup,
+      (log) => this.resolveGarment(log, garmentMap, sharedGarments),
+      outfitMap,
+      owner,
+    );
+    await this.importTagConfig(em, backup, owner);
+    await em.flush();
 
-      const entry = this.calendarRepository.create({
-        date: new Date(entryData.date),
-        outfit: em.getReference(Outfit, outfit.id, { wrapped: true }),
-        owner,
-        wornAt: entryData.wornAt ? new Date(entryData.wornAt) : undefined,
-        notes: entryData.notes,
-      });
-      em.persist(entry);
-      calendarEntryCount++;
+    return {
+      garments: newGarments.size,
+      outfits: newOutfits.size,
+      calendarEntries: calendarEntryCount,
+      alreadyPresent: existingGarments.size + existingOutfits.size,
+    };
+  }
+
+  /** Garments of other people that the backup uses and this person may see. */
+  private async findSharedGarments(
+    backup: WardrobeBackup,
+    userId?: number,
+  ): Promise<Map<string | undefined, Garment>> {
+    const ids = [
+      ...backup.outfits.flatMap((outfit) => outfit.slots ?? []),
+      ...(backup.wearLogs ?? []),
+    ].flatMap((item) => item.sharedGarmentId ?? []);
+    if (!ids.length) return new Map();
+    const garments = await this.garmentRepository.find(
+      this.withVisibility({ shareableId: { $in: ids } }, userId),
+    );
+    return new Map(garments.map((garment) => [garment.shareableId, garment]));
+  }
+
+  private resolveGarment(
+    reference: { garmentIndex: number | null; sharedGarmentId?: string },
+    garmentMap: Map<number, Garment>,
+    sharedGarments: Map<string | undefined, Garment>,
+  ): Garment | undefined {
+    if (reference.garmentIndex != null) {
+      return garmentMap.get(reference.garmentIndex);
     }
+    return reference.sharedGarmentId
+      ? sharedGarments.get(reference.sharedGarmentId)
+      : undefined;
+  }
 
-    for (const data of backup.collections ?? []) {
-      const collection = em.getRepository(Collection).create({
+  /**
+   * Put restored garments back into an outfit that outlived them. Deleting a
+   * garment leaves its id behind in the outfit's slot, so only slots pointing
+   * at a garment that no longer exists are filled.
+   */
+  private async refillOutfit(
+    outfit: Outfit,
+    outfitData: BackupOutfit,
+    newGarments: Map<number, Garment>,
+  ): Promise<void> {
+    const slots = outfit.slots ?? [];
+    const ids = slots.flatMap((slot) => slot.garmentId ?? []);
+    if (!ids.length) return;
+    const found = await this.garmentRepository.find({ id: { $in: ids } });
+    const live = new Set(found.map((garment) => garment.id));
+
+    outfit.slots = slots.map((slot, position) => {
+      const saved = outfitData.slots?.[position];
+      const garment =
+        saved?.garmentIndex != null && saved.category === slot.category
+          ? newGarments.get(saved.garmentIndex)
+          : undefined;
+      if (!garment || slot.garmentId == null || live.has(slot.garmentId)) {
+        return slot;
+      }
+      outfit.garments.add(garment);
+      return { ...slot, garmentId: garment.id };
+    });
+  }
+
+  private async importCalendar(
+    em: EntityManager,
+    backup: WardrobeBackup,
+    outfitMap: Map<number, Outfit>,
+    owner?: Garment['owner'],
+  ): Promise<number> {
+    const key = (outfitId: number, date: Date) =>
+      `${outfitId}@${date.toISOString()}`;
+    const present = new Set(
+      (await this.calendarRepository.find({ owner: owner ?? null })).map(
+        (entry) => key(entry.outfit.id, entry.date),
+      ),
+    );
+    let count = 0;
+    for (const entryData of backup.calendarEntries) {
+      const outfit = outfitMap.get(entryData.outfitIndex)!;
+      const date = new Date(entryData.date);
+      if (present.has(key(outfit.id, date))) continue;
+      em.persist(
+        this.calendarRepository.create({
+          date,
+          outfit: em.getReference(Outfit, outfit.id, { wrapped: true }),
+          owner,
+          wornAt: entryData.wornAt ? new Date(entryData.wornAt) : undefined,
+          notes: entryData.notes,
+        }),
+      );
+      count++;
+    }
+    return count;
+  }
+
+  /** Collections have no id of their own in a backup, so match them by name. */
+  private async importCollections(
+    em: EntityManager,
+    backup: WardrobeBackup,
+    newOutfits: Map<number, Outfit>,
+    outfitMap: Map<number, Outfit>,
+    owner?: Garment['owner'],
+  ): Promise<void> {
+    if (!backup.collections?.length) return;
+    const repository = em.getRepository(Collection);
+    const byName = new Map(
+      (
+        await repository.find(
+          { owner: owner ?? null },
+          { populate: ['outfits'] },
+        )
+      ).map((collection) => [collection.name, collection]),
+    );
+    for (const data of backup.collections) {
+      const existing = byName.get(data.name);
+      if (existing) {
+        existing.outfits.add(
+          data.outfitIndexes.flatMap((index) => newOutfits.get(index) ?? []),
+        );
+        continue;
+      }
+      const collection = repository.create({
         name: data.name,
         description: data.description,
         owner,
@@ -1425,12 +1682,32 @@ export class GarmentService {
       );
       em.persist(collection);
     }
+  }
 
-    for (const data of backup.wearLogs ?? []) {
+  private async importWearLogs(
+    em: EntityManager,
+    backup: WardrobeBackup,
+    garmentFor: (log: BackupWearLog) => Garment | undefined,
+    outfitMap: Map<number, Outfit>,
+    owner?: Garment['owner'],
+  ): Promise<void> {
+    if (!backup.wearLogs?.length) return;
+    const key = (garmentId: number, date: Date) =>
+      `${garmentId}@${date.toISOString()}`;
+    const present = new Set(
+      (await this.wearLogRepository.find({ owner: owner ?? null })).map((log) =>
+        key(log.garment.id, log.date),
+      ),
+    );
+    for (const data of backup.wearLogs) {
+      const garment = garmentFor(data);
+      if (!garment) continue; // no longer shared with this person
+      const date = new Date(data.date);
+      if (present.has(key(garment.id, date))) continue;
       em.persist(
         this.wearLogRepository.create({
-          date: new Date(data.date),
-          garment: garmentMap.get(data.garmentIndex)!,
+          date,
+          garment,
           outfit:
             data.outfitIndex == null
               ? undefined
@@ -1439,13 +1716,64 @@ export class GarmentService {
         }),
       );
     }
-    await em.flush();
+  }
 
-    return {
-      garments: garmentMap.size,
-      outfits: outfitMap.size,
-      calendarEntries: calendarEntryCount,
-    };
+  /** Bring back custom tags without dropping any added since the backup. */
+  private async importTagConfig(
+    em: EntityManager,
+    backup: WardrobeBackup,
+    owner?: Garment['owner'],
+  ): Promise<void> {
+    if (!backup.tagConfig) return;
+    const config = await this.tagConfigRepository.findOne({
+      owner: owner ?? null,
+    });
+    if (!config) {
+      em.persist(
+        this.tagConfigRepository.create({ tags: backup.tagConfig, owner }),
+      );
+      return;
+    }
+    const tags: GarmentTags = {};
+    for (const cat of TAG_CATEGORIES) {
+      const merged = new Set([
+        ...(config.tags?.[cat] ?? []),
+        ...(backup.tagConfig[cat] ?? []),
+      ]);
+      if (merged.size) tags[cat] = [...merged];
+    }
+    config.tags = tags;
+  }
+
+  /** Create file rows for photos a backup brought along, and link them. */
+  private async attachRestoredPhotos(
+    em: EntityManager,
+    backup: WardrobeBackup,
+    garments: Map<number, Garment>,
+    restoredPhotos: Map<string, string>,
+    userId?: number,
+  ): Promise<void> {
+    const createdOn = new Date().toISOString();
+    const unused = new Map(restoredPhotos);
+    for (const [index, garment] of garments) {
+      for (const name of backupPhotoNames(backup.garments[index])) {
+        const fileName = unused.get(name);
+        if (!fileName) continue;
+        unused.delete(name); // a photo belongs to one garment only
+        const file = em.getRepository(File).create({
+          fileName,
+          createdOn,
+          createdBy:
+            userId == null
+              ? undefined
+              : em.getReference(User, userId, { wrapped: true }),
+          garment,
+        });
+        em.persist(file);
+        garment.photo ??= file; // the cover comes first
+      }
+    }
+    await em.flush();
   }
 
   /**
@@ -1461,7 +1789,7 @@ export class GarmentService {
   ): Promise<void> {
     const wanted = new Set<string>();
     for (const garmentData of backup.garments) {
-      for (const name of this.backupPhotoNames(garmentData)) wanted.add(name);
+      for (const name of backupPhotoNames(garmentData)) wanted.add(name);
     }
     if (wanted.size === 0) return;
 
@@ -1489,7 +1817,7 @@ export class GarmentService {
     for (const [index, garmentData] of backup.garments.entries()) {
       const garment = garmentMap.get(index);
       if (!garment) continue;
-      const files = this.backupPhotoNames(garmentData)
+      const files = backupPhotoNames(garmentData)
         .map((name) => byName.get(name))
         .filter((file): file is File => file != null);
       for (const file of files) {
@@ -1502,14 +1830,6 @@ export class GarmentService {
         garment.photo;
     }
     await em.flush();
-  }
-
-  /** All distinct photo filenames referenced by a backup garment. */
-  private backupPhotoNames(garmentData: BackupGarment): string[] {
-    const names = new Set<string>();
-    if (garmentData.photoFileName) names.add(garmentData.photoFileName);
-    for (const name of garmentData.photoFileNames ?? []) names.add(name);
-    return [...names];
   }
 
   private normalizeSize(input?: string): string | undefined {

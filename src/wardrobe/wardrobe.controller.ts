@@ -18,6 +18,7 @@ import {
 } from '@nestjs/common';
 import { type Request, type Response } from 'express';
 import { I18n, I18nContext } from 'nestjs-i18n';
+import { AutomaticCopyService } from '../backup/automatic-copy.service';
 import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import { GarmentCategory } from './garment-category.enum';
 import { GarmentColor } from './garment-color.enum';
@@ -42,6 +43,7 @@ export class WardrobeController {
   constructor(
     @Inject()
     private readonly garmentService: GarmentService,
+    private readonly automaticCopyService: AutomaticCopyService,
   ) {}
 
   private userId(req: Request): number | undefined {
@@ -216,8 +218,8 @@ export class WardrobeController {
 
   @Get('data')
   @Render('wardrobe/data')
-  dataPage() {
-    return {};
+  async dataPage() {
+    return { latestCopy: await this.automaticCopyService.latestDailyCopy() };
   }
 
   @Post('import')

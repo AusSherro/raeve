@@ -8,7 +8,8 @@ export abstract class ShareableId {
   // Only fires is repostiory.create is used for before save
   @BeforeCreate()
   private addId() {
-    this.shareableId = randomUUID();
+    // Restoring a backup brings the original id back; everything else gets a new one
+    this.shareableId ??= randomUUID();
   }
 
   // Intended to be used to indicate that it's been reported
