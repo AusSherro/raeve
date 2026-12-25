@@ -20,3 +20,10 @@ This changelog starts with Raeve.
 - Look books: any outfit becomes a styled picture (flat lay, magazine, stickers or colour blocks), and a collection becomes a book with a cover, saved as pictures or one PDF.
 - Works like a phone app: install it from Settings, share photos to it from the gallery, see saved pages when the computer it runs on is asleep, and get a clear notice instead of taps that do nothing.
 - Paste a shop's product link into the add form to fill in the photo, name, brand, price and color. Raeve only opens public websites, never devices on your network.
+- Profiles: people in one household can each have their own wardrobe, outfits and calendar without passwords, and share single garments.
+- Add many: upload a pile of photos at once and fill in the details afterwards.
+- A name, category and color are suggested from each new photo, on the computer running Raeve.
+- Daily copies of the database and photos, plus one before any upgrade that changes the database.
+- Search matches color, category, size and tags as well as names, "Wore it today" can be undone, and typing "Tops" no longer makes a second category beside "tops".
+- Interface translated in full into German, Spanish, French, Italian and Russian.
+- New screenshots, a user guide in `docs/guide.md`, and design notes that match the current code.
