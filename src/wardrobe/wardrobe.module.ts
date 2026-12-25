@@ -43,6 +43,8 @@ import { SettingsController } from './suggest/settings.controller';
 import { SuggestionSettingsService } from './suggest/suggestion-settings.service';
 import { PhotoPressService } from './suggest/photo-press.service';
 import { PhotoLookController } from './photo-look.controller';
+import { WeekPlanService } from './suggest/week-plan.service';
+import { WeekPlanController } from './week-plan.controller';
 import { WeatherService } from './suggest/weather.service';
 
 @Module({
@@ -73,6 +75,7 @@ import { WeatherService } from './suggest/weather.service';
     BulkAddController,
     OutfitController,
     CalendarController,
+    WeekPlanController,
     CollectionController,
     PhotoLookController,
     LookBookController,
@@ -95,6 +98,7 @@ import { WeatherService } from './suggest/weather.service';
     OutfitSuggestionService,
     SuggestionSettingsService,
     WeatherService,
+    WeekPlanService,
     PhotoPressService,
     WardrobeArchiveService,
   ],

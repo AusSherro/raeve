@@ -133,12 +133,13 @@ export class CalendarService {
   }
 
   /**
-   * Toggles the wornAt field.  If wornAt is null, sets it to today.
+   * Toggles the wornAt field.  If wornAt is null, sets it to the
+   * planned day, or to today for an outfit worn ahead of its day.
    * If already set, clears it (unmark worn).
    */
   async toggleWorn(id: number, userId?: number): Promise<OutfitCalendar> {
     const entry = await this.findOneOwned(id, userId);
-    entry.wornAt = entry.wornAt == null ? new Date() : undefined;
+    entry.wornAt = entry.wornAt == null ? wornDate(entry.date) : undefined;
     await this.calendarRepository.getEntityManager().flush();
     return entry;
   }
@@ -207,6 +208,7 @@ export class CalendarService {
       prevWeekParam: this.toWeekParam(weekBounds.prevWeek),
       nextWeekParam: this.toWeekParam(weekBounds.nextWeek),
       today: weekBounds.todayStr,
+      isPast: weekBounds.weekEndStr < weekBounds.todayStr,
       monthName: i18n.t(`lang.${this.MONTH_I18N_KEYS[calMonth]}`),
       year: calYear,
       calendarWeeks,
@@ -311,6 +313,7 @@ export class CalendarService {
       dayNum: day.date.getUTCDate(),
       dateParam: this.toWeekParam(day.date),
       isToday: this.toWeekParam(day.date) === weekBounds.todayStr,
+      isPast: this.toWeekParam(day.date) < weekBounds.todayStr,
       entries: day.entries.map((entry) => {
         const outfit = entry.outfit.unwrap();
         const garments = outfit.garments.getItems().map((g) => ({
@@ -453,6 +456,17 @@ function startOfWeek(d: Date): Date {
   );
   result.setUTCDate(result.getUTCDate() - result.getUTCDay());
   return result;
+}
+
+/** Noon on a planned day in the past, so every time zone shows that day. */
+function wornDate(planned: Date, now = new Date()): Date {
+  if (planned >= todayAsUtcDate(now)) return now;
+  return new Date(
+    planned.getUTCFullYear(),
+    planned.getUTCMonth(),
+    planned.getUTCDate(),
+    12,
+  );
 }
 
 /** Number of whole days from `from` to `to` (positive when to > from). */

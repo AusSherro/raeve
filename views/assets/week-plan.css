@@ -1,0 +1,136 @@
+.calendar-plan-link {
+  margin-bottom: 1.5rem;
+}
+
+.plan-notice {
+  margin-bottom: 1.5rem;
+  padding: 0.85rem 1rem;
+  background: var(--paper);
+  line-height: 1.5;
+}
+
+.plan-intro {
+  display: grid;
+  max-width: 62ch;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  line-height: 1.55;
+}
+
+.plan-weather,
+.plan-details {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.plan-details {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.plan-pieces {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.plan-suggestion:has(.plan-include input:not(:checked)) .calendar-entry {
+  opacity: 0.4;
+}
+
+.plan-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.plan-actions[hidden] {
+  display: none;
+}
+
+.plan-actions .select {
+  min-width: 0;
+  flex: 1;
+}
+
+.plan-actions .btn {
+  padding-inline: 0.75rem;
+}
+
+.plan-actions .htmx-request {
+  opacity: 0.5;
+}
+
+.plan-include,
+.plan-already,
+.plan-nothing {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.plan-include,
+.plan-already {
+  border-top: 1px solid var(--line);
+}
+
+.plan-include {
+  cursor: pointer;
+}
+
+/* Within reach while looking through the days. */
+.plan-save {
+  position: sticky;
+  z-index: 20;
+  bottom: calc(
+    var(--app-dock-height) + env(safe-area-inset-bottom, 0px) + 0.5rem
+  );
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--paper);
+  box-shadow: 0 0.75rem 2rem rgb(18 41 31 / 0.3);
+}
+
+/* On a phone, days that went by without a plan stay small, so that today is
+   near the top. */
+@media (max-width: 1023px) {
+  .calendar-day--missed {
+    grid-template-columns: 4rem auto minmax(0, 1fr);
+    padding-bottom: 0.5rem;
+  }
+
+  .calendar-day--missed .calendar-day__body {
+    grid-column: 3;
+    justify-content: center;
+    padding-bottom: 0;
+  }
+}
+
+/* Seven narrow columns: stack the controls. */
+@media (min-width: 1024px) {
+  .plan-week {
+    align-items: start;
+  }
+
+  .plan-weather {
+    min-height: 2.8em;
+    text-align: center;
+  }
+
+  .plan-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

@@ -13,10 +13,17 @@
     </nav>
   </header>
 
+  {{#if plannedTo}}
+  <p class="plan-notice" role="status">{{t 'lang.PLAN_SAVED'}} {{formatDay plannedTo}}</p>
+  {{/if}}
+  {{#unless isPast}}
+  <a href="/calendar/plan?from={{weekParam}}" class="btn btn-primary calendar-plan-link">{{t 'lang.PLAN_BUTTON'}}</a>
+  {{/unless}}
+
   {{!-- The week (Sun → Sat): each day is a size divider on the rail --}}
   <section id="week-grid" class="calendar-week">
     {{#each days}}
-    <article class="calendar-day {{#if this.isToday}}calendar-day--today{{/if}}">
+    <article class="calendar-day {{#if this.isToday}}calendar-day--today{{/if}}{{#if this.isPast}}{{#unless this.entries}}calendar-day--missed{{/unless}}{{/if}}">
       <span class="calendar-day__disc" aria-hidden="true">{{this.dayNum}}</span>
       <h2 class="calendar-day__name">{{this.dayName}}<span class="sr-only"> {{this.dayNum}}</span></h2>
 
