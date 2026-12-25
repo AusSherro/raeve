@@ -16,8 +16,8 @@
   ],
   "id": "/wardrobe",
   "start_url": "/wardrobe",
-  "theme_color": "#742f35",
-  "background_color": "#f7f2ea",
+  "theme_color": "#c9d9c6",
+  "background_color": "#c9d9c6",
   "display": "standalone",
   "scope": "/",
   "shortcuts": [

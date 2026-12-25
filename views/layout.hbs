@@ -69,6 +69,11 @@ https://nestjs-i18n.com/quick-start --}}
     {{/if}} {{! Include assets/main.css and build output from
     TailwindCSS/DaisyUI }}
     <link href="/bundle.css" rel="stylesheet" />
+    <meta name="theme-color" content="#c9d9c6" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <script type="module" src="/js/rail.js"></script>
   </head>
 
   {{! hx-boost 'automagically' replaces all anchor tags with htmx logic that

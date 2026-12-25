@@ -1,0 +1,11 @@
+{{!-- One garment on the rail. Params: category, photo (file name), name, full (use the large image) --}}
+<span class="hang hang--{{hangKind category}}{{#unless photo}} hang--bagged{{/unless}}" data-hang>
+  <span class="hang__hook" aria-hidden="true"></span>
+  <span class="hang__box">
+    {{#if photo}}
+    <img src="/file/{{#if full}}nobg{{else}}thumb{{/if}}/{{photo}}" alt="{{name}}" data-cloth {{#unless full}}loading="lazy"{{/unless}} />
+    {{else}}
+    <span class="hang__cover">{{name}}</span>
+    {{/if}}
+  </span>
+</span>
