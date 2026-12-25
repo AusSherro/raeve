@@ -6,7 +6,8 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
   <div class="drawer-content app-navbar__content">
     <div class="app-navbar__bar">
       <div class="flex-none lg:hidden">
-        <label for="my-drawer-2" aria-label="open sidebar" class="app-icon-button cursor-pointer">
+        <label for="my-drawer-2" class="app-icon-button cursor-pointer">
+          <span class="sr-only">open sidebar</span>
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
             class="size-5 stroke-current" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
@@ -23,6 +24,7 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
         </div>
       </a>
       <div class="app-navbar__account hidden lg:block">
+        {{> profile_switcher}}
         <ul class="menu menu-horizontal p-0">
           <li><a href="/settings">{{t 'lang.SETTINGS'}}</a></li>
           {{#if authEnabled}} {{#if user}}
@@ -45,6 +47,9 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
       <li><a href="/calendar">{{t 'lang.CALENDAR'}}</a></li>
       <li><a href="/collections">{{t 'lang.COLLECTIONS'}}</a></li>
       <li><a href="/settings">{{t 'lang.SETTINGS'}}</a></li>
+      {{#unless authEnabled}}
+      <li class="mt-auto"><a href="/profiles">{{t 'lang.PROFILES_TITLE'}}{{#if currentProfile}} · {{currentProfile.name}}{{/if}}</a></li>
+      {{/unless}}
       {{#if authEnabled}} {{#if user}}
       <li class="mt-auto"><a href="/auth/profile">{{user.email}}</a></li>
       <li><a href="/auth/logout">{{t 'lang.LOGOUT'}}</a></li>

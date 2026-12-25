@@ -1,0 +1,8 @@
+{{!-- The hidden "false" tells the server the box was on the form and unticked --}}
+{{#if currentProfile}}{{#if isOwner}}
+<label class="garment-form__wishlist">
+  <input type="hidden" name="shared" value="false" />
+  <input type="checkbox" name="shared" value="true" class="checkbox checkbox-sm" {{#if values.shared}}checked{{/if}} />
+  <span>{{t 'lang.PROFILES_SHARE_GARMENT'}}</span>
+</label>
+{{/if}}{{/if}}

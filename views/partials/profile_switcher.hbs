@@ -1,0 +1,19 @@
+{{!-- Compact "who's dressing?" menu; profiles exist only while logins are off --}}
+{{#if currentProfile}}
+<details class="profile-switcher">
+  <summary class="app-icon-button" aria-label="{{t 'lang.PROFILES_WHO'}} {{currentProfile.name}}">
+    <span class="profile-avatar profile-avatar--{{currentProfile.color}}" aria-hidden="true">{{initial currentProfile.name}}</span>
+  </summary>
+  <div class="profile-switcher__menu">
+    {{#each profiles}}
+    <form method="POST" action="/profiles/{{this.id}}/select">
+      <button type="submit" {{#ifEquals this.id ../currentProfile.id}}aria-current="true"{{/ifEquals}}>
+        <span class="profile-avatar profile-avatar--{{this.color}}" aria-hidden="true">{{initial this.name}}</span>
+        <span>{{this.name}}</span>
+      </button>
+    </form>
+    {{/each}}
+    <a href="/profiles">{{t 'lang.PROFILES_MANAGE'}}</a>
+  </div>
+</details>
+{{/if}}

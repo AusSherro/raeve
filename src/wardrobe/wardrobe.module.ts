@@ -18,6 +18,7 @@ import { CollectionService } from './collection.service';
 import { CalendarController } from './calendar.controller';
 import { CollectionController } from './collection.controller';
 import { WardrobeController } from './wardrobe.controller';
+import { ProfileController } from './profile.controller';
 import { OutfitController } from './outfit.controller';
 import { GarmentLook } from '../dal/entity/garment-look.entity';
 import { SuggestionSettings } from '../dal/entity/suggestion-settings.entity';
@@ -50,6 +51,7 @@ import { WeatherService } from './suggest/weather.service';
     CalendarController,
     CollectionController,
     SettingsController,
+    ProfileController,
   ],
   providers: [
     GarmentService,

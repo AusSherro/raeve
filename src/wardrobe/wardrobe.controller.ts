@@ -89,6 +89,7 @@ export class WardrobeController {
       purchasePrice,
       status: (values.status as GarmentStatus) || undefined,
       wishlist: values.wishlist === 'true',
+      shared: values.shared === 'true',
       tags: this.parseTags(rawTags),
     };
   }
@@ -235,6 +236,7 @@ export class WardrobeController {
     return {
       ...(await this.newFormViewModel(req, i18n)),
       garment: null,
+      isOwner: true,
       values: {},
     };
   }
@@ -287,6 +289,7 @@ export class WardrobeController {
       return res.render('wardrobe/form', {
         ...(await this.newFormViewModel(req, i18n)),
         garment: null,
+        isOwner: true,
         values: result.dto,
         duplicateName: result.duplicate.name ?? result.duplicate.category,
       });
@@ -366,6 +369,8 @@ export class WardrobeController {
     }));
     return {
       garment,
+      isOwner: garment.owner?.id === this.userId(req),
+      ownerId: garment.owner?.id,
       gallery,
       wearCount,
       lastWornAt,
@@ -391,6 +396,7 @@ export class WardrobeController {
     return {
       ...viewModel,
       garment,
+      isOwner: garment.owner?.id === this.userId(req),
       values: garment,
     };
   }
@@ -409,6 +415,7 @@ export class WardrobeController {
       purchasePrice?: string;
       status?: GarmentStatus;
       wishlist?: string;
+      shared?: string | string[];
       tags?: Record<string, string | string[]>;
     },
     @Req() req: Request,
@@ -426,6 +433,12 @@ export class WardrobeController {
         purchasePrice: this.optionalPrice(body.purchasePrice),
         status: body.status || undefined,
         wishlist: body.wishlist === 'true',
+        // The form sends a hidden "false" before the checkbox, so a form
+        // without the field leaves sharing as it was
+        shared:
+          body.shared === undefined
+            ? undefined
+            : [body.shared].flat().includes('true'),
         tags: this.parseTags(body.tags),
       },
       this.userId(req),

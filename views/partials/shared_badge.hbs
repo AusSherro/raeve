@@ -1,0 +1,3 @@
+{{#if garment.shared}}
+<span class="garment-badge garment-badge--shared">{{t 'lang.PROFILES_SHARED'}}{{#if showOwner}}{{#each @root.profiles}}{{#ifEquals this.id @root.ownerId}} · {{this.name}}{{/ifEquals}}{{/each}}{{/if}}</span>
+{{/if}}

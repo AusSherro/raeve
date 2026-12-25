@@ -134,7 +134,9 @@ export class OpenGraphService {
     return {
       ogUrl: `${req.protocol}://${req.get('host')}/share?shareableId=${shareableId}&type=file`,
       ogTitle: file.fileName,
-      ...(createdBy && { ogDescription: `From ${createdBy.email}` }),
+      ...(createdBy && {
+        ogDescription: `From ${createdBy.email ?? createdBy.firstName}`,
+      }),
       ogImage: this.fileUrlService.getWatermarkedFileUrl(shareableId, req),
       file,
       createdBy,
@@ -157,7 +159,9 @@ export class OpenGraphService {
     return {
       ogUrl: `${req.protocol}://${req.get('host')}/share?shareableId=${shareableId}&type=garment`,
       ogTitle: garment.name || garment.category,
-      ...(createdBy && { ogDescription: `From ${createdBy.email}` }),
+      ...(createdBy && {
+        ogDescription: `From ${createdBy.email ?? createdBy.firstName}`,
+      }),
       ...(ogImage && { ogImage }),
       garment,
       createdBy,
@@ -181,7 +185,9 @@ export class OpenGraphService {
     return {
       ogUrl: `${req.protocol}://${req.get('host')}/share?shareableId=${shareableId}&type=outfit`,
       ogTitle: outfit.name || 'Outfit',
-      ...(createdBy && { ogDescription: `From ${createdBy.email}` }),
+      ...(createdBy && {
+        ogDescription: `From ${createdBy.email ?? createdBy.firstName}`,
+      }),
       ...(ogImage && { ogImage }),
       outfit,
       createdBy,

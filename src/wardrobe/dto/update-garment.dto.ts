@@ -14,6 +14,7 @@ export interface UpdateGarmentDto {
   purchasePrice?: number;
   status?: GarmentStatus;
   wishlist?: boolean;
+  shared?: boolean;
   tags?: GarmentTags;
   photo$?: Observable<MultipartFileStream>;
   nobgPhoto$?: Observable<MultipartFileStream>;
