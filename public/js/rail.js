@@ -69,6 +69,10 @@ function fit(img) {
     // Unreadable pixels: leave the plain contained image in place.
   }
 
+  // On its own page a short garment gives back the room it doesn't need.
+  const shrinks = hang && box.closest('.garment-stage');
+  if (shrinks) hang.style.aspectRatio = box.style.flex = box.style.height = '';
+
   const boxW = box.clientWidth;
   const boxH = box.clientHeight;
   if (!bounds) {
@@ -90,6 +94,13 @@ function fit(img) {
       top: `${(top / boxH) * 100}%`,
       objectFit: 'fill',
     });
+    if (shrinks && !align) {
+      hang.style.aspectRatio = 'auto';
+      box.style.flex = 'none';
+      box.style.height = `${height * bounds.h}px`;
+      img.style.height = `${100 / bounds.h}%`;
+      img.style.top = `${(-bounds.y / bounds.h) * 100}%`;
+    }
   }
   img.dataset.fitted = '';
 }

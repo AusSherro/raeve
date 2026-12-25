@@ -94,6 +94,33 @@
         {{> shared_badge garment=garment showOwner=true}}
       </div>
 
+      <section class="garment-wear" aria-label="{{t 'lang.WEAR'}}">
+        <form method="POST" action="/wardrobe/{{garment.id}}/wear" class="garment-wear__log">
+          <button type="submit" class="btn btn-primary btn-lg">{{t 'lang.WORE_TODAY'}}</button>
+        </form>
+        <div class="garment-wear__figures">
+          <div>
+            <strong>{{wearCount}}</strong>
+            <span>{{t 'lang.TIMES_WORN'}}</span>
+          </div>
+          {{#if garment.purchasePrice}}{{#if costPerWear}}
+          <div>
+            <strong>{{formatPrice costPerWear}}</strong>
+            <span>{{t 'lang.COST_PER_WEAR'}}</span>
+          </div>
+          {{/if}}{{/if}}
+          {{#if lastWornAt}}
+          <div>
+            <strong>{{formatDate lastWornAt}}</strong>
+            <span>{{t 'lang.LAST_WORN'}}</span>
+          </div>
+          {{/if}}
+        </div>
+        {{#if garment.purchasePrice}}{{#unless costPerWear}}
+        <p class="garment-wear__hint">{{t 'lang.COST_PER_WEAR_NO_WEARS'}}</p>
+        {{/unless}}{{/if}}
+      </section>
+
       <dl class="garment-facts">
         {{#if garment.brand}}
         <div><dt>{{t 'lang.BRAND'}}</dt><dd>{{garment.brand}}</dd></div>
@@ -102,7 +129,7 @@
         <div><dt>{{t 'lang.SIZE'}}</dt><dd>{{garment.size}}</dd></div>
         {{/if}}
         {{#if garment.color}}
-        <div><dt>{{t 'lang.COLOR'}}</dt><dd class="capitalize">{{t (concat 'lang.COLOR_' (toUpper garment.color))}}</dd></div>
+        <div><dt>{{t 'lang.COLOR'}}</dt><dd class="garment-colour capitalize"><i data-swatch="{{garment.color}}" aria-hidden="true"></i>{{t (concat 'lang.COLOR_' (toUpper garment.color))}}</dd></div>
         {{/if}}
         {{#if garment.purchasePrice}}
         <div><dt>{{t 'lang.PURCHASE_PRICE'}}</dt><dd>{{formatPrice garment.purchasePrice}}</dd></div>
@@ -125,33 +152,6 @@
         {{/each}}
       </div>
       {{/if}}
-
-      <section class="garment-wear" aria-label="{{t 'lang.WEAR'}}">
-        <div class="garment-wear__figures">
-          <div>
-            <strong>{{wearCount}}</strong>
-            <span>{{t 'lang.TIMES_WORN'}}</span>
-          </div>
-          {{#if garment.purchasePrice}}{{#if costPerWear}}
-          <div>
-            <strong>{{formatPrice costPerWear}}</strong>
-            <span>{{t 'lang.COST_PER_WEAR'}}</span>
-          </div>
-          {{/if}}{{/if}}
-          {{#if lastWornAt}}
-          <div>
-            <strong>{{formatDate lastWornAt}}</strong>
-            <span>{{t 'lang.LAST_WORN'}}</span>
-          </div>
-          {{/if}}
-        </div>
-        {{#if garment.purchasePrice}}{{#unless costPerWear}}
-        <p class="garment-wear__hint">{{t 'lang.COST_PER_WEAR_NO_WEARS'}}</p>
-        {{/unless}}{{/if}}
-        <form method="POST" action="/wardrobe/{{garment.id}}/wear" class="garment-wear__log">
-          <button type="submit" class="btn btn-primary btn-lg">{{t 'lang.WORE_TODAY'}}</button>
-        </form>
-      </section>
 
       <div class="garment-detail-actions">
         <button type="button" class="btn btn-outline" data-share

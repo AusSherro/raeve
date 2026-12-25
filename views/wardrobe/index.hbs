@@ -4,42 +4,53 @@
   <header class="page-header">
     <h1 class="page-title">{{#if search.wishlist}}{{t 'lang.WISHLIST'}}{{else}}{{t 'lang.WARDROBE'}}{{/if}}<span class="page-count">{{garments.length}}<span class="sr-only"> {{t 'lang.RESULTS'}}</span></span></h1>
     <div class="page-actions">
-      {{#if search.wishlist}}
-      <a href="/wardrobe" class="app-icon-button" title="{{t 'lang.VIEW_WARDROBE'}}" aria-label="{{t 'lang.VIEW_WARDROBE'}}">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-        </svg>
+      <details class="more-menu" _="on click from elsewhere remove @open from me
+        on keyup[key is 'Escape'] remove @open from me then call (first <summary/> in me).focus()">
+        <summary class="app-icon-button" title="{{t 'lang.MORE'}}" aria-label="{{t 'lang.MORE'}}">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM12.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM18.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+          </svg>
+        </summary>
+        <div class="more-menu__list">
+          <a href="/bulk-add"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z" />
+          </svg>
+            {{t 'lang.BULK_ADD_TITLE'}}</a>
+          {{#if garments.length}}
+          <button type="button" class="wardrobe-select-toggle"
+            _="on click toggle .selecting on the closest .wardrobe-page
+              then remove @open from the closest <details/>"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+            {{t 'lang.SELECT'}}</button>
+          {{/if}}
+          {{#if search.wishlist}}
+          <a href="/wardrobe"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+            {{t 'lang.VIEW_WARDROBE'}}</a>
+          {{else}}
+          <a href="/wardrobe?wishlist=true"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+          </svg>
+            {{t 'lang.VIEW_WISHLIST'}}</a>
+          {{/if}}
+          <a href="/wardrobe/stats"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+          </svg>
+            {{t 'lang.STATS_TITLE'}}</a>
+          <a href="/wardrobe/data"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+          </svg>
+            {{t 'lang.EXPORT_IMPORT'}}</a>
+        </div>
+      </details>
+      <a href="/wardrobe/new" class="btn btn-primary wardrobe-add">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor" class="size-5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+        <span>{{t 'lang.NEW_GARMENT'}}</span>
       </a>
-      {{else}}
-      <a href="/wardrobe?wishlist=true" class="app-icon-button" title="{{t 'lang.VIEW_WISHLIST'}}" aria-label="{{t 'lang.VIEW_WISHLIST'}}">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
-        </svg>
-      </a>
-      {{/if}}
-      <a href="/wardrobe/stats" class="app-icon-button" title="{{t 'lang.STATS_TITLE'}}" aria-label="{{t 'lang.STATS_TITLE'}}">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
-        </svg>
-      </a>
-      <a href="/wardrobe/data" class="app-icon-button" title="{{t 'lang.EXPORT_IMPORT'}}" aria-label="{{t 'lang.EXPORT_IMPORT'}}">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
-        </svg>
-      </a>
-      {{#if garments.length}}
-      <button type="button" class="app-icon-button wardrobe-select-toggle" title="{{t 'lang.SELECT'}}"
-        aria-label="{{t 'lang.SELECT'}}"
-        _="on click toggle .selecting on the closest .wardrobe-page">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-        </svg>
-      </button>
-      <a href="/bulk-add" class="btn btn-outline">{{t 'lang.BULK_ADD_TITLE'}}</a>
-      <a href="/wardrobe/new" class="btn btn-primary">+ {{t 'lang.NEW_GARMENT'}}</a>
-      {{else}}
-      <a href="/bulk-add" class="btn btn-outline">{{t 'lang.BULK_ADD_TITLE'}}</a>
-      {{/if}}
     </div>
   </header>
 
@@ -53,13 +64,6 @@
   </nav>
 
   <section class="wardrobe-tools" aria-label="{{t 'lang.FILTER_SEARCH'}}">
-    <button type="button" _="on click call #filter-modal.showModal()" class="btn btn-ghost">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
-      </svg>
-      {{t 'lang.FILTERS'}}
-    </button>
-
     <form method="get" action="/wardrobe" id="search-form" class="wardrobe-search">
       <input type="hidden" name="category" id="active-category" value="{{search.category}}">
       <input type="hidden" name="color" id="active-color" value="{{search.color}}">
@@ -75,7 +79,23 @@
         aria-label="{{t 'lang.SEARCH_PLACEHOLDER'}}"
         class="input input-bordered"
       />
-      <select name="sort" class="select select-bordered wardrobe-sort"
+      <button type="submit" class="wardrobe-search__go" aria-label="{{t 'lang.SEARCH'}}">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+          </svg>
+      </button>
+      <button type="button" class="tool-button" title="{{t 'lang.FILTERS'}}" _="on click call #filter-modal.showModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
+          </svg>
+        <span>{{t 'lang.FILTERS'}}</span>
+      </button>
+      {{!-- On a phone the sort order shrinks to its icon, with the real select on top --}}
+      <div class="tool-button wardrobe-sort" title="{{t 'lang.SORT_LABEL'}}">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 7.5 3m0 0L12 7.5M7.5 3v13.5m13.5 0L16.5 21m0 0L12 16.5m4.5 4.5V7.5" />
+          </svg>
+      <select name="sort"
         aria-label="{{t 'lang.SORT_LABEL'}}" onchange="this.form.requestSubmit()">
         <option value="newest" {{#ifEquals search.sort 'newest'}}selected{{/ifEquals}}>{{t 'lang.SORT_NEWEST'}}</option>
         <option value="oldest" {{#ifEquals search.sort 'oldest'}}selected{{/ifEquals}}>{{t 'lang.SORT_OLDEST'}}</option>
@@ -86,7 +106,7 @@
         <option value="least_worn" {{#ifEquals search.sort 'least_worn'}}selected{{/ifEquals}}>{{t 'lang.SORT_LEAST_WORN'}}</option>
         <option value="never_worn" {{#ifEquals search.sort 'never_worn'}}selected{{/ifEquals}}>{{t 'lang.SORT_NEVER_WORN'}}</option>
       </select>
-      <button type="submit" class="btn btn-neutral">{{t 'lang.SEARCH'}}</button>
+      </div>
     </form>
 
     <div class="wardrobe-active-filters" aria-live="polite">
@@ -106,7 +126,12 @@
         {{> hang category=this.category photo=this.photo.fileName name=this.name}}
         <div class="garment-tile__meta">
           <h2 class="garment-tile__title">{{#if this.name}}{{this.name}}{{else}}<span class="capitalize">{{categoryName this.category}}</span>{{/if}}</h2>
-          {{#if this.name}}<p class="garment-tile__category capitalize">{{categoryName this.category}}</p>{{/if}}
+          <p class="garment-tile__sub">
+            {{#if this.name}}<span class="capitalize">{{categoryName this.category}}</span>{{/if}}
+            {{#each (allTags this.tags)}}
+            <span>{{this}}</span>
+            {{/each}}
+          </p>
           {{#if this.shared}}
           <div class="garment-tile__badges">{{> shared_badge garment=this}}</div>
           {{/if}}
@@ -115,13 +140,6 @@
             <span class="garment-badge garment-badge--{{this.status}}">{{t (concat 'lang.STATUS_' (toUpper this.status))}}</span>
           </div>
           {{/ifEquals}}
-          {{#if (allTags this.tags)}}
-          <div class="garment-tile__tags">
-            {{#each (allTags this.tags)}}
-            <span>{{this}}</span>
-            {{/each}}
-          </div>
-          {{/if}}
         </div>
       </a>
       <label class="garment-tile__check" aria-label="{{t 'lang.SELECT'}}">
@@ -140,7 +158,7 @@
     <div class="bulk-bar__info">
       <strong id="bulk-count">0</strong> {{t 'lang.SELECTED'}}
     </div>
-    <div class="bulk-bar__group">
+    <div class="bulk-bar__group bulk-bar__pick">
       <button type="button" class="btn btn-ghost btn-sm"
         _="on click for el in <.bulk-check/> set el.checked to true end then send selectionchanged to #bulk-bar">
         {{t 'lang.SELECT_ALL'}}
@@ -149,7 +167,12 @@
         _="on click for el in <.bulk-check/> set el.checked to false end then send selectionchanged to #bulk-bar">
         {{t 'lang.CLEAR'}}
       </button>
+      <button type="button" class="app-icon-button" title="{{t 'lang.CLOSE'}}" aria-label="{{t 'lang.CLOSE'}}"
+        _="on click remove .selecting from the closest .wardrobe-page">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+      </button>
     </div>
+    <div class="bulk-bar__actions">
     <div class="bulk-bar__group">
       <select id="bulk-status" name="value" class="select select-bordered select-sm" aria-label="{{t 'lang.STATUS'}}">
         {{#each statuses}}
@@ -195,6 +218,7 @@
         {{t 'lang.DELETE'}}
       </button>
     </div>
+    </div>
   </div>
   {{else}}
   <div class="wardrobe-empty on-rail">
@@ -209,7 +233,7 @@
 <dialog id="filter-modal" class="modal modal-bottom sm:modal-middle">
   <div class="modal-box">
     <form method="dialog">
-      <button class="app-icon-button absolute right-3 top-3" aria-label="{{t 'lang.CLOSE'}}">&times;</button>
+      <button class="app-icon-button absolute right-3 top-3" aria-label="{{t 'lang.CLOSE'}}"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></button>
     </form>
     <h2 class="text-5xl mb-6">{{t 'lang.FILTERS'}}</h2>
 
@@ -235,7 +259,7 @@
         <label class="filter-choice">
           <input type="radio" name="modal-color" value="{{this}}" class="sr-only peer"
             {{#ifEquals this ../search.color}}checked{{/ifEquals}}>
-          <span class="capitalize select-none">{{t (concat 'lang.COLOR_' (toUpper this))}}</span>
+          <span class="capitalize select-none"><i data-swatch="{{this}}" aria-hidden="true"></i>{{t (concat 'lang.COLOR_' (toUpper this))}}</span>
         </label>
         {{/each}}
       </div>
