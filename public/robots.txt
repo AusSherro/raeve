@@ -5,4 +5,3 @@ Disallow: /outfits
 Disallow: /auth
 Disallow: /files
 Disallow: /notification
-Disallow: /chat

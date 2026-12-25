@@ -70,7 +70,6 @@ test.describe('PWA: manifest and static assets', () => {
       '/offline.html',
       '/modules/htmx.min.js',
       '/modules/_hyperscript.min.js',
-      '/modules/sse.js',
     ];
 
     for (const url of warmUrls) {
