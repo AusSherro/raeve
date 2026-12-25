@@ -1,23 +1,57 @@
 {{>navbar}}
 
 <main class="app-page calendar-page">
-  <header class="calendar-page__header">
-    <div>
-      <h1 class="page-title">{{pageTitle}}</h1>
-      <p class="calendar-week-label">{{weekLabel}}</p>
-    </div>
+  <header class="page-header">
+    <h1 class="page-title">{{pageTitle}}</h1>
     <nav class="calendar-week-nav" aria-label="{{weekLabel}}">
+      <p class="calendar-week-label">{{weekLabel}}</p>
       <a href="/calendar?week={{prevWeekParam}}" class="app-icon-button"
         aria-label="{{t 'lang.CALENDAR_PREVIOUS_WEEK'}}">‹</a>
-      <a href="/calendar?week={{today}}" class="btn btn-ghost">{{t 'lang.CALENDAR_TODAY'}}</a>
+      <a href="/calendar?week={{today}}" class="btn btn-neutral">{{t 'lang.CALENDAR_TODAY'}}</a>
       <a href="/calendar?week={{nextWeekParam}}" class="app-icon-button"
         aria-label="{{t 'lang.CALENDAR_NEXT_WEEK'}}">›</a>
     </nav>
   </header>
 
-  <div class="calendar-layout">
+  {{!-- The week (Sun → Sat): each day is a size divider on the rail --}}
+  <section id="week-grid" class="calendar-week">
+    {{#each days}}
+    <article class="calendar-day {{#if this.isToday}}calendar-day--today{{/if}}">
+      <span class="calendar-day__disc" aria-hidden="true">{{this.dayNum}}</span>
+      <h2 class="calendar-day__name">{{this.dayName}}<span class="sr-only"> {{this.dayNum}}</span></h2>
 
-    {{!-- Slot 1: Mini month calendar ──────────────────────────────────── --}}
+      <div class="calendar-day__body">
+        {{#each this.entries}}
+        <div class="calendar-entry-group">
+          <a class="calendar-entry" href="/outfits/{{this.outfit.id}}/edit?returnTo=/calendar&returnToWeek={{../dateParam}}">
+            {{#if this.outfit.garments.length}}{{> look garments=this.outfit.garments}}{{/if}}
+            <span class="calendar-entry__name">{{#if this.outfit.name}}{{this.outfit.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</span>
+          </a>
+          <div class="calendar-entry__actions">
+            <form method="post" action="/calendar/{{this.id}}/worn" class="calendar-worn-form"
+              hx-post="/calendar/{{this.id}}/worn" hx-target="this" hx-swap="outerHTML">
+              <input type="hidden" name="week" value="{{../dateParam}}" />
+              <button type="submit" class="calendar-worn-toggle {{#if this.wornAt}}is-worn{{/if}}">
+                {{#if this.wornAt}}✓ {{t 'lang.CALENDAR_WORN'}}{{else}}{{t 'lang.CALENDAR_MARK_WORN_PROMPT'}}{{/if}}
+              </button>
+            </form>
+            <form method="post" action="/calendar/{{this.id}}/delete"
+              hx-post="/calendar/{{this.id}}/delete"
+              hx-confirm="{{t 'lang.CALENDAR_DELETE_CONFIRM'}}"
+              hx-vals='{"week": "{{../dateParam}}"}'>
+              <input type="hidden" name="week" value="{{../dateParam}}" />
+              <button type="submit" class="app-icon-button calendar-entry__delete" aria-label="{{t 'lang.DELETE'}}">×</button>
+            </form>
+          </div>
+        </div>
+        {{/each}}
+
+        <a href="/outfits/new?scheduleDate={{this.dateParam}}&returnTo=/calendar" class="calendar-day__plan">{{t 'lang.BUILD_OUTFIT'}}</a>
+      </div>
+    </article>
+    {{/each}}
+  </section>
+
     <section class="mini-calendar">
 
       {{!-- Month header with prev/next navigation --}}
@@ -41,20 +75,20 @@
       <table class="mini-calendar__table">
         <thead>
           <tr>
-            <th class="text-center font-medium text-base-content/40 pb-0.5 w-[14.28%]">{{t 'lang.CALENDAR_CAL_SUN_LETTER'}}</th>
-            <th class="text-center font-medium text-base-content/40 pb-0.5 w-[14.28%]">{{t 'lang.CALENDAR_CAL_MON_LETTER'}}</th>
-            <th class="text-center font-medium text-base-content/40 pb-0.5 w-[14.28%]">{{t 'lang.CALENDAR_CAL_TUE_LETTER'}}</th>
-            <th class="text-center font-medium text-base-content/40 pb-0.5 w-[14.28%]">{{t 'lang.CALENDAR_CAL_WED_LETTER'}}</th>
-            <th class="text-center font-medium text-base-content/40 pb-0.5 w-[14.28%]">{{t 'lang.CALENDAR_CAL_THU_LETTER'}}</th>
-            <th class="text-center font-medium text-base-content/40 pb-0.5 w-[14.28%]">{{t 'lang.CALENDAR_CAL_FRI_LETTER'}}</th>
-            <th class="text-center font-medium text-base-content/40 pb-0.5 w-[14.28%]">{{t 'lang.CALENDAR_CAL_SAT_LETTER'}}</th>
+            <th scope="col">{{t 'lang.CALENDAR_CAL_SUN_LETTER'}}</th>
+            <th scope="col">{{t 'lang.CALENDAR_CAL_MON_LETTER'}}</th>
+            <th scope="col">{{t 'lang.CALENDAR_CAL_TUE_LETTER'}}</th>
+            <th scope="col">{{t 'lang.CALENDAR_CAL_WED_LETTER'}}</th>
+            <th scope="col">{{t 'lang.CALENDAR_CAL_THU_LETTER'}}</th>
+            <th scope="col">{{t 'lang.CALENDAR_CAL_FRI_LETTER'}}</th>
+            <th scope="col">{{t 'lang.CALENDAR_CAL_SAT_LETTER'}}</th>
           </tr>
         </thead>
         <tbody>
           {{#each calendarWeeks}}
           <tr>
             {{#each this.days}}
-            <td class="text-center p-0">
+            <td>
               <a
                 href="/calendar?week={{../weekParam}}"
                 class="mini-calendar__day {{this.calCellClass}}"
@@ -67,87 +101,6 @@
       </table>
       </div>
     </section>
-
-    {{!-- Slots 2–8: Day columns (Sun → Sat) ─────────────────────────── --}}
-    <section id="week-grid" class="calendar-week">
-    {{#each days}}
-    <article class="calendar-day {{#if this.isToday}}calendar-day--today{{/if}}">
-
-      {{!-- Day header --}}
-      <header class="calendar-day__header">
-        <span class="text-xs font-semibold
-                     {{#if this.isToday}}text-primary{{else}}text-base-content/50{{/if}}">
-          {{this.dayName}}
-        </span>
-        <span class="text-base font-bold {{#if this.isToday}}text-primary{{/if}}">
-          {{this.dayNum}}
-        </span>
-      </header>
-
-      {{!-- Outfit chips --}}
-      <div class="calendar-day__body">
-      {{#each this.entries}}
-      <div class="calendar-entry-group">
-        <div class="calendar-entry-line">
-        <a
-          class="calendar-entry chip-{{this.outfit.chipClass}} {{#if this.wornAt}}calendar-entry--worn{{/if}}"
-          href="/outfits/{{this.outfit.id}}/edit?returnTo=/calendar&returnToWeek={{../dateParam}}"
-        >
-          {{!-- Left: garment thumbnails if available, else name/untitled fallback --}}
-          {{#if this.outfit.garmentPhotos.length}}
-          <span class="calendar-entry__photos">
-            {{#each this.outfit.garmentPhotos}}
-            <img src="/file/nobg/{{this}}" alt="" class="size-6 rounded object-contain shrink-0" />
-            {{/each}}
-            {{#if this.outfit.morePhotos}}<span class="shrink-0 text-base-content/40 leading-none">…</span>{{/if}}
-          </span>
-          {{/if}}
-          <span class="calendar-entry__name">{{#if this.outfit.name}}{{this.outfit.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</span>
-        </a>
-        <form method="post" action="/calendar/{{this.id}}/delete"
-            hx-post="/calendar/{{this.id}}/delete"
-            hx-confirm="{{t 'lang.CALENDAR_DELETE_CONFIRM'}}"
-            hx-vals='{"week": "{{../dateParam}}"}'
-          >
-            <input type="hidden" name="week" value="{{../dateParam}}" />
-            <button
-              type="submit"
-              class="app-icon-button calendar-entry__delete"
-              aria-label="{{t 'lang.DELETE'}}"
-            >×</button>
-          </form>
-        </div>
-        {{!-- Mark worn pill button, to the right of the bar --}}
-        <form method="post" action="/calendar/{{this.id}}/worn" class="calendar-worn-form"
-          hx-post="/calendar/{{this.id}}/worn"
-          hx-target="this"
-          hx-swap="outerHTML"
-        >
-          <input type="hidden" name="week" value="{{../dateParam}}" />
-          <button
-            type="submit"
-                 class="calendar-worn-toggle
-                   {{#if this.wornAt}}bg-success text-success-content{{else}}text-base-content/40 italic font-normal hover:text-base-content/70{{/if}}"
-          >
-            {{#if this.wornAt}}✓ {{t 'lang.CALENDAR_WORN'}}{{else}}{{t 'lang.CALENDAR_MARK_WORN_PROMPT'}}{{/if}}
-          </button>
-        </form>
-      </div>
-      {{/each}}
-
-      {{!-- Plan outfit --}}
-      <a
-        href="/outfits/new?scheduleDate={{this.dateParam}}&returnTo=/calendar"
-        class="calendar-day__plan"
-      >+ {{t 'lang.BUILD_OUTFIT'}}</a>
-
-    </div>
-    </article>
-    {{/each}}
-    </section>
-
-  </div>
-
   {{>outfit_reminder reminder}}
 </main>
 

@@ -33,6 +33,7 @@ describe('packing, laundry, insights and reminders', () => {
   let packing: PackingService;
   let garments: GarmentService;
   let calendar: CalendarService;
+  let profilesEnabled: boolean;
 
   beforeEach(async () => {
     orm = await MikroORM.init({
@@ -57,9 +58,10 @@ describe('packing, laundry, insights and reminders', () => {
     await orm.schema.createSchema();
     em = orm.em;
     const repo = (entity: any): any => em.getRepository(entity);
+    profilesEnabled = false;
+    const profiles = { isEnabled: () => profilesEnabled } as any;
     settings = new SettingsService(repo(WardrobeSettings), repo(User));
-    laundry = new LaundryService(repo(Garment), settings);
-    packing = new PackingService(em, laundry);
+    laundry = new LaundryService(repo(Garment), settings, profiles);
     garments = new GarmentService(
       repo(Garment),
       repo(OutfitCalendar),
@@ -68,7 +70,10 @@ describe('packing, laundry, insights and reminders', () => {
       repo(WearLog),
       undefined as any,
       laundry,
+      settings,
+      profiles,
     );
+    packing = new PackingService(em, laundry, garments);
     calendar = new CalendarService(
       repo(OutfitCalendar),
       repo(Outfit),
@@ -255,6 +260,65 @@ describe('packing, laundry, insights and reminders', () => {
       await expect(packing.findOne(list.id, a.id)).rejects.toThrow();
       await expect(packing.findOne(list.id)).rejects.toThrow();
       expect(await packing.findAll(a.id)).toHaveLength(0);
+    });
+  });
+
+  describe('shared garments', () => {
+    let owner: User;
+    let partner: User;
+    let shared: Garment;
+    let secret: Garment;
+
+    beforeEach(async () => {
+      profilesEnabled = true;
+      [owner, partner] = [
+        em.create(User, { password: '!', isProfile: true } as any),
+        em.create(User, { password: '!', isProfile: true } as any),
+      ];
+      await em.persistAndFlush([owner, partner]);
+      shared = await addGarment({
+        name: 'Shared',
+        shared: true,
+        owner: owner as any,
+      });
+      secret = await addGarment({ name: 'Private', owner: owner as any });
+    });
+
+    it('can be packed by the other profile, private ones cannot', async () => {
+      const list = await packing.create({ name: 'Trip' }, partner.id);
+      const offered = await packing.findChoices(list, partner.id);
+      expect(offered.garments.map((g) => g.id)).toEqual([shared.id]);
+      expect(
+        await packing.addItems(
+          list.id,
+          { garmentIds: [shared.id, secret.id] },
+          partner.id,
+        ),
+      ).toBe(1);
+    });
+
+    it("follow the owner's laundry rules and show up for both", async () => {
+      await laundry.saveRules({ tops: 1 }, owner.id);
+      em.clear();
+      await garments.logWear(shared.id, partner.id);
+      expect((await reload(shared)).status).toBe(GarmentStatus.LAUNDRY);
+      await garments.logWear(secret.id, owner.id);
+      expect(await laundry.findInLaundry(partner.id)).toHaveLength(1);
+      expect(await laundry.findInLaundry(owner.id)).toHaveLength(2);
+    });
+
+    it('are not called unworn when the other profile wears them', async () => {
+      shared.purchasedAt = '2020-01-01';
+      secret.purchasedAt = '2020-01-01';
+      em.create(WearLog, {
+        garment: shared,
+        date: new Date(),
+        owner: partner,
+      } as any);
+      await em.flush();
+      const year = await new YearInsightsService(em).getPastYear(owner.id);
+      expect(year.wearCount).toBe(0);
+      expect(year.unworn.map((row) => row.name)).toEqual(['Private']);
     });
   });
 

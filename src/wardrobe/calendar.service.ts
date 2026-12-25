@@ -146,9 +146,9 @@ export class CalendarService {
       (garment) => !garment.wishlist,
     );
     if (entry.wornAt) {
-      await this.laundryService.wearAdded(garments, userId);
+      await this.laundryService.wearAdded(garments);
     } else {
-      await this.laundryService.wearRemoved(garments, userId);
+      await this.laundryService.wearRemoved(garments);
     }
     return entry;
   }
@@ -321,20 +321,20 @@ export class CalendarService {
       dayNum: day.date.getUTCDate(),
       dateParam: this.toWeekParam(day.date),
       isToday: this.toWeekParam(day.date) === weekBounds.todayStr,
-      entries: day.entries.map((entry, entryIndex) => {
+      entries: day.entries.map((entry) => {
         const outfit = entry.outfit.unwrap();
-        const garmentPhotos = outfit.garments
-          .getItems()
-          .map((g) => g.photo?.fileName ?? null)
-          .filter((f): f is string => f !== null);
+        const garments = outfit.garments.getItems().map((g) => ({
+          name: g.name,
+          category: g.category,
+          photo: g.photo ? { fileName: g.photo.fileName } : null,
+        }));
         return {
           id: entry.id,
           wornAt: entry.wornAt ?? null,
           outfit: {
             id: outfit.id,
             name: outfit.name || null,
-            garmentPhotos,
-            chipClass: entryIndex % 6,
+            garments,
           },
         };
       }),

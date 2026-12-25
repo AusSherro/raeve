@@ -112,9 +112,7 @@ export class CalendarController {
 
     if (req.headers['hx-request']) {
       const isWorn = !!entry.wornAt;
-      const btnClass = isWorn
-        ? 'bg-success text-success-content'
-        : 'text-base-content/40 italic font-normal hover:text-base-content/70';
+      const btnClass = isWorn ? 'is-worn' : '';
       const label = isWorn
         ? `✓ ${i18n.t('lang.CALENDAR_WORN')}`
         : i18n.t('lang.CALENDAR_MARK_WORN_PROMPT');

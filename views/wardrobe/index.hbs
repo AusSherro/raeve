@@ -2,10 +2,7 @@
 
 <main class="app-page wardrobe-page">
   <header class="page-header">
-    <div>
-      <p class="page-eyebrow">{{garments.length}} {{t 'lang.RESULTS'}}</p>
-      <h1 class="page-title">{{#if search.wishlist}}{{t 'lang.WISHLIST'}}{{else}}{{t 'lang.WARDROBE'}}{{/if}}</h1>
-    </div>
+    <h1 class="page-title">{{#if search.wishlist}}{{t 'lang.WISHLIST'}}{{else}}{{t 'lang.WARDROBE'}}{{/if}}<span class="page-count">{{garments.length}}<span class="sr-only"> {{t 'lang.RESULTS'}}</span></span></h1>
     <div class="page-actions">
       {{#if search.wishlist}}
       <a href="/wardrobe" class="app-icon-button" title="{{t 'lang.VIEW_WARDROBE'}}" aria-label="{{t 'lang.VIEW_WARDROBE'}}">
@@ -43,14 +40,25 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
         </svg>
       </button>
+      <a href="/bulk-add" class="btn btn-outline">{{t 'lang.BULK_ADD_TITLE'}}</a>
       <a href="/wardrobe/new" class="btn btn-primary">+ {{t 'lang.NEW_GARMENT'}}</a>
+      {{else}}
+      <a href="/bulk-add" class="btn btn-outline">{{t 'lang.BULK_ADD_TITLE'}}</a>
       {{/if}}
-      <a href="/bulk-add" class="btn btn-ghost">{{t 'lang.BULK_ADD_TITLE'}}</a>
     </div>
   </header>
 
+  <nav class="category-strip" aria-label="{{t 'lang.GARMENT_TYPE'}}">
+    <a href="/wardrobe?keyword={{search.keyword}}&color={{search.color}}&size={{search.size}}&tag={{search.tag}}&status={{search.status}}&wishlist={{search.wishlist}}&sort={{search.sort}}"
+      {{#unless search.category}}aria-current="true"{{/unless}}>{{t 'lang.ALL_CATEGORIES'}}</a>
+    {{#each availableCategories}}
+    <a href="/wardrobe?category={{uri this.value}}&keyword={{../search.keyword}}&color={{../search.color}}&size={{../search.size}}&tag={{../search.tag}}&status={{../search.status}}&wishlist={{../search.wishlist}}&sort={{../search.sort}}"
+      {{#ifEquals this.value ../search.category}}aria-current="true"{{/ifEquals}}>{{this.label}}</a>
+    {{/each}}
+  </nav>
+
   <section class="wardrobe-tools" aria-label="{{t 'lang.FILTER_SEARCH'}}">
-    <button type="button" _="on click call #filter-modal.showModal()" class="btn btn-ghost wardrobe-filter-button">
+    <button type="button" _="on click call #filter-modal.showModal()" class="btn btn-ghost">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
       </svg>
@@ -83,7 +91,7 @@
         <option value="least_worn" {{#ifEquals search.sort 'least_worn'}}selected{{/ifEquals}}>{{t 'lang.SORT_LEAST_WORN'}}</option>
         <option value="never_worn" {{#ifEquals search.sort 'never_worn'}}selected{{/ifEquals}}>{{t 'lang.SORT_NEVER_WORN'}}</option>
       </select>
-      <button type="submit" class="btn btn-primary">{{t 'lang.SEARCH'}}</button>
+      <button type="submit" class="btn btn-neutral">{{t 'lang.SEARCH'}}</button>
     </form>
 
     <div class="wardrobe-active-filters" aria-live="polite">
@@ -98,22 +106,15 @@
   {{#if garments.length}}
   <div class="wardrobe-grid">
     {{#each garments}}
-    <div class="garment-tile-wrap">
-      <a href="/wardrobe/{{this.id}}" class="garment-tile">
-        <figure class="garment-tile__image">
-          {{#if this.photo}}
-          <img src="/file/thumb/{{this.photo.fileName}}" alt="{{this.name}}" loading="lazy" class="absolute inset-0 w-full h-full object-contain" />
-          {{else}}
-          <div class="flex items-center justify-center w-full h-full text-base-content/30">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-12">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3" />
-            </svg>
-          </div>
-          {{/if}}
-        </figure>
+    <div class="garment-tile-wrap on-rail">
+      <a href="/wardrobe/{{this.id}}" class="garment-tile" data-lift>
+        {{> hang category=this.category photo=this.photo.fileName name=this.name}}
         <div class="garment-tile__meta">
-          <h2 class="garment-tile__title">{{#if this.name}}{{this.name}}{{else}}{{this.category}}{{/if}}</h2>
-          <p class="garment-tile__category capitalize">{{this.category}}</p>
+          <h2 class="garment-tile__title">{{#if this.name}}{{this.name}}{{else}}<span class="capitalize">{{this.category}}</span>{{/if}}</h2>
+          {{#if this.name}}<p class="garment-tile__category capitalize">{{this.category}}</p>{{/if}}
+          {{#if this.shared}}
+          <div class="garment-tile__badges">{{> shared_badge garment=this}}</div>
+          {{/if}}
           {{#ifEquals this.status 'available'}}{{else}}
           <div class="garment-tile__badges">
             <span class="garment-badge garment-badge--{{this.status}}">{{t (concat 'lang.STATUS_' (toUpper this.status))}}</span>
@@ -201,10 +202,8 @@
     </div>
   </div>
   {{else}}
-  <div class="wardrobe-empty">
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-16">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M9 3.75H6.912a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H15M2.25 13.5h3.86a2.251 2.251 0 0 1 2.012 1.244l.256.512a2.251 2.251 0 0 0 2.013 1.244h3.218a2.251 2.251 0 0 0 2.013-1.244l.256-.512a2.251 2.251 0 0 1 2.013-1.244h3.859M12 3v8.25m0 0-3-3m3 3 3-3" />
-    </svg>
+  <div class="wardrobe-empty on-rail">
+    <span class="hang hang--hanger" data-hang aria-hidden="true"><span class="hang__hook"></span></span>
     <p>{{t 'lang.NO_GARMENTS'}}</p>
     <a href="/wardrobe/new" class="btn btn-primary">{{t 'lang.ADD_FIRST_GARMENT'}}</a>
   </div>
@@ -217,12 +216,12 @@
     <form method="dialog">
       <button class="app-icon-button absolute right-3 top-3" aria-label="close">&times;</button>
     </form>
-    <h3 class="app-display text-2xl mb-5">{{t 'lang.FILTERS'}}</h3>
+    <h2 class="text-5xl mb-6">{{t 'lang.FILTERS'}}</h2>
 
     {{!-- Garment Type --}}
-    <div class="mb-5">
-      <h4 class="font-medium text-sm text-base-content/60 uppercase tracking-wide mb-2">{{t 'lang.GARMENT_TYPE'}}</h4>
-      <div class="flex flex-wrap gap-2">
+    <div class="filter-group">
+      <h3>{{t 'lang.GARMENT_TYPE'}}</h3>
+      <div class="choice-list">
         {{#each availableCategories}}
         <label class="filter-choice">
           <input type="radio" name="modal-category" value="{{this.value}}" class="sr-only peer"
@@ -234,9 +233,9 @@
     </div>
 
     {{!-- Color --}}
-    <div class="mb-5">
-      <h4 class="font-medium text-sm text-base-content/60 uppercase tracking-wide mb-2">{{t 'lang.COLOR'}}</h4>
-      <div class="flex flex-wrap gap-2">
+    <div class="filter-group">
+      <h3>{{t 'lang.COLOR'}}</h3>
+      <div class="choice-list">
         {{#each colors}}
         <label class="filter-choice">
           <input type="radio" name="modal-color" value="{{this}}" class="sr-only peer"
@@ -249,9 +248,9 @@
 
     {{!-- Size --}}
     {{#if availableSizes.length}}
-    <div class="mb-5">
-      <h4 class="font-medium text-sm text-base-content/60 uppercase tracking-wide mb-2">{{t 'lang.SIZE'}}</h4>
-      <div class="flex flex-wrap gap-2">
+    <div class="filter-group">
+      <h3>{{t 'lang.SIZE'}}</h3>
+      <div class="choice-list">
         {{#each availableSizes}}
         <label class="filter-choice">
           <input type="radio" name="modal-size" value="{{this}}" class="sr-only peer"
@@ -265,9 +264,9 @@
 
     {{!-- Tags --}}
     {{#if availableTags.length}}
-    <div class="mb-5">
-      <h4 class="font-medium text-sm text-base-content/60 uppercase tracking-wide mb-2">{{t 'lang.TAGS'}}</h4>
-      <div class="flex flex-wrap gap-2">
+    <div class="filter-group">
+      <h3>{{t 'lang.TAGS'}}</h3>
+      <div class="choice-list">
         {{#each availableTags}}
         <label class="filter-choice">
           <input type="radio" name="modal-tag" value="{{this}}" class="sr-only peer"
@@ -280,9 +279,9 @@
     {{/if}}
 
     {{!-- Status --}}
-    <div class="mb-5">
-      <h4 class="font-medium text-sm text-base-content/60 uppercase tracking-wide mb-2">{{t 'lang.STATUS'}}</h4>
-      <div class="flex flex-wrap gap-2">
+    <div class="filter-group">
+      <h3>{{t 'lang.STATUS'}}</h3>
+      <div class="choice-list">
         {{#each statuses}}
         <label class="filter-choice">
           <input type="radio" name="modal-status" value="{{this}}" class="sr-only peer"

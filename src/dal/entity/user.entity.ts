@@ -4,6 +4,7 @@ import {
   Entity,
   OneToMany,
   OneToOne,
+  type Opt,
   PrimaryKey,
   Property,
   type Ref,
@@ -26,6 +27,17 @@ export class User extends ShareableId {
 
   @Property({ nullable: true })
   public lastName?: string;
+
+  /**
+   * True for passwordless household profiles, which are used only while
+   * AUTH_ENABLED=false.  They have no email and can never sign in.
+   */
+  @Property({ default: false })
+  public isProfile: boolean & Opt = false;
+
+  /** Accent colour of a household profile, one of PROFILE_COLORS. */
+  @Property({ nullable: true })
+  public profileColor?: string;
 
   @Unique()
   @Property({ nullable: true })

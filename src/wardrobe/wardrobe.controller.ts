@@ -18,6 +18,7 @@ import {
 } from '@nestjs/common';
 import { type Request, type Response } from 'express';
 import { I18n, I18nContext } from 'nestjs-i18n';
+import { AutomaticCopyService } from '../backup/automatic-copy.service';
 import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import { GarmentCategory } from './garment-category.enum';
 import { GarmentColor } from './garment-color.enum';
@@ -45,6 +46,7 @@ export class WardrobeController {
     @Inject()
     private readonly garmentService: GarmentService,
     private readonly yearInsightsService: YearInsightsService,
+    private readonly automaticCopyService: AutomaticCopyService,
   ) {}
 
   private userId(req: Request): number | undefined {
@@ -93,6 +95,7 @@ export class WardrobeController {
       purchasedAt: this.optionalDate(values.purchasedAt),
       status: (values.status as GarmentStatus) || undefined,
       wishlist: values.wishlist === 'true',
+      shared: values.shared === 'true',
       tags: this.parseTags(rawTags),
     };
   }
@@ -226,8 +229,8 @@ export class WardrobeController {
 
   @Get('data')
   @Render('wardrobe/data')
-  dataPage() {
-    return {};
+  async dataPage() {
+    return { latestCopy: await this.automaticCopyService.latestDailyCopy() };
   }
 
   @Post('import')
@@ -246,6 +249,7 @@ export class WardrobeController {
     return {
       ...(await this.newFormViewModel(req, i18n)),
       garment: null,
+      isOwner: true,
       values: {},
     };
   }
@@ -298,6 +302,7 @@ export class WardrobeController {
       return res.render('wardrobe/form', {
         ...(await this.newFormViewModel(req, i18n)),
         garment: null,
+        isOwner: true,
         values: result.dto,
         duplicateName: result.duplicate.name ?? result.duplicate.category,
       });
@@ -377,6 +382,8 @@ export class WardrobeController {
     }));
     return {
       garment,
+      isOwner: garment.owner?.id === this.userId(req),
+      ownerId: garment.owner?.id,
       gallery,
       wearCount,
       lastWornAt,
@@ -402,6 +409,7 @@ export class WardrobeController {
     return {
       ...viewModel,
       garment,
+      isOwner: garment.owner?.id === this.userId(req),
       values: garment,
     };
   }
@@ -421,6 +429,7 @@ export class WardrobeController {
       purchasedAt?: string;
       status?: GarmentStatus;
       wishlist?: string;
+      shared?: string | string[];
       tags?: Record<string, string | string[]>;
     },
     @Req() req: Request,
@@ -441,6 +450,12 @@ export class WardrobeController {
           : { purchasedAt: this.optionalDate(body.purchasedAt) }),
         status: body.status || undefined,
         wishlist: body.wishlist === 'true',
+        // The form sends a hidden "false" before the checkbox, so a form
+        // without the field leaves sharing as it was
+        shared:
+          body.shared === undefined
+            ? undefined
+            : [body.shared].flat().includes('true'),
         tags: this.parseTags(body.tags),
       },
       this.userId(req),

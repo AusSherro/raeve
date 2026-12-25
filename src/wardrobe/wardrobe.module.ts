@@ -13,6 +13,9 @@ import { WearLog } from '../dal/entity/wear-log.entity';
 import { FileModule } from '../file/file.module';
 import { AuthModule } from '../auth/auth.module';
 import { NotificationModule } from '../notification/notification.module';
+import { BackupModule } from '../backup/backup.module';
+import { BackupController } from './backup.controller';
+import { WardrobeArchiveService } from './wardrobe-archive.service';
 import { BulkAddController } from './bulk-add.controller';
 import { BulkAddService } from './bulk-add.service';
 import { GarmentService } from './garment.service';
@@ -22,6 +25,7 @@ import { CollectionService } from './collection.service';
 import { CalendarController } from './calendar.controller';
 import { CollectionController } from './collection.controller';
 import { WardrobeController } from './wardrobe.controller';
+import { ProfileController } from './profile.controller';
 import { OutfitController } from './outfit.controller';
 import { LaundryController } from './laundry.controller';
 import { LaundryService } from './laundry.service';
@@ -35,6 +39,7 @@ import { YearInsightsService } from './year-insights.service';
 @Module({
   imports: [
     AuthModule,
+    BackupModule,
     FileModule,
     NotificationModule,
     MikroOrmModule.forFeature([
@@ -51,6 +56,7 @@ import { YearInsightsService } from './year-insights.service';
     ]),
   ],
   controllers: [
+    BackupController,
     WardrobeController,
     BulkAddController,
     OutfitController,
@@ -59,6 +65,7 @@ import { YearInsightsService } from './year-insights.service';
     LaundryController,
     PackingController,
     ReminderController,
+    ProfileController,
   ],
   providers: [
     GarmentService,
@@ -71,6 +78,7 @@ import { YearInsightsService } from './year-insights.service';
     ReminderService,
     SettingsService,
     YearInsightsService,
+    WardrobeArchiveService,
   ],
   exports: [GarmentService, OutfitService, CalendarService, CollectionService],
 })

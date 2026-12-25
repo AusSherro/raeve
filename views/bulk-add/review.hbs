@@ -2,12 +2,7 @@
 
 <main class="app-page form-page bulk-add">
   <header class="form-page__header">
-    <a href="/wardrobe" class="app-icon-button" aria-label="{{t 'lang.CANCEL'}}">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-        class="size-5" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-      </svg>
-    </a>
+    {{> back_link href='/wardrobe' label=(t 'lang.WARDROBE')}}
     <h1 class="page-title">{{t 'lang.BULK_ADD_REVIEW_TITLE'}}</h1>
   </header>
 
@@ -59,7 +54,7 @@
     </ul>
 
     <div class="garment-form__actions">
-      <button type="submit" class="btn btn-primary">{{t 'lang.BULK_ADD_SAVE'}}</button>
+      <button type="submit" class="btn btn-primary btn-lg">{{t 'lang.BULK_ADD_SAVE'}}</button>
     </div>
   </form>
 

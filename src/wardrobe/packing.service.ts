@@ -13,7 +13,8 @@ import { PackingItem } from '../dal/entity/packing-item.entity';
 import { PackingList } from '../dal/entity/packing-list.entity';
 import { User } from '../dal/entity/user.entity';
 import { GarmentStatus } from './garment-status.enum';
-import { changeStatus, isDueForWash } from './laundry';
+import { GarmentService } from './garment.service';
+import { changeStatus } from './laundry';
 import { LaundryService } from './laundry.service';
 import { isDateString } from './local-date';
 
@@ -40,6 +41,7 @@ export class PackingService {
   constructor(
     private readonly em: EntityManager,
     private readonly laundryService: LaundryService,
+    private readonly garmentService: GarmentService,
   ) {}
 
   /** Newest trips first; lists without dates come last. */
@@ -89,7 +91,7 @@ export class PackingService {
   /** Delete a list. Anything still packed for it goes back in the wardrobe. */
   async remove(id: number, userId?: number): Promise<void> {
     const list = await this.findOne(id, userId);
-    await this.releaseGarments(list.items.getItems(), userId);
+    await this.releaseGarments(list.items.getItems());
     await this.em.removeAndFlush(list);
   }
 
@@ -133,7 +135,7 @@ export class PackingService {
       item.packed = true;
       if (item.garment) changeStatus(item.garment, GarmentStatus.PACKED);
     } else {
-      await this.releaseGarments([item], userId);
+      await this.releaseGarments([item]);
     }
     await this.em.flush();
     return list;
@@ -142,7 +144,7 @@ export class PackingService {
   async removeItem(id: number, itemId: number, userId?: number): Promise<void> {
     const list = await this.findOne(id, userId);
     const item = this.findItem(list, itemId);
-    await this.releaseGarments([item], userId);
+    await this.releaseGarments([item]);
     await this.em.removeAndFlush(item);
   }
 
@@ -156,7 +158,7 @@ export class PackingService {
     userId?: number,
   ): Promise<void> {
     const list = await this.findOne(id, userId);
-    await this.releaseGarments(list.items.getItems(), userId, allToLaundry);
+    await this.releaseGarments(list.items.getItems(), allToLaundry);
     await this.em.flush();
   }
 
@@ -195,7 +197,7 @@ export class PackingService {
     const [garments, outfits, collections, planned] = await Promise.all([
       this.em.find(
         Garment,
-        { ...owned, wishlist: false },
+        this.garmentService.withVisibility({ wishlist: false }, userId),
         { populate: ['photo'], orderBy: { category: 'ASC', id: 'DESC' } },
       ),
       this.em.find(Outfit, owned, { orderBy: { id: 'DESC' } }),
@@ -227,10 +229,13 @@ export class PackingService {
     };
     if (additions.garmentIds?.length) {
       collect(
-        await this.em.find(Garment, {
-          ...owned,
-          id: { $in: additions.garmentIds },
-        }),
+        await this.em.find(
+          Garment,
+          this.garmentService.withVisibility(
+            { id: { $in: additions.garmentIds } },
+            userId,
+          ),
+        ),
       );
     }
     if (additions.outfitIds?.length) {
@@ -258,13 +263,14 @@ export class PackingService {
    *  the garment packed or its status was changed by hand. */
   private async releaseGarments(
     items: PackingItem[],
-    userId?: number,
     allToLaundry = false,
   ): Promise<void> {
     const packed = items.filter((item) => item.packed);
     if (!packed.length) return;
-    const [rules, elsewhere] = await Promise.all([
-      this.laundryService.getRules(userId),
+    const [isDue, elsewhere] = await Promise.all([
+      this.laundryService.dueCheck(
+        packed.flatMap((item) => item.garment ?? []),
+      ),
       this.em.find(PackingItem, {
         id: { $nin: packed.map((item) => item.id) },
         garment: { $in: packed.flatMap((item) => item.garment?.id ?? []) },
@@ -279,7 +285,7 @@ export class PackingService {
       if (stillPacked.has(garment.id)) continue;
       changeStatus(
         garment,
-        allToLaundry || isDueForWash(garment, rules)
+        allToLaundry || isDue(garment)
           ? GarmentStatus.LAUNDRY
           : GarmentStatus.AVAILABLE,
       );

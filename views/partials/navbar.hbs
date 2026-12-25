@@ -6,7 +6,8 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
   <div class="drawer-content app-navbar__content">
     <div class="app-navbar__bar">
       <div class="flex-none lg:hidden">
-        <label for="my-drawer-2" aria-label="open sidebar" class="app-icon-button cursor-pointer">
+        <label for="my-drawer-2" class="app-icon-button cursor-pointer">
+          <span class="sr-only">open sidebar</span>
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
             class="size-5 stroke-current" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
@@ -14,7 +15,6 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
         </label>
       </div>
       <a class="app-brand" href="/" aria-label="{{appName}}">
-        <span class="app-brand__mark" aria-hidden="true">{{initial appName}}</span>
         <span class="app-brand__name">{{appName}}</span>
         <div class="relative size-5" aria-hidden="true">
           <div id="offline-indicator" class="absolute inset-0">
@@ -22,35 +22,36 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
           </div>
         </div>
       </a>
-      <div class="app-navbar__account hidden lg:block">
-        <ul class="menu menu-horizontal p-0">
-          {{#if authEnabled}} {{#if user}}
-          <li><a href="/auth/logout">{{t 'lang.LOGOUT'}}</a></li>
-          <li><a href="/auth/profile">{{user.email}}</a></li>
-          {{else}}
-          <li><a href="/auth/register">{{t 'lang.REGISTER'}}</a></li>
-          <li><a href="/auth/login">{{t 'lang.LOGIN'}}</a></li>
-          {{/if}} {{/if}}
-        </ul>
+      <div class="app-navbar__account">
+        {{> profile_switcher}}
+        {{#if authEnabled}} {{#if user}}
+        <a href="/auth/profile" class="hidden sm:inline-flex">{{user.email}}</a>
+        <a href="/auth/logout" class="hidden lg:inline-flex">{{t 'lang.LOGOUT'}}</a>
+        {{else}}
+        <a href="/auth/register" class="hidden sm:inline-flex">{{t 'lang.REGISTER'}}</a>
+        <a href="/auth/login">{{t 'lang.LOGIN'}}</a>
+        {{/if}} {{/if}}
       </div>
     </div>
   </div>
   <div class="drawer-side app-drawer">
     <label for="my-drawer-2" aria-label="close sidebar" class="drawer-overlay"></label>
     <ul class="menu app-drawer__menu min-h-full w-72 p-5">
-      <li class="menu-title mb-2"><span>{{appName}}</span></li>
       <li><a href="/wardrobe">{{t 'lang.WARDROBE'}}</a></li>
       <li><a href="/outfits">{{t 'lang.OUTFITS'}}</a></li>
       <li><a href="/calendar">{{t 'lang.CALENDAR'}}</a></li>
       <li><a href="/collections">{{t 'lang.COLLECTIONS'}}</a></li>
       <li><a href="/packing">{{t 'lang.PACKING_LISTS'}}</a></li>
       <li><a href="/laundry">{{t 'lang.LAUNDRY'}}</a></li>
+      {{#unless authEnabled}}
+      <li class="mt-8"><a class="app-drawer__minor" href="/profiles">{{t 'lang.PROFILES_TITLE'}}{{#if currentProfile}} · {{currentProfile.name}}{{/if}}</a></li>
+      {{/unless}}
       {{#if authEnabled}} {{#if user}}
-      <li class="mt-auto"><a href="/auth/profile">{{user.email}}</a></li>
-      <li><a href="/auth/logout">{{t 'lang.LOGOUT'}}</a></li>
+      <li class="mt-8"><a class="app-drawer__minor" href="/auth/profile">{{user.email}}</a></li>
+      <li><a class="app-drawer__minor" href="/auth/logout">{{t 'lang.LOGOUT'}}</a></li>
       {{else}}
-      <li class="mt-auto"><a href="/auth/register">{{t 'lang.REGISTER'}}</a></li>
-      <li><a href="/auth/login">{{t 'lang.LOGIN'}}</a></li>
+      <li class="mt-8"><a class="app-drawer__minor" href="/auth/register">{{t 'lang.REGISTER'}}</a></li>
+      <li><a class="app-drawer__minor" href="/auth/login">{{t 'lang.LOGIN'}}</a></li>
       {{/if}} {{/if}}
     </ul>
   </div>

@@ -1,44 +1,34 @@
 {{>navbar}}
 
-<main class="app-page form-page collection-show-page">
+<main class="app-page">
   <header class="form-page__header">
-    <a href="/collections" class="app-icon-button" aria-label="{{t 'lang.COLLECTIONS'}}">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-        class="size-4">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-      </svg>
-    </a>
+    {{> back_link href='/collections' label=(t 'lang.COLLECTIONS')}}
     <h1 class="page-title flex-1">{{collection.name}}</h1>
     <a href="/collections/{{collection.id}}/edit" class="btn btn-outline">{{t 'lang.EDIT'}}</a>
   </header>
 
   {{#if collection.description}}
-  <p class="collection-show__description">{{collection.description}}</p>
+  <p class="lede">{{collection.description}}</p>
   {{/if}}
 
   {{#if collection.outfits.length}}
-  <h2 class="collection-show__heading">{{t 'lang.COLLECTION_OUTFITS'}} ({{collection.outfits.length}})</h2>
-  <div class="collection-outfit-list">
+  <h2 class="sr-only">{{t 'lang.COLLECTION_OUTFITS'}} ({{collection.outfits.length}})</h2>
+  <div class="outfit-gallery">
     {{#each collection.outfits}}
-    <a href="/outfits/{{this.id}}" class="collection-outfit-row">
-        <div class="collection-outfit-row__preview" aria-hidden="true">
-          {{#each this.garments}}
-          {{#if this.photo}}
-          <img src="/file/thumb/{{this.photo.fileName}}" alt="" loading="lazy" />
-          {{/if}}
-          {{/each}}
-        </div>
-        <div class="collection-outfit-row__copy">
-          <h3>{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</h3>
-          {{#if this.notes}}
-          <p class="text-xs text-base-content/60 truncate">{{this.notes}}</p>
-          {{/if}}
-        </div>
-    </a>
+    <article class="outfit-tile">
+      <a href="/outfits/{{this.id}}" class="outfit-tile__canvas" tabindex="-1" aria-hidden="true">
+        {{> look garments=this.garments}}
+      </a>
+      <h3 class="outfit-tile__heading"><a href="/outfits/{{this.id}}" class="outfit-tile__title">{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</a></h3>
+      {{#if this.notes}}
+      <p class="outfit-tile__notes line-clamp-2">{{this.notes}}</p>
+      {{/if}}
+    </article>
     {{/each}}
   </div>
   {{else}}
-  <div class="wardrobe-empty collection-show__empty">
+  <div class="wardrobe-empty on-rail">
+    <span class="hang hang--hanger" data-hang aria-hidden="true"><span class="hang__hook"></span></span>
     <p>{{t 'lang.NO_OUTFITS'}}</p>
   </div>
   {{/if}}

@@ -38,16 +38,14 @@ export class YearInsightsService {
     const yearAgo = new Date(now);
     yearAgo.setFullYear(yearAgo.getFullYear() - 1);
 
+    // Someone else wearing a shared garment means it isn't going unworn.
+    const shared = garments.filter((garment) => garment.shared);
+    const sharedWears = shared.length ? await this.findWears(shared) : [];
+
     const ownedIds = new Set(garments.map((garment) => garment.id));
-    const wears: Wear[] = [
-      ...entries.flatMap((entry) =>
-        entry.outfit
-          .unwrap()
-          .garments.getItems()
-          .map((garment) => ({ garmentId: garment.id, date: entry.wornAt! })),
-      ),
-      ...logs.map((log) => ({ garmentId: log.garment.id, date: log.date })),
-    ].filter((wear) => ownedIds.has(wear.garmentId));
+    const wears = this.toWears(entries, logs).filter((wear) =>
+      ownedIds.has(wear.garmentId),
+    );
 
     const recent = wears.filter(
       (wear) => wear.date >= since && wear.date <= now,
@@ -57,7 +55,7 @@ export class YearInsightsService {
     for (const wear of recent) {
       counts.set(wear.garmentId, (counts.get(wear.garmentId) ?? 0) + 1);
     }
-    for (const wear of wears) {
+    for (const wear of [...wears, ...sharedWears]) {
       const last = lastWorn.get(wear.garmentId);
       if (!last || wear.date > last) lastWorn.set(wear.garmentId, wear.date);
     }
@@ -98,6 +96,32 @@ export class YearInsightsService {
         })),
       unworn,
     };
+  }
+
+  /** Every wear of these garments, whoever wore them. */
+  private async findWears(garments: Garment[]): Promise<Wear[]> {
+    const ids = garments.map((garment) => garment.id);
+    const [entries, logs] = await Promise.all([
+      this.em.find(
+        OutfitCalendar,
+        { wornAt: { $ne: null }, outfit: { garments: { id: { $in: ids } } } },
+        { populate: ['outfit', 'outfit.garments'], populateWhere: 'all' },
+      ),
+      this.em.find(WearLog, { garment: { $in: ids } }),
+    ]);
+    return this.toWears(entries, logs);
+  }
+
+  private toWears(entries: OutfitCalendar[], logs: WearLog[]): Wear[] {
+    return [
+      ...entries.flatMap((entry) =>
+        entry.outfit
+          .unwrap()
+          .garments.getItems()
+          .map((garment) => ({ garmentId: garment.id, date: entry.wornAt! })),
+      ),
+      ...logs.map((log) => ({ garmentId: log.garment.id, date: log.date })),
+    ];
   }
 
   private byMonth(wears: Wear[], since: Date, locale: string) {

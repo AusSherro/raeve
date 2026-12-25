@@ -1,0 +1,216 @@
+/* Coloured initial that stands for a person. White passes AA on every colour. */
+.profile-avatar {
+  --profile-color: oklch(48% 0.12 18);
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--profile-color);
+  color: white;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.profile-avatar--blue {
+  --profile-color: oklch(48% 0.12 245);
+}
+.profile-avatar--green {
+  --profile-color: oklch(45% 0.09 155);
+}
+.profile-avatar--amber {
+  --profile-color: oklch(52% 0.11 65);
+}
+.profile-avatar--violet {
+  --profile-color: oklch(47% 0.13 300);
+}
+.profile-avatar--slate {
+  --profile-color: oklch(42% 0.025 250);
+}
+
+/* ── Header switcher ──────────────────────────────────────────────────────── */
+.profile-switcher {
+  position: relative;
+}
+
+.profile-switcher > summary {
+  list-style: none;
+}
+
+.profile-switcher > summary::-webkit-details-marker {
+  display: none;
+}
+
+.profile-switcher__menu {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  display: grid;
+  width: max-content;
+  min-width: 13rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.4rem;
+  border-radius: var(--radius-box);
+  background: var(--paper);
+  box-shadow: 4px 8px 16px rgb(18 41 31 / 0.25);
+}
+
+.profile-switcher__menu button,
+.profile-switcher__menu > a {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--radius-field);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.profile-switcher__menu button:hover {
+  background: rgb(18 41 31 / 0.1);
+}
+
+.profile-switcher__menu [aria-current] {
+  background: var(--tape);
+}
+
+.profile-switcher .profile-switcher__menu > a {
+  margin-top: 0.4rem;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+/* ── Who's dressing? ──────────────────────────────────────────────────────── */
+.profiles-page {
+  max-width: 60rem;
+}
+
+.profiles-intro {
+  max-width: 60ch;
+  margin-bottom: 1.5rem;
+  line-height: 1.55;
+}
+
+.profile-choices {
+  display: grid;
+  max-width: 44rem;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  margin-bottom: 2.5rem;
+}
+
+.profile-choice {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  gap: 0.75rem;
+  align-content: start;
+  justify-items: center;
+  padding: 1.5rem 1rem 1.1rem;
+  border-radius: var(--radius-box);
+  background: var(--paper);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 750;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.profile-choices li,
+.profile-choices form {
+  height: 100%;
+}
+
+.profile-choice:hover {
+  box-shadow: 4px 8px 12px rgb(18 41 31 / 0.2);
+}
+
+.profile-choice[aria-current] {
+  background: var(--tape);
+}
+
+.profile-choice .profile-avatar {
+  width: 5rem;
+  height: 5rem;
+  font-size: 3.25rem;
+}
+
+/* ── Add and edit ─────────────────────────────────────────────────────────── */
+.profile-panel {
+  max-width: 44rem;
+  border-top: 1px solid var(--line);
+}
+
+.profile-panel:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-panel > summary {
+  min-height: 3.25rem;
+  padding-block: 0.85rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.profile-form {
+  display: grid;
+  max-width: 28rem;
+  gap: 0.6rem;
+  justify-items: start;
+  padding-block: 0.25rem 1.5rem;
+}
+
+.profile-form .input,
+.profile-form .select {
+  width: 100%;
+}
+
+.profile-manage + .profile-manage {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.profile-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.profile-colors .profile-avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+}
+
+.profile-colors input {
+  appearance: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.profile-colors input:checked {
+  background: white;
+}
+
+.profile-colors .profile-avatar:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.profile-colors input:focus-visible {
+  outline: none;
+}
+
+.garment-badge.garment-badge--shared {
+  background: #2f6250;
+}

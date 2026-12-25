@@ -8,6 +8,7 @@ import { UserDevice } from '../dal/entity/userDevice.entity';
 import { NotificationController } from './notification.controller';
 import { NotificationService } from './notification.service';
 import { AuthService } from '../auth/auth.service';
+import { ProfileService } from '../profile/profile.service';
 
 describe('NotificationController', () => {
   let controller: NotificationController;
@@ -33,6 +34,10 @@ describe('NotificationController', () => {
         {
           provide: AuthService,
           useValue: { verifyPwf: jest.fn() },
+        },
+        {
+          provide: ProfileService,
+          useValue: { resolve: jest.fn() },
         },
         {
           provide: getRepositoryToken(User),
