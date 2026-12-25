@@ -15,7 +15,7 @@ export const wireUpReview = () => {
         row,
       ]),
     );
-    if (!rows.size) return;
+    if (!rows.size || !form.isConnected) return;
     try {
       const response = await fetch(
         `/bulk-add/suggestions?ids=${[...rows.keys()].join(',')}`,

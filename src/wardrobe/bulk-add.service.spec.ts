@@ -22,6 +22,7 @@ describe('BulkAddService', () => {
     getBufferPreferNobg: jest.fn(),
     tidy: jest.fn(),
     getPhotoToPress: jest.fn(),
+    getOriginal: jest.fn(),
     getPiece: jest.fn(),
   };
   const photoDetailsService = { suggest: jest.fn() };
@@ -96,7 +97,7 @@ describe('BulkAddService', () => {
       garmentService.createFromMultipartWithDedup.mockResolvedValue({
         garment: saved({ category: category ?? 'other' }),
       });
-      fileService.getPhotoToPress.mockResolvedValue(Buffer.from('photo'));
+      fileService.getOriginal.mockResolvedValue(Buffer.from('photo'));
       photoDetailsService.suggest.mockResolvedValue({
         name: 'Red hoodie',
         category: 'tops',
@@ -113,17 +114,17 @@ describe('BulkAddService', () => {
 
     it('fills in only what nobody has filled in yet', async () => {
       expect(await add()).toEqual([
-        [{ ...unreviewed, color: { $in: [null, null] } }, { color: 'red' }],
         [{ ...unreviewed, category: 'other' }, { category: 'tops' }],
         [{ ...unreviewed, name: null }, { name: 'Red hoodie' }],
+        [{ ...unreviewed, color: { $in: [null, null] } }, { color: 'red' }],
       ]);
     });
 
     it('keeps a category chosen for the whole batch', async () => {
       const changes = await add('Gym clothes');
       expect(changes.map(([, change]) => change)).toEqual([
-        { color: 'red' },
         { name: 'Red hoodie' },
+        { color: 'red' },
       ]);
     });
   });

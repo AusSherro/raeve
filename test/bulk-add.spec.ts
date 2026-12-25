@@ -17,6 +17,7 @@ const photo = async (name: string, background: string) => ({
 test.use({ serviceWorkers: 'block' });
 
 test('adds one garment per photo, then fills in details', async ({ page }) => {
+  test.slow();
   // The real model is slow and not under test; failing it uses the fallback.
   await page.route('**/modules/background-removal/**', (route) =>
     route.abort(),
@@ -50,8 +51,10 @@ test('adds one garment per photo, then fills in details', async ({ page }) => {
   const field = (id: number, name: string) =>
     page.locator(`[name="items[g${id}][${name}]"]`);
   const [red, blue] = ids;
-  await expect(field(red, 'color')).toHaveValue('red');
-  await expect(field(blue, 'color')).toHaveValue('blue');
+  // Colours appear once the photos are cut out.
+  const patient = { timeout: 45_000 };
+  await expect(field(red, 'color')).toHaveValue('red', patient);
+  await expect(field(blue, 'color')).toHaveValue('blue', patient);
 
   const name = `Bulk jeans ${randomUUID()}`;
   await field(blue, 'name').fill(name);

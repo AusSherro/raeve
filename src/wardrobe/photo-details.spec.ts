@@ -29,6 +29,7 @@ describe('describePhoto', () => {
     });
     expect(describePhoto(seen['plaid shirt'])).toMatchObject({
       category: 'tops',
+      type: 'shirt',
       color: 'blue',
       pattern: 'check',
     });

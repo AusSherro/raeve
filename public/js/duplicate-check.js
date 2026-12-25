@@ -11,9 +11,11 @@ export const wireUpDuplicateCheck = () => {
   const { confirmDuplicate } = form.elements;
   const button = form.querySelector('button[type="submit"]');
 
-  form.addEventListener('submit', async (event) => {
+  const check = async (event) => {
     if (confirmDuplicate.value === 'true') return;
+    // htmx sends forms too, and would otherwise save the garment right away.
     event.preventDefault();
+    event.stopImmediatePropagation();
     // Many garments are a "Black T-shirt", so what was read from the photo
     // says little. The category only counts together with something else.
     const details = {};
@@ -37,9 +39,10 @@ export const wireUpDuplicateCheck = () => {
       button.disabled = false;
     }
     confirmDuplicate.value = 'true';
-    if (!duplicate) return form.submit();
+    if (!duplicate) return form.requestSubmit();
     warning.querySelector('strong').textContent = duplicate;
     warning.hidden = false;
     warning.scrollIntoView({ block: 'center' });
-  });
+  };
+  form.addEventListener('submit', check, { capture: true });
 };

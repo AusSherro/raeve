@@ -82,10 +82,17 @@ export function describePhoto(seen: number[]): PhotoDetails | null {
 
   return {
     category,
-    type: type.share >= SURE.type ? type.word.id : undefined,
+    type: type.share >= SURE.type ? nameType(type, kinds) : undefined,
     color: nameColor(color, patterned && COLORFUL.has(pattern.word.id)),
     pattern: patterned ? pattern.word.id : undefined,
   };
+}
+
+/** Shirts are easily taken for blouses, but blouses hardly ever for shirts. */
+function nameType(best: Match, kinds: Match[]): string {
+  const shirt = kinds.find(({ word }) => word.id === 'shirt');
+  const either = best.word.id === 'blouse' && !!shirt && shirt.share >= 0.05;
+  return either ? 'shirt' : best.word.id;
 }
 
 function nameColor(

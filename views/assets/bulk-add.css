@@ -171,6 +171,6 @@
 }
 
 /* Every value on this list is a suggestion until it is saved. */
-.bulk-review [data-suggested] {
+.bulk-review [data-suggested]:not(:focus) {
   box-shadow: none;
 }

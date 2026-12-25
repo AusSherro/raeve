@@ -9,7 +9,10 @@ import { GarmentCategory } from './garment-category.enum';
 import { GarmentColor } from './garment-color.enum';
 import { pieceCategory } from './garment-pieces';
 import { GarmentService } from './garment.service';
-import { PhotoDetailsService } from './photo-details.service';
+import {
+  PhotoDetailsService,
+  type SuggestedDetails,
+} from './photo-details.service';
 import { readPhotoColors } from './photo-colors';
 
 /** How many garments one review page shows. */
@@ -29,6 +32,8 @@ interface FirstGuess {
   /** Left out when the person chose the category. */
   category?: string;
   color?: GarmentColor;
+  /** The photo is already cut down to this one garment. */
+  isPiece?: boolean;
 }
 
 @Injectable()
@@ -104,6 +109,7 @@ export class BulkAddService {
         .then(() =>
           this.improveDetails(garment.id, newName, lang, {
             category: garment.category,
+            isPiece: true,
           }),
         )
         .catch((err) =>
@@ -119,8 +125,8 @@ export class BulkAddService {
   }
 
   /**
-   * Suggest a name, category and colour once the photo is cut out. Each only
-   * replaces the first guess, so whatever someone has filled in by then stays.
+   * Suggest a name, category and colour from the photo. Each only replaces the
+   * first guess, so whatever someone has filled in by then stays.
    */
   private async improveDetails(
     id: number,
@@ -130,32 +136,55 @@ export class BulkAddService {
   ): Promise<void> {
     this.reading.add(id);
     try {
-      // Without a cut-out, the whole photo is looked at instead.
-      await this.fileService
-        .tidy(fileName)
-        .catch((err) => this.logger.debug(`Not tidied: ${String(err)}`));
-      const photo = await this.fileService.getPhotoToPress(fileName);
-      if (!photo) return;
-      const piece = !!(await this.fileService.getPiece(fileName));
-      const seen = await this.photoDetailsService.suggest(photo, lang, piece);
-      const color = seen?.color ?? (await this.suggestColor(fileName));
+      const seen = await this.lookAt(fileName, lang, guess);
       const update = this.updateUnreviewed(id);
+      if (seen && guess.category) {
+        const { category } = seen;
+        await update({ category: guess.category }, { category });
+      }
+      if (seen?.name) await update({ name: null }, { name: seen.name });
+
+      let color = seen?.color;
+      if (!color) {
+        // The background can hide the colour until the photo is cut out.
+        await this.cutOut(fileName);
+        color = await this.suggestColor(fileName);
+      }
       if (color) {
         await update(
           { color: { $in: [guess.color ?? null, null] } },
           { color },
         );
       }
-      if (seen && guess.category) {
-        const { category } = seen;
-        await update({ category: guess.category }, { category });
-      }
-      if (seen?.name) await update({ name: null }, { name: seen.name });
     } catch (err) {
       this.logger.warn(`No details from ${fileName}: ${String(err)}`);
     } finally {
       this.reading.delete(id);
     }
+  }
+
+  private async lookAt(
+    fileName: string,
+    lang: string,
+    { category, isPiece }: FirstGuess,
+  ): Promise<SuggestedDetails | null> {
+    // Whoever chose a category decides which of several worn pieces is meant,
+    // which shows once the photo is cut out. Otherwise there is no need to wait.
+    if (!category) await this.cutOut(fileName);
+    const cutDown =
+      isPiece || (!category && !!(await this.fileService.getPiece(fileName)));
+    const photo = cutDown
+      ? await this.fileService.getPhotoToPress(fileName)
+      : await this.fileService.getOriginal(fileName);
+    return photo
+      ? this.photoDetailsService.suggest(photo, lang, cutDown)
+      : null;
+  }
+
+  private async cutOut(fileName: string): Promise<void> {
+    await this.fileService
+      .tidy(fileName)
+      .catch((err) => this.logger.debug(`Not cut out: ${String(err)}`));
   }
 
   /** Change a garment only where it still is as described. */
