@@ -49,7 +49,8 @@ const stateOf = (form) => {
  * Suggest `values`, keyed by input name. Call it again with the same `source`
  * ('photo' or 'link') to replace that source's earlier suggestions; values left
  * out are cleared. The form's data-from-photo and data-from-link attributes
- * hold the note shown under a filled field.
+ * hold the note shown under a filled field. The form gets a `fieldssuggested`
+ * event afterwards, because setting values fires no `input` events.
  */
 export const suggestFields = (form, values, source) => {
   const state = stateOf(form);
@@ -79,4 +80,5 @@ export const suggestFields = (form, values, source) => {
       removeNote(field);
     }
   }
+  form.dispatchEvent(new CustomEvent('fieldssuggested'));
 };

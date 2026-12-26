@@ -71,6 +71,30 @@ describe('readCare', () => {
       ),
     ).toBe('Cold gentle machine wash\nDo not tumble dry'));
 
+  it('keeps a long list whole', () => {
+    const care = [
+      'Cold machine wash',
+      'Wash garment inside out.',
+      'Wash dark colours together',
+      'Do not soak',
+      'Do not bleach',
+      'Do not tumble dry',
+      'Dry in shade',
+      'Cool iron',
+      'Do not dry clean',
+    ];
+    expect(readCare(['Linen shirt', ...care, 'Delivery'])).toBe(
+      care.join('\n'),
+    );
+  });
+
+  it('leaves out instructions further down the page', () =>
+    expect(
+      readCare(['Hand wash', 'Reviews', 'Lovely', 'Soft', 'Dry clean only']),
+    ).toBe('Hand wash'));
+
   it('finds none in other text', () =>
-    expect(readCare(['A washed finish', 'Iron-on badge'])).toBeUndefined());
+    expect(
+      readCare(['A washed finish', 'Iron-on badge', 'Mid wash dark denim']),
+    ).toBeUndefined());
 });
