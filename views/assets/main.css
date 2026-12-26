@@ -440,8 +440,10 @@ textarea {
   mask-image: var(--icon-next);
 }
 
-.app-icon-button:hover {
-  background: rgb(18 41 31 / 0.1);
+@media (hover: hover) {
+  .app-icon-button:hover {
+    background: rgb(18 41 31 / 0.1);
+  }
 }
 
 /* ── Header ───────────────────────────────────────────────────────────────── */
@@ -1072,6 +1074,15 @@ img[data-cloth] {
   cursor: pointer;
 }
 
+/* The whole pill opens the list, not only its words. */
+@media (min-width: 640px) {
+  .wardrobe-sort select {
+    align-self: stretch;
+    margin-inline: -3rem -1.15rem;
+    padding-inline: 3rem 1.15rem;
+  }
+}
+
 .wardrobe-sort:has(:focus-visible) {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
@@ -1431,7 +1442,7 @@ img[data-cloth] {
 }
 
 /* Stacked under the garment on a phone, the tag has no rail to hang from. */
-@media (max-width: 859px) {
+@media (max-width: 719px) {
   .garment-detail-info .swing-tag--strung::after {
     display: none;
   }
@@ -1479,7 +1490,7 @@ img[data-cloth] {
   max-width: 14rem;
 }
 
-@media (max-width: 859px) {
+@media (max-width: 719px) {
   /* The name and "Wore it today" come straight after the garment; managing
      its photos comes last. */
   .garment-detail-media {
@@ -1854,8 +1865,10 @@ img[data-cloth] {
     scale 320ms var(--spring);
 }
 
-.outfit-tile__canvas:hover {
-  box-shadow: var(--lift-high);
+@media (hover: hover) {
+  .outfit-tile__canvas:hover {
+    box-shadow: var(--lift-high);
+  }
 }
 
 .outfit-tile__canvas:active {
@@ -1866,8 +1879,10 @@ img[data-cloth] {
   transition: scale 260ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
-.outfit-tile__canvas:hover .look {
-  scale: 1.035;
+@media (hover: hover) {
+  .outfit-tile__canvas:hover .look {
+    scale: 1.035;
+  }
 }
 
 .outfit-tile__heading {
@@ -2111,8 +2126,10 @@ img[data-cloth] {
   margin-top: 1rem;
 }
 
-.outfit-row__arrow:hover {
-  background: var(--tape);
+@media (hover: hover) {
+  .outfit-row__arrow:hover {
+    background: var(--tape);
+  }
 }
 
 .outfit-row:has(.outfit-row__selection--empty) .outfit-row__label {
@@ -2503,8 +2520,10 @@ button.outfit-row__selection {
   font-weight: 600;
 }
 
-.calendar-worn-toggle:hover {
-  background: var(--color-base-200);
+@media (hover: hover) {
+  .calendar-worn-toggle:hover {
+    background: var(--color-base-200);
+  }
 }
 
 .calendar-worn-toggle.is-worn {
@@ -2599,8 +2618,10 @@ button.outfit-row__selection {
   border-radius: 0.75rem;
 }
 
-.mini-calendar__day:hover {
-  background: rgb(18 41 31 / 0.1);
+@media (hover: hover) {
+  .mini-calendar__day:hover {
+    background: rgb(18 41 31 / 0.1);
+  }
 }
 
 .cal-in-week {
@@ -3206,9 +3227,10 @@ button.outfit-row__selection {
   color: var(--ink) !important;
 }
 
-@supports (-webkit-overflow-scrolling: touch) {
-  input {
-    font-size: 16px;
+/* iPhones and iPads zoom the page when a field with smaller text is tapped. */
+@media (any-pointer: coarse) {
+  :is(input, select, textarea) {
+    font-size: max(16px, 1em) !important;
   }
 }
 
@@ -3228,7 +3250,9 @@ button.outfit-row__selection {
   }
 }
 
-@media (min-width: 860px) {
+/* From an upright tablet up, the picture and what you do with it fit side by
+   side. */
+@media (min-width: 720px) {
   .garment-detail-layout {
     grid-template-columns: minmax(0, 1.25fr) minmax(20rem, 1fr);
   }
@@ -3254,7 +3278,9 @@ button.outfit-row__selection {
   .insight-columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
+@media (min-width: 860px) {
   .home-hero__copy {
     grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
     align-items: end;
@@ -3370,6 +3396,26 @@ button.outfit-row__selection {
   }
 }
 
+/* A tablet on its side gets the header tabs, but still needs room for a
+   fingertip. */
+@media (min-width: 1024px) and (any-pointer: coarse) {
+  .app-dock {
+    top: 0.3rem;
+    height: 3.15rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* The dock steps aside for the selection bar and for the menu. */
+  .app-dock {
+    transition: translate 260ms var(--glide);
+  }
+
+  body:has(.wardrobe-page.selecting, #my-drawer-2:checked) .app-dock {
+    translate: 0 8rem;
+  }
+}
+
 @media (max-width: 639px) {
   .page-actions {
     width: 100%;
@@ -3424,15 +3470,6 @@ button.outfit-row__selection {
 
   .wardrobe-tools {
     margin-block: 0.25rem 1.25rem;
-  }
-
-  /* The dock steps aside for the selection bar and for the menu. */
-  .app-dock {
-    transition: translate 260ms var(--glide);
-  }
-
-  body:has(.wardrobe-page.selecting, #my-drawer-2:checked) .app-dock {
-    translate: 0 8rem;
   }
 
   .page-actions .btn-primary {
