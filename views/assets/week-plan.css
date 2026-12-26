@@ -132,8 +132,12 @@
   }
 }
 
-/* Seven narrow columns: stack the controls. */
+/* Seven narrow columns: stack the controls. The dock is in the header here. */
 @media (min-width: 1024px) {
+  .plan-save {
+    bottom: 1rem;
+  }
+
   .plan-week {
     align-items: start;
   }

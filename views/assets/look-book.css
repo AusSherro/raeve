@@ -128,12 +128,21 @@ html:not(.shares-files) .look-book__share {
     grid-template-columns: minmax(0, 1fr) 22rem;
   }
 
+  .look-book__layout:has(.look-book__pages--many) .look-book__tools {
+    position: sticky;
+    top: calc(var(--app-header-height) + 1.5rem);
+    align-self: start;
+  }
+}
+
+/* One look fits beside its styles on an upright tablet too. */
+@media (min-width: 45rem) {
   .look-book__layout:not(:has(.look-book__pages--many)) {
     max-width: 64rem;
     grid-template-columns: minmax(0, 36rem) minmax(18rem, 1fr);
   }
 
-  .look-book__tools {
+  .look-book__layout:not(:has(.look-book__pages--many)) .look-book__tools {
     position: sticky;
     top: calc(var(--app-header-height) + 1.5rem);
     align-self: start;

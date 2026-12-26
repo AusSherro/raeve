@@ -134,7 +134,7 @@ anything, copy `.env.example` to `.env.local` and set only what you need:
 
 ### On your phone
 
-With `PWA_ENABLED=true`, Raeve can be installed from **Settings → On your phone**.
+With `PWA_ENABLED=true`, Raeve can be installed on a phone or tablet from **Settings → Phone and tablet**.
 The installed app opens full screen, takes photos shared from your gallery, can
 send the day's planned outfit each morning (set it up on the calendar page), and
 shows saved copies of pages you have opened when the computer Raeve runs on is
@@ -142,7 +142,8 @@ asleep.
 
 Browsers only allow this on secure (`https`) addresses and on `localhost`. At a
 plain address such as `http://192.168.1.20:3000` you can still add a shortcut to
-the home screen. If Raeve has no login, never make it reachable from the
+the home screen; on an iPhone or iPad, tap Share in Safari, then **Add to Home
+Screen**. Raeve needs iOS or iPadOS 16.4 or later. If Raeve has no login, never make it reachable from the
 internet to get https: use something private, such as
 [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) (not
 Funnel, which is public).
