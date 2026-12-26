@@ -80,6 +80,12 @@ function printMetrics(result) {
       `long task: ${Math.round(task.duration)} ms at ${Math.round(task.startTime)} ms, ${task.url}`,
     );
   }
+  for (const shift of result.lhr.audits['layout-shifts']?.details?.items ?? []) {
+    const causes = shift.subItems?.items?.map(({ cause }) => cause) ?? [];
+    console.log(
+      `layout shift: ${shift.score?.toFixed(3)}, ${shift.node?.selector}, ${causes.join('; ')}`,
+    );
+  }
   console.log(`benchmark index: ${result.lhr.environment?.benchmarkIndex}`);
 }
 
