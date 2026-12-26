@@ -1,6 +1,7 @@
 import { Parser } from 'htmlparser2';
 import type { GarmentCategory } from '../garment-category.enum';
 import type { GarmentColor } from '../garment-color.enum';
+import { readAmazon } from './amazon';
 import { type Json, type PageData, readLines, readPage } from './page-data';
 import { readState } from './read-state';
 import { readCategory, readColor, readColorFromName } from './product-words';
@@ -36,7 +37,7 @@ const COLOR_LABEL = /^(?:colou?r|farbe|couleur|color|colore|цвет)$/i;
  * Read the product a shop page describes in its published data: schema.org
  * JSON-LD first, then what Shopify shops publish separately (`shopifyData`),
  * schema.org attributes and Open Graph tags. Returns null when the page isn't
- * about one product.
+ * about one product. Amazon publishes no such data, so its page is read as is.
  */
 export function readProduct(
   html: string,
@@ -44,7 +45,11 @@ export function readProduct(
   shopifyData?: unknown,
 ): ShopProduct | null {
   const page = readPage(html);
+  const amazon = readAmazon(html, pageUrl);
+  // Reviews and other products take up most of an Amazon page.
+  const lines = amazon ? [] : page.lines;
   const found = [
+    amazon,
     readListed(page.jsonLd, pageUrl),
     readShopify(shopifyData, html, pageUrl),
     readListed([page.microdata], pageUrl),
@@ -60,11 +65,11 @@ export function readProduct(
     name: name || undefined,
     brand: text(found.brand) ?? shopName(page),
     ...offer,
-    color: findProductColor(found.color ?? shown?.color, name, page.lines),
+    color: findProductColor(found.color ?? shown?.color, name, lines),
     category: readCategory(name) ?? readCategory(found.category ?? ''),
     size: text(found.size),
-    fabric: readFabric(text(found.material), description, page.lines),
-    notes: readCare(description, page.lines),
+    fabric: readFabric(text(found.material), description, lines),
+    notes: readCare(description, lines),
     images: pickImages(
       [...found.images, ...(shown?.images ?? []), ...page.gallery],
       pageUrl,
