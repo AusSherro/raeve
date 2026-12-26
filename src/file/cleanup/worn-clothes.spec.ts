@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import { MASK_SIZE, placeRegion } from './accessories';
 import {
+  coversCloth,
   cutOutPiece,
   drawPieces,
   guessPieces,
@@ -111,6 +112,14 @@ describe('worn clothes', () => {
     // The trousers end where the shoes begin.
     expect(await alpha('lower')).toEqual([1, 0, 0]);
     expect(await alpha('all')).toEqual([1, 1, 0]);
+  });
+
+  it('notices when most of the cloth was missed', () => {
+    const wearer = person((x, y) => (inside(x, y, [16, 8, 48, 56]) ? 4 : 0));
+    const top = clothes((x, y) => (inside(x, y, [16, 8, 48, 20]) ? 1 : 0));
+    const all = clothes((x, y) => (inside(x, y, [16, 8, 48, 52]) ? 1 : 0));
+    expect(coversCloth(wearer, top)).toBe(false);
+    expect(coversCloth(wearer, all)).toBe(true);
   });
 
   it('zooms in on the person, with some room around', () => {

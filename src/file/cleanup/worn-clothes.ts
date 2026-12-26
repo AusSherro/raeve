@@ -250,6 +250,16 @@ export const hasPieces = ({ piece }: Grid): boolean =>
   piece.some((value) => value >= 0);
 
 /**
+ * Whether the pieces cover most of the cloth that the person model saw. If not,
+ * the clothes model was unsure, and may do better with a sharper photo.
+ */
+export function coversCloth({ cloth }: PersonLabels, { piece }: Grid): boolean {
+  const seen = cloth.reduce((sum, value) => sum + (value >= 0.5 ? 1 : 0), 0);
+  const found = piece.reduce((sum, value) => sum + (value >= 0 ? 1 : 0), 0);
+  return found / piece.length >= (seen / cloth.length) * 0.6;
+}
+
+/**
  * Masks at the size of the photo. `cutout` is the person without the
  * background, whose outline is sharper than what the models give.
  */

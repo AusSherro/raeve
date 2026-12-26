@@ -71,20 +71,21 @@ async function cutOut(photo: Uint8Array): Promise<Buffer> {
 /** Which clothes are worn in the photo, or null if it isn't of a person. */
 async function lookForClothes(
   photo: Buffer,
-  id: number,
-  worn: boolean | undefined,
+  { id, worn, seen }: CleanupRequest,
 ): Promise<WornClothes | null> {
   if (worn === false) return null;
-  const person = await time('person', findPerson(photo));
+  const person = seen?.person ?? (await time('person', findPerson(photo)));
   if (!person.worn && !worn) return null;
   let grid: Grid;
   try {
-    grid = await time(
-      'clothes',
-      findClothes(photo, process.env.MODEL_FOLDER!, () =>
-        send({ type: 'downloading', id }),
-      ),
-    );
+    grid =
+      seen?.grid ??
+      (await time(
+        'clothes',
+        findClothes(photo, process.env.MODEL_FOLDER!, () =>
+          send({ type: 'downloading', id }),
+        ),
+      ));
   } catch (err) {
     console.warn('Could not use the clothes model:', err);
     grid = guessPieces(person);
@@ -123,12 +124,10 @@ async function cleanPhoto(request: CleanupRequest): Promise<CleanupResult> {
     return { cutout, fresh };
   }
   const cutout = await time('background', cutOut(photo));
-  const clothes = await lookForClothes(photo, request.id, request.worn).catch(
-    (err) => {
-      console.warn('Could not look for a person:', err);
-      return null;
-    },
-  );
+  const clothes = await lookForClothes(photo, request).catch((err) => {
+    console.warn('Could not look for a person:', err);
+    return null;
+  });
   if (
     clothes &&
     (hasPieces(clothes.grid) || clothes.accessories?.masks.length)

@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { type ChildProcess, fork } from 'node:child_process';
 import { join } from 'node:path';
+import { seenPeople, type SeenPerson } from '../cleanup/seen-people';
 
 export interface ReadingRequest {
   id: number;
@@ -12,10 +13,11 @@ export interface ReadingRequest {
 
 export type ReadingMessage =
   | { busy: true }
-  | { id: number; seen: number[] }
+  | { id: number; seen: number[]; person?: SeenPerson }
   | { id: number; problem: string };
 
 interface Job {
+  photo: Uint8Array;
   resolve: (seen: number[]) => void;
   reject: (err: Error) => void;
 }
@@ -48,16 +50,18 @@ export class PhotoReader implements OnModuleDestroy {
     if (this.closed || !this.enabled) {
       return Promise.reject(new Error('Photos are not read here'));
     }
-    return new Promise((resolve, reject) => {
+    const answer = new Promise<number[]>((resolve, reject) => {
       const id = this.nextId++;
       const child = this.child ?? this.startChild();
-      this.jobs.set(id, { resolve, reject });
+      this.jobs.set(id, { photo, resolve, reject });
       this.restartTimer(child);
       child.send({ id, photo, piece } satisfies ReadingRequest, (err) => {
         // The exit handler rejects the job.
         if (err) child.kill('SIGKILL');
       });
     });
+    seenPeople.busyWith(answer);
+    return answer;
   }
 
   onModuleDestroy(): void {
@@ -84,7 +88,7 @@ export class PhotoReader implements OnModuleDestroy {
       if ('id' in message) {
         const job = this.jobs.get(message.id);
         this.jobs.delete(message.id);
-        if ('seen' in message) job?.resolve(message.seen);
+        if ('seen' in message) void this.finish(job, message);
         else job?.reject(new Error(message.problem));
       }
       this.restartTimer(child);
@@ -92,6 +96,18 @@ export class PhotoReader implements OnModuleDestroy {
     child.on('error', (err) => this.logger.error(err));
     child.once('close', () => this.lost(child));
     return child;
+  }
+
+  private async finish(
+    job: Job | undefined,
+    { seen, person }: { seen: number[]; person?: SeenPerson },
+  ): Promise<void> {
+    if (job && person) {
+      await seenPeople
+        .remember(job.photo, person)
+        .catch((err) => this.logger.warn(err));
+    }
+    job?.resolve(seen);
   }
 
   private restartTimer(child: ChildProcess): void {
