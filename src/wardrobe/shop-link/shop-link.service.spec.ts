@@ -67,6 +67,7 @@ describe('ShopLinkService', () => {
     ['blocked', { status: 429 }],
     ['blocked', { headers: { 'cf-mitigated': 'challenge' } }],
     ['blocked', { body: '<title>Just a moment...</title>' }],
+    ['blocked', { body: '<form action="/errors/validateCaptcha"></form>' }],
     ['notFound', { status: 404, body: product }],
     ['unreachable', { status: 500 }],
     ['noProduct', { body: '<h1>Hello</h1>' }],

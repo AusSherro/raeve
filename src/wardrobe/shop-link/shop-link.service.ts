@@ -50,7 +50,7 @@ const MAX_PIXELS = 100_000_000;
 const BLOCKED_STATUSES = [401, 403, 407, 429, 451, 503];
 /** What bot checks put in the page they show instead of the product. */
 const BOT_CHECK =
-  /captcha-delivery|px-captcha|_Incapsula_|cf-challenge|_cf_chl_|<title>\s*(?:Access Denied|Just a moment|Robot or human|Attention Required|Pardon Our Interruption)/i;
+  /captcha-delivery|px-captcha|_Incapsula_|cf-challenge|_cf_chl_|\/errors\/validateCaptcha|<title>\s*(?:Access Denied|Just a moment|Robot or human|Attention Required|Pardon Our Interruption)/i;
 
 /** Reads a garment's details from the page of a shop that sells it. */
 @Injectable()
