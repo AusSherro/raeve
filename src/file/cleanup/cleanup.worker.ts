@@ -40,6 +40,18 @@ const loading: Promise<RemoveBackground | undefined> =
         },
       );
 
+/** How long each step of the current photo took, in milliseconds. */
+let took: Record<string, number> = {};
+
+async function time<T>(step: string, work: Promise<T>): Promise<T> {
+  const start = performance.now();
+  try {
+    return await work;
+  } finally {
+    took[step] = Math.round(performance.now() - start);
+  }
+}
+
 async function cutOut(photo: Uint8Array): Promise<Buffer> {
   const removeBackground = await loading;
   if (!removeBackground) throw new Error('Background removal is unavailable');
@@ -63,24 +75,28 @@ async function lookForClothes(
   worn: boolean | undefined,
 ): Promise<WornClothes | null> {
   if (worn === false) return null;
-  const person = await findPerson(photo);
+  const person = await time('person', findPerson(photo));
   if (!person.worn && !worn) return null;
   let grid: Grid;
   try {
-    grid = await findClothes(photo, process.env.MODEL_FOLDER!, () =>
-      send({ type: 'downloading', id }),
+    grid = await time(
+      'clothes',
+      findClothes(photo, process.env.MODEL_FOLDER!, () =>
+        send({ type: 'downloading', id }),
+      ),
     );
   } catch (err) {
     console.warn('Could not use the clothes model:', err);
     grid = guessPieces(person);
   }
   if (!hasPieces(grid)) grid = guessPieces(person);
-  const accessories = await findAccessories(photo, person.around).catch(
-    (err) => {
-      console.warn('Could not look for shoes, bags and hats:', err);
-      return undefined;
-    },
-  );
+  const accessories = await time(
+    'accessories',
+    findAccessories(photo, person.around),
+  ).catch((err) => {
+    console.warn('Could not look for shoes, bags and hats:', err);
+    return undefined;
+  });
   return { grid, accessories, certain: !!worn || person.face };
 }
 
@@ -106,7 +122,7 @@ async function cleanPhoto(request: CleanupRequest): Promise<CleanupResult> {
     const fresh = await freshenCutout(cutout, photo, request.chosen);
     return { cutout, fresh };
   }
-  const cutout = await cutOut(photo);
+  const cutout = await time('background', cutOut(photo));
   const clothes = await lookForClothes(photo, request.id, request.worn).catch(
     (err) => {
       console.warn('Could not look for a person:', err);
@@ -118,7 +134,10 @@ async function cleanPhoto(request: CleanupRequest): Promise<CleanupResult> {
     (hasPieces(clothes.grid) || clothes.accessories?.masks.length)
   ) {
     const { grid, accessories } = clothes;
-    const worn = await drawPieces(photo, grid, cutout, accessories);
+    const worn = await time(
+      'masks',
+      drawPieces(photo, grid, cutout, accessories),
+    );
     return { cutout, fresh: null, worn };
   }
   return {
@@ -130,8 +149,10 @@ async function cleanPhoto(request: CleanupRequest): Promise<CleanupResult> {
 
 async function clean(request: CleanupRequest): Promise<void> {
   const { id } = request;
+  took = {};
   try {
-    send({ type: 'done', id, ...(await cleanPhoto(request)) });
+    const result = await time('total', cleanPhoto(request));
+    send({ type: 'done', id, took, ...result });
   } catch (err) {
     send({ type: 'failed', id, reason: String(err) });
   }

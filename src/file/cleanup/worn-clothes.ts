@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import {
   ACCESSORIES,
+  ACCESSORIES_SIZE,
   type FoundAccessories,
   MASK_SIZE,
   type Region,
@@ -265,38 +266,59 @@ export async function drawPieces(
     .toBuffer({ resolveWithObject: true });
   const { width, height } = info;
   const alpha = cutout && (await readAlpha(cutout, width, height));
-  const draw = (mask: Float32Array) => {
-    const drawn = followEdges(mask, light, width, height);
-    if (alpha) trimTo(alpha, drawn);
-    return drawn;
-  };
-  const whole = wholePhoto(grid.size, width, height);
-  const garment = draw(enlarge(grid.garment, grid.size, width, height, whole));
+  const radius = Math.max(2, Math.round(Math.max(width, height) * 0.005));
+  const garment = followEdges(
+    enlarge(
+      grid.garment,
+      grid.size,
+      width,
+      height,
+      wholePhoto(grid.size, width, height),
+    ),
+    light,
+    width,
+    height,
+    radius,
+  );
+  if (alpha) trimTo(alpha, garment);
 
   const pixels = width * height;
   const found = accessories?.masks ?? [];
   const masks = Buffer.alloc(pixels * 3 * (found.length ? 2 : 1));
   for (const { name, mask } of found) {
-    const { view } = accessories!;
-    const step = view.scale / 4;
-    const drawn = draw(
-      enlarge(mask, MASK_SIZE, width, height, {
-        scaleX: step,
-        scaleY: step,
-        left: view.padX / 4 - view.left * step,
-        top: view.padY / 4 - view.top * step,
+    // Only the part of the photo around it, since most of these are small.
+    const place = placeOnPhoto(accessories!.view);
+    const box = boxAround(mask, place, width, height, radius * 4);
+    const drawn = followEdges(
+      enlarge(mask, MASK_SIZE, box.width, box.height, {
+        ...place,
+        left: place.left + box.x * place.scaleX,
+        top: place.top + box.y * place.scaleY,
       }),
+      cutBox(light, width, box),
+      box.width,
+      box.height,
+      radius,
     );
+    if (alpha) trimTo(cutBox(alpha, width, box), drawn);
     const channel = ACCESSORIES.indexOf(name);
-    for (let i = 0; i < pixels; i++) {
-      masks[(pixels + i) * 3 + channel] = Math.round(drawn[i] * 255);
+    for (let i = 0; i < drawn.length; i++) {
+      const row = box.y + Math.floor(i / box.width);
+      const at = row * width + box.x + (i % box.width);
+      masks[(pixels + at) * 3 + channel] = Math.round(drawn[i] * 255);
       // Shoes end where trousers begin. A bag strap would leave a gap instead.
-      if (name !== 'bag') garment[i] = Math.min(garment[i], 1 - drawn[i]);
+      if (name !== 'bag') garment[at] = Math.min(garment[at], 1 - drawn[i]);
     }
   }
 
   const near = nearPieces(grid).map((values) =>
-    enlarge(values, grid.size, width, height, whole),
+    enlarge(
+      values,
+      grid.size,
+      width,
+      height,
+      wholePhoto(grid.size, width, height),
+    ),
   );
   for (let i = 0; i < pixels; i++) {
     // Blended first, so that the line between two pieces has no steps.
@@ -353,6 +375,71 @@ const wholePhoto = (
   top: 0,
 });
 
+/** The masks of accessories are of the part of the photo that was zoomed to. */
+function placeOnPhoto(view: FoundAccessories['view']): Placement {
+  const shrink = MASK_SIZE / ACCESSORIES_SIZE;
+  const scale = view.scale * shrink;
+  return {
+    scaleX: scale,
+    scaleY: scale,
+    left: view.padX * shrink - view.left * scale,
+    top: view.padY * shrink - view.top * scale,
+  };
+}
+
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The part of the photo that a small mask covers, with some space around. */
+function boxAround(
+  mask: Float32Array,
+  place: Placement,
+  width: number,
+  height: number,
+  space: number,
+): Box {
+  let [left, top, right, bottom] = [MASK_SIZE, MASK_SIZE, 0, 0];
+  mask.forEach((value, i) => {
+    if (value < 0.01) return;
+    const x = i % MASK_SIZE;
+    const y = Math.floor(i / MASK_SIZE);
+    left = Math.min(left, x);
+    right = Math.max(right, x + 1);
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y + 1);
+  });
+  // One more pixel of the mask on each side, which blending reaches into.
+  const from = (at: number, start: number, scale: number, size: number) =>
+    Math.max(
+      0,
+      Math.min(size - 1, Math.floor((at - 1 - start) / scale) - space),
+    );
+  const to = (at: number, start: number, scale: number, size: number) =>
+    Math.max(1, Math.min(size, Math.ceil((at + 1 - start) / scale) + space));
+  const x = from(left, place.left, place.scaleX, width);
+  const y = from(top, place.top, place.scaleY, height);
+  return {
+    x,
+    y,
+    width: Math.max(1, to(right, place.left, place.scaleX, width) - x),
+    height: Math.max(1, to(bottom, place.top, place.scaleY, height) - y),
+  };
+}
+
+/** One part of an image with a single channel. */
+function cutBox(image: Buffer, width: number, box: Box): Buffer {
+  const part = Buffer.alloc(box.width * box.height);
+  for (let row = 0; row < box.height; row++) {
+    const start = (box.y + row) * width + box.x;
+    image.copy(part, row * box.width, start, start + box.width);
+  }
+  return part;
+}
+
 function enlarge(
   values: Float32Array,
   size: number,
@@ -388,8 +475,8 @@ function followEdges(
   light: Buffer,
   width: number,
   height: number,
+  radius: number,
 ): Float32Array {
-  const radius = Math.max(2, Math.round(Math.max(width, height) * 0.005));
   const blur = (value: (i: number) => number) =>
     boxSum(
       Float32Array.from({ length: mask.length }, (_, i) => value(i)),
