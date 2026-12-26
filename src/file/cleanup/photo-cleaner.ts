@@ -32,7 +32,11 @@ export interface CleanupResult {
 export type CleanupMessage =
   | { type: 'ready'; canCutOut: boolean }
   | { type: 'downloading'; id: number }
-  | ({ type: 'done'; id: number } & CleanupResult)
+  | ({
+      type: 'done';
+      id: number;
+      took: Record<string, number>;
+    } & CleanupResult)
   | { type: 'failed'; id: number; reason: string };
 
 interface Job {
@@ -163,8 +167,13 @@ export class PhotoCleaner {
       return;
     }
     this.current = undefined;
-    if (message.type === 'done') job.resolve(message);
-    else job.reject(new Error(message.reason));
+    if (message.type === 'done') {
+      const steps = Object.entries(message.took)
+        .map(([step, ms]) => `${step} ${ms} ms`)
+        .join(', ');
+      this.logger.log(`Cleaned up a photo: ${steps}`);
+      job.resolve(message);
+    } else job.reject(new Error(message.reason));
     this.next();
   }
 
