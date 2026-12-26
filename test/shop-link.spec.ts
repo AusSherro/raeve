@@ -52,13 +52,44 @@ test.describe('Shop links', () => {
     await expect(page.locator('#photoPreviews li')).toHaveCount(1);
     const status = page.locator('#shop-link-status');
     await expect(status).toContainText('Filled in.');
-    await expect(status).toContainText('Not found on the page: Color.');
+    await expect(status).toContainText('Not found on the page: Color, Fabric.');
 
     await page.click('#photoBtn');
     await page.waitForURL(/\/wardrobe\/\d+$/);
     await expect(page.locator('main')).toContainText(name);
     await expect(page.locator('.garment-badge--wishlist')).toBeVisible();
     await expect(page.locator('main img').first()).toBeVisible();
+  });
+
+  test("lets you pick from the shop's photos", async ({ page }) => {
+    await mockShop(page, {
+      name: 'Shirt',
+      fabric: '100% linen',
+      notes: 'Hand wash',
+      images: [1, 2, 3].map((id) => `https://shop.com/${id}.jpg`),
+    });
+    await page.goto('/wardrobe/new');
+    await fillIn(page);
+    await expect(page.locator('input[name="fabric"]')).toHaveValue(
+      '100% linen',
+    );
+    await expect(page.locator('textarea[name="notes"]')).toHaveValue(
+      'Hand wash',
+    );
+    const photos = page.locator('#shop-link-photos input');
+    const chosen = page.locator('#photoPreviews li');
+    await expect(photos).toHaveCount(3);
+    await expect(photos.nth(0)).toBeChecked();
+
+    await page.getByAltText('Shop photo 1').click();
+    await expect(chosen).toHaveCount(0);
+    await page.getByAltText('Shop photo 3').click();
+    await expect(chosen).toHaveCount(1);
+    await expect(photos.nth(2)).toBeChecked();
+
+    // Taking it out of the garment's photos unticks it too.
+    await chosen.getByRole('button').click();
+    await expect(photos.nth(2)).not.toBeChecked();
   });
 
   test('keeps what was typed and replaces the last link', async ({ page }) => {

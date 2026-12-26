@@ -162,6 +162,64 @@ describe('readProduct', () => {
     expect(readProduct(html, url)).toBeNull(),
   );
 
+  it('reads schema.org attributes', () => {
+    const html = `<div itemscope itemtype="https://schema.org/Product">
+      <h1 itemprop="name">Wool <b>Coat</b></h1>
+      <div itemprop="brand" itemscope itemtype="https://schema.org/Brand">
+        <span itemprop="name">Acme</span></div>
+      <img itemprop="image" src="/a.jpg"><img itemprop="image" src="/b.jpg">
+      <div itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+        <meta itemprop="priceCurrency" content="AUD">
+        <span itemprop="price" content="320.00">$320</span></div></div>`;
+    expect(readProduct(html, url)).toMatchObject({
+      name: 'Wool Coat',
+      brand: 'Acme',
+      price: 320,
+      currency: 'AUD',
+      images: ['https://www.shop.com/a.jpg', 'https://www.shop.com/b.jpg'],
+    });
+  });
+
+  it('reads what is only written on the page', () => {
+    const html =
+      ld({ '@type': 'Product', name: 'Laurel Shirt' }) +
+      og({ 'og:site_name': 'Acme Australia' }) +
+      `<nav>100% silk scarves</nav><h3>Fabric</h3><p>100% Linen.</p>
+       <table><tr><th>Colour</th><td>Natural</td></tr></table>
+       <a href="big.jpg"><img data-large_image="/big.jpg" src="/s.jpg"></a>`;
+    expect(readProduct(html, url)).toMatchObject({
+      brand: 'Acme',
+      fabric: '100% Linen',
+      color: 'beige',
+      images: ['https://www.shop.com/big.jpg'],
+    });
+  });
+
+  it('reads a material the shop states', () => {
+    const material = (extra: object) =>
+      readProduct(ld({ '@type': 'Product', name: 'Bag', ...extra }), url)!
+        .fabric;
+    expect(material({ material: ['Leather', 'Canvas'] })).toBe(
+      'Leather, Canvas',
+    );
+    expect(
+      material({ additionalProperty: { name: 'Material', value: 'Suede' } }),
+    ).toBe('Suede');
+  });
+
+  it('lists each photo once', () => {
+    const html = ld({
+      '@type': 'Product',
+      image: [
+        'https://cdn.shop.com/a_600x.jpg?v=1',
+        'https://cdn.shop.com/a.jpg?v=1&width=1200',
+        'https://cdn.shop.com/image?id=1&w=9',
+        'https://cdn.shop.com/image?id=2&w=9',
+      ],
+    });
+    expect(readProduct(html, url)!.images).toHaveLength(3);
+  });
+
   it('ignores images that are not web addresses', () => {
     const html = ld({
       '@type': 'Product',

@@ -1,7 +1,10 @@
 import { Parser } from 'htmlparser2';
 import type { GarmentCategory } from '../garment-category.enum';
 import type { GarmentColor } from '../garment-color.enum';
+import { type Json, type PageData, readLines, readPage } from './page-data';
 import { readCategory, readColor, readColorFromName } from './product-words';
+import { readCare, readFabric, readLabelled } from './read-fabric';
+import { readShopify } from './shopify';
 
 export interface ShopProduct {
   name?: string;
@@ -11,53 +14,128 @@ export interface ShopProduct {
   currency?: string;
   color?: GarmentColor;
   category?: GarmentCategory;
+  /** Only when it comes in one size. */
+  size?: string;
+  /** What it is made of, in the shop's words. */
+  fabric?: string;
+  /** How to wash it. */
+  notes?: string;
   /** Addresses of product photos, best first. */
   images: string[];
 }
 
-type Json = Record<string, unknown>;
-
-interface PageData {
-  meta: Map<string, string[]>;
-  jsonLd: unknown[];
-}
-
 const MAX_TEXT = 200;
-const MAX_IMAGES = 3;
+/** As many as a garment can have. */
+const MAX_IMAGES = 8;
 /** Shops write these when they have nothing to say. */
 const PLACEHOLDER = /^(?:undefined|null|none|n\/?a|-|default title)$/i;
+const COLOR_LABEL = /^(?:colou?r|farbe|couleur|color|colore|цвет)$/i;
 
 /**
  * Read the product a shop page describes in its published data: schema.org
- * JSON-LD first, then Open Graph tags. Returns null when the page isn't about
- * one product.
+ * JSON-LD first, then what Shopify shops publish separately (`shopifyData`),
+ * schema.org attributes and Open Graph tags. Returns null when the page isn't
+ * about one product.
  */
-export function readProduct(html: string, pageUrl: URL): ShopProduct | null {
-  const { meta, jsonLd } = readPage(html);
-  const found = merge(readListed(jsonLd, pageUrl), readTags(meta));
+export function readProduct(
+  html: string,
+  pageUrl: URL,
+  shopifyData?: unknown,
+): ShopProduct | null {
+  const page = readPage(html);
+  const found = [
+    readListed(page.jsonLd, pageUrl),
+    readShopify(shopifyData, html, pageUrl),
+    readListed([page.microdata], pageUrl),
+    readTags(page.meta),
+  ].reduce(merge, null);
   if (!found) return null;
 
-  const { name = '', brand, color = '', category = '', offer, images } = found;
+  const { offer } = found;
+  const name = text(found.name) ?? '';
+  const description = readLines(found.description);
   return {
     name: name || undefined,
-    brand,
+    brand: text(found.brand) ?? shopName(page),
     ...offer,
-    color: readColor(color) ?? readColorFromName(name),
-    category: readCategory(name) ?? readCategory(category),
-    images: [
-      ...new Set(images.flatMap((src) => webAddress(src, pageUrl) ?? [])),
-    ].slice(0, MAX_IMAGES),
+    color: findProductColor(found.color, name, page.lines),
+    category: readCategory(name) ?? readCategory(found.category ?? ''),
+    size: text(found.size),
+    fabric: readFabric(text(found.material), description, page.lines),
+    notes: readCare(description, page.lines),
+    images: pickImages([...found.images, ...page.gallery], pageUrl),
   };
 }
 
 /** What a page says, in the shop's own words. */
-interface Found {
+export interface Found {
   name?: string;
   brand?: string;
   color?: string;
   category?: string;
+  size?: string;
+  material?: string;
+  /** May hold HTML. */
+  description?: string;
   offer?: { price: number; currency?: string };
   images: string[];
+}
+
+function findProductColor(
+  color = '',
+  name: string,
+  lines: string[],
+): GarmentColor | undefined {
+  return (
+    readColor(color) ??
+    readColorFromName(name) ??
+    readColor(readLabelled(lines, COLOR_LABEL) ?? '')
+  );
+}
+
+/** A shop that names no brand usually sells its own. */
+function shopName({ meta, jsonLd }: PageData): string | undefined {
+  const site = withGraph(jsonLd).find(
+    (node) => hasType(node, 'WebSite') || hasType(node, 'Organization'),
+  );
+  const name =
+    text(meta.get('og:site_name')?.[0]) ?? (site ? text(site.name) : undefined);
+  return name
+    ?.replace(/\s+[-–—|]\s.*$/, '')
+    .replace(/^(?:www\.)?([\w-]+)\.(?:com|net|co|store|shop)(?:\.\w+)?$/i, '$1')
+    .replace(
+      /\s+(?:au|australia|us|usa|uk|nz|eu|official|online|store|shop)(?=\s|$)/gi,
+      '',
+    );
+}
+
+/** Parameters that only change how large or sharp an image is. */
+const IMAGE_SIZING =
+  /^(?:w|h|width|height|wid|hei|q|qlt|quality|crop|fit|fm|fmt|format|auto|dpr|v|sw|sh|sm)$/i;
+
+/** Each photo once; shops list the same one in several sizes. */
+function pickImages(sources: string[], pageUrl: URL): string[] {
+  const images = new Map<string, string>();
+  for (const src of sources) {
+    const url = webAddress(src, pageUrl);
+    if (!url) continue;
+    const key = imageKey(url);
+    if (!images.has(key)) images.set(key, url.href);
+  }
+  return [...images.values()].slice(0, MAX_IMAGES);
+}
+
+function imageKey(url: URL): string {
+  const params = [...url.searchParams]
+    .filter(([name]) => !IMAGE_SIZING.test(name))
+    .map(([name, value]) => `${name}=${value}`);
+  // Shopify serves its files both from its own address and from the shop's.
+  const file = /\/(?:cdn\/shop|s\/files(?:\/\d+)+)\/(.+)$/.exec(url.pathname);
+  const path = (file ? file[1] : url.host + url.pathname).replace(
+    /_(?:\d+x\d*|x\d+)(?:_crop_\w+)?(?=(?:@\dx)?\.\w+$)/,
+    '',
+  );
+  return [path, ...params].join('&');
 }
 
 /** The first of two, with gaps filled from the second. */
@@ -69,6 +147,13 @@ function merge(first: Found | null, second: Found | null): Found | null {
   return {
     ...second,
     ...Object.fromEntries(given),
+    // One may know the price and the other its currency.
+    offer: first.offer
+      ? {
+          price: first.offer.price,
+          currency: first.offer.currency ?? second.offer?.currency,
+        }
+      : second.offer,
     images: [...first.images, ...second.images],
   };
 }
@@ -90,6 +175,8 @@ function readTags(meta: PageData['meta']): Found | null {
     brand: tag('product:brand', 'og:brand'),
     color: tag('product:color'),
     category: tag('product:category'),
+    material: tag('product:material'),
+    description: tag('og:description', 'description'),
     offer:
       price === undefined
         ? undefined
@@ -101,50 +188,6 @@ function readTags(meta: PageData['meta']): Found | null {
       (name) => meta.get(name) ?? [],
     ),
   };
-}
-
-function readPage(html: string): PageData {
-  const meta = new Map<string, string[]>();
-  const jsonLd: unknown[] = [];
-  let script: string | undefined;
-  const parser = new Parser({
-    onopentag(name, attributes) {
-      if (name === 'meta' && attributes.content) {
-        const key = (attributes.property ?? attributes.name)?.toLowerCase();
-        if (key) meta.set(key, [...(meta.get(key) ?? []), attributes.content]);
-      } else if (
-        name === 'script' &&
-        /^\s*application\/ld\+json\b/i.test(attributes.type ?? '')
-      ) {
-        script = '';
-      }
-    },
-    ontext(data) {
-      if (script !== undefined) script += data;
-    },
-    onclosetag(name) {
-      if (name !== 'script' || script === undefined) return;
-      const data = parseJson(script);
-      if (data !== undefined) jsonLd.push(data);
-      script = undefined;
-    },
-  });
-  parser.end(html);
-  return { meta, jsonLd };
-}
-
-/** Parse JSON-LD, allowing for line breaks in text and comment wrappers. */
-function parseJson(source: string): unknown {
-  const json = source
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u001f]+/g, ' ')
-    .replace(/^\s*(?:<!--|\/\/\s*<!\[CDATA\[|<!\[CDATA\[)/, '')
-    .replace(/(?:-->|(?:\/\/\s*)?\]\]>|;)\s*$/, '');
-  try {
-    return JSON.parse(json);
-  } catch {
-    return undefined;
-  }
 }
 
 const isObject = (value: unknown): value is Json =>
@@ -178,13 +221,16 @@ const hasType = (node: Json, type: string) =>
       name.replace(/^https?:\/\/schema\.org\//, '') === type,
   );
 
-/** The product in a page's JSON-LD. */
-function readListed(jsonLd: unknown[], pageUrl: URL): Found | null {
-  // Only what a page is about: lists hold other products to look at.
-  const nodes = jsonLd
+/** What a page is about. Lists hold other products to look at. */
+const withGraph = (jsonLd: unknown[]): Json[] =>
+  jsonLd
     .flatMap((data) => objects(data))
     .flatMap((node) => [node, ...objects(node['@graph'])])
     .flatMap((node) => [node, ...objects(node.mainEntity)]);
+
+/** The product in schema.org data. */
+function readListed(data: unknown[], pageUrl: URL): Found | null {
+  const nodes = withGraph(data);
   const product = pickProduct(nodes, pageUrl);
   if (!product) return null;
 
@@ -195,12 +241,32 @@ function readListed(jsonLd: unknown[], pageUrl: URL): Found | null {
   const chosen = linked.length < variants.length ? linked : [];
   return {
     name: text(product.name) ?? text(linked[0]?.name),
-    brand: nameOf(product.brand) ?? nameOf(linked[0]?.brand),
+    brand: findBrand(product) ?? findBrand(linked[0] ?? {}),
     color: findColor(product, linked),
     category: nameOf(product.category),
+    size: shared((variants.length ? variants : [product]).map(sizeOf)),
+    material: findMaterial(product) ?? findMaterial(linked[0] ?? {}),
+    description: [product, ...linked]
+      .map((node) => node.description)
+      .find((value) => typeof value === 'string'),
     offer: readOffers(linked, pageUrl) ?? readOffers([product], pageUrl),
     images: [...chosen, product, ...linked].flatMap(readImages),
   };
+}
+
+const findBrand = (node: Json) =>
+  nameOf(node.brand) ?? nameOf(node.manufacturer);
+
+const sizeOf = (node: Json) =>
+  items(node.size).length > 1 ? undefined : nameOf(node.size);
+
+function findMaterial(node: Json): string | undefined {
+  const stated = items(node.material).flatMap((item) => nameOf(item) ?? []);
+  if (stated.length) return stated.join(', ');
+  const property = objects(node.additionalProperty).find(({ name }) =>
+    /^(?:fabric|material|composition)/i.test(text(name) ?? ''),
+  );
+  return property && text(property.value);
 }
 
 function pickProduct(nodes: Json[], pageUrl: URL): Json | undefined {
@@ -329,8 +395,8 @@ function withoutShopName(title?: string, shop?: string): string | undefined {
   return title;
 }
 
-function webAddress(src: string, pageUrl: URL): string | undefined {
+function webAddress(src: string, pageUrl: URL): URL | undefined {
   if (!URL.canParse(src, pageUrl.href)) return undefined;
   const url = new URL(src, pageUrl);
-  return /^https?:$/.test(url.protocol) ? url.href : undefined;
+  return /^https?:$/.test(url.protocol) ? url : undefined;
 }

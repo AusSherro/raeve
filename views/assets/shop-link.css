@@ -27,3 +27,59 @@
 .shop-link__status[data-state='failed'] {
   color: var(--thread);
 }
+
+.shop-link__photos {
+  min-width: 0;
+  margin-block-start: 0.5rem;
+}
+
+.shop-link__photos[hidden] {
+  display: none;
+}
+
+.shop-link__photos legend {
+  margin-block-end: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.shop-link__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.shop-link__choice {
+  position: relative;
+  cursor: pointer;
+}
+
+.shop-link__choice img {
+  width: 5rem;
+  height: 6.5rem;
+  background: var(--paper);
+  object-fit: cover;
+}
+
+/* Marked with tape, like every current selection. */
+.shop-link__choice:has(:checked) img {
+  box-shadow: 0 0 0 4px var(--tape);
+}
+
+.shop-link__choice:has(:checked)::after {
+  content: '✓';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  width: 1.6rem;
+  height: 1.6rem;
+  background: var(--tape);
+  color: var(--ink);
+  font-weight: 700;
+  place-items: center;
+}
+
+.shop-link__choice:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}

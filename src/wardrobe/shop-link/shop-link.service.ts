@@ -9,6 +9,7 @@ import {
   type PublicResponse,
 } from './public-fetch';
 import { readProduct, type ShopProduct } from './read-product';
+import { shopifyDataUrl } from './shopify';
 
 export type ShopLinkProblem =
   FetchProblem | 'blocked' | 'notFound' | 'noProduct' | 'noPhoto';
@@ -31,12 +32,19 @@ const PAGE: PublicFetchOptions = {
   maxBytes: 10 * 1024 * 1024,
   timeoutMs: 15_000,
 };
+const SHOPIFY_DATA: PublicFetchOptions = {
+  accept: 'application/json,text/javascript',
+  maxBytes: 5 * 1024 * 1024,
+  timeoutMs: 8_000,
+};
 const PHOTO: PublicFetchOptions = {
   accept: 'image/webp,image/jpeg,image/png',
   maxBytes: 25 * 1024 * 1024,
   timeoutMs: 20_000,
 };
 const PHOTO_FORMATS = ['jpeg', 'png', 'webp', 'gif', 'avif', 'heif'];
+/** Longest side of the smallest image that can be a product photo. */
+const MIN_PHOTO_SIZE = 200;
 const MAX_PIXELS = 100_000_000;
 
 const BLOCKED_STATUSES = [401, 403, 407, 429, 451, 503];
@@ -53,11 +61,30 @@ export class ShopLinkService {
   async read(input: string): Promise<ShopLinkResult> {
     const page = await this.fetch(findLink(input), PAGE);
     const html = decodeHtml(page);
-    const product = page.status < 400 ? readProduct(html, page.url) : null;
+    const product =
+      page.status < 400
+        ? readProduct(html, page.url, await this.readShopifyData(html, page))
+        : null;
     if (!product) {
       throw new ShopLinkError(BOT_CHECK.test(html) ? 'blocked' : 'noProduct');
     }
     return { ...product, shop: page.url.hostname.replace(/^www\./, '') };
+  }
+
+  /** Shopify pages leave out most photos, but the shop publishes them. */
+  private async readShopifyData(
+    html: string,
+    { url }: PublicResponse,
+  ): Promise<unknown> {
+    const address = shopifyDataUrl(html, url);
+    if (!address) return undefined;
+    try {
+      const { status, body } = await this.fetch(address, SHOPIFY_DATA);
+      return status === 200 ? JSON.parse(body.toString('utf8')) : undefined;
+    } catch (err) {
+      this.logger.debug(`Only the page of ${url.host} is read: ${String(err)}`);
+      return undefined;
+    }
   }
 
   /** A photo from a shop, in a form the browser can add to the garment. */
@@ -65,8 +92,11 @@ export class ShopLinkService {
     const { body } = await this.fetch(findLink(address), PHOTO);
     try {
       const image = sharp(body, { limitInputPixels: MAX_PIXELS });
-      const { format } = await image.metadata();
+      const { format, width, height } = await image.metadata();
       if (!PHOTO_FORMATS.includes(format)) throw new Error(`It is ${format}`);
+      if (Math.max(width, height) < MIN_PHOTO_SIZE) {
+        throw new Error('It is an icon or colour sample');
+      }
       return await image
         .autoOrient()
         .resize(STORED_PHOTO_SIZE, STORED_PHOTO_SIZE, {

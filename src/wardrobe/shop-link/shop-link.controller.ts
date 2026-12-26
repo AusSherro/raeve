@@ -30,6 +30,8 @@ export const SHOP_LINK_MESSAGES: Record<ShopLinkProblem, string> = {
 };
 
 const LIMIT = { default: { limit: 30, ttl: seconds(60) } };
+/** One link can have eight photos. */
+const PHOTO_LIMIT = { default: { limit: 120, ttl: seconds(60) } };
 
 @UseGuards(ConditionalAuthGuard)
 @Controller('shop-link')
@@ -62,7 +64,7 @@ export class ShopLinkController {
 
   /** A shop's photo, which the browser itself isn't allowed to read. */
   @Post('photo')
-  @Throttle(LIMIT)
+  @Throttle(PHOTO_LIMIT)
   @HttpCode(200)
   async photo(
     @Body() body: { link?: unknown },

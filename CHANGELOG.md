@@ -32,3 +32,4 @@ This changelog starts with Raeve.
 - Search matches color, category, size and tags as well as names, "Wore it today" can be undone, and typing "Tops" no longer makes a second category beside "tops".
 - Interface translated in full into German, Spanish, French, Italian and Russian.
 - New screenshots, a user guide in `docs/guide.md`, and design notes that match the current code.
+- Shop links show all of the shop's photos to pick from, and also fill in fabric and washing instructions. Brand, color and photos are found on more shops.

@@ -39,6 +39,29 @@ describe('ShopLinkService', () => {
     await expect(service.read(link)).resolves.toMatchObject({ name: 'Tée' });
   });
 
+  it.each([
+    ['uses', '{"variants":[],"title":"Tee","vendor":"Acme"}', 'Acme'],
+    ['does without', '<html>', undefined],
+  ])('%s what a Shopify shop publishes', async (_name, data, brand) => {
+    class ShopifyService extends ShopLinkService {
+      protected fetchPublic(url: URL): Promise<PublicResponse> {
+        const body = url.pathname.endsWith('.js')
+          ? data
+          : `${product} <script>Shopify.shop = "a"</script>`;
+        return Promise.resolve({
+          url,
+          status: 200,
+          headers: {},
+          body: Buffer.from(body),
+        });
+      }
+    }
+    const { name, brand: found } = await new ShopifyService().read(
+      'https://shop.com/products/tee',
+    );
+    expect([name, found]).toEqual(['Tée', brand]);
+  });
+
   it.each<[string, Answer | Error]>([
     ['blocked', { status: 403, body: product }],
     ['blocked', { status: 429 }],
