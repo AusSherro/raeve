@@ -68,6 +68,10 @@ https://nestjs-i18n.com/quick-start --}}
     <script type="module" src="/modules/pwa-install.bundle.js"></script>
     {{/if}} {{! Include assets/main.css and build output from
     TailwindCSS/DaisyUI }}
+    {{! Found late otherwise, and the headline jumps when they replace the
+    fallback fonts. }}
+    <link rel="preload" href="/fonts/sofia-sans-extra-condensed/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/onest/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link href="/bundle.css" rel="stylesheet" />
     <meta name="theme-color" content="#dfe9db" />
     <script>

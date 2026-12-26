@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import { type ChildProcess, fork } from 'node:child_process';
 import { constants, setPriority } from 'node:os';
 import { join } from 'node:path';
+import { seenPeople, type SeenPerson } from './seen-people';
 import type { Piece, WornPieces } from './worn-clothes';
 
 export interface CleanupJob {
@@ -17,7 +18,11 @@ export interface CleanupJob {
   piece?: Piece;
 }
 
-export type CleanupRequest = CleanupJob & { id: number };
+export type CleanupRequest = CleanupJob & {
+  id: number;
+  /** Found while reading the photo, so there is no need to look again. */
+  seen?: SeenPerson;
+};
 
 export interface CleanupResult {
   cutout: Uint8Array;
@@ -113,8 +118,24 @@ export class PhotoCleaner {
       return;
     }
     const child = this.child ?? this.startChild();
+    void this.begin(this.current, child);
+  }
+
+  private async begin(job: Job, child: ChildProcess): Promise<void> {
+    const { request } = job;
+    // Only a photo that is new needs more than a moment.
+    if (!request.masks && !request.cutout) {
+      await seenPeople.whenRead();
+      if (request.worn !== false) {
+        request.seen = await seenPeople
+          .recall(request.photo)
+          .catch(() => undefined);
+      }
+      // The process may have stopped while waiting, which rejects the job.
+      if (this.current !== job || this.child !== child || this.closed) return;
+    }
     this.stopAfter(JOB_TIMEOUT_MS, child);
-    child.send(this.current.request, (err) => {
+    child.send(request, (err) => {
       // The exit handler rejects the job.
       if (err) child.kill('SIGKILL');
     });

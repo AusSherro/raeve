@@ -7,12 +7,14 @@ import {
   runModel,
 } from '../cleanup/clothes-models';
 import {
+  coversCloth,
   cutOutPiece,
   drawPieces,
   type Grid,
   guessPieces,
   hasPieces,
 } from '../cleanup/worn-clothes';
+import type { SeenPerson } from '../cleanup/seen-people';
 import type { ReadingMessage, ReadingRequest } from './photo-reader';
 
 /**
@@ -39,23 +41,30 @@ const send = (message: ReadingMessage) => process.send?.(message);
 const ignoreDownload = () => undefined;
 
 /** Down to the largest piece of clothing, if someone is wearing it. */
-async function withoutPerson(photo: Buffer): Promise<Buffer> {
+async function withoutPerson(
+  photo: Buffer,
+): Promise<{ photo: Buffer; person?: SeenPerson }> {
   const person = await findPerson(photo);
-  if (!person.worn) return photo;
+  if (!person.worn) return { photo };
+  let seen: SeenPerson | undefined;
   let grid: Grid;
   try {
     grid = await findClothes(photo, folder, ignoreDownload);
+    if (hasPieces(grid) && coversCloth(person, grid)) seen = { person, grid };
   } catch (err) {
     console.warn('Could not use the clothes model:', err);
     grid = guessPieces(person);
   }
-  if (!hasPieces(grid)) return photo;
+  if (!hasPieces(grid)) return { photo };
   const { names, masks } = await drawPieces(photo, grid);
   const piece = await cutOutPiece(photo, masks, names[0]);
-  return sharp(piece).trim().toBuffer();
+  return { photo: await sharp(piece).trim().toBuffer(), person: seen };
 }
 
-async function read({ photo, piece }: ReadingRequest): Promise<number[]> {
+async function read({
+  photo,
+  piece,
+}: ReadingRequest): Promise<{ seen: number[]; person?: SeenPerson }> {
   const model = await downloadModel(IMAGE_MODEL, folder, ignoreDownload);
   const small = await sharp(photo)
     .autoOrient()
@@ -65,8 +74,8 @@ async function read({ photo, piece }: ReadingRequest): Promise<number[]> {
     })
     .png({ compressionLevel: 1 })
     .toBuffer();
-  const garment = piece ? small : await withoutPerson(small);
-  const data = await sharp(garment)
+  const garment = piece ? { photo: small } : await withoutPerson(small);
+  const data = await sharp(garment.photo)
     .flatten({ background: '#ffffff' })
     .toColourspace('srgb')
     .resize(IMAGE_SIZE, IMAGE_SIZE, { fit: 'contain', background: '#ffffff' })
@@ -80,9 +89,8 @@ async function read({ photo, piece }: ReadingRequest): Promise<number[]> {
       pixels[c * plane + i] = (data[i * 3 + c] / 255 - MEAN[c]) / SPREAD[c];
     }
   }
-  return Array.from(
-    await runModel(model, pixels, [1, 3, IMAGE_SIZE, IMAGE_SIZE]),
-  );
+  const seen = await runModel(model, pixels, [1, 3, IMAGE_SIZE, IMAGE_SIZE]);
+  return { seen: Array.from(seen), person: garment.person };
 }
 
 let queue = Promise.resolve();
@@ -93,7 +101,7 @@ process.on('message', (request: ReadingRequest) => {
   queue = queue
     .then(() => read(request))
     .then(
-      (seen) => void send({ id: request.id, seen }),
+      (answer) => void send({ id: request.id, ...answer }),
       (err) => void send({ id: request.id, problem: String(err) }),
     )
     .finally(() => waiting--);
