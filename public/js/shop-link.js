@@ -46,7 +46,9 @@ export const wireUpShopLink = (photoPicker) => {
 
   const show = (state, ...sentences) => {
     status.dataset.state = state;
-    status.textContent = sentences.filter(Boolean).join(' ');
+    const sentence = sentences.filter(Boolean).join(' ');
+    // Setting the same text again would have screen readers repeat it.
+    if (status.textContent !== sentence) status.textContent = sentence;
   };
 
   const missingFields = (hasPhoto) => [
@@ -59,6 +61,8 @@ export const wireUpShopLink = (photoPicker) => {
     ),
   ];
 
+  let showFilledIn;
+
   const fill = async () => {
     const { message, price, images, ...details } = await (
       await post('/shop-link', input.value)
@@ -69,14 +73,24 @@ export const wireUpShopLink = (photoPicker) => {
       'link',
     );
     const hasPhoto = await shopPhotos.show(images);
-    const missing = missingFields(hasPhoto);
-    show(
-      'done',
-      message,
-      images.length && !hasPhoto && text.textNoPhoto,
-      missing.length && `${text.textMissing}: ${missing.join(', ')}.`,
-    );
+    showFilledIn = () => {
+      const missing = missingFields(hasPhoto);
+      show(
+        'done',
+        message,
+        images.length && !hasPhoto && text.textNoPhoto,
+        missing.length && `${text.textMissing}: ${missing.join(', ')}.`,
+      );
+    };
+    showFilledIn();
   };
+
+  // The photo or the person may fill in what the page didn't have.
+  for (const event of ['input', 'fieldssuggested']) {
+    form.addEventListener(event, () => {
+      if (status.dataset.state === 'done') showFilledIn();
+    });
+  }
 
   const start = async () => {
     if (button.disabled) return;

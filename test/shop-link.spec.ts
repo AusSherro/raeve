@@ -92,6 +92,27 @@ test.describe('Shop links', () => {
     await expect(photos.nth(2)).not.toBeChecked();
   });
 
+  test('stops naming a detail as missing once it is filled in', async ({
+    page,
+  }) => {
+    await mockShop(page, { name: 'Shirt', category: 'tops', brand: 'Acme' });
+    let sendDetails = () => {};
+    const looked = new Promise<void>((resolve) => (sendDetails = resolve));
+    await page.route('**/photo-details', async (route) => {
+      await looked;
+      await route.fulfill({ json: { category: 'tops', color: 'pink' } });
+    });
+    await page.goto('/wardrobe/new');
+    await fillIn(page);
+    const status = page.locator('#shop-link-status');
+    await expect(status).toContainText('page: Color, Fabric, Purchase Price');
+
+    sendDetails();
+    await expect(status).toContainText('page: Fabric, Purchase Price');
+    await page.fill('input[name="fabric"]', 'Linen');
+    await expect(status).toContainText('page: Purchase Price');
+  });
+
   test('keeps what was typed and replaces the last link', async ({ page }) => {
     await mockShop(page, { name: 'First', brand: 'Acme', price: 10 });
     await page.goto('/wardrobe/new');

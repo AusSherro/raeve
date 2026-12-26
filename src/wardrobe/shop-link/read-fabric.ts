@@ -28,7 +28,7 @@ const MAIN_PART = /^(?:main|body|self|shell|outer)$/i;
 const LABEL =
   /^(?:fabrics?|materials?|composition|fabrication|made (?:from|of)|(?:fabric|material)s? (?:and|&) care|care (?:and|&) (?:fabric|material)s?|material(?:ien)?|zusammensetzung|matières?|matériau|composición|composizione|materiale|состав|материал)$/i;
 const CARE =
-  /\b(?:machine wash|hand ?wash|wash(?:ed)? (?:cold|warm|separately|inside)|(?:cold|warm|cool|gentle)[\w ]* wash|dry ?clean|tumble dry|line dry|dry flat|(?:cool|warm|low) iron|do not (?:bleach|iron|wash|tumble))/i;
+  /\b(?:machine wash|hand ?wash|wash(?:ed)? (?:cold|warm|separately|before|at \d)|wash (?:\w+ )?inside|wash (?:dark|light|with|similar|like)[\w ]* colou?rs?|(?:cold|warm|cool|gentle)[\w ]* wash|dry ?clean|tumble dry|(?:line|drip) dry|dry (?:flat|in (?:the )?shade|away from)|(?:cool|warm|low|medium|hot) iron|iron (?:on|inside|at) |do not (?:bleach|iron|wash|soak|wring|tumble|dry))/i;
 
 const MAX_FABRIC = 255;
 /** Longer ones are not meant to be read by people. */
@@ -36,7 +36,9 @@ const MAX_LINE = 3000;
 const MAX_LABELLED = 80;
 /** Lines this far apart are about different things, such as other products. */
 const NEARBY_LINES = 6;
-const MAX_CARE_LINES = 6;
+const MAX_CARE_LINES = 12;
+/** Other lines allowed between two instructions, such as a heading. */
+const MAX_CARE_GAP = 2;
 const MAX_CARE_LINE = 200;
 
 const total = (shares: string) =>
@@ -106,14 +108,24 @@ export function readFabric(
 /** Washing instructions, taken from the first place that has them. */
 export function readCare(...sources: string[][]): string | undefined {
   for (const lines of sources) {
-    const first = lines.findIndex(isCare);
-    if (first === -1) continue;
-    return lines
-      .slice(first, first + MAX_CARE_LINES)
-      .filter(isCare)
-      .join('\n');
+    const care = findCare(lines);
+    if (care.length) return care.join('\n');
   }
   return undefined;
+}
+
+/** The first list of instructions; a later one is for another product. */
+function findCare(lines: string[]): string[] {
+  const care: string[] = [];
+  let last = lines.findIndex(isCare);
+  if (last === -1) return care;
+  for (let at = last; at <= last + MAX_CARE_GAP + 1; at++) {
+    if (!lines[at] || !isCare(lines[at])) continue;
+    if (!care.includes(lines[at])) care.push(lines[at]);
+    if (care.length === MAX_CARE_LINES) break;
+    last = at;
+  }
+  return care;
 }
 
 const isCare = (line: string) =>

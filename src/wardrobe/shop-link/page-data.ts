@@ -10,6 +10,8 @@ export interface PageData {
   microdata?: Json;
   /** Full-size photos WooCommerce lists beside its gallery. */
   gallery: string[];
+  /** Data the page's own scripts start with, not parsed yet. */
+  state: string[];
   /** What a visitor reads, one line per block, menus left out. */
   lines: string[];
 }
@@ -18,6 +20,8 @@ export interface PageData {
 const INLINE = new Set(
   'a abbr b bdi em font i label mark small span strong sub sup u'.split(' '),
 );
+/** A script that only stores data: `window.__STATE__ = {…}`. */
+const STATE = /^\s*(?:window|self|globalThis)[\w$.[\]"']*\s*=\s*(?=\{)/;
 const UNREAD = new Set(
   'script style noscript template svg nav header footer select'.split(' '),
 );
@@ -74,7 +78,8 @@ export function readPage(html: string): PageData {
   const gallery: string[] = [];
   const microdata = new MicrodataReader();
   const lines = new LineReader();
-  let script: string | undefined;
+  const state: string[] = [];
+  let script: { isJsonLd: boolean; isJson: boolean; text: string } | undefined;
   const parser = new Parser({
     onopentag(name, attributes) {
       microdata.openTag(name, attributes);
@@ -85,24 +90,32 @@ export function readPage(html: string): PageData {
       if (name === 'meta' && attributes.content) {
         const key = (attributes.property ?? attributes.name)?.toLowerCase();
         if (key) meta.set(key, [...(meta.get(key) ?? []), attributes.content]);
-      } else if (
-        name === 'script' &&
-        /^\s*application\/ld\+json\b/i.test(attributes.type ?? '')
-      ) {
-        script = '';
+      } else if (name === 'script') {
+        const type = attributes.type ?? '';
+        script = {
+          isJsonLd: /^\s*application\/ld\+json\b/i.test(type),
+          isJson: /^\s*application\/json\b/i.test(type),
+          text: '',
+        };
       }
     },
     ontext(data) {
-      if (script !== undefined) script += data;
+      if (script) script.text += data;
       microdata.addText(data);
       lines.addText(data);
     },
     onclosetag(name) {
       microdata.closeTag();
       lines.closeTag(name);
-      if (name !== 'script' || script === undefined) return;
-      const data = parseJson(script);
-      if (data !== undefined) jsonLd.push(data);
+      if (name !== 'script' || !script) return;
+      if (script.isJsonLd) {
+        const data = parseJson(script.text);
+        if (data !== undefined) jsonLd.push(data);
+      } else if (script.isJson) {
+        state.push(script.text);
+      } else if (STATE.test(script.text)) {
+        state.push(script.text.replace(STATE, ''));
+      }
       script = undefined;
     },
   });
@@ -112,6 +125,7 @@ export function readPage(html: string): PageData {
     jsonLd,
     microdata: microdata.product,
     gallery,
+    state,
     lines: lines.finish(),
   };
 }
@@ -158,8 +172,8 @@ export function readLines(html: unknown): string[] {
   return lines.finish();
 }
 
-/** Parse JSON-LD, allowing for line breaks in text and comment wrappers. */
-function parseJson(source: string): unknown {
+/** Parse JSON in a page, allowing for line breaks in text and comment wrappers. */
+export function parseJson(source: string): unknown {
   const json = source
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f]+/g, ' ')

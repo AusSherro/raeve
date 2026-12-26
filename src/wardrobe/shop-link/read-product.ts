@@ -2,6 +2,7 @@ import { Parser } from 'htmlparser2';
 import type { GarmentCategory } from '../garment-category.enum';
 import type { GarmentColor } from '../garment-color.enum';
 import { type Json, type PageData, readLines, readPage } from './page-data';
+import { readState } from './read-state';
 import { readCategory, readColor, readColorFromName } from './product-words';
 import { readCare, readFabric, readLabelled } from './read-fabric';
 import { readShopify } from './shopify';
@@ -52,18 +53,22 @@ export function readProduct(
   if (!found) return null;
 
   const { offer } = found;
+  const shown = readState(page.state, found.sku);
   const name = text(found.name) ?? '';
   const description = readLines(found.description);
   return {
     name: name || undefined,
     brand: text(found.brand) ?? shopName(page),
     ...offer,
-    color: findProductColor(found.color, name, page.lines),
+    color: findProductColor(found.color ?? shown?.color, name, page.lines),
     category: readCategory(name) ?? readCategory(found.category ?? ''),
     size: text(found.size),
     fabric: readFabric(text(found.material), description, page.lines),
     notes: readCare(description, page.lines),
-    images: pickImages([...found.images, ...page.gallery], pageUrl),
+    images: pickImages(
+      [...found.images, ...(shown?.images ?? []), ...page.gallery],
+      pageUrl,
+    ),
   };
 }
 
@@ -74,6 +79,8 @@ export interface Found {
   color?: string;
   category?: string;
   size?: string;
+  /** The shop's number for the version the page shows. */
+  sku?: string;
   material?: string;
   /** May hold HTML. */
   description?: string;
@@ -245,13 +252,26 @@ function readListed(data: unknown[], pageUrl: URL): Found | null {
     color: findColor(product, linked),
     category: nameOf(product.category),
     size: shared((variants.length ? variants : [product]).map(sizeOf)),
+    sku: text(product.sku),
     material: findMaterial(product) ?? findMaterial(linked[0] ?? {}),
     description: [product, ...linked]
       .map((node) => node.description)
       .find((value) => typeof value === 'string'),
-    offer: readOffers(linked, pageUrl) ?? readOffers([product], pageUrl),
+    offer:
+      readOffers(linked, pageUrl) ??
+      readOffers([product], pageUrl) ??
+      readOffers([shownVersion(product)], pageUrl),
     images: [...chosen, product, ...linked].flatMap(readImages),
   };
+}
+
+/** A product with only the offers for the version the page itself shows. */
+function shownVersion(product: Json): Json {
+  const sku = text(product.sku);
+  const offers = objects(product.offers).filter(
+    (offer) => sku !== undefined && text(offer.sku) === sku,
+  );
+  return { offers };
 }
 
 const findBrand = (node: Json) =>
