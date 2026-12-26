@@ -19,7 +19,7 @@ Press **New Garment** and choose a photo. Raeve suggests a name, category and co
 
 <img src="images/new-garment.webp" alt="The add form with a photo of a green shirt, and its name, category and colour filled in from the photo" width="820" />
 
-- **Shop link:** paste the address of a product page and press **Fill in** to get the shop's photo, name, brand, price and colour. Raeve only opens public websites, never devices on your network. Some shops block it, and then you fill in the form yourself.
+- **Shop link:** paste the address of a product page and press **Fill in** to get the shop's name, brand, price, colour, fabric and washing instructions (in Notes), as far as the page states them. The shop's photos appear below it: tap the ones you want. Raeve only opens public websites, never devices on your network. Some shops block it, and then you fill in the form yourself.
 - **Add many**, in the wardrobe's **⋯** menu: pick all your photos at once. Each one becomes a garment, and you check the suggested details afterwards.
 - **Wishlist:** tick **On my wishlist** for something you don't own yet. When you buy it, press **Bought it** on its page.
 - **Should I buy it?** (on the wishlist, and in the wardrobe's **More** menu): paste a product page to see whether you already own something like it, how much of your wardrobe it goes with, and up to four outfits it would make. Nothing is saved unless you press **Add to wishlist**. If a shop blocks Raeve, describe the garment yourself. Something already on your wishlist has the same button on its page.

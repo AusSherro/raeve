@@ -102,6 +102,8 @@ export type I18nTranslations = {
         "SHOP_LINK": string;
         "SHOP_LINK_FILL": string;
         "SHOP_LINK_HINT": string;
+        "SHOP_LINK_PHOTOS": string;
+        "SHOP_LINK_PHOTO": string;
         "SHOP_LINK_READING": string;
         "SHOP_LINK_DONE": string;
         "SHOP_LINK_CURRENCY": string;

@@ -3,9 +3,17 @@
  * because browsers don't let one site read another.
  */
 import { suggestFields } from './suggest-fields.js';
+import { wireUpShopPhotos } from './shop-photos.js';
 
 /** Fields a shop page can fill, in the order they are named when missing. */
-const FIELDS = ['name', 'category', 'brand', 'color', 'purchasePrice'];
+const FIELDS = [
+  'name',
+  'category',
+  'brand',
+  'color',
+  'fabric',
+  'purchasePrice',
+];
 
 const post = async (path, link) => {
   const response = await fetch(path, {
@@ -26,30 +34,23 @@ export const wireUpShopLink = (photoPicker) => {
   const status = document.getElementById('shop-link-status');
   const form = root.closest('form');
   const text = root.dataset;
-  /** The photo from the last link, which the next link replaces. */
-  let shopPhoto;
+  const shopPhotos = wireUpShopPhotos(
+    document.getElementById('shop-link-photos'),
+    photoPicker,
+    async (image) => {
+      const response = await post('/shop-link/photo', image);
+      return response.blob();
+    },
+    text.textShopPhoto,
+  );
 
   const show = (state, ...sentences) => {
     status.dataset.state = state;
     status.textContent = sentences.filter(Boolean).join(' ');
   };
 
-  /** Shops list several photos; use the first that works. */
-  const loadPhoto = async (images) => {
-    for (const image of images) {
-      try {
-        const response = await post('/shop-link/photo', image);
-        const photo = await response.blob();
-        return new File([photo], 'shop.webp', { type: 'image/webp' });
-      } catch {
-        // Try the next one.
-      }
-    }
-    return undefined;
-  };
-
-  const missingFields = (photo) => [
-    ...(photo ? [] : [text.textPhoto]),
+  const missingFields = (hasPhoto) => [
+    ...(hasPhoto ? [] : [text.textPhoto]),
     ...FIELDS.filter((name) => !form.elements[name].value).map((name) =>
       form
         .querySelector(`label[for="${form.elements[name].id}"]`)
@@ -67,15 +68,12 @@ export const wireUpShopLink = (photoPicker) => {
       { ...details, purchasePrice: price?.toFixed(2) },
       'link',
     );
-    if (shopPhoto) photoPicker.remove(shopPhoto);
-    shopPhoto = await loadPhoto(images);
-    if (shopPhoto) await photoPicker.add([shopPhoto]);
-
-    const missing = missingFields(shopPhoto);
+    const hasPhoto = await shopPhotos.show(images);
+    const missing = missingFields(hasPhoto);
     show(
       'done',
       message,
-      images.length && !shopPhoto && text.textNoPhoto,
+      images.length && !hasPhoto && text.textNoPhoto,
       missing.length && `${text.textMissing}: ${missing.join(', ')}.`,
     );
   };
