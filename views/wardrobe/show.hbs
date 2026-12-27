@@ -2,7 +2,11 @@
 
 <main class="app-page garment-detail-page" data-wall="{{garment.color}}">
   <div class="garment-detail-bar">
+    {{#if garment.wishlist}}
+    {{> back_link href="/wardrobe?wishlist=true" label=(t 'lang.WISHLIST')}}
+    {{else}}
     {{> back_link href="/wardrobe" label=(t 'lang.WARDROBE')}}
+    {{/if}}
     <a href="/wardrobe/{{garment.id}}/edit" class="btn btn-outline">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
         class="size-4" aria-hidden="true">
@@ -181,6 +185,12 @@
       {{t 'lang.SHARE'}}
     </button>
         {{#if isOwner}}
+        {{#unless garment.wishlist}}
+        <button type="button" class="btn btn-outline" hx-post="/wardrobe/bulk" hx-swap="none" hx-indicator="#loading"
+          hx-vals='{"ids":"{{garment.id}}","action":"wishlist_add","returnTo":"/wardrobe/{{garment.id}}"}'>
+          {{t 'lang.MOVE_TO_WISHLIST'}}
+        </button>
+        {{/unless}}
         <button class="btn btn-error btn-outline" hx-delete="/wardrobe/{{garment.id}}"
           hx-confirm="{{t 'lang.CONFIRM_DELETE'}}" hx-indicator="#loading">
           {{t 'lang.DELETE'}}
