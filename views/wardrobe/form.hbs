@@ -4,6 +4,8 @@
   <header class="form-page__header">
     {{#if garment}}
     {{> back_link href=(concat '/wardrobe/' garment.id) label=(t 'lang.CANCEL')}}
+    {{else if values.wishlist}}
+    {{> back_link href='/wardrobe?wishlist=true' label=(t 'lang.CANCEL')}}
     {{else}}
     {{> back_link href='/wardrobe' label=(t 'lang.CANCEL')}}
     {{/if}}
@@ -163,7 +165,7 @@
     {{/if}}
 
     <div class="garment-form__actions">
-      <a href="{{#if garment}}/wardrobe/{{garment.id}}{{else}}/wardrobe{{/if}}" class="btn btn-ghost">{{t 'lang.CANCEL'}}</a>
+      <a href="{{#if garment}}/wardrobe/{{garment.id}}{{else}}/wardrobe{{#if values.wishlist}}?wishlist=true{{/if}}{{/if}}" class="btn btn-ghost">{{t 'lang.CANCEL'}}</a>
       <button id="photoBtn" type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
     </div>
   </form>

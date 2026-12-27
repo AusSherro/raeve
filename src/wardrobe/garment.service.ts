@@ -183,7 +183,7 @@ export class GarmentService {
   ): FilterQuery<Garment> {
     const normalizedSize = this.normalizeSize(dto.size);
     const filters: FilterQuery<Garment> = {
-      wishlist: dto.wishlist === 'true' || dto.wishlist === '1',
+      wishlist: this.isWishlist(dto),
       ...(dto.category ? { category: dto.category } : {}),
       ...(dto.color ? { color: dto.color } : {}),
       ...(normalizedSize ? { size: normalizedSize } : {}),
@@ -220,6 +220,20 @@ export class GarmentService {
 
     const sort = dto.sort ?? 'newest';
     return this.applyGarmentSort(garments, sort, userId);
+  }
+
+  private isWishlist(dto: SearchGarmentDto): boolean {
+    return dto.wishlist === 'true' || dto.wishlist === '1';
+  }
+
+  /** How many are on the wishlist while in the wardrobe, and the reverse. */
+  async countOtherList(
+    userId?: number,
+    dto: SearchGarmentDto = {},
+  ): Promise<number> {
+    return this.garmentRepository.count(
+      this.withVisibility({ wishlist: !this.isWishlist(dto) }, userId),
+    );
   }
 
   /** Everything about a garment that a search may match, in lower case. */

@@ -138,9 +138,10 @@ export class WardrobeController {
     @Query() query: SearchGarmentDto,
     @I18n() i18n: I18nContext,
   ) {
-    const [garments, filters] = await Promise.all([
+    const [garments, filters, otherCount] = await Promise.all([
       this.garmentService.findAll(this.userId(req), query),
       this.garmentService.findAvailableFilters(this.userId(req)),
+      this.garmentService.countOtherList(this.userId(req), query),
     ]);
     const availableCategories = filters.categories.map((value) => ({
       value,
@@ -148,6 +149,7 @@ export class WardrobeController {
     }));
     return {
       garments,
+      otherCount,
       availableCategories,
       colors: Object.values(GarmentColor),
       statuses: GARMENT_STATUSES,

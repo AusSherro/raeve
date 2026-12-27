@@ -262,8 +262,6 @@ export type I18nTranslations = {
         "WISHLIST": string;
         "WISHLIST_BADGE": string;
         "ADD_TO_WISHLIST": string;
-        "VIEW_WISHLIST": string;
-        "VIEW_WARDROBE": string;
         "SURPRISE_ME": string;
         "SHUFFLE_TITLE": string;
         "SHUFFLE_AGAIN": string;

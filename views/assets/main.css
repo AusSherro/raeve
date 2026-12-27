@@ -972,6 +972,36 @@ img[data-cloth] {
 }
 
 /* ── Wardrobe ─────────────────────────────────────────────────────────────── */
+/* The wardrobe and the wishlist, side by side; the one that's open is big. */
+.wardrobe-switch {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 clamp(0.85rem, 3vw, 2.25rem);
+}
+
+.wardrobe-switch a {
+  padding-block: 0.6rem;
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4.5vw, 3.5rem);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.wardrobe-switch a .page-count {
+  font-size: 0.5em;
+  vertical-align: 0.7em;
+}
+
+@media (hover: hover) {
+  .wardrobe-switch a:hover {
+    color: var(--ink);
+  }
+}
+
 .category-strip {
   display: flex;
   margin-inline: calc(var(--side) * -1);
@@ -3406,6 +3436,22 @@ button.outfit-row__selection {
 }
 
 @media (max-width: 1023px) {
+  /* Only its icon, so the actions fit beside both titles. */
+  .wardrobe-check {
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .wardrobe-check span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
   /* The dock steps aside for the selection bar and for the menu. */
   .app-dock {
     transition: translate 260ms var(--glide);
@@ -3421,11 +3467,18 @@ button.outfit-row__selection {
     width: 100%;
   }
 
-  /* Title and actions share the first row, so the clothes start sooner. */
+  /* Titles and actions share the first row, so the clothes start sooner. */
   .wardrobe-page .page-header {
-    flex-wrap: nowrap;
     align-items: center;
+    gap: 0.5rem 0.75rem;
     margin-bottom: 0.5rem;
+  }
+
+  /* One above the other; long translations push the actions to the next row. */
+  .wardrobe-switch {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    white-space: nowrap;
   }
 
   .wardrobe-page .page-title {
@@ -3436,6 +3489,7 @@ button.outfit-row__selection {
 
   .wardrobe-page .page-actions {
     width: auto;
+    margin-left: auto;
     flex: none;
     flex-wrap: nowrap;
   }

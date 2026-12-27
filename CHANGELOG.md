@@ -31,6 +31,7 @@ This changelog starts with Raeve.
 - Daily copies of the database and photos, plus one before any upgrade that changes the database.
 - Write down the fabric of a garment, such as "linen" or "80% wool, 20% nylon", and search for it.
 - Search matches color, category, size and tags as well as names, "Wore it today" can be undone, and typing "Tops" no longer makes a second category beside "tops".
+- The wishlist sits beside the wardrobe's title, and a garment's page can move it there in one tap.
 - Interface translated in full into German, Spanish, French, Italian and Russian.
 - New screenshots, a user guide in `docs/guide.md`, and design notes that match the current code.
 - Shop links show all of the shop's photos to pick from, and also fill in fabric and washing instructions. Brand, color and photos are found on more shops.
