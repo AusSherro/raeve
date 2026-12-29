@@ -52,11 +52,16 @@
 }
 
 .form-card--folds > summary::after {
-  content: '+';
+  content: '';
+  width: 1.5rem;
+  height: 1.5rem;
+  background: currentColor;
+  mask: var(--icon-plus) center / contain no-repeat;
+  transition: rotate 260ms var(--spring);
 }
 
 .form-card--folds[open] > summary::after {
-  content: '−';
+  rotate: 45deg;
 }
 
 .form-card__body {
