@@ -448,7 +448,7 @@ export class WardrobeController {
       wearCount,
       tape: measureWears(wearCount),
       outfits,
-      canStyle: !garment.wishlist && garment.status === 'available',
+      canStyle: !garment.wishlist && garment.status === GarmentStatus.AVAILABLE,
       lastWornAt,
       wornToday: today.garmentIds.has(id),
       costPerWear,
