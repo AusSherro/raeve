@@ -146,6 +146,7 @@
   z-index: 90;
   top: 0;
   left: 50%;
+  width: max-content;
   max-width: calc(100vw - 2rem);
   animation: tag-drop 520ms cubic-bezier(0.25, 1.35, 0.4, 1);
   pointer-events: none;
