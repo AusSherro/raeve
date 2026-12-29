@@ -10,9 +10,6 @@ const render = () => {
   for (const part of document.querySelectorAll('[data-install]')) {
     part.hidden = part.dataset.install !== now;
   }
-  for (const part of document.querySelectorAll('[data-hide-installed]')) {
-    part.hidden = installed();
-  }
   // Browsers never allow notifications on plain http addresses.
   for (const part of document.querySelectorAll('[data-needs-secure]')) {
     part.hidden = !isSecureContext;

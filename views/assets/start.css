@@ -1,0 +1,110 @@
+/* The start page, seen until there is a wardrobe to open: clothes on the rail and
+   a blank tag to write your name on. */
+.start {
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.9rem) 1rem 2.5rem;
+}
+
+.start__brand {
+  align-self: flex-start;
+  margin: 0 0 0.75rem max(0px, calc(var(--gutter) - 1rem));
+  font-family: var(--font-display);
+  font-size: 2.15rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.start .opening-rail {
+  --opening-height: clamp(12.5rem, 36vh, 28rem);
+  align-self: stretch;
+  margin-inline: -1rem;
+}
+
+/* In front of the clothes. */
+.start__tag {
+  z-index: 2;
+  width: min(100%, 34rem);
+  margin-top: clamp(-4rem, -4vw, -1rem);
+}
+
+.start__tag .swing-tag__card {
+  padding-top: 3.75rem;
+  text-align: center;
+}
+
+.start__tag h1 {
+  font-size: clamp(3rem, 11vw, 4.75rem);
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  line-height: 0.88;
+}
+
+.start__tag form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+/* The line on the tag that you write on. */
+.start__name {
+  width: 100%;
+  padding: 0.25rem 0.5rem 0.35rem;
+  border: 0;
+  border-bottom: 3px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-display);
+  font-size: 2.75rem !important;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+
+.start__name::placeholder {
+  color: color-mix(in srgb, var(--ink) 62%, var(--paper));
+  font-weight: 500;
+}
+
+.start__name:focus-visible {
+  border-color: var(--tape-edge);
+  outline: none;
+  background: color-mix(in srgb, var(--tape) 22%, transparent);
+  box-shadow: none;
+}
+
+.start__tag p {
+  max-width: 34ch;
+  margin-inline: auto;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.start__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.start__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 2rem;
+  margin-top: 1.25rem;
+}
+
+.start__links a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+}

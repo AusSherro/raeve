@@ -3,14 +3,12 @@
 <main class="app-page profiles-page">
   <header class="page-header">
     <div>
-      {{#if currentProfile}}<p class="page-eyebrow">{{currentProfile.name}}</p>{{/if}}
       <h1 class="page-title">{{#if profiles.length}}{{t 'lang.PROFILES_WHO'}}{{else}}{{t 'lang.PROFILES_TITLE'}}{{/if}}</h1>
     </div>
   </header>
 
   {{#if profilesEnabled}}
-  {{#if profiles.length}}
-  <ul class="profile-choices">
+  <ul class="profile-choices on-rail">
     {{#each profiles}}
     <li>
       <form method="POST" action="/profiles/{{this.id}}/select">
@@ -23,12 +21,10 @@
     </li>
     {{/each}}
   </ul>
-  {{else}}
-  <p class="profiles-intro">{{t 'lang.PROFILES_INTRO'}}</p>
-  {{/if}}
 
-  <details class="profile-panel" {{#unless profiles.length}}open{{/unless}}>
-    <summary>{{#if profiles.length}}{{t 'lang.PROFILES_ADD'}}{{else}}{{t 'lang.PROFILES_ADD_FIRST'}}{{/if}}</summary>
+  <details class="profile-panel">
+    <summary>{{t 'lang.PROFILES_ADD'}}</summary>
+    <p class="profiles-intro">{{t 'lang.PROFILES_INTRO'}}</p>
     <form method="POST" action="/profiles" class="profile-form">
       <label class="field-label" for="profile-name">{{t 'lang.NAME'}}</label>
       <input id="profile-name" name="name" class="input input-bordered" maxlength="40" required autocomplete="off" />
@@ -36,7 +32,6 @@
     </form>
   </details>
 
-  {{#if profiles.length}}
   <details class="profile-panel">
     <summary>{{t 'lang.PROFILES_MANAGE'}}</summary>
     {{#each profiles as |person|}}
@@ -69,7 +64,6 @@
     </section>
     {{/each}}
   </details>
-  {{/if}}
   {{else}}
   <p class="profiles-intro">{{t 'lang.PROFILES_DISABLED'}}</p>
   {{/if}}

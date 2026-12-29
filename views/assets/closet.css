@@ -1,0 +1,274 @@
+/* The wardrobe at its two extremes: one rail per category once it is full, and a
+   few large garments with an empty hanger after them while it is new. */
+.closet + .closet {
+  margin-top: 1.5rem;
+}
+
+.closet__title a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  line-height: 1;
+}
+
+.closet__title a::after {
+  content: '';
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-left: 0.4rem;
+  background: currentColor;
+  mask: var(--icon-next) center / contain no-repeat;
+  transition: translate 200ms var(--glide);
+}
+
+.closet__title .page-count {
+  align-self: flex-start;
+  font-size: 0.5em;
+}
+
+@media (hover: hover) {
+  .closet__title a:hover::after {
+    translate: 0.25rem 0;
+  }
+}
+
+/* The rail stays put while the clothes slide along it. */
+.closet__rail {
+  position: relative;
+  margin-inline: calc(var(--side) * -1);
+}
+
+.closet__rail::before {
+  content: '';
+  position: absolute;
+  top: 0.95rem;
+  right: 0;
+  left: 0;
+  height: 0.6rem;
+  background: var(--rail-tube);
+}
+
+.closet__clothes {
+  display: flex;
+  padding: 0 var(--side) 1.25rem;
+  overflow-x: auto;
+  gap: 0.35rem;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--side);
+  scrollbar-width: none;
+}
+
+.closet__clothes .garment-tile-wrap {
+  width: clamp(8.25rem, 13vw, 12.5rem);
+  flex: none;
+}
+
+.closet__clothes .on-rail::before {
+  display: none;
+}
+
+.closet__clothes .garment-tile {
+  gap: 0.75rem;
+  /* As tall as a drawn one, so the rail below doesn't jump. */
+  contain-intrinsic-height: auto
+    calc(clamp(8.25rem, 13vw, 12.5rem) * 1.44 + 2.5rem);
+}
+
+.closet__clothes .garment-tile__meta {
+  padding-inline: 0.35rem;
+}
+
+.closet__clothes .garment-tile__title {
+  font-size: 1.3rem;
+}
+
+.closet__clothes .garment-tile__sub {
+  display: none;
+}
+
+.closet__clothes .hang {
+  aspect-ratio: 5 / 7.2;
+}
+
+/* With room beside it, a short rail shares its row with the next one. */
+@media (min-width: 640px) {
+  .wardrobe-clothes--rails {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem 3rem;
+  }
+
+  .closet {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .closet + .closet {
+    margin-top: 0;
+  }
+
+  .closet:is([data-count='1'], [data-count='2']) {
+    flex: 1 1 calc(clamp(8.25rem, 13vw, 12.5rem) * 2);
+  }
+
+  .closet[data-count='3'] {
+    flex: 1 1 calc(clamp(8.25rem, 13vw, 12.5rem) * 3 + 0.7rem);
+  }
+
+  .closet[data-count='4'] {
+    flex: 1 1 calc(clamp(8.25rem, 13vw, 12.5rem) * 4);
+  }
+
+  .closet:is(
+      [data-count='1'],
+      [data-count='2'],
+      [data-count='3'],
+      [data-count='4']
+    )
+    .closet__rail {
+    margin-inline: 0;
+
+    &::before {
+      border-radius: 1rem;
+    }
+
+    .closet__clothes {
+      padding-inline: 0;
+    }
+  }
+}
+
+/* Shoes stand on a shelf. */
+.closet--floor .closet__rail::before {
+  display: none;
+}
+
+.closet--floor .closet__clothes {
+  gap: 1rem;
+}
+
+.closet--floor .garment-tile-wrap {
+  position: relative;
+  padding-top: 0;
+}
+
+:is(.closet--floor, .wardrobe-grid--shelf) .hang {
+  aspect-ratio: 5 / 4.4;
+}
+
+:is(.closet--floor, .wardrobe-grid--shelf) .hang__hook {
+  display: none;
+}
+
+:is(.closet--floor, .wardrobe-grid--shelf) .hang.is-print .hang__box img {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1;
+}
+
+:is(.closet--floor, .wardrobe-grid--shelf) .garment-tile {
+  position: relative;
+  gap: 1.6rem;
+}
+
+/* Overlapping boards read as one that runs past both sides of the screen. */
+:is(.closet--floor, .wardrobe-grid--shelf) .garment-tile__meta::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -100vw;
+  left: -100vw;
+  height: 0.7rem;
+  margin-top: -1.55rem;
+  background: linear-gradient(var(--paper) 62%, var(--wall-deep) 62%);
+  box-shadow: 0 0.5rem 0.6rem color-mix(in srgb, var(--shade) 16%, transparent);
+}
+
+.closet--floor .garment-tile__meta::before {
+  right: -0.5rem;
+  left: -0.5rem;
+}
+
+.closet--floor .garment-tile-wrap:first-child .garment-tile__meta::before {
+  left: calc(var(--side) * -1);
+}
+
+.closet--floor .garment-tile-wrap:last-child .garment-tile__meta::before {
+  right: -100vw;
+}
+
+.wardrobe-grid--shelf .on-rail::before {
+  display: none;
+}
+
+/* ── A few ────────────────────────────────────────────────────────────────── */
+.wardrobe-grid--few {
+  max-width: 88rem;
+}
+
+@media (min-width: 640px) {
+  .wardrobe-grid.wardrobe-grid--few {
+    grid-template-columns: repeat(auto-fit, minmax(max(13rem, 21%), 1fr));
+  }
+
+  .wardrobe-grid--few .garment-tile__title {
+    font-size: 1.9rem;
+  }
+}
+
+/* An empty hanger holding the outline of whatever comes next. */
+.garment-next {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.garment-next .hang__box {
+  filter: none;
+}
+
+.garment-next__shape {
+  position: absolute;
+  inset: 4% 12% 8%;
+  display: grid;
+  padding: 1rem;
+  border: 2px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 2.75rem 2.75rem 0.75rem 0.75rem;
+  background: rgb(252 253 249 / 0.35);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2vw, 1.9rem);
+  font-weight: 750;
+  line-height: 1;
+  place-content: center;
+  text-align: center;
+  text-wrap: balance;
+  transition: background-color 160ms;
+}
+
+.garment-next__shape::before {
+  content: '';
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  background: var(--icon-plus) center / 55% no-repeat var(--tape);
+}
+
+@media (hover: hover) {
+  .garment-next:hover .garment-next__shape {
+    background: rgb(252 253 249 / 0.7);
+  }
+}
+
+.wardrobe-page.selecting .garment-next {
+  display: none;
+}
+
+/* ── None yet ─────────────────────────────────────────────────────────────── */
+.wardrobe-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
