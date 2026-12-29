@@ -1,0 +1,6 @@
+{{!-- Previous and next in the list this was opened from. Filled in by touch.js, which also lets you swipe [data-swipe-stage]. Hidden without a list. --}}
+<nav class="step-through" data-steps aria-label="{{t 'lang.STEP_THROUGH'}}" hidden>
+  <a class="step-through__link step-through__link--previous" data-swipe-prev hx-replace-url="true" aria-label="{{t 'lang.STEP_PREVIOUS'}}"></a>
+  <span class="step-through__count" data-step-count></span>
+  <a class="step-through__link step-through__link--next" data-swipe-next hx-replace-url="true" aria-label="{{t 'lang.STEP_NEXT'}}"></a>
+</nav>

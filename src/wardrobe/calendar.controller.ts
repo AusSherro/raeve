@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   HttpCode,
@@ -101,6 +102,21 @@ export class CalendarController {
     await this.calendarService.remove(id, this.userId(req));
     res.setHeader('HX-Redirect', `/calendar?week=${body.week ?? ''}`);
     return res.send();
+  }
+
+  /** Answers with the week the outfit was moved to. */
+  @Post(':id/move')
+  async move(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: { date?: string },
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    if (!isDateString(body.date)) {
+      throw new BadRequestException('Invalid date');
+    }
+    await this.calendarService.move(id, new Date(body.date), this.userId(req));
+    return res.redirect(303, `/calendar?week=${body.date}`);
   }
 
   @Post(':id/worn')
