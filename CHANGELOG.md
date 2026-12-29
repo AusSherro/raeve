@@ -5,6 +5,8 @@ This changelog starts with Raeve.
 ## Unreleased
 
 - Painted rooms: every section has its own fresh wall colour, phones lose the header bar so titles and clothes start at the top, and a plus beside the dock holds every way to add something.
+- Raeve's own graphics: an icon set drawn from the wardrobe, a new app icon, weather patches, and sewing patterns for empty pages and garments without a photo.
+- Clothes hang by real hooks: they swing when you brush them, scroll or fling the opening rail, and fly to their page and back. Dock pages slide past like rooms, and a tag drops in when something is saved. All of it stays still with reduced motion.
 - Sharper look throughout: a softly lit wall that takes on the colour of the garment you open, slimmer hangers, rounder surfaces, looks laid out as they are worn, a floating phone dock and smoother page changes.
 - Interface redesigned around a clothes rail: garments hang by category, outfits are shown as composed looks, and the calendar, collections, insights, sign-in and share cards follow the same style.
 - Packing lists, a morning outfit notification, a "Bought it" button for wishlist items, and insights for the past 12 months.

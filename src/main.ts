@@ -12,6 +12,10 @@ import { Logger } from 'nestjs-pino';
 import { I18nService } from 'nestjs-i18n';
 import { GarmentCategory } from './wardrobe/garment-category.enum';
 import type { NextFunction, Request, Response } from 'express';
+import { categoryIconName, iconSvg } from './graphics/icons';
+import { weatherArt } from './graphics/weather-art';
+import { emptyArt, standIn } from './graphics/empty-art';
+import type { DayWeather } from './wardrobe/suggest/weather.service';
 import { hangKind, lookSlot } from './wardrobe/garment-presentation';
 import { timeAgo } from './wardrobe/time-ago';
 
@@ -197,6 +201,32 @@ async function bootstrap() {
           options: HelperOptions,
         ) => string
       )(garment?.category, options),
+  );
+  // Pictures, drawn in src/graphics: {{icon 'heart' class='size-6'}}
+  hbs.registerHelper(
+    'icon',
+    (name: string, options: { hash: { class?: string } }) =>
+      new hbs.handlebars.SafeString(iconSvg(name, options.hash.class)),
+  );
+  hbs.registerHelper(
+    'categoryIcon',
+    (category: string, options: { hash: { class?: string } }) =>
+      new hbs.handlebars.SafeString(
+        iconSvg(categoryIconName(category), options.hash.class),
+      ),
+  );
+  hbs.registerHelper(
+    'weatherArt',
+    (weather: DayWeather | null, options: { hash: { class?: string } }) =>
+      new hbs.handlebars.SafeString(weatherArt(weather, options.hash.class)),
+  );
+  hbs.registerHelper(
+    'emptyArt',
+    (name: string) => new hbs.handlebars.SafeString(emptyArt(name)),
+  );
+  hbs.registerHelper(
+    'standIn',
+    (category: string) => new hbs.handlebars.SafeString(standIn(category)),
   );
   hbs.registerHelper('hangKind', (category: string) => hangKind(category));
   hbs.registerHelper(
