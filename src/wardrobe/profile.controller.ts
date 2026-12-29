@@ -7,7 +7,6 @@ import {
   ParseIntPipe,
   Post,
   Query,
-  Render,
   Res,
 } from '@nestjs/common';
 import type { CookieOptions, Response } from 'express';
@@ -31,14 +30,17 @@ export class ProfileController {
   ) {}
 
   @Get()
-  @Render('profiles/index')
-  async index(@Query('next') next?: string) {
-    return {
-      canDelete: (await this.profileService.findAll()).length > 1,
-      profilesEnabled: this.profileService.isEnabled(),
+  async index(@Res() res: Response, @Query('next') next?: string) {
+    const count = (await this.profileService.findAll()).length;
+    const profilesEnabled = this.profileService.isEnabled();
+    // The start page is where the first person writes their name.
+    if (profilesEnabled && !count) return res.redirect('/');
+    res.render('profiles/index', {
+      canDelete: count > 1,
+      profilesEnabled,
       colors: PROFILE_COLORS,
       next: this.safeNext(next),
-    };
+    });
   }
 
   @Post()
@@ -48,8 +50,9 @@ export class ProfileController {
   ) {
     const isFirst = !(await this.profileService.findAll()).length;
     const profile = await this.profileService.create(body?.name, body?.color);
-    if (isFirst) this.remember(res, profile.id);
-    return res.redirect(303, '/profiles');
+    if (!isFirst) return res.redirect(303, '/profiles');
+    this.remember(res, profile.id);
+    return res.redirect(303, '/wardrobe');
   }
 
   @Post(':id/select')

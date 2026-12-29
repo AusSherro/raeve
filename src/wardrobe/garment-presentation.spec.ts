@@ -1,4 +1,4 @@
-import { hangKind, lookSlot } from './garment-presentation';
+import { byWearingOrder, hangKind, lookSlot } from './garment-presentation';
 
 describe('garment presentation', () => {
   it.each([
@@ -24,5 +24,13 @@ describe('garment presentation', () => {
     expect(lookSlot('kimonos')).toBe('body');
     expect(lookSlot('footwear')).toBe('side');
     expect(lookSlot('outerwear')).toBe('side');
+  });
+});
+
+describe('byWearingOrder', () => {
+  it('goes from head to toe and keeps your own categories last', () => {
+    expect(
+      byWearingOrder(['accessories', 'capes', 'footwear', 'swimwear', 'tops']),
+    ).toEqual(['tops', 'footwear', 'accessories', 'capes', 'swimwear']);
   });
 });

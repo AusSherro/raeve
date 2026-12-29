@@ -30,6 +30,7 @@
     </div>
   </header>
 
+  {{#if hasClothes}}
   <nav class="category-strip" aria-label="{{t 'lang.GARMENT_TYPE'}}">
     <a href="/wardrobe?keyword={{search.keyword}}&color={{search.color}}&size={{search.size}}&tag={{search.tag}}&status={{search.status}}&wishlist={{search.wishlist}}&sort={{search.sort}}"
       {{#unless search.category}}aria-current="true"{{/unless}}>{{t 'lang.ALL_CATEGORIES'}}</a>
@@ -126,35 +127,40 @@
     </div>
   </section>
 
+  {{/if}}
+
   {{#if garments.length}}
-  <div class="wardrobe-grid">
-    {{#each garments}}
-    <div class="garment-tile-wrap on-rail">
-      <a href="/wardrobe/{{this.id}}" class="garment-tile" data-lift>
-        {{> hang category=this.category photo=this.photo.fileName name=this.name}}
-        <div class="garment-tile__meta">
-          <h2 class="garment-tile__title">{{#if this.name}}{{this.name}}{{else}}<span class="capitalize">{{categoryName this.category}}</span>{{/if}}</h2>
-          <p class="garment-tile__sub">
-            {{#if this.name}}<span class="capitalize">{{categoryName this.category}}</span>{{/if}}
-            {{#each (allTags this.tags)}}
-            <span>{{this}}</span>
-            {{/each}}
-          </p>
-          {{#if this.shared}}
-          <div class="garment-tile__badges">{{> shared_badge garment=this}}</div>
-          {{/if}}
-          {{#ifEquals this.status 'available'}}{{else}}
-          <div class="garment-tile__badges">
-            <span class="garment-badge garment-badge--{{this.status}}">{{t (concat 'lang.STATUS_' (toUpper this.status))}}</span>
-          </div>
-          {{/ifEquals}}
-        </div>
-      </a>
-      <label class="garment-tile__check">
-        <input type="checkbox" class="bulk-check" name="ids" value="{{this.id}}" aria-label="{{t 'lang.SELECT'}}: {{garmentName this}}" />
-      </label>
+  <div class="wardrobe-clothes{{#if rails}} wardrobe-clothes--rails{{/if}}">
+  {{#if rails}}
+  {{#each rails}}
+  <section class="closet closet--{{hangKind this.value}}" data-count="{{this.garments.length}}">
+    <h2 class="closet__title">
+      <a href="/wardrobe?category={{uri this.value}}{{#if ../search.wishlist}}&wishlist=true{{/if}}">{{this.label}}<span class="page-count">{{this.garments.length}}<span class="sr-only"> {{t 'lang.RESULTS'}}</span></span></a>
+    </h2>
+    <div class="closet__rail">
+      <div class="closet__clothes">
+        {{#each this.garments}}
+        {{> garment_tile garment=this hideCategory=true level=3}}
+        {{/each}}
+      </div>
     </div>
+  </section>
+  {{/each}}
+  {{else}}
+  <div class="wardrobe-grid{{#if few}} wardrobe-grid--few{{/if}}{{#ifEquals (hangKind search.category) 'floor'}} wardrobe-grid--shelf{{/ifEquals}}">
+    {{#each garments}}
+    {{> garment_tile garment=this hideCategory=../search.category}}
     {{/each}}
+    {{#if few}}{{#unless filtered}}
+    <a href="/wardrobe/new{{#if search.wishlist}}?wishlist=true{{/if}}" class="garment-next on-rail">
+      <span class="hang hang--hanger" data-hang>
+        <span class="hang__hook" aria-hidden="true"></span>
+        <span class="hang__box"><span class="garment-next__shape">{{t 'lang.ADD_NEXT'}}</span></span>
+      </span>
+    </a>
+    {{/unless}}{{/if}}
+  </div>
+  {{/if}}
   </div>
 
   {{!-- Bulk action bar (visible in selection mode) --}}
@@ -243,7 +249,7 @@
       page.querySelector('[data-select-close]').addEventListener('click', function () { toggle.click(); });
       page.querySelector('[data-select-all]').addEventListener('click', function () { checkAll(true); });
       page.querySelector('[data-select-none]').addEventListener('click', function () { checkAll(false); });
-      page.querySelector('.wardrobe-grid').addEventListener('change', update);
+      page.querySelector('.wardrobe-clothes').addEventListener('change', update);
       update();
     })();
   </script>
@@ -258,7 +264,10 @@
     <a href="/wardrobe/new?wishlist=true" class="btn btn-primary">{{t 'lang.WISHLIST_ADD'}}</a>
     {{else}}
     <p>{{t 'lang.NO_GARMENTS'}}</p>
-    <a href="/wardrobe/new" class="btn btn-primary">{{t 'lang.ADD_FIRST_GARMENT'}}</a>
+    <div class="wardrobe-empty__actions">
+      <a href="/wardrobe/new" class="btn btn-primary btn-lg">{{t 'lang.ADD_FIRST_GARMENT'}}</a>
+      <a href="/bulk-add" class="btn btn-outline btn-lg">{{t 'lang.BULK_ADD_TITLE'}}</a>
+    </div>
     {{/if}}
   </div>
   {{/if}}
