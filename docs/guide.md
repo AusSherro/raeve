@@ -38,9 +38,9 @@ If a cut-out isn't right, **Fix the cut-out by hand** lets you paint away what s
 
 Raeve also suggests a category, a colour and a name such as "Blue striped shirt" from each new photo, both on the add form and in **Add many**. It never replaces something you typed. This happens on the computer Raeve runs on, without sending the photo anywhere, and takes about a second. The first time, Raeve downloads an image model (352 MB, once) to `DATA_PATH/models`.
 
-Each garment's page lets you switch between the freshened photo, the plain cut-out and the original, which is always kept. For photos added before this existed, or cleaned up by an older version, use **Settings → Photos**. That also finds shoes, bags and hats in older photos of people, without changing what those photos show, unless the garment is itself footwear, a bag or an accessory.
+Press **Edit photos** on a garment's page to switch between the freshened photo, the plain cut-out and the original, which is always kept. For photos added before this existed, or cleaned up by an older version, use **Settings → Photos**. That also finds shoes, bags and hats in older photos of people, without changing what those photos show, unless the garment is itself footwear, a bag or an accessory.
 
-With ChatGPT or Gemini switched on in **Settings**, a garment's page also offers **Make a flat photo with AI**, which irons the garment properly and shows it as if laid flat, even if it was worn in the photo. It sends only the cut-out garment to the service each time you press it, and the result may differ from the garment in small details. If there is no clean cut-out, Raeve warns you first that anyone in the photo may be sent too.
+With ChatGPT or Gemini switched on in **Settings**, **Edit photos** also offers **Make a flat photo with AI**, which irons the garment properly and shows it as if laid flat, even if it was worn in the photo. It sends only the cut-out garment to the service each time you press it, and the result may differ from the garment in small details. If there is no clean cut-out, Raeve warns you first that anyone in the photo may be sent too.
 
 For the best cut-out, lay the garment flat on a plain surface in a contrasting colour, with all of it in the picture. When someone is wearing it, have them face the camera with their arms away from their body and their hair behind their shoulders.
 
@@ -52,7 +52,7 @@ The settings for all of this are in the [README](../README.md#configuration).
 
 Search matches every word against names, notes, brands, colours, categories, sizes, fabrics and tags, so "white cotton" works. Filters narrow the wardrobe by colour, size, tag or status. A garment can be available, in the wash, packed or lent out, and only available ones are suggested in outfits.
 
-Press **Wore it today** on a garment or an outfit to count a wear. **Undo** takes it back. Outfits ticked as worn in the calendar count too, and the same outfit counts once a day.
+Press **Wore it today** on a garment or an outfit to count a wear. **Undo** takes it back. Outfits ticked as worn in the calendar count too, and the same outfit counts once a day. A garment's page also shows the outfits it is in, and **Style it** builds a new one around it.
 
 To change several garments at once, choose **Select** in the **⋯** menu.
 
