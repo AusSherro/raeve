@@ -24,8 +24,6 @@ describe('FileController', () => {
             delete: jest.fn(),
             deleteById: jest.fn(),
             get: jest.fn(),
-            getByShareableId: jest.fn(),
-            getWatermark: jest.fn(),
           },
         },
         ConfigService,

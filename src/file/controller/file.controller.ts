@@ -112,18 +112,6 @@ export class FileController {
     await this.sendImage(readable, response);
   }
 
-  @Get('watermark/:shareableId')
-  @Header('Cache-Control', 'public, max-age=86400') // public for CDN, max-age= 24hrs in seconds
-  @Header('content-type', 'image/jpeg')
-  async watermark(
-    @Param('shareableId') shareableId: string,
-    @Res() response: Response,
-  ) {
-    const fileStream = await this.fileService.getByShareableId(shareableId);
-    const readable = await this.fileService.watermarkImage(fileStream);
-    await this.sendImage(readable, response);
-  }
-
   @Get('nobg/:fileName')
   @Header('content-type', 'image/webp')
   async nobg(

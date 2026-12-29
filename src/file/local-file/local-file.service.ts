@@ -97,12 +97,6 @@ export class LocalFileService extends FileService {
     return fs.createReadStream(filePath);
   }
 
-  async getByShareableId(shareableId: string): Promise<Readable | undefined> {
-    const file = await this.fileRepository.findOne({ shareableId });
-    if (!file) throw new NotFoundException('File not found');
-    return this.get(file.fileName);
-  }
-
   async delete(fileName: string): Promise<void> {
     return fs.promises
       .rm(this.imagePath(fileName), { force: true })

@@ -4,8 +4,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Request } from 'express';
-import { FileUrlService } from '../file/file-url/file-url.service';
-import { FileService } from '../file/file-service.abstract';
 import { LookBookService } from '../look-book/look-book.service';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { File } from '../dal/entity/file.entity';
@@ -23,8 +21,6 @@ export interface OpenGraphTagValues {
 @Injectable()
 export class OpenGraphService {
   constructor(
-    private readonly fileUrlService: FileUrlService,
-    private readonly fileService: FileService,
     private readonly lookBookService: LookBookService,
     @InjectRepository(File)
     private readonly fileRepository: EntityRepository<File>,
@@ -35,8 +31,8 @@ export class OpenGraphService {
   ) {}
 
   /**
-   * Build a shareable poster image for the given entity so the
-   * Share action can hand a real image to the native share sheet.
+   * Draw a picture of the given entity, so that the Share
+   * action can hand a real image to the native share sheet.
    */
   public async getShareCard(
     shareableId: string,
@@ -57,11 +53,7 @@ export class OpenGraphService {
   private async fileShareCard(shareableId: string): Promise<Buffer> {
     const file = await this.fileRepository.findOne({ shareableId });
     if (!file) throw new NotFoundException('File not found');
-    const image = await this.fileService.getBufferPreferNobg(file.fileName);
-    return this.fileService.composeShareCard({
-      title: file.fileName,
-      image,
-    });
+    return this.lookBookService.drawPhoto(file.fileName);
   }
 
   private async garmentShareCard(shareableId: string): Promise<Buffer> {
@@ -70,15 +62,7 @@ export class OpenGraphService {
       { populate: ['photo'] },
     );
     if (!garment) throw new NotFoundException('Garment not found');
-    const image =
-      garment.photo &&
-      (await this.fileService.getBufferPreferNobg(garment.photo.fileName));
-    return this.fileService.composeShareCard({
-      title: garment.name || garment.category,
-      eyebrow: garment.category,
-      subtitle: garment.brand,
-      image,
-    });
+    return this.lookBookService.drawGarment(garment);
   }
 
   private async outfitShareCard(shareableId: string): Promise<Buffer> {
@@ -88,7 +72,7 @@ export class OpenGraphService {
     );
     if (!outfit) throw new NotFoundException('Outfit not found');
     return this.lookBookService.drawOutfit(outfit, {
-      style: 'flatlay',
+      style: 'sunlight',
       title: outfit.name,
     });
   }
@@ -110,6 +94,11 @@ export class OpenGraphService {
     }
   }
 
+  /** The picture that messaging apps show beside a link. */
+  private cardUrl(shareableId: string, type: string, req: Request): string {
+    return `${req.protocol}://${req.get('host')}/share/card?shareableId=${shareableId}&type=${type}`;
+  }
+
   private async fileTagValues(shareableId: string, req: Request) {
     const file = await this.fileRepository.findOne(
       { shareableId },
@@ -125,7 +114,7 @@ export class OpenGraphService {
       ...(createdBy && {
         ogDescription: `From ${createdBy.email ?? createdBy.firstName}`,
       }),
-      ogImage: this.fileUrlService.getWatermarkedFileUrl(shareableId, req),
+      ogImage: this.cardUrl(shareableId, 'file', req),
       file,
       createdBy,
     };
@@ -138,19 +127,13 @@ export class OpenGraphService {
     );
     if (!garment) throw new NotFoundException('Garment not found');
     const createdBy = await garment.owner?.load();
-    const ogImage = garment.photo
-      ? this.fileUrlService.getWatermarkedFileUrl(
-          garment.photo.shareableId!,
-          req,
-        )
-      : undefined;
     return {
       ogUrl: `${req.protocol}://${req.get('host')}/share?shareableId=${shareableId}&type=garment`,
       ogTitle: garment.name || garment.category,
       ...(createdBy && {
         ogDescription: `From ${createdBy.email ?? createdBy.firstName}`,
       }),
-      ...(ogImage && { ogImage }),
+      ogImage: this.cardUrl(shareableId, 'garment', req),
       garment,
       createdBy,
     };
@@ -163,20 +146,15 @@ export class OpenGraphService {
     );
     if (!outfit) throw new NotFoundException('Outfit not found');
     const createdBy = await outfit.owner?.load();
-    const firstPhotoGarment = outfit.garments.getItems().find((g) => g.photo);
-    const ogImage = firstPhotoGarment?.photo
-      ? this.fileUrlService.getWatermarkedFileUrl(
-          firstPhotoGarment.photo.shareableId!,
-          req,
-        )
-      : undefined;
     return {
       ogUrl: `${req.protocol}://${req.get('host')}/share?shareableId=${shareableId}&type=outfit`,
       ogTitle: outfit.name || 'Outfit',
       ...(createdBy && {
         ogDescription: `From ${createdBy.email ?? createdBy.firstName}`,
       }),
-      ...(ogImage && { ogImage }),
+      ...(outfit.garments.length && {
+        ogImage: this.cardUrl(shareableId, 'outfit', req),
+      }),
       outfit,
       createdBy,
     };

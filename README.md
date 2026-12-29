@@ -50,10 +50,10 @@ Build looks yourself, or press **Surprise me** for one that matches in colour, s
 
 ### Share a look
 
-Turn an outfit into a picture in one of four styles, or a collection into a look book saved as a PDF.
+Turn an outfit into a picture in one of six styles, or a collection into a look book saved as a PDF.
 
 <div align="center">
-<img src="docs/images/look-book-styles.webp" alt="One outfit in the four look book styles: flat lay, magazine, stickers and colour blocks" width="820" />
+<img src="docs/images/look-book-styles.webp" alt="One outfit in the six look book styles: sunlight, magazine cover, scrapbook, studio, close-ups and pop" width="820" />
 </div>
 
 ### Keep it at home
