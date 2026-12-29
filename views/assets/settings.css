@@ -15,6 +15,12 @@
   gap: 1.25rem;
 }
 
+.data-sections {
+  display: grid;
+  align-items: start;
+  gap: 1.25rem;
+}
+
 .data-section {
   display: flex;
   align-items: flex-start;
@@ -133,6 +139,12 @@
   .settings-links a:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
+}
+
+@media (min-width: 640px) {
+  .data-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

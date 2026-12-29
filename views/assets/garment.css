@@ -47,6 +47,12 @@
   margin-inline: auto;
 }
 
+/* rail.js measures these right after changing them. Reduced motion gives
+   everything a very short transition, which would make them zero high. */
+.garment-stage :is(.hang, .hang__box) {
+  transition: none !important;
+}
+
 /* An empty bag or shoebox needn't fill the wall. */
 .garment-stage .hang--bagged {
   width: min(100%, 17rem, 40dvh);
