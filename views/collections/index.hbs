@@ -4,33 +4,26 @@
   <header class="page-header">
     <h1 class="page-title">{{t 'lang.COLLECTIONS'}}</h1>
     <div class="page-actions">
-      <a href="/packing" class="btn btn-ghost">{{t 'lang.PACKING_LISTS'}}</a>
-      <a href="/collections/new" class="btn btn-primary">+ {{t 'lang.NEW_COLLECTION'}}</a>
+      <a href="/packing" class="btn btn-ghost">{{icon 'suitcase' class='size-5'}} {{t 'lang.PACKING_LISTS'}}</a>
+      <a href="/collections/new" class="btn btn-primary">{{icon 'plus' class='size-5'}} {{t 'lang.NEW_COLLECTION'}}</a>
     </div>
   </header>
 
   {{#if collections.length}}
-  <section class="collection-list">
+  <section class="covers">
     {{#each collections}}
-    <a href="/collections/{{this.id}}" class="collection-tile">
-      <div class="collection-tile__copy">
-        <h2 class="collection-tile__title">{{this.name}}</h2>
-        <p class="collection-tile__count">{{this.outfits.length}} {{t 'lang.OUTFITS'}}</p>
-        {{#if this.description}}
-        <p class="collection-tile__description">{{this.description}}</p>
-        {{/if}}
-      </div>
-      <div class="packed-rail on-rail" aria-hidden="true">
-        {{#each this.outfits}}{{#each this.garments}}
-        {{> hang category=this.category photo=this.photo.fileName name=this.name}}
-        {{/each}}{{/each}}
-      </div>
+    <a href="/collections/{{this.id}}" class="cover" data-tint="{{#each (first this.outfits 1)}}{{lookTint this.garments}}{{/each}}">
+      <h2 class="cover__title">{{this.name}}</h2>
+      <p class="cover__about">{{this.outfits.length}} {{t 'lang.OUTFITS'}}{{#if this.description}}<span>{{this.description}}</span>{{/if}}</p>
+      <span class="cover__looks" aria-hidden="true">
+        {{#each (first this.outfits 5)}}{{#if this.garments.length}}{{> look garments=this.garments}}{{/if}}{{/each}}
+      </span>
     </a>
     {{/each}}
   </section>
   {{else}}
   <div class="wardrobe-empty on-rail">
-    <span class="hang hang--hanger" data-hang aria-hidden="true"><span class="hang__hook"></span></span>
+    {{> empty_art name='collections'}}
     <p>{{t 'lang.NO_COLLECTIONS'}}</p>
     <a href="/collections/new" class="btn btn-primary btn-lg">{{t 'lang.ADD_FIRST_COLLECTION'}}</a>
   </div>

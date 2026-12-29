@@ -62,9 +62,9 @@ To change several garments at once, choose **Select** in the **⋯** menu.
 
 ## Outfits
 
-**Build Outfit** lets you flick through your clothes one category at a time. Saved outfits are laid out as they would be worn.
+**Build outfit** dresses a look in front of you: tap a piece to put it on, tap it again to take it off, or use the arrows to try the next one. A second top takes the first one's place unless you tick **Wear more than one of these**, and **Finish it for me** fills in the rest. Saved outfits are laid out as they would be worn, on a card that picks up a colour from the clothes.
 
-**Surprise me** builds a complete outfit from the clothes you have available. It matches colours, keeps the pieces about equally dressy, prefers clothes you haven't worn lately, and dresses for today's weather once you add your town in **Settings**. Tick **Keep this piece** to build around something.
+**Surprise me** builds a complete outfit from the clothes you have available. It matches colours, keeps the pieces about equally dressy, prefers clothes you haven't worn lately, and dresses for today's weather once you add your town in **Settings**. Tap a piece to keep it when you shuffle again, or choose **Change it myself** to carry on in the builder.
 
 Give a suggestion a thumbs up or down, here or in **Plan my week**, and Raeve learns which clothes and colours you like together. An outfit you turn down rarely comes back, and one you like comes up a little more often. Press the same thumb again to take it back. Everyone's taste is their own, it works without AI, and **Settings** has a button to start over.
 
@@ -72,11 +72,11 @@ Give a suggestion a thumbs up or down, here or in **Plan my week**, and Raeve le
 
 ## Planning the week
 
-The calendar shows the outfits planned for each day. Tick **Worn?** once you have worn one.
+The calendar shows the outfits planned for each day. Press the plus on a day to pick a saved outfit for it, and **Worn?** once you have worn one. To move an outfit, drag it by its dots to another day, or tap the dots and choose the day. The month below shows what you wore and planned.
 
 <img src="images/calendar.webp" alt="The outfit calendar with a planned outfit under each day" width="820" />
 
-**Plan my week**, on the calendar page, does the same for the next seven days. It follows each day's forecast, gives clothes a rest between wears, skips days you have already planned, and never picks a shared garment somebody else is wearing that day. Swap or untick any day, then save.
+**Plan my week**, on the calendar page, does the same for the next seven days. It follows each day's forecast, gives clothes a rest between wears, skips days you have already planned, and never picks a shared garment somebody else is wearing that day. Swap any day, drag two days' dots to trade them, or tap an outfit to leave that day empty, then save.
 
 <img src="images/plan-my-week.webp" alt="Seven days of suggested outfits, each with its forecast and a button to swap it" width="820" />
 
@@ -101,7 +101,7 @@ Forecasts come from [Open-Meteo](https://open-meteo.com), which receives your to
 
 A collection groups outfits by season, trip or mood.
 
-<img src="images/collections.webp" alt="Collections, each shown as a rail of its clothes" width="820" />
+<img src="images/collections.webp" alt="Collections, each with its outfits laid out side by side" width="820" />
 
 **Share** on an outfit, or **Look book** on a collection, makes pages to save or send. Choose flat lay, magazine, stickers or colour blocks, change the title of an outfit's page, and decide whether to name the pieces. A collection gets a cover and one page per outfit, and can be saved as one PDF.
 
@@ -115,7 +115,7 @@ Pages are drawn on the computer Raeve runs on and shared as pictures, never as l
 
 Open **Packing lists** from the Collections page, or from the menu on a phone. Give the trip its dates and Raeve offers the outfits planned for those days. You can also add garments, outfits, whole collections, and other things such as a phone charger.
 
-Ticking a garment marks it as packed. Back home, **Unpack** unticks the list and makes the clothes available again.
+Tapping a garment packs it: it drops into the suitcase at the top. Back home, **Unpack** unticks the list and makes the clothes available again.
 
 ## Profiles
 

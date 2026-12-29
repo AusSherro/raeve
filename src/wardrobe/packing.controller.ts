@@ -47,6 +47,7 @@ export class PackingController {
         startDate: list.startDate,
         endDate: list.endDate,
         ...this.progress(list),
+        photos: photosOf(list.items.getItems()),
       })),
     };
   }
@@ -167,6 +168,7 @@ export class PackingController {
       list,
       row: this.toRow(item, i18n),
       ...this.progress(list),
+      justPacked: item.packed ? item.id : undefined,
     });
   }
 
@@ -197,8 +199,10 @@ export class PackingController {
 
   private progress(list: PackingList) {
     const items = list.items.getItems();
-    const packedCount = items.filter((item) => item.packed).length;
+    const packed = items.filter((item) => item.packed);
+    const packedCount = packed.length;
     return {
+      inCase: photosOf(packed),
       packedCount,
       itemCount: items.length,
       allPacked: items.length > 0 && packedCount === items.length,
@@ -216,11 +220,13 @@ export class PackingController {
       i18n,
     ).map((group) => ({
       label: group.label,
+      extras: false,
       items: group.items.map((item) => this.toRow(item, i18n)),
     }));
     if (extras.length) {
       groups.push({
         label: i18n.t('lang.PACKING_EXTRAS'),
+        extras: true,
         items: extras.map((item) => this.toRow(item, i18n)),
       });
     }
@@ -234,6 +240,7 @@ export class PackingController {
       listId: item.list.id,
       packed: item.packed,
       garmentId: garment?.id,
+      category: garment?.category,
       name: garment
         ? garment.name ||
           this.garmentService.resolveCategoryLabel(garment.category, i18n)
@@ -273,4 +280,10 @@ export class PackingController {
         items: grouped,
       }));
   }
+}
+
+function photosOf(items: PackingItem[]) {
+  return items.flatMap(({ id, garment }) =>
+    garment?.photo ? [{ id, photo: garment.photo.fileName }] : [],
+  );
 }

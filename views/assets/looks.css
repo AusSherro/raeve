@@ -1,0 +1,800 @@
+/* ── Looks ────────────────────────────────────────────────────────────────── */
+/* Laid out flat as it would be worn: a top's hem meets the waistband below it
+   (rail.js pushes them together), with the rest tucked in beside. */
+.look {
+  display: flex;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  justify-content: center;
+}
+
+.look--empty {
+  align-items: center;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.look__body,
+.look__side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.look__body {
+  z-index: 1;
+  flex: 1.5;
+}
+
+.look__side {
+  flex: 1;
+  gap: 4%;
+  justify-content: flex-end;
+}
+
+.look__body:not(:has(.look__piece)),
+.look__side:not(:has(.look__piece)) {
+  display: none;
+}
+
+.look__piece {
+  position: relative;
+  display: block;
+  min-height: 0;
+  flex: 1 1 0;
+  container-type: inline-size;
+  filter: drop-shadow(
+    0.1rem 0.4rem 0.3rem color-mix(in srgb, var(--ink) 20%, transparent)
+  );
+}
+
+.look__piece img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Worn order, whatever order the pieces were added in. */
+.look__piece--tops {
+  z-index: 1;
+  order: 1;
+}
+
+.look__piece--dresses {
+  order: 2;
+  flex-grow: 1.8;
+}
+
+.look__piece--bottoms {
+  order: 3;
+  flex-grow: 1.45;
+}
+
+/* The top is worn over the waistband, never floating above it. */
+.look__piece--tops ~ .look__piece--bottoms,
+.look__piece--bottoms:has(~ .look__piece--tops) {
+  margin-top: -7%;
+}
+
+.look__piece--outerwear {
+  order: 1;
+  flex-grow: 2;
+}
+
+.look__piece--accessories {
+  order: 2;
+}
+
+.look__piece--bags {
+  order: 3;
+}
+
+.look__piece--footwear {
+  order: 4;
+  flex-grow: 0.8;
+}
+
+.look__blank {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  font-family: var(--font-display);
+  font-size: clamp(0.8rem, 11cqi, 1.35rem);
+  font-weight: 700;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* A photo that still has its background can't be laid out flat with the rest,
+   so the look becomes a tidy page of prints that never overlap. */
+.look:has(.is-print) {
+  gap: 4%;
+}
+
+.look:has(.is-print) .look__body {
+  gap: 3%;
+}
+
+.look:has(.is-print) .look__piece {
+  margin-top: 0;
+}
+
+.look__piece.is-print {
+  filter: none;
+}
+
+.look__piece.is-print img {
+  border-radius: 6%;
+  object-fit: cover;
+}
+
+/* ── Cards ────────────────────────────────────────────────────────────────── */
+/* A look's card takes after the clothes on it (lookTint picks the colour), so
+   white clothes stand out and a page of outfits is never a page of white. */
+[data-tint] {
+  --card: var(--paper);
+}
+
+[data-tint='red'] {
+  --card: #ffeae4;
+}
+
+[data-tint='pink'] {
+  --card: #ffeaf1;
+}
+
+[data-tint='orange'] {
+  --card: #ffeedd;
+}
+
+:is([data-tint='yellow'], [data-tint='gold']) {
+  --card: #fff5cf;
+}
+
+[data-tint='green'] {
+  --card: #e6f5da;
+}
+
+[data-tint='blue'] {
+  --card: #e1f0fd;
+}
+
+[data-tint='purple'] {
+  --card: #f0eafe;
+}
+
+:is([data-tint='black'], [data-tint='grey'], [data-tint='silver']) {
+  --card: #edf2f1;
+}
+
+:is([data-tint='beige'], [data-tint='brown']) {
+  --card: #faf0e0;
+}
+
+[data-tint='white'] {
+  --card: #d5eeea;
+}
+
+.outfit-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  gap: 2rem clamp(0.85rem, 1.6vw, 1.5rem);
+}
+
+.outfit-tile {
+  position: relative;
+  min-width: 0;
+}
+
+.outfit-tile__canvas {
+  display: block;
+  padding: 6%;
+  border-radius: var(--radius-box);
+  background: var(--card, var(--paper));
+  box-shadow: var(--lift);
+  transition:
+    box-shadow 200ms,
+    scale 320ms var(--spring);
+}
+
+.outfit-tile__canvas:active {
+  scale: 0.975;
+}
+
+.outfit-tile__canvas .look {
+  transition: scale 420ms var(--spring);
+}
+
+@media (hover: hover) {
+  .outfit-tile__canvas:hover {
+    box-shadow: var(--lift-high);
+  }
+
+  .outfit-tile__canvas:hover .look {
+    scale: 1.045;
+  }
+}
+
+.outfit-tile__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.6rem;
+}
+
+.outfit-tile__title {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+.outfit-tile__notes {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+/* The way in for mornings: first in the gallery, and the only dark card. */
+.dress-me {
+  display: flex;
+  aspect-ratio: 4 / 5;
+  align-items: flex-start;
+  align-self: start;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-box);
+  background: var(--ink);
+  box-shadow: var(--lift);
+  color: var(--paper);
+  transition: scale 320ms var(--spring);
+}
+
+.dress-me:active {
+  scale: 0.975;
+}
+
+.dress-me__title {
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, 5.2vw, 5rem);
+  font-weight: 850;
+  letter-spacing: -0.015em;
+  line-height: 0.84;
+}
+
+.dress-me__go {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  background: var(--tape);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.outfit-schedule__panel {
+  z-index: 20;
+  width: 17rem;
+  margin-block: 0.25rem;
+  border-radius: var(--radius-box);
+  background: var(--paper);
+  box-shadow: var(--lift-high);
+}
+
+.outfit-schedule__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem;
+}
+
+/* ── One outfit ───────────────────────────────────────────────────────────── */
+.outfit-detail-page {
+  --page-width: 84rem;
+}
+
+.outfit-detail-layout {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 4vw, 4rem);
+  align-items: start;
+}
+
+.outfit-stage {
+  position: relative;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: calc(var(--radius-box) * 1.4);
+  background: var(--card, var(--paper));
+  box-shadow: var(--lift);
+  transition: background-color 400ms;
+  view-transition-name: look;
+}
+
+.outfit-stage .look {
+  max-width: 60dvh;
+  margin-inline: auto;
+}
+
+.outfit-detail,
+.suggest-side {
+  display: grid;
+  min-width: 0;
+  gap: 1.25rem;
+}
+
+.outfit-detail__notes {
+  max-width: 48ch;
+  font-size: 1.1rem;
+  line-height: 1.55;
+}
+
+.outfit-detail__heading {
+  margin-top: 0.75rem;
+  font-size: 1.75rem;
+}
+
+.outfit-detail__wear .btn-primary {
+  width: 100%;
+}
+
+.outfit-detail__wear p {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.outfit-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.quiet-delete {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  color: var(--thread);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.quiet-delete:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.piece-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: 0.85rem 0.6rem;
+}
+
+.piece-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.piece-card__cloth,
+.tray-piece__cloth {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0.55rem solid transparent;
+  border-radius: 1rem;
+  background: var(--paper);
+  color: var(--ink-soft);
+  place-items: center;
+}
+
+.piece-card__cloth svg {
+  width: 45%;
+  height: auto;
+}
+
+.piece-card__cloth img,
+.tray-piece__cloth img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: contain;
+}
+
+.piece-card__name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* ── Suggestion ───────────────────────────────────────────────────────────── */
+.suggest-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.suggest-filters {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.suggest-filters a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding-inline: 1.05rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 65%, transparent);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.suggest-filters a[aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.day-weather {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.day-weather strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.day-weather__place {
+  color: var(--ink-soft);
+}
+
+.suggest-note {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* Why these clothes, said like a friend would. */
+.suggest-reasons {
+  display: grid;
+  gap: 0.5rem;
+  line-height: 1.5;
+}
+
+.suggest-reasons li:first-child {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-weight: 750;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.suggest-pieces .field-label {
+  margin-bottom: 0.75rem;
+}
+
+.suggest-pieces .piece-card__cloth {
+  cursor: pointer;
+  transition: box-shadow 160ms;
+}
+
+.piece-card__mark {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  opacity: 0;
+  place-items: center;
+  scale: 0.4;
+  transition:
+    opacity 140ms,
+    scale 300ms var(--spring);
+}
+
+.piece-card__mark svg {
+  width: 1rem;
+}
+
+.piece-card__cloth:has(:checked) {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+.piece-card__cloth:has(:checked) .piece-card__mark {
+  opacity: 1;
+  scale: 1;
+}
+
+.piece-card__cloth:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}
+
+.suggest-save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.suggest-save .input {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+.suggest-save .btn-ghost {
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+}
+
+.suggest-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+/* Buttons that float over a page fade out what passes beneath them. */
+:is(.suggest-bar, .plan-save)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1.25rem calc(var(--gutter) * -1) -6rem;
+  display: none;
+  background: linear-gradient(transparent, var(--wall) 1.75rem);
+  pointer-events: none;
+}
+
+.suggest-bar .btn {
+  padding-inline: 0.75rem;
+}
+
+.outfit-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.outfit-rating p {
+  flex: 1;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.outfit-rating button {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  border-color: var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  fill: none;
+}
+
+.outfit-rating button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--tape);
+  fill: currentColor;
+}
+
+.outfit-rating button.htmx-request {
+  opacity: 0.5;
+}
+
+.outfit-stage .outfit-rating {
+  margin-top: 0.75rem;
+}
+
+/* ── An outfit to choose, by its picture ──────────────────────────────────── */
+.look-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 1rem 0.75rem;
+}
+
+.look-choice {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  cursor: pointer;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: left;
+}
+
+div.look-choice {
+  cursor: auto;
+}
+
+.look-choice__card {
+  position: relative;
+  display: block;
+  padding: 6%;
+  border-radius: 1rem;
+  background: var(--card, var(--paper));
+  transition:
+    box-shadow 160ms,
+    scale 260ms var(--spring);
+}
+
+.look-choice:is(label, button):active .look-choice__card {
+  scale: 0.96;
+}
+
+.look-choice__name {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 750;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.look-choice:has(:checked) .look-choice__card {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+.look-choice:has(:focus-visible) .look-choice__card {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}
+
+.look-choice:has(:checked) .look-choice__card::after,
+.packing-garment:has(:checked) .packing-garment__photo::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: -0.4rem;
+  right: -0.4rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--tape)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312291f' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E")
+    center / 80% no-repeat;
+}
+
+@media (min-width: 720px) {
+  .outfit-detail-layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 1fr);
+  }
+
+  .outfit-detail-layout > .outfit-stage {
+    position: sticky;
+    top: calc(var(--app-header-height) + 1rem);
+  }
+}
+
+@media (max-width: 719px) {
+  .suggest-filters {
+    width: 100%;
+  }
+
+  .suggest-filters a {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+
+  /* Shuffling is why people are here, so it stays under the thumb. */
+  .suggest-bar {
+    position: fixed;
+    z-index: 30;
+    right: var(--gutter);
+    bottom: calc(
+      var(--app-dock-height) + env(safe-area-inset-bottom, 0px) + 0.25rem
+    );
+    left: var(--gutter);
+  }
+
+  .suggest-bar::before {
+    display: block;
+  }
+
+  .suggest-page {
+    padding-bottom: calc(var(--app-dock-height) + 6.5rem);
+  }
+
+  .outfit-stage .look {
+    max-width: 46dvh;
+  }
+}
+
+@media (max-width: 639px) {
+  /* The plus beside the dock does this job. */
+  .page-actions.outfits-add {
+    display: none;
+  }
+
+  .outfit-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.35rem 0.75rem;
+  }
+
+  .dress-me {
+    aspect-ratio: auto;
+    align-items: center;
+    flex-direction: row;
+    grid-column: 1 / -1;
+    padding: 1.1rem 1.1rem 1.1rem 1.35rem;
+  }
+
+  .dress-me__title {
+    font-size: 2.35rem;
+  }
+
+  .dress-me__go {
+    flex: none;
+  }
+
+  .outfit-tile__heading {
+    gap: 0.25rem;
+    padding-top: 0.4rem;
+  }
+
+  .outfit-tile__title {
+    font-size: 1.45rem;
+  }
+
+  .outfit-tile__notes {
+    font-size: 0.82rem;
+  }
+
+  /* The date picker spans the screen, whichever column it opened from. */
+  .dropdown > .outfit-schedule__panel {
+    position: fixed;
+    top: auto;
+    right: 0.75rem;
+    bottom: calc(
+      var(--app-dock-height) + env(safe-area-inset-bottom, 0px) + 0.5rem
+    );
+    left: 0.75rem;
+    width: auto;
+    margin: 0;
+    translate: none;
+  }
+}

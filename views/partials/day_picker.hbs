@@ -1,0 +1,22 @@
+{{!-- Fills the calendar's sheet for putting a saved outfit on a day --}}
+<div class="modal-box day-picker">
+  <header class="day-picker__header">
+    <h2>{{formatDay date}}</h2>
+    <form method="dialog"><button class="app-icon-button" aria-label="{{t 'lang.CLOSE'}}">{{icon 'close' class='size-5'}}</button></form>
+  </header>
+  {{#if outfits.length}}
+  <form method="post" action="/calendar" class="day-picker__looks">
+    <input type="hidden" name="date" value="{{date}}" />
+    {{#each outfits}}
+    <button type="submit" name="outfitId" value="{{this.id}}" class="look-choice">
+      <span class="look-choice__card" data-tint="{{lookTint this.garments}}">{{> look garments=this.garments}}</span>
+      <span class="look-choice__name">{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</span>
+    </button>
+    {{/each}}
+  </form>
+  {{else}}
+  <p>{{t 'lang.NO_OUTFITS'}}</p>
+  {{/if}}
+  <a href="/outfits/new?scheduleDate={{date}}&returnTo=/calendar" class="btn btn-primary btn-lg w-full">{{icon 'plus' class='size-5'}} {{t 'lang.BUILD_OUTFIT_TITLE'}}</a>
+</div>
+<form method="dialog" class="modal-backdrop"><button>{{t 'lang.CLOSE'}}</button></form>

@@ -1,0 +1,23 @@
+{{!-- Puts a saved outfit on a day. Params: outfitId, name, label (show the words, not only the icon) --}}
+<div class="dropdown dropdown-end {{#unless label}}dropdown-top{{/unless}} schedule-outfit" onclick="event.stopPropagation();">
+  <button type="button" class="{{#if label}}btn btn-outline{{else}}app-icon-button{{/if}}" {{#unless label}}aria-label="{{t 'lang.ADD_TO_CALENDAR'}}: {{#if name}}{{name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}"{{/unless}}>
+    {{icon 'calendar' class='size-5'}}{{#if label}}{{t 'lang.ADD_TO_CALENDAR'}}{{/if}}
+  </button>
+  <div tabindex="0" class="dropdown-content outfit-schedule__panel">
+    <form
+      hx-post="/calendar"
+      hx-swap="none"
+      hx-push-url="false"
+      data-done="{{t 'lang.CALENDAR_OUTFIT_ADDED'}}"
+      hx-on::after-request="if (event.detail.successful) { this.reset(); document.activeElement?.blur(); }"
+      class="outfit-schedule__content"
+    >
+      <input type="hidden" name="outfitId" value="{{outfitId}}" />
+      <label class="field-label">{{t 'lang.CALENDAR_ADD_OUTFIT_PROMPT'}}
+        <input type="date" name="date" class="input w-full mt-2" required
+          onblur="this.closest('form').querySelector('[type=submit]').focus()" />
+      </label>
+      <button type="submit" class="btn btn-primary w-full">{{t 'lang.SAVE'}}</button>
+    </form>
+  </div>
+</div>

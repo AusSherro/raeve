@@ -30,7 +30,7 @@ test('an outfit needs a garment before it can be saved', async ({ page }) => {
   await expect(page).toHaveURL(/\/outfits\/new$/);
 
   await page.getByRole('button', { name: 'Next garment: Tops' }).click();
-  await expect(page.locator('button.outfit-row__selection')).toHaveCount(1);
+  await expect(page.locator('.fitting-stage [data-piece]')).toHaveCount(1);
   await page.click('.outfit-builder [type="submit"]');
   await page.waitForURL(/\/outfits\/\d+$/);
 });

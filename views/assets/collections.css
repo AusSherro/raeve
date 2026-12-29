@@ -1,0 +1,125 @@
+/* Collections: each one is a cover, with its name behind the clothes. */
+.covers {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.cover {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-width: 0;
+  align-content: space-between;
+  gap: 0.5rem;
+  padding: clamp(1.1rem, 2.4vw, 2rem);
+  padding-bottom: 0;
+  border-radius: calc(var(--radius-box) * 1.4);
+  background: var(--card, var(--paper));
+  box-shadow: var(--lift);
+  color: inherit;
+  transition:
+    box-shadow 200ms,
+    scale 320ms var(--spring);
+}
+
+.cover:active {
+  scale: 0.985;
+}
+
+.cover__title {
+  font-size: clamp(3.1rem, 8.4vw, 6.5rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.8;
+  overflow-wrap: anywhere;
+}
+
+.cover__about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1rem;
+  margin-top: 0.35rem;
+  font-weight: 650;
+}
+
+.cover__about span {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+/* The looks stand shoulder to shoulder and walk off the bottom edge. */
+.cover__looks {
+  display: flex;
+  justify-content: center;
+  margin-bottom: -4%;
+}
+
+.cover__looks .look {
+  width: 0;
+  max-width: 17rem;
+  flex: 1 1 0;
+  margin-inline: -1.5%;
+  transition: translate 420ms var(--spring);
+}
+
+.cover__looks .look:nth-child(even) {
+  translate: 0 5%;
+}
+
+@media (hover: hover) {
+  .cover:hover {
+    box-shadow: var(--lift-high);
+  }
+
+  .cover:hover .look {
+    translate: 0 -2.5%;
+  }
+
+  .cover:hover .look:nth-child(even) {
+    translate: 0 1%;
+  }
+}
+
+@media (max-width: 719px) {
+  .cover__looks .look:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) {
+  .covers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cover:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+
+  .cover:not(:nth-child(3n + 1)) .look:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+.collection-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.75rem;
+}
+
+.collection-intro p {
+  max-width: 56ch;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.collection-intro__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.collection-picker .field-label {
+  margin-bottom: 0.85rem;
+}

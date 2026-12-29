@@ -13,6 +13,17 @@ import { GarmentCategory, normalizeCategory } from './garment-category.enum';
 import { GarmentService } from './garment.service';
 import { CreateOutfitDto } from './dto/create-outfit.dto';
 import { UpdateOutfitDto } from './dto/update-outfit.dto';
+
+const TRAY_ORDER: string[] = [
+  GarmentCategory.TOPS,
+  GarmentCategory.BOTTOMS,
+  GarmentCategory.DRESSES,
+  GarmentCategory.OUTERWEAR,
+  GarmentCategory.FOOTWEAR,
+  GarmentCategory.BAGS,
+  GarmentCategory.ACCESSORIES,
+];
+
 @Injectable()
 export class OutfitService {
   constructor(
@@ -156,88 +167,33 @@ export class OutfitService {
     }));
   }
 
-  buildCategoryRows(
-    garments: Garment[],
-    selectedIds: number[],
-    i18n: I18nContext,
-    slots?: OutfitSlot[],
-  ) {
-    const grouped: Partial<Record<string, Garment[]>> = {};
-    for (const g of garments) {
-      (grouped[g.category] ??= []).push(g);
+  /** The builder's trays of clothes, one per category, in dressing order. */
+  buildTrays(garments: Garment[], i18n: I18nContext) {
+    const trays = new Map<string, Garment[]>();
+    for (const garment of garments) {
+      const category = normalizeCategory(garment.category);
+      trays.set(category, [...(trays.get(category) ?? []), garment]);
     }
-
-    const toRow = (
-      category: string,
-      items: Garment[],
-      selectedId: number | null,
-    ) => {
-      const selectedIdx =
-        selectedId != null ? items.findIndex((g) => g.id === selectedId) : -1;
-      const idx = selectedIdx >= 0 ? selectedIdx + 1 : 0;
-      return this.buildRow(category, items, idx, i18n);
+    const rank = (category: string) => {
+      const index = TRAY_ORDER.indexOf(category);
+      return index < 0 ? TRAY_ORDER.length : index;
     };
-
-    // Slot-based path: preserves saved order and duplicate categories
-    if (slots?.length) {
-      return slots
-        .map((slot) => ({
-          ...slot,
-          category: normalizeCategory(slot.category),
-        }))
-        .filter((slot) => grouped[slot.category]?.length)
-        .map((slot) => {
-          const items = grouped[slot.category]!;
-          const selected =
-            slot.garmentId != null
-              ? (items.find((g) => g.id === slot.garmentId) ?? null)
-              : null;
-          return toRow(slot.category, items, selected?.id ?? null);
-        });
-    }
-
-    // Fallback: enum order, one row per category with garments
-    const enumOrder = Object.values(GarmentCategory);
-    const orderedKeys = [
-      ...enumOrder.filter((c) => grouped[c]?.length),
-      ...Object.keys(grouped)
-        .filter(
-          (c) => !(enumOrder as string[]).includes(c) && grouped[c]?.length,
-        )
-        .sort(),
-    ];
-    return orderedKeys.map((cat) => {
-      const items = grouped[cat]!;
-      const selected = items.find((g) => selectedIds.includes(g.id)) ?? null;
-      return toRow(cat, items, selected?.id ?? null);
-    });
+    return [...trays]
+      .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
+      .map(([category, items]) => ({
+        category,
+        label: this.garmentService.resolveCategoryLabel(category, i18n),
+        garments: items,
+      }));
   }
 
-  buildRow(category: string, items: Garment[], idx: number, i18n: I18nContext) {
-    const count = items.length;
-    const sel = idx > 0 ? (items[idx - 1] ?? null) : null;
-    return {
-      value: category,
-      label: this.garmentService.resolveCategoryLabel(category, i18n),
-      garmentCount: count,
-      currentIndex: idx,
-      prevIndex: idx === 0 ? count : idx - 1,
-      nextIndex: idx === count ? 0 : idx + 1,
-      currentGarment: sel ? this.toRowGarment(sel) : null,
-      garmentId: sel?.id ?? null,
+  /** An outfit's pieces in the order they were picked. */
+  pickedPieces(outfit: Outfit): Garment[] {
+    const order = (outfit.slots ?? []).map((slot) => slot.garmentId);
+    const rank = ({ id }: Garment) => {
+      const index = order.indexOf(id);
+      return index < 0 ? order.length : index;
     };
-  }
-
-  private toRowGarment(garment: Garment) {
-    return {
-      id: garment.id,
-      name: garment.name,
-      photo: garment.photo ? `/file/nobg/${garment.photo.fileName}` : null,
-      brand: garment.brand ?? null,
-      color: garment.color ?? null,
-      size: garment.size ?? null,
-      fabric: garment.fabric ?? null,
-      notes: garment.notes ?? null,
-    };
+    return outfit.garments.getItems().sort((a, b) => rank(a) - rank(b));
   }
 }

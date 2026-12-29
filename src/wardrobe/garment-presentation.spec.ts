@@ -1,4 +1,4 @@
-import { hangKind, lookSlot } from './garment-presentation';
+import { hangKind, lookSlot, lookTint } from './garment-presentation';
 
 describe('garment presentation', () => {
   it.each([
@@ -24,5 +24,17 @@ describe('garment presentation', () => {
     expect(lookSlot('kimonos')).toBe('body');
     expect(lookSlot('footwear')).toBe('side');
     expect(lookSlot('outerwear')).toBe('side');
+  });
+
+  it("tints a look's card with its biggest real colour", () => {
+    const top = { category: 'tops', color: 'red' };
+    const jeans = { category: 'bottoms', color: 'blue' };
+    expect(lookTint([top, jeans])).toBe('blue');
+    expect(lookTint([top, { category: 'bottoms', color: 'black' }])).toBe(
+      'red',
+    );
+    expect(lookTint([{ category: 'tops', color: 'white' }])).toBe('white');
+    expect(lookTint([{ category: 'tops' }])).toBe('');
+    expect(lookTint(undefined)).toBe('');
   });
 });

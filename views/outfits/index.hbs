@@ -3,81 +3,29 @@
 <main class="app-page">
   <header class="page-header">
     <h1 class="page-title">{{t 'lang.OUTFITS'}}{{#if outfits.length}}<span class="page-count">{{outfits.length}}</span>{{/if}}</h1>
-    <div class="page-actions">
-      <a href="/outfits/shuffle" class="btn btn-ghost">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
-        </svg>
-        {{t 'lang.SURPRISE_ME'}}
-      </a>
-      <a href="/outfits/new" class="btn btn-primary"
-        >+ {{t 'lang.BUILD_OUTFIT'}}</a
-      >
+    <div class="page-actions outfits-add">
+      <a href="/outfits/new" class="btn btn-primary">{{icon 'plus' class='size-5'}} {{t 'lang.BUILD_OUTFIT'}}</a>
     </div>
   </header>
 
   {{#if outfits.length}}
   <section class="outfit-gallery">
-    {{#each outfits}}
-    <article class="outfit-tile">
-      <a href="/outfits/{{this.id}}" class="outfit-tile__canvas" data-lift="look" tabindex="-1" aria-hidden="true">
-        {{#if this.garments.length}}{{> look garments=this.garments}}{{else}}<span class="look look--empty">{{t 'lang.OUTFIT_EMPTY'}}</span>{{/if}}
-      </a>
-        <div class="outfit-tile__heading">
-          <a href="/outfits/{{this.id}}" class="outfit-tile__title">{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</a>
-          <div class="dropdown dropdown-end dropdown-top shrink-0" onclick="event.stopPropagation();">
-            <button type="button" class="app-icon-button" aria-label="{{t 'lang.ADD_TO_CALENDAR'}}: {{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" />
-              </svg>
-            </button>
-            <div tabindex="0" class="dropdown-content outfit-schedule__panel">
-              <div class="outfit-schedule__content">
-                <p class="font-semibold text-sm">{{t 'lang.CALENDAR_ADD_OUTFIT_PROMPT'}}</p>
-                <form
-                  hx-post="/calendar"
-                  hx-swap="none"
-                  hx-push-url="false"
-                  hx-on::after-request="if (event.detail.successful) { this.reset(); document.activeElement?.blur(); const toast = document.getElementById('calendar-toast'); toast.classList.remove('hidden'); setTimeout(() => toast.classList.add('hidden'), 3000); }"
-                  class="flex flex-col gap-2"
-                >
-                  <input type="hidden" name="outfitId" value="{{this.id}}" />
-                  <input
-                    type="date"
-                    name="date"
-                    aria-label="{{t 'lang.CALENDAR_ADD_OUTFIT_PROMPT'}}"
-                    class="input input-sm input-bordered w-full"
-                    required
-                    onblur="this.closest('form').querySelector('[type=submit]').focus()"
-                  />
-                  <button type="submit" class="btn btn-primary btn-sm w-full">{{t 'lang.SAVE'}}</button>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-        {{#if this.notes}}
-        <p class="outfit-tile__notes line-clamp-2">{{this.notes}}</p>
-        {{/if}}
-    </article>
-    {{/each}}
+    <a href="/outfits/shuffle" class="dress-me">
+      <span class="dress-me__title">{{t 'lang.DRESS_ME_TITLE'}}</span>
+      <span class="dress-me__go">{{icon 'shuffle' class='size-5'}} {{t 'lang.SURPRISE_ME'}}</span>
+    </a>
+    {{#each outfits}}{{> outfit_tile outfit=this schedule=true}}{{/each}}
   </section>
   {{else}}
   <div class="wardrobe-empty on-rail">
-    <span class="hang hang--hanger" data-hang aria-hidden="true"><span class="hang__hook"></span></span>
+    {{> empty_art name='outfits'}}
     <p>{{t 'lang.NO_OUTFITS'}}</p>
-    <a href="/outfits/new" class="btn btn-primary btn-lg">{{t 'lang.ADD_FIRST_OUTFIT'}}</a>
+    <div class="empty-actions">
+      <a href="/outfits/new" class="btn btn-primary btn-lg">{{t 'lang.ADD_FIRST_OUTFIT'}}</a>
+      <a href="/outfits/shuffle" class="btn btn-outline btn-lg">{{t 'lang.SURPRISE_ME'}}</a>
+    </div>
   </div>
   {{/if}}
 </main>
-
-<div id="calendar-toast" class="toast toast-top toast-center hidden z-20 top-20" aria-live="polite">
-  <div class="alert alert-success shadow-md">
-    <svg xmlns="http://www.w3.org/2000/svg" class="size-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-    </svg>
-    <span>{{t 'lang.CALENDAR_OUTFIT_ADDED'}}</span>
-  </div>
-</div>
 
 {{>dock}}
