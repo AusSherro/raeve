@@ -18,6 +18,9 @@ const SECTION_OF: Record<string, string> = {
   packing: 'collections',
 };
 
+/** Pages painted differently from their section; see "rooms" in main.css. */
+const ROOM_OF: Record<string, string> = { packing: 'packing' };
+
 @Injectable()
 export class ViewContextMiddleware implements NestMiddleware {
   private logger = new Logger(ViewContextMiddleware.name);
@@ -47,6 +50,7 @@ export class ViewContextMiddleware implements NestMiddleware {
     const path = req.originalUrl.split('?')[0];
     const firstPart = path.split('/')[1];
     res.locals.section = SECTION_OF[firstPart] ?? firstPart;
+    res.locals.room = ROOM_OF[firstPart] ?? res.locals.section;
     // Canonical URL for SEO (protocol + host + path, no query string)
     const canonicalUrl = `${req.protocol}://${req.get('host')}${path}`;
     res.locals.canonicalUrl = canonicalUrl;
