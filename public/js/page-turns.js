@@ -3,6 +3,8 @@
 // you open it, and goes back where it was when you leave.
 // The movements themselves are in views/assets/motion.css.
 
+import { fitNow } from './rail.js';
+
 const root = document.documentElement;
 const PATIENCE_MS = 250;
 
@@ -44,16 +46,17 @@ function putBack(from) {
   if (!moving) return null;
   const { top, bottom } = moving.getBoundingClientRect();
   if (bottom < 0 || top > innerHeight) return null;
+  // Tiles are only drawn once the browser has seen that they are on screen
+  link.style.contentVisibility = 'visible';
   moving.style.viewTransitionName = isLook ? 'look' : 'garment';
   return moving;
 }
 
-/** Wait a moment for the large picture, or there is nothing to fly to. */
-async function pictureIsReady() {
-  const img = document.getElementById('garment-main-image');
-  if (!img || img.dataset.fitted !== undefined) return;
+/** Wait a moment for the picture, or there is nothing to see flying. */
+async function pictureIsReady(img) {
+  if (!img || 'fitted' in img.dataset) return;
   await Promise.race([
-    img.decode().catch(() => {}),
+    fitNow(img),
     new Promise((done) => setTimeout(done, PATIENCE_MS)),
   ]);
 }
@@ -73,12 +76,19 @@ if (document.startViewTransition) {
       const way = direction(from, whereAmI());
       root.dataset.going = way;
       if (way === 'out') moved = putBack(from);
-      if (way === 'in') await pictureIsReady();
+      await pictureIsReady(
+        way === 'in'
+          ? document.getElementById('garment-main-image')
+          : moved?.matches('img') && moved,
+      );
     });
     const finished = transition.finished
       .catch(() => {})
       .then(() => {
-        if (moved) moved.style.viewTransitionName = '';
+        if (moved) {
+          moved.style.viewTransitionName = '';
+          moved.closest('a').style.contentVisibility = '';
+        }
         if (current !== finished) return;
         current = null;
         delete root.dataset.going;

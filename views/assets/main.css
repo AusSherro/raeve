@@ -20,6 +20,7 @@ and response bandwidth/latency. */
 @import './garment.css';
 @import './garment-form.css';
 @import './settings.css';
+@import './performance.css';
 @plugin "daisyui";
 
 @font-face {

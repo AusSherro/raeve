@@ -7,13 +7,7 @@ export interface Place {
 }
 
 export type Sky =
-  | 'clear'
-  | 'partly'
-  | 'cloud'
-  | 'fog'
-  | 'rain'
-  | 'snow'
-  | 'storm';
+  'clear' | 'partly' | 'cloud' | 'fog' | 'rain' | 'snow' | 'storm';
 
 /** One day's weather as it feels outside, in °C. */
 export interface DayWeather {
