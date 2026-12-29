@@ -36,7 +36,7 @@ export interface CleanupResult {
 
 export type CleanupMessage =
   | { type: 'ready'; canCutOut: boolean }
-  | { type: 'downloading'; id: number }
+  | { type: 'downloading'; id: number; what: string }
   | ({
       type: 'done';
       id: number;
@@ -51,10 +51,8 @@ interface Job {
 }
 
 const JOB_TIMEOUT_MS = 5 * 60_000;
-/** The clothes model is large, and only downloaded once. */
+/** Models are large, and only downloaded once. */
 const DOWNLOAD_TIMEOUT_MS = 30 * 60_000;
-/** The process is closed when idle, which gives its memory back. */
-const IDLE_MS = 60_000;
 
 /** Cleans up photos one at a time in a separate low priority process. */
 export class PhotoCleaner {
@@ -72,8 +70,10 @@ export class PhotoCleaner {
   canCutOut = false;
 
   constructor(
-    private readonly model: 'small' | 'medium' | 'large' | 'off',
+    private readonly model: 'small' | 'medium' | 'large' | 'best' | 'off',
     private readonly modelFolder: string,
+    /** The process is closed when idle, which gives its memory back. */
+    private readonly idleMinutes = 1,
   ) {
     this.known = new Promise((resolve) => (this.setKnown = resolve));
   }
@@ -113,7 +113,10 @@ export class PhotoCleaner {
     clearTimeout(this.timer);
     this.current = this.queue.shift();
     if (!this.current) {
-      this.timer = setTimeout(() => this.child?.kill(), IDLE_MS);
+      this.timer = setTimeout(
+        () => this.child?.kill(),
+        this.idleMinutes * 60_000,
+      );
       this.timer.unref();
       return;
     }
@@ -183,7 +186,7 @@ export class PhotoCleaner {
     const job = this.current;
     if (job?.request.id !== message.id) return;
     if (message.type === 'downloading') {
-      this.logger.log('Downloading the clothes model (176 MB, only once)');
+      this.logger.log(`Downloading the ${message.what}, only once`);
       if (this.child) this.stopAfter(DOWNLOAD_TIMEOUT_MS, this.child);
       return;
     }

@@ -21,6 +21,11 @@ is given a photo of someone wearing clothes. It is
 [cloth-segmentation](https://github.com/levindabhi/cloth-segmentation) by Levin Dabhi, MIT licence, as published by
 [rembg](https://github.com/danielgatis/rembg).
 
+With `SERVER_BG_REMOVAL_MODEL=best`, photos are cut out by [BiRefNet](https://github.com/ZhengPeng7/BiRefNet)
+(general, epoch 244), MIT licence, as published by rembg. Raeve downloads it to `DATA_PATH/models` (973 MB, once). On
+stock photos of clothes it left fewer holes, halos and bits of background than the `medium` model that comes with
+`@imgly/background-removal-node`, and than the smaller BiRefNet lite.
+
 Suggesting details from a photo uses LAION's CLIP ViT-B/32 (trained on LAION-2B by the
 [OpenCLIP](https://github.com/mlfoundations/open_clip) project, MIT licence), in ONNX format as published by
 [clip-as-service](https://github.com/jina-ai/clip-as-service). Only the half that looks at images is needed. Raeve

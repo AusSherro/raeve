@@ -85,6 +85,7 @@ export abstract class FileService
         ? configService.get('SERVER_BG_REMOVAL_MODEL', 'medium')
         : 'off',
       join(configService.get<string>('DATA_PATH', 'data'), 'models'),
+      configService.get<number>('MODEL_KEEP_MINUTES', 1),
     );
   }
 
