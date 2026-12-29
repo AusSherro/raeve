@@ -7,6 +7,7 @@
  */
 
 import { keepPage } from './connection.js';
+import { acceptDroppedPhotos } from './drop-photos.js';
 
 /** Photos shared to Raeve from another app, left here by the service worker. */
 const takeSharedPhotos = async () => {
@@ -146,5 +147,7 @@ export const wireUpBulkAdd = () => {
       add(files);
     });
   }
+  const drop = document.getElementById('bulk-add-drop');
+  if (drop) acceptDroppedPhotos(drop, add);
   void takeSharedPhotos().then(add);
 };

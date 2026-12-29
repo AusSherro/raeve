@@ -39,6 +39,26 @@ export class OutfitService {
     );
   }
 
+  /** This person's newest outfits that use a garment. */
+  async findUsing(
+    garmentId: number,
+    userId?: number,
+    limit = 6,
+  ): Promise<Outfit[]> {
+    const outfits = await this.outfitRepository.find(
+      {
+        owner: userId != null ? { id: userId } : null,
+        garments: { id: garmentId },
+      },
+      { orderBy: { id: 'DESC' }, limit },
+    );
+    // Loaded separately, because the filter above would hide the other pieces.
+    await this.outfitRepository
+      .getEntityManager()
+      .populate(outfits, ['garments', 'garments.photo']);
+    return outfits;
+  }
+
   async findOne(id: number, userId?: number): Promise<Outfit> {
     const outfit = await this.outfitRepository.findOne(id, {
       populate: ['garments', 'garments.photo'],

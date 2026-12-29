@@ -1,5 +1,5 @@
 {{!-- Fill in the add form from a shop's product page. --}}
-<div class="shop-link" id="shopLink" {{#if readShopLink}}data-start{{/if}}
+<div class="shop-link shop-link--card" id="shopLink" {{#if readShopLink}}data-start{{/if}}
   data-text-reading="{{t 'lang.SHOP_LINK_READING'}}"
   data-text-missing="{{t 'lang.SHOP_LINK_MISSING'}}"
   data-text-photo="{{t 'lang.PHOTOS'}}"
@@ -7,7 +7,7 @@
   data-text-no-photo="{{t 'lang.SHOP_LINK_NO_PHOTO'}}"
   data-text-failed="{{t 'lang.SHOP_LINK_FAILED'}}"
   data-text-fallback="{{t 'lang.SHOP_LINK_FALLBACK'}}">
-  <label class="field-label" for="shop-link-input">{{t 'lang.SHOP_LINK'}}</label>
+  <label class="shop-link__title" for="shop-link-input">{{t 'lang.SHOP_LINK_START'}}</label>
   <div class="shop-link__row">
     <input id="shop-link-input" type="text" name="shopLink" inputmode="url" autocomplete="off" autocapitalize="none"
       spellcheck="false" enterkeyhint="go" class="input input-bordered" value="{{values.shopLink}}"

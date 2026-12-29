@@ -13,32 +13,38 @@
   </p>
   {{/if}}
 
-  <p class="bulk-add__intro lede">{{t 'lang.BULK_ADD_INTRO'}}</p>
 
-  <div class="form-control form-field">
-    <label class="field-label" for="bulk-add-category">{{t 'lang.BULK_ADD_CATEGORY'}}</label>
-    <select id="bulk-add-category" class="select select-bordered w-full">
-      <option value="">{{t 'lang.BULK_ADD_LATER'}}</option>
-      {{#each categories}}
-      <option value="{{this.value}}">{{this.label}}</option>
-      {{/each}}
-    </select>
+  <div class="bulk-add__rail on-rail" aria-hidden="true">
+    <span class="hang hang--hanger hang--bagged" data-hang><span class="hang__hook"></span><span class="hang__box"><span class="hang__cover"></span></span></span>
+    <span class="hang hang--clips hang--bagged" data-hang><span class="hang__hook"></span><span class="hang__box"><span class="hang__cover"></span></span></span>
+    <span class="hang hang--hanger hang--bagged" data-hang><span class="hang__hook"></span><span class="hang__box"><span class="hang__cover"></span></span></span>
+    <span class="hang hang--hanger hang--bagged" data-hang><span class="hang__hook"></span><span class="hang__box"><span class="hang__cover"></span></span></span>
+    <span class="hang hang--clips hang--bagged" data-hang><span class="hang__hook"></span><span class="hang__box"><span class="hang__cover"></span></span></span>
   </div>
-
-  <div class="form-control form-field">
-    <span class="field-label">{{t 'lang.PHOTOS'}}</span>
+  <section class="form-card bulk-add__start" id="bulk-add-drop" aria-label="{{t 'lang.PHOTOS'}}">
+    <p class="bulk-add__intro">{{t 'lang.BULK_ADD_INTRO'}}</p>
     <div class="photo-picker__buttons">
-      <label class="btn btn-neutral photo-picker__camera">
+      <label class="btn btn-neutral btn-lg photo-picker__camera">
         <input type="file" id="bulk-add-camera" class="sr-only" accept="image/jpeg" capture="environment" />
-        {{t 'lang.TAKE_PHOTO'}}
+        {{icon 'camera' class='size-5'}} {{t 'lang.TAKE_PHOTO'}}
       </label>
-      <label class="btn btn-outline">
+      <label class="btn btn-primary btn-lg">
         <input type="file" id="bulk-add-photos" class="sr-only" multiple
           accept="image/jpeg,image/png,image/gif,image/webp" />
-        {{t 'lang.BULK_ADD_CHOOSE'}}
+        {{icon 'photos' class='size-5'}} {{t 'lang.BULK_ADD_CHOOSE'}}
       </label>
     </div>
-  </div>
+    <p class="garment-form__drop">{{t 'lang.DROP_PHOTOS'}}</p>
+    <div class="form-field">
+      <label class="field-label" for="bulk-add-category">{{t 'lang.BULK_ADD_CATEGORY'}}</label>
+      <select id="bulk-add-category" class="select select-bordered w-full">
+        <option value="">{{t 'lang.BULK_ADD_LATER'}}</option>
+        {{#each categories}}
+        <option value="{{this.value}}">{{this.label}}</option>
+        {{/each}}
+      </select>
+    </div>
+  </section>
 
   <section id="bulk-add-progress" class="bulk-add__progress" hidden {{#if cutOutInBrowser}}data-cut-out{{/if}}
     data-text-waiting="{{t 'lang.BULK_ADD_WAITING'}}"

@@ -25,6 +25,7 @@ import { GarmentColor } from './garment-color.enum';
 import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import { GarmentService } from './garment.service';
 import { isDateString } from './local-date';
+import { OutfitService } from './outfit.service';
 import { YearInsightsService } from './year-insights.service';
 import { TAG_CATEGORIES } from './garment-tags';
 import type { GarmentTags } from './garment-tags';
@@ -45,6 +46,7 @@ export class WardrobeController {
   constructor(
     @Inject()
     private readonly garmentService: GarmentService,
+    private readonly outfitService: OutfitService,
     private readonly yearInsightsService: YearInsightsService,
     private readonly automaticCopyService: AutomaticCopyService,
   ) {}
@@ -432,6 +434,7 @@ export class WardrobeController {
       garment.purchasePrice && wearCount > 0
         ? garment.purchasePrice / wearCount
         : null;
+    const outfits = await this.outfitService.findUsing(id, this.userId(req));
     const gallery = this.garmentService.buildGallery(garment).map((file) => ({
       id: file.id,
       fileName: file.fileName,
@@ -443,6 +446,9 @@ export class WardrobeController {
       ownerId: garment.owner?.id,
       gallery,
       wearCount,
+      tape: measureWears(wearCount),
+      outfits,
+      canStyle: !garment.wishlist && garment.status === 'available',
       lastWornAt,
       wornToday: today.garmentIds.has(id),
       costPerWear,
@@ -608,4 +614,15 @@ export class WardrobeController {
     await this.garmentService.undoWear(id, this.userId(req));
     return res.redirect(303, `/wardrobe/${id}`);
   }
+}
+
+const TAPE_MARKS = 10;
+
+/** A tape measure with ten numbered marks, always a little longer than needed. */
+function measureWears(count: number) {
+  const step = Math.floor(count / TAPE_MARKS) + 1;
+  return {
+    length: step * TAPE_MARKS,
+    marks: Array.from({ length: TAPE_MARKS }, (_, i) => (i + 1) * step),
+  };
 }

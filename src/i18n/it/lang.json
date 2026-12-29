@@ -618,5 +618,16 @@
   "LOOK_SAVE_HINT": "Su telefono o tablet puoi anche tenere premuta un'immagine per salvarla o inviarla.",
   "LOOK_SHARE_AGAIN": "Le immagini sono pronte. Tocca di nuovo Condividi.",
   "LOOK_COVER": "Copertina",
-  "LOOK_EMPTY": "Aggiungi capi a questi outfit per creare un lookbook."
+  "LOOK_EMPTY": "Aggiungi capi a questi outfit per creare un lookbook.",
+  "GARMENT_OUTFITS": "Outfit con questo capo",
+  "GARMENT_STYLE": "Abbinalo",
+  "GARMENT_NO_OUTFITS": "Non è ancora in nessun outfit. Raeve può crearne uno intorno a questo capo.",
+  "GARMENT_BASICS": "Le basi",
+  "GARMENT_DETAILS": "Altri dettagli",
+  "GARMENT_MORE": "Altre opzioni per questo capo",
+  "SHOP_LINK_START": "Visto in un negozio?",
+  "SETTINGS_ALSO": "Il tuo guardaroba",
+  "DROP_PHOTOS": "Oppure trascina qui le foto",
+  "EDIT_PHOTOS": "Modifica foto",
+  "SETTINGS_HOW": "Come funziona"
 }

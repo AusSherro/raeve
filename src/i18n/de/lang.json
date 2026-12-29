@@ -618,5 +618,16 @@
   "LOOK_SAVE_HINT": "Auf Handy oder Tablet kannst du ein Bild auch gedrückt halten, um es zu speichern oder zu senden.",
   "LOOK_SHARE_AGAIN": "Die Bilder sind fertig. Tippe noch einmal auf Teilen.",
   "LOOK_COVER": "Titelseite",
-  "LOOK_EMPTY": "Füge diesen Outfits Kleidung hinzu, um ein Lookbook zu erstellen."
+  "LOOK_EMPTY": "Füge diesen Outfits Kleidung hinzu, um ein Lookbook zu erstellen.",
+  "GARMENT_OUTFITS": "Outfits mit diesem Teil",
+  "GARMENT_STYLE": "Outfit dazu finden",
+  "GARMENT_NO_OUTFITS": "Noch in keinem Outfit. Raeve kann eins dazu zusammenstellen.",
+  "GARMENT_BASICS": "Das Wichtigste",
+  "GARMENT_DETAILS": "Weitere Angaben",
+  "GARMENT_MORE": "Mehr für dieses Kleidungsstück",
+  "SHOP_LINK_START": "Im Shop gesehen?",
+  "SETTINGS_ALSO": "Dein Kleiderschrank",
+  "DROP_PHOTOS": "Oder Fotos hierher ziehen",
+  "EDIT_PHOTOS": "Fotos bearbeiten",
+  "SETTINGS_HOW": "So funktioniert es"
 }

@@ -19,7 +19,7 @@
         <div class="tag-editor__token">
           <input type="hidden" name="tags[{{../this}}]" value="{{this}}" data-tag-hidden="{{../this}}-{{this}}">
           <span>{{this}}</span>
-          <button type="button" class="app-icon-button text-error" aria-label="{{t 'lang.DELETE'}} {{this}}"
+          <button type="button" class="app-icon-button" aria-label="{{t 'lang.DELETE'}} {{this}}"
             data-remove-tag="{{../this}}-{{this}}"
             onclick="this.parentElement.remove();">
             &times;
@@ -74,7 +74,7 @@
         text.textContent = val;
         var remove = document.createElement('button');
         remove.type = 'button';
-        remove.className = 'app-icon-button text-error';
+        remove.className = 'app-icon-button';
         remove.setAttribute('aria-label', document.querySelector('.tag-editor').dataset.removeLabel + ' ' + val);
         remove.textContent = '×';
         remove.addEventListener('click', function() { wrapper.remove(); });

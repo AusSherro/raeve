@@ -5,6 +5,41 @@
   gap: 0.4rem;
 }
 
+/* A strip of ink, so it reads as another way in and not as one more field. */
+.shop-link--card {
+  max-width: none;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-radius: var(--radius-box);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.shop-link__title {
+  margin-bottom: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.shop-link--card .btn-neutral {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.shop-link--card .shop-link__status {
+  color: rgb(from var(--paper) r g b / 0.82);
+}
+
+.shop-link--card .shop-link__status[data-state='done'] {
+  color: var(--paper);
+}
+
+.shop-link--card .shop-link__status[data-state='failed'] {
+  color: var(--tape);
+}
+
 .shop-link__row {
   display: flex;
   gap: 0.65rem;
@@ -56,6 +91,7 @@
 .shop-link__choice img {
   width: 5rem;
   height: 6.5rem;
+  border-radius: 0.6rem;
   background: var(--paper);
   object-fit: cover;
 }
@@ -73,6 +109,7 @@
   display: grid;
   width: 1.6rem;
   height: 1.6rem;
+  border-radius: 0.6rem 0;
   background: var(--tape);
   color: var(--ink);
   font-weight: 700;
@@ -80,6 +117,6 @@
 }
 
 .shop-link__choice:has(:focus-visible) {
-  outline: 3px solid var(--ink);
+  outline: 3px solid currentColor;
   outline-offset: 5px;
 }

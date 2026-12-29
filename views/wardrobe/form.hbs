@@ -1,6 +1,6 @@
 {{>navbar}}
 
-<main class="app-page form-page">
+<main class="app-page form-page garment-form-page">
   <header class="form-page__header">
     {{#if garment}}
     {{> back_link href=(concat '/wardrobe/' garment.id) label=(t 'lang.CANCEL')}}
@@ -28,111 +28,133 @@
     </div>
     {{/unless}}
 
-    {{#unless garment}}
-    {{> shop_link}}
-    <section class="garment-form__photo on-rail" aria-labelledby="photo-label">
-      <span class="hang hang--hanger" data-hang aria-hidden="true">
+    <section class="garment-form__photo" {{#unless garment}}aria-labelledby="photo-label"{{/unless}} data-garment-preview data-wall="{{values.color}}">
+      <span class="hang hang--{{#if values.category}}{{hangKind values.category}}{{else}}hanger{{/if}}{{#unless garment.photo}} hang--bagged{{/unless}}" data-hang aria-hidden="true">
         <span class="hang__hook"></span>
-        <span class="hang__box"><span class="hang__cover">{{t 'lang.ADD_PHOTO'}}</span></span>
+        <span class="hang__box">
+          {{#if garment.photo}}<img src="/file/nobg/{{garment.photo.fileName}}" alt="" data-cloth />
+          {{else}}<span class="hang__cover">{{#if garment}}{{garmentName garment}}{{else}}{{t 'lang.ADD_PHOTO'}}{{/if}}</span>{{/if}}
+        </span>
       </span>
+      {{#unless garment}}
       <div class="garment-form__photo-control">
-        <h2 id="photo-label" class="field-label">{{t 'lang.PHOTOS'}}</h2>
+        <h2 id="photo-label" class="sr-only">{{t 'lang.PHOTOS'}}</h2>
         {{> photo_picker label=(t 'lang.CHOOSE_PHOTOS')}}
+        <p class="garment-form__drop">{{t 'lang.DROP_PHOTOS'}}</p>
         <p class="garment-form__photo-hint">{{t 'lang.PHOTOS_HINT'}}</p>
-        <p id="photoReading" class="garment-form__photo-hint" role="status" data-reading="{{t 'lang.PHOTO_READING'}}"
+        <p id="photoReading" class="garment-form__reading" role="status" data-reading="{{t 'lang.PHOTO_READING'}}"
           data-slow="{{t 'lang.PHOTO_READING_SLOW'}}" data-none="{{t 'lang.PHOTO_READING_NONE'}}"></p>
       </div>
+      {{/unless}}
     </section>
+
+    <div class="garment-form__fields">
+    {{#unless garment}}
+    {{> shop_link}}
     {{/unless}}
 
-    <div class="garment-form__grid">
-    <div class="form-control form-field">
-      <label class="field-label" for="garment-name">{{t 'lang.NAME'}}</label>
-      <input id="garment-name" type="text" name="name" class="input input-bordered w-full" value="{{values.name}}"
-        placeholder="{{t 'lang.GARMENT_NAME_PLACEHOLDER'}}" />
-    </div>
+    <section class="form-card" aria-labelledby="basics-title">
+      <h2 id="basics-title">{{t 'lang.GARMENT_BASICS'}}</h2>
+      <div class="form-field">
+        <label class="field-label" for="garment-name">{{t 'lang.NAME'}}</label>
+        <input id="garment-name" type="text" name="name" class="input input-bordered w-full garment-form__name" value="{{values.name}}"
+          placeholder="{{t 'lang.GARMENT_NAME_PLACEHOLDER'}}" />
+      </div>
 
-    <div class="form-control form-field">
-      <label class="field-label" for="garment-category">{{t 'lang.CATEGORY'}} *</label>
-      <input id="garment-category" type="text" name="category" list="category-suggestions" class="input input-bordered w-full"
-        value="{{values.category}}" required placeholder="{{t 'lang.TYPE_OR_SELECT_CATEGORY'}}"
-        autocomplete="off" />
-      <datalist id="category-suggestions">
-        {{#each categories}}
-        <option value="{{this.value}}"></option>
-        {{/each}}
-      </datalist>
-    </div>
+      <div class="form-field">
+        <label class="field-label" for="garment-category">{{t 'lang.CATEGORY'}} *</label>
+        <div class="quick-picks" data-picks-for="garment-category" role="group" aria-label="{{t 'lang.CATEGORY'}}">
+          {{#each categories}}
+          <button type="button" class="quick-pick" data-value="{{this.value}}" data-hang-kind="{{hangKind this.value}}" aria-pressed="false">{{this.label}}</button>
+          {{/each}}
+        </div>
+        <input id="garment-category" type="text" name="category" list="category-suggestions" class="input input-bordered w-full"
+          value="{{values.category}}" required placeholder="{{t 'lang.TYPE_OR_SELECT_CATEGORY'}}"
+          autocomplete="off" />
+        <datalist id="category-suggestions">
+          {{#each categories}}
+          <option value="{{this.value}}"></option>
+          {{/each}}
+        </datalist>
+      </div>
 
-    <div class="form-control form-field">
-      <label class="field-label" for="garment-brand">{{t 'lang.BRAND'}}</label>
-      <input id="garment-brand" type="text" name="brand" class="input input-bordered w-full" value="{{values.brand}}"
-        placeholder="{{t 'lang.BRAND_PLACEHOLDER'}}" />
-    </div>
+      <div class="form-field">
+        <label class="field-label" for="garment-color">{{t 'lang.COLOR'}}</label>
+        <div class="colour-picks" data-picks-for="garment-color" role="group" aria-label="{{t 'lang.COLOR'}}">
+          {{#each colors}}
+          <button type="button" class="colour-pick" data-value="{{this}}" data-swatch="{{this}}" aria-pressed="false"
+            aria-label="{{t (concat 'lang.COLOR_' (toUpper this))}}" title="{{t (concat 'lang.COLOR_' (toUpper this))}}"></button>
+          {{/each}}
+        </div>
+        <select id="garment-color" name="color" class="select select-bordered w-full capitalize">
+          <option value="">{{t 'lang.SELECT_COLOR'}}</option>
+          {{#each colors}}
+          <option value="{{this}}" class="capitalize" {{#ifEquals this ../values.color}}selected{{/ifEquals}}>{{t (concat 'lang.COLOR_' (toUpper this))}}</option>
+          {{/each}}
+        </select>
+      </div>
+      <div class="garment-form__switches">
+        <label class="garment-form__wishlist">
+          <input type="checkbox" name="wishlist" value="true" class="checkbox checkbox-sm" {{#if values.wishlist}}checked{{/if}} />
+          <span>{{t 'lang.ADD_TO_WISHLIST'}}</span>
+        </label>
+        {{> share_with_household}}
+      </div>
+    </section>
 
-    <div class="form-control form-field">
-      <label class="field-label" for="garment-color">{{t 'lang.COLOR'}}</label>
-      <select id="garment-color" name="color" class="select select-bordered w-full capitalize">
-        <option value="">{{t 'lang.SELECT_COLOR'}}</option>
-        {{#each colors}}
-        {{#ifEquals this ../values.color}}
-        <option value="{{this}}" class="capitalize" selected>{{t (concat 'lang.COLOR_' (toUpper this))}}</option>
-        {{else}}
-        <option value="{{this}}" class="capitalize">{{t (concat 'lang.COLOR_' (toUpper this))}}</option>
-        {{/ifEquals}}
-        {{/each}}
-      </select>
-    </div>
+    {{!-- Only a photo and a category matter at first --}}
+    <details class="form-card form-card--folds" data-details {{#if garment}}open{{/if}}>
+      <summary>{{t 'lang.GARMENT_DETAILS'}}</summary>
+      <div class="form-card__body">
+      <div class="garment-form__grid">
+      <div class="form-field">
+        <label class="field-label" for="garment-brand">{{t 'lang.BRAND'}}</label>
+        <input id="garment-brand" type="text" name="brand" class="input input-bordered w-full" value="{{values.brand}}"
+          placeholder="{{t 'lang.BRAND_PLACEHOLDER'}}" />
+      </div>
 
-    <div class="form-control form-field">
-      <label class="field-label" for="garment-size">{{t 'lang.SIZE'}}</label>
-      <input id="garment-size" type="text" name="size" class="input input-bordered w-full" value="{{values.size}}"
-        placeholder="{{t 'lang.SIZE_PLACEHOLDER'}}" />
-    </div>
+      <div class="form-field">
+        <label class="field-label" for="garment-size">{{t 'lang.SIZE'}}</label>
+        <input id="garment-size" type="text" name="size" class="input input-bordered w-full" value="{{values.size}}"
+          placeholder="{{t 'lang.SIZE_PLACEHOLDER'}}" />
+      </div>
 
-    <div class="form-control form-field">
-      <label class="field-label" for="garment-fabric">{{t 'lang.FABRIC'}}</label>
-      <input id="garment-fabric" type="text" name="fabric" class="input input-bordered w-full" value="{{values.fabric}}"
-        maxlength="255" placeholder="{{t 'lang.FABRIC_PLACEHOLDER'}}" />
-    </div>
+      <div class="form-field garment-form__wide">
+        <label class="field-label" for="garment-fabric">{{t 'lang.FABRIC'}}</label>
+        <input id="garment-fabric" type="text" name="fabric" class="input input-bordered w-full" value="{{values.fabric}}"
+          maxlength="255" placeholder="{{t 'lang.FABRIC_PLACEHOLDER'}}" />
+      </div>
 
-    <div class="form-control form-field">
-      <label class="field-label" for="garment-price">{{t 'lang.PURCHASE_PRICE'}}</label>
-      <input id="garment-price" type="number" name="purchasePrice" class="input input-bordered w-full"
-        value="{{values.purchasePrice}}" placeholder="0.00" step="0.01" min="0" />
-    </div>
+      <div class="form-field">
+        <label class="field-label" for="garment-price">{{t 'lang.PURCHASE_PRICE'}}</label>
+        <input id="garment-price" type="number" name="purchasePrice" class="input input-bordered w-full"
+          value="{{values.purchasePrice}}" placeholder="0.00" step="0.01" min="0" inputmode="decimal" />
+      </div>
 
-    {{>purchase_date_field}}
+      {{>purchase_date_field}}
 
-    <div class="form-control form-field">
-      <label class="field-label" for="garment-status">{{t 'lang.STATUS'}}</label>
-      <select id="garment-status" name="status" class="select select-bordered w-full">
-        {{#each statuses}}
-        {{#ifEquals this ../values.status}}
-        <option value="{{this}}" selected>{{t (concat 'lang.STATUS_' (toUpper this))}}</option>
-        {{else}}
-        <option value="{{this}}">{{t (concat 'lang.STATUS_' (toUpper this))}}</option>
-        {{/ifEquals}}
-        {{/each}}
-      </select>
-    </div>
+      <div class="form-field garment-form__wide">
+        <label class="field-label" for="garment-notes">{{t 'lang.NOTES'}}</label>
+        <textarea id="garment-notes" name="notes" class="textarea textarea-bordered w-full" rows="3"
+          placeholder="{{t 'lang.GARMENT_NOTES_PLACEHOLDER'}}">{{values.notes}}</textarea>
+      </div>
 
-    <div class="form-control form-field garment-form__notes">
-      <label class="field-label" for="garment-notes">{{t 'lang.NOTES'}}</label>
-      <textarea id="garment-notes" name="notes" class="textarea textarea-bordered w-full" rows="3"
-        placeholder="{{t 'lang.GARMENT_NOTES_PLACEHOLDER'}}">{{values.notes}}</textarea>
-    </div>
-    </div>
+      <div class="form-field">
+        <label class="field-label" for="garment-status">{{t 'lang.STATUS'}}</label>
+        <select id="garment-status" name="status" class="select select-bordered w-full">
+          {{#each statuses}}
+          <option value="{{this}}" {{#ifEquals this ../values.status}}selected{{/ifEquals}}>{{t (concat 'lang.STATUS_' (toUpper this))}}</option>
+          {{/each}}
+        </select>
+      </div>
+      </div>
 
-    <label class="garment-form__wishlist">
-      <input type="checkbox" name="wishlist" value="true" class="checkbox checkbox-sm" {{#if values.wishlist}}checked{{/if}} />
-      <span>{{t 'lang.ADD_TO_WISHLIST'}}</span>
-    </label>
-    {{> share_with_household}}
+      </div>
+    </details>
 
     {{!-- Tags --}}
     {{#if tagCategories}}
-    <details class="garment-tags-disclosure">
+    <details class="form-card form-card--folds garment-tags-disclosure">
       <summary>{{t 'lang.TAGS'}}</summary>
       <div class="garment-tags-disclosure__body">
         <a href="/wardrobe/tags" class="link link-primary text-sm">{{t 'lang.MANAGE_TAGS'}}</a>
@@ -164,9 +186,10 @@
     </details>
     {{/if}}
 
-    <div class="garment-form__actions">
+    <div class="garment-form__actions garment-form__save">
       <a href="{{#if garment}}/wardrobe/{{garment.id}}{{else}}/wardrobe{{#if values.wishlist}}?wishlist=true{{/if}}{{/if}}" class="btn btn-ghost">{{t 'lang.CANCEL'}}</a>
       <button id="photoBtn" type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
+    </div>
     </div>
   </form>
 
@@ -206,13 +229,20 @@
       });
     });
   </script>
+  <script type="module">
+    import { wireUpGarmentForm } from '/js/garment-form.js';
+    wireUpGarmentForm();
+  </script>
   {{#unless garment}}
   <script type="module">
     import { wireUpPhotoPicker } from '/js/photo-picker.js';
     import { wireUpShopLink } from '/js/shop-link.js';
     import { wireUpPhotoDetails } from '/js/photo-details.js';
     import { wireUpDuplicateCheck } from '/js/duplicate-check.js';
-    wireUpShopLink(wireUpPhotoPicker());
+    import { acceptDroppedPhotos } from '/js/drop-photos.js';
+    const photoPicker = wireUpPhotoPicker();
+    acceptDroppedPhotos(document.querySelector('.garment-form__photo'), photoPicker.add);
+    wireUpShopLink(photoPicker);
     wireUpPhotoDetails();
     wireUpDuplicateCheck();
   </script>

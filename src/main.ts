@@ -13,6 +13,7 @@ import { I18nService } from 'nestjs-i18n';
 import { GarmentCategory } from './wardrobe/garment-category.enum';
 import type { NextFunction, Request, Response } from 'express';
 import { hangKind, lookSlot } from './wardrobe/garment-presentation';
+import { timeAgo } from './wardrobe/time-ago';
 
 interface BlockHelperOptions {
   fn(context: unknown): string;
@@ -114,6 +115,11 @@ async function bootstrap() {
       });
     },
   );
+  // "3 days ago", for things that happened on a day
+  hbs.registerHelper('timeAgo', function (date: Date, options: HelperOptions) {
+    if (!date) return '';
+    return timeAgo(date, dateLocale(options));
+  });
   // For whole days stored as YYYY-MM-DD, which must not shift with time zones
   hbs.registerHelper(
     'formatDay',

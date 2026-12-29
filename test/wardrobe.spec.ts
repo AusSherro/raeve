@@ -118,6 +118,7 @@ test.describe('Outfit suggestions', () => {
 
   test('settings show only the chosen AI service', async ({ page }) => {
     await page.goto('/settings');
+    await page.check('input[name="aiEnabled"]');
     await page.selectOption('select[name="provider"]', 'local');
     await expect(page.locator('input[name="localUrl"]')).toBeVisible();
     await expect(page.locator('input[name="apiKey-openai"]')).toBeHidden();

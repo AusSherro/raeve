@@ -5,10 +5,30 @@
     <h1 class="page-title">{{t 'lang.SETTINGS'}}</h1>
   </header>
 
+  <div class="settings-layout">
+  <nav class="settings-index" aria-label="{{t 'lang.SETTINGS'}}">
+    <a href="#weather">{{t 'lang.WEATHER_TITLE'}}</a>
+    <a href="#taste">{{t 'lang.TASTE_TITLE'}}</a>
+    <a href="#photos">{{t 'lang.PHOTO_TIDY_TITLE'}}</a>
+    <a href="#ai">{{t 'lang.AI_TITLE'}}</a>
+    {{#if pwaEnabled}}<a href="#phone">{{t 'lang.PHONE_TITLE'}}</a>{{/if}}
+    <a href="#also">{{t 'lang.SETTINGS_ALSO'}}</a>
+  </nav>
   <div class="settings-sections">
     <section class="data-section" id="weather">
+      {{#if weather}}
+      <div class="settings-forecast">
+        <span class="settings-forecast__art" aria-hidden="true">{{weatherArt weather}}</span>
+        <div>
+          <h2>{{t 'lang.WEATHER_TITLE'}}</h2>
+          <p class="settings-forecast__figures" aria-hidden="true">{{weather.low}}° <span>{{weather.high}}°</span></p>
+          <p class="settings-weather">{{placeName}}: {{t 'lang.WEATHER_TODAY' weather}}</p>
+        </div>
+      </div>
+      {{else}}
       <h2>{{t 'lang.WEATHER_TITLE'}}</h2>
-      <p>{{t 'lang.WEATHER_DESC'}}</p>
+      {{#unless placeName}}<p class="settings-weather">{{t 'lang.WEATHER_NO_TOWN'}}</p>{{/unless}}
+      {{/if}}
       {{#if placeProblem}}
       <p role="alert" class="alert alert-warning">
         {{#ifEquals placeProblem 'missing'}}{{t 'lang.WEATHER_TOWN_MISSING'}}{{else}}{{#ifEquals placeProblem 'busy'}}{{t 'lang.WEATHER_BUSY'}}{{else}}{{t 'lang.WEATHER_UNAVAILABLE'}}{{/ifEquals}}{{/ifEquals}}
@@ -16,11 +36,6 @@
       {{else}}{{#if weatherProblem}}
       <p role="alert" class="alert alert-warning">{{#ifEquals weatherProblem 'busy'}}{{t 'lang.WEATHER_BUSY'}}{{else}}{{t 'lang.WEATHER_UNAVAILABLE'}}{{/ifEquals}}</p>
       {{/if}}{{/if}}
-      {{#if weather}}
-      <p class="settings-weather">{{placeName}}: {{t 'lang.WEATHER_TODAY' weather}}</p>
-      {{else}}{{#unless placeName}}
-      <p class="settings-weather">{{t 'lang.WEATHER_NO_TOWN'}}</p>
-      {{/unless}}{{/if}}
       <form method="POST" action="/settings/place" class="settings-form">
         <label class="settings-field">
           <span>{{t 'lang.WEATHER_TOWN'}}</span>
@@ -35,46 +50,45 @@
         <p id="location-insecure" hidden>{{t 'lang.WEATHER_LOCATION_INSECURE'}}</p>
         <p id="location-problem" class="alert alert-warning" role="alert" hidden>{{t 'lang.WEATHER_LOCATION_DENIED'}}</p>
       </form>
+      <details class="settings-more">
+        <summary>{{t 'lang.SETTINGS_HOW'}}</summary>
+        <p>{{t 'lang.WEATHER_DESC'}}</p>
+      </details>
     </section>
 
     <section class="data-section" id="taste">
       <h2>{{t 'lang.TASTE_TITLE'}}</h2>
-      <p>{{t 'lang.TASTE_DESC'}}</p>
-      <p class="settings-weather">{{t 'lang.TASTE_COUNT'}}: {{ratedCount}}</p>
+      <p class="settings-count"><strong>{{ratedCount}}</strong> {{t 'lang.TASTE_COUNT'}}</p>
       {{#if ratedCount}}
       <form method="POST" action="/taste/forget" hx-confirm="{{t 'lang.TASTE_FORGET_CONFIRM'}}">
         <button type="submit" class="btn btn-outline">{{t 'lang.TASTE_FORGET'}}</button>
       </form>
       {{/if}}
+      <details class="settings-more">
+        <summary>{{t 'lang.SETTINGS_HOW'}}</summary>
+        <p>{{t 'lang.TASTE_DESC'}}</p>
+      </details>
     </section>
 
     <section class="data-section" id="photos">
       <h2>{{t 'lang.PHOTO_TIDY_TITLE'}}</h2>
-      <p>{{t 'lang.PHOTO_TIDY_DESC'}}</p>
       <div hx-get="/settings/photos/older" hx-trigger="load" hx-swap="outerHTML"></div>
+      <details class="settings-more">
+        <summary>{{t 'lang.SETTINGS_HOW'}}</summary>
+        <p>{{t 'lang.PHOTO_TIDY_DESC'}}</p>
+      </details>
     </section>
-
-    {{#if pwaEnabled}}
-    <section class="data-section" id="phone">
-      <h2>{{t 'lang.PHONE_TITLE'}}</h2>
-      <div data-install="ready" class="grid justify-items-start gap-4" hidden>
-        <p>{{t 'lang.PHONE_DESC'}}</p>
-        <button type="button" class="btn btn-primary" onclick="pwaInstall.showDialog(true)">{{t 'lang.INSTALL_APP'}}</button>
-      </div>
-      <p data-install="done" hidden>{{t 'lang.PHONE_INSTALLED'}}</p>
-      <p data-install="insecure" hidden>{{t 'lang.PHONE_INSECURE'}}</p>
-    </section>
-    {{/if}}
 
     <section class="data-section" id="ai">
       <h2>{{t 'lang.AI_TITLE'}}</h2>
-      <p>{{t 'lang.AI_DESC'}}</p>
-      <p>{{t 'lang.AI_PRESS_DESC'}}</p>
       <form method="POST" action="/settings/ai" class="settings-form" id="ai-form">
         <label class="settings-toggle">
           <input type="checkbox" name="aiEnabled" value="true" class="toggle toggle-primary" {{#if aiEnabled}}checked{{/if}} />
           <span>{{t 'lang.AI_ENABLE'}}</span>
         </label>
+
+        <div class="settings-form settings-ai">
+        <p>{{t 'lang.AI_PRESS_DESC'}}</p>
 
         <label class="settings-field">
           <span>{{t 'lang.AI_SERVICE'}}</span>
@@ -114,13 +128,40 @@
           </label>
         </fieldset>
         {{/each}}
+        </div>
 
         <div class="settings-form__actions">
           <button type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
         </div>
       </form>
       {{>photo_reading}}
+      <details class="settings-more">
+        <summary>{{t 'lang.SETTINGS_HOW'}}</summary>
+        <p>{{t 'lang.AI_DESC'}}</p>
+      </details>
     </section>
+
+    {{#if pwaEnabled}}
+    <section class="data-section" id="phone">
+      <h2>{{t 'lang.PHONE_TITLE'}}</h2>
+      <div data-install="ready" class="grid justify-items-start gap-4" hidden>
+        <p>{{t 'lang.PHONE_DESC'}}</p>
+        <button type="button" class="btn btn-primary" onclick="pwaInstall.showDialog(true)">{{t 'lang.INSTALL_APP'}}</button>
+      </div>
+      <p data-install="done" hidden>{{t 'lang.PHONE_INSTALLED'}}</p>
+      <p data-install="insecure" hidden>{{t 'lang.PHONE_INSECURE'}}</p>
+    </section>
+    {{/if}}
+
+    <section class="data-section" id="also">
+      <h2>{{t 'lang.SETTINGS_ALSO'}}</h2>
+      <ul class="settings-links">
+        <li><a href="/profiles">{{icon 'people' class='size-5'}} {{t 'lang.PROFILES_TITLE'}}</a></li>
+        <li><a href="/wardrobe/tags">{{icon 'tag' class='size-5'}} {{t 'lang.MANAGE_TAGS'}}</a></li>
+        <li><a href="/wardrobe/data">{{icon 'download' class='size-5'}} {{t 'lang.EXPORT_IMPORT'}}</a></li>
+      </ul>
+    </section>
+  </div>
   </div>
 </main>
 

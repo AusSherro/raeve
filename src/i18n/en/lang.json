@@ -618,5 +618,16 @@
   "LOOK_SAVE_HINT": "On a phone or tablet, you can also press and hold a picture to save or send it.",
   "LOOK_SHARE_AGAIN": "The pictures are ready. Tap Share again.",
   "LOOK_COVER": "Cover",
-  "LOOK_EMPTY": "Add clothes to these outfits to make a look book."
+  "LOOK_EMPTY": "Add clothes to these outfits to make a look book.",
+  "GARMENT_OUTFITS": "Outfits with this",
+  "GARMENT_STYLE": "Style it",
+  "GARMENT_NO_OUTFITS": "Not in an outfit yet. Raeve can build one around it.",
+  "GARMENT_BASICS": "The basics",
+  "GARMENT_DETAILS": "More details",
+  "GARMENT_MORE": "More choices for this garment",
+  "SHOP_LINK_START": "Seen it in a shop?",
+  "SETTINGS_ALSO": "Your wardrobe",
+  "DROP_PHOTOS": "Or drop photos here",
+  "EDIT_PHOTOS": "Edit photos",
+  "SETTINGS_HOW": "How it works"
 }

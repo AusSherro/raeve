@@ -71,12 +71,6 @@
   font-weight: 650;
 }
 
-.settings-sections {
-  display: grid;
-  max-width: 44rem;
-  gap: 1rem;
-}
-
 .settings-form,
 .settings-provider,
 .photo-reading,
