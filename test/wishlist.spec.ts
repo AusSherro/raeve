@@ -26,7 +26,13 @@ test('moves a garment to the wishlist and finds it there', async ({ page }) => {
 
   await page.locator('.garment-detail-bar a').first().click();
   await expect(page.locator('h1')).toContainText('Wishlist');
-  await page.locator('.wardrobe-add').click();
+  // Phones add from the plus beside the dock instead of a button in the header.
+  if (await page.locator('.wardrobe-add').isVisible()) {
+    await page.locator('.wardrobe-add').click();
+  } else {
+    await page.locator('.quick-add summary').click();
+    await page.locator('.quick-add a').first().click();
+  }
   await page.waitForURL('/wardrobe/new?wishlist=true');
   await expect(page.locator('input[name="wishlist"]')).toBeChecked();
 });

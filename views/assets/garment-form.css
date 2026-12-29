@@ -239,7 +239,7 @@
   height: 2.1rem;
   border-radius: 50%;
   background: var(--swatch);
-  box-shadow: inset 0 0 0 1px rgb(from var(--ink) r g b / 0.28);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent);
 }
 
 .colour-pick[aria-pressed='true']::before {

@@ -29,7 +29,7 @@
 }
 
 .shop-link--card .shop-link__status {
-  color: rgb(from var(--paper) r g b / 0.82);
+  color: color-mix(in srgb, var(--paper) 82%, transparent);
 }
 
 .shop-link--card .shop-link__status[data-state='done'] {

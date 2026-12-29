@@ -113,26 +113,29 @@ and response bandwidth/latency. */
 }
 
 /* ── Tokens ───────────────────────────────────────────────────────────────────
-   The app is a clothes rail in a pale green shop. Four materials do the work:
-   wall (background), paper (swing tags and fields), ink (rail furniture and
-   text) and tape (the tailor's tape measure: actions, selection, quantities).
-   The wall is lit from above, so it runs from --wall-lit to --wall-deep. */
+   The app is a clothes rail in a shop with painted rooms. Four materials do the
+   work: wall (background), paper (swing tags and fields), ink (rail furniture
+   and text) and tape (the tailor's tape measure: actions, selection,
+   quantities). The wall is lit from above, so it runs from --wall-lit to
+   --wall; --wall-deep is for things set into it. --shade colours its shadows. */
 :root,
 [data-theme] {
   color-scheme: light;
-  --wall-lit: #dfe9db;
-  --wall: #c9d9c6;
-  --wall-deep: #b5c9b2;
+  --wall-lit: #e8f6dd;
+  --wall: #cdebba;
+  --wall-deep: #b0da9a;
+  --shade: #1c3f22;
   --paper: #fcfdf9;
   --ink: #12291f;
-  --ink-soft: #3c5346;
+  --ink-soft: color-mix(in oklab, var(--ink) 78%, var(--wall));
   --tape: #ffd028;
-  --tape-deep: #f2bb00;
+  --tape-deep: #f7bf0a;
+  --tape-edge: #d59a00;
   --thread: #a82313;
-  --line: rgb(18 41 31 / 0.18);
+  --line: color-mix(in srgb, var(--shade) 20%, transparent);
 
   --color-base-100: var(--paper);
-  --color-base-200: #e7efe4;
+  --color-base-200: color-mix(in oklab, var(--wall-lit) 70%, var(--paper));
   --color-base-300: var(--wall-deep);
   --color-base-content: var(--ink);
   --color-primary: var(--ink);
@@ -163,9 +166,11 @@ and response bandwidth/latency. */
     'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
 
   --lift:
-    0 1px 2px rgb(18 41 31 / 0.08), 0 0.6rem 1.4rem -0.6rem rgb(18 41 31 / 0.28);
+    0 1px 2px color-mix(in srgb, var(--shade) 10%, transparent),
+    0 0.6rem 1.4rem -0.6rem color-mix(in srgb, var(--shade) 32%, transparent);
   --lift-high:
-    0 2px 4px rgb(18 41 31 / 0.1), 0 1.4rem 2.6rem -0.8rem rgb(18 41 31 / 0.45);
+    0 2px 4px color-mix(in srgb, var(--shade) 12%, transparent),
+    0 1.4rem 2.6rem -0.8rem color-mix(in srgb, var(--shade) 50%, transparent);
   --spring: cubic-bezier(0.2, 1.2, 0.35, 1);
   --glide: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -197,52 +202,96 @@ and response bandwidth/latency. */
   --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
 }
 
-/* A page can repaint the wall to flatter one garment: put data-wall, with the
+/* Every section is a room with its own paint. The dock names the room; a page
+   can pick another by putting data-room on <main>. */
+:root:has([data-room='outfits']) {
+  --wall-lit: #ffe9ef;
+  --wall: #fdd0dc;
+  --wall-deep: #f4b2c4;
+  --shade: #6d1f3b;
+}
+:root:has([data-room='calendar']) {
+  --wall-lit: #e2f2fd;
+  --wall: #c4e3f8;
+  --wall-deep: #9fcdee;
+  --shade: #123f63;
+}
+:root:has([data-room='collections']) {
+  --wall-lit: #ffeedd;
+  --wall: #ffd7b0;
+  --wall-deep: #f7bb85;
+  --shade: #6e3a0c;
+}
+:root:has([data-room='packing']) {
+  --wall-lit: #f1ebfe;
+  --wall: #ddd0fa;
+  --wall-deep: #c4b1f1;
+  --shade: #38236e;
+}
+:root:has(
+  :is([data-room='plain'], [data-room='settings'], [data-room='profiles'])
+) {
+  --wall-lit: #f7f9f3;
+  --wall: #eaf0e4;
+  --wall-deep: #d5dfce;
+  --shade: #2a3a30;
+}
+
+/* One garment can repaint the wall to flatter itself: put data-wall, with the
    garment's colour, on any element. White clothes get a deeper wall. */
 :root:has([data-wall='red']) {
-  --wall-lit: #f5e4de;
-  --wall: #ebd0c7;
-  --wall-deep: #dfbdb2;
+  --wall-lit: #ffe9e2;
+  --wall: #fbcfc3;
+  --wall-deep: #efb0a0;
+  --shade: #6b2113;
 }
 :root:has([data-wall='pink']) {
-  --wall-lit: #f7e6ea;
-  --wall: #eed2da;
-  --wall-deep: #e2c0ca;
+  --wall-lit: #ffe8f0;
+  --wall: #fccfde;
+  --wall-deep: #f2b0c7;
+  --shade: #6d1f3b;
 }
 :root:has([data-wall='orange']) {
-  --wall-lit: #f8e8d9;
-  --wall: #f0d7bf;
-  --wall-deep: #e4c5a7;
+  --wall-lit: #ffeddb;
+  --wall: #ffd6ad;
+  --wall-deep: #f7ba82;
+  --shade: #6e3a0c;
 }
 :root:has([data-wall='yellow'], [data-wall='gold']) {
-  --wall-lit: #f6efd6;
-  --wall: #ede2bb;
-  --wall-deep: #dfd1a0;
+  --wall-lit: #fff6d3;
+  --wall: #fbe79f;
+  --wall-deep: #eed277;
+  --shade: #574203;
 }
 :root:has([data-wall='blue']) {
-  --wall-lit: #e2ebf2;
-  --wall: #cad9e6;
-  --wall-deep: #b7cada;
+  --wall-lit: #e2f1fd;
+  --wall: #c4e1f8;
+  --wall-deep: #9fcaee;
+  --shade: #123f63;
 }
 :root:has([data-wall='purple']) {
-  --wall-lit: #ebe5f2;
-  --wall: #dacfe6;
-  --wall-deep: #c9bcd9;
+  --wall-lit: #f1ebfe;
+  --wall: #ddd0fa;
+  --wall-deep: #c4b1f1;
+  --shade: #38236e;
 }
 :root:has([data-wall='black'], [data-wall='grey'], [data-wall='silver']) {
-  --wall-lit: #e9ecea;
-  --wall: #d5dad7;
-  --wall-deep: #c3cac6;
+  --wall-lit: #f0f4f3;
+  --wall: #d9e3e1;
+  --wall-deep: #bccbc8;
+  --shade: #1f3336;
 }
 :root:has([data-wall='beige'], [data-wall='brown']) {
-  --wall-lit: #f2ebe0;
-  --wall: #e5d9c7;
-  --wall-deep: #d6c7b0;
+  --wall-lit: #fbf1e2;
+  --wall: #f0dcbd;
+  --wall-deep: #dfc49c;
+  --shade: #5a3c14;
 }
 :root:has([data-wall='white']) {
-  --wall-lit: #cfdedb;
-  --wall: #bacdca;
-  --wall-deep: #aec3c0;
+  --wall-lit: #cdebe6;
+  --wall: #a5d8d0;
+  --wall-deep: #82c2b9;
+  --shade: #0f4a45;
 }
 
 /* ── Base ─────────────────────────────────────────────────────────────────── */
@@ -267,11 +316,7 @@ body::before {
   position: fixed;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(
-    var(--wall-lit) 7rem,
-    var(--wall) 60%,
-    var(--wall-deep)
-  );
+  background: linear-gradient(var(--wall-lit) 5rem, var(--wall) 80%);
   pointer-events: none;
 }
 
@@ -313,18 +358,26 @@ textarea {
 .btn {
   min-height: 2.75rem;
   height: auto;
-  border-radius: var(--radius-field);
+  border-radius: 999px;
   border-width: 1.5px;
   box-shadow: none;
   font-weight: 650;
   transition:
     background-color 140ms,
     box-shadow 140ms,
+    translate 140ms,
     scale 260ms var(--spring);
 }
 
 /* Everything you can press gives a little under the thumb. */
-:is(.btn, .app-icon-button, .app-dock > a, .filter-choice, .tag-choice):active {
+:is(
+  .btn,
+  .app-icon-button,
+  .app-dock > a,
+  .quick-add > summary,
+  .filter-choice,
+  .tag-choice
+):active {
   scale: 0.95;
 }
 
@@ -342,10 +395,17 @@ textarea {
 .btn-primary {
   border-color: var(--tape);
   background: var(--tape);
+  /* A solid edge underneath, which the thumb pushes flat. */
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 0.2rem 0 var(--tape-edge),
     var(--lift);
   color: var(--ink);
+}
+
+.btn-primary:active {
+  box-shadow: 0 0 0 var(--tape-edge);
+  translate: 0 0.2rem;
 }
 
 .btn-primary:hover {
@@ -373,7 +433,7 @@ textarea {
 .select,
 .file-input,
 .textarea {
-  border-color: rgb(18 41 31 / 0.5);
+  border-color: color-mix(in srgb, var(--ink) 50%, transparent);
   border-radius: var(--radius-field);
   transition:
     border-color 140ms,
@@ -419,7 +479,7 @@ textarea {
   .calendar-week-nav .app-icon-button,
   .mini-calendar .app-icon-button
 ) {
-  background: rgb(18 41 31 / 0.07);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
   font-size: 0;
 }
 
@@ -445,7 +505,7 @@ textarea {
 
 @media (hover: hover) {
   .app-icon-button:hover {
-    background: rgb(18 41 31 / 0.1);
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
   }
 }
 
@@ -533,7 +593,7 @@ body:has(.htmx-request) .app-navbar::after {
 }
 
 .app-navbar__account a:hover {
-  background: rgb(18 41 31 / 0.1);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 .app-drawer {
@@ -564,7 +624,7 @@ body:has(.htmx-request) .app-navbar::after {
 
 .app-dock {
   z-index: 55;
-  right: 0.75rem;
+  right: calc(0.75rem + 4.1rem + 0.5rem);
   bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
   left: 0.75rem;
   width: auto;
@@ -591,7 +651,7 @@ body:has(> .app-dock):not(:has(.home-features))::after {
   bottom: 0;
   left: 0;
   height: calc(var(--app-dock-height) + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(transparent, var(--wall-deep) 75%);
+  background: linear-gradient(transparent, var(--wall) 75%);
   pointer-events: none;
 }
 
@@ -624,8 +684,60 @@ body:has(> .app-dock):not(:has(.home-features))::after {
 }
 
 .app-dock .dock-label {
-  font-size: 0.72rem;
-  font-weight: 650;
+  overflow: hidden;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(0.8rem, 3.7vw, 1.02rem);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* The plus beside the dock: every way to add something, under the thumb. */
+.quick-add {
+  position: fixed;
+  z-index: 55;
+  right: max(0.75rem, calc(50% - 17.4rem));
+  bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+  view-transition-name: quick-add;
+}
+
+.quick-add > summary {
+  display: grid;
+  width: 4.1rem;
+  height: 4.1rem;
+  border-radius: 1.5rem;
+  background: var(--tape);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    var(--lift-high);
+  cursor: pointer;
+  list-style: none;
+  place-items: center;
+  transition: scale 260ms var(--spring);
+}
+
+.quick-add > summary::-webkit-details-marker {
+  display: none;
+}
+
+.quick-add > summary::before {
+  content: '';
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--ink);
+  mask: var(--icon-plus) center / contain no-repeat;
+  transition: rotate 300ms var(--spring);
+}
+
+.quick-add[open] > summary::before {
+  rotate: 135deg;
+}
+
+.quick-add .more-menu__list {
+  top: auto;
+  bottom: calc(100% + 0.6rem);
+  transform-origin: 100% 100%;
 }
 
 /* ── Page frame ───────────────────────────────────────────────────────────── */
@@ -846,7 +958,9 @@ body:has(> .app-dock):not(:has(.home-features))::after {
   width: 100%;
   min-height: 0;
   flex: 1;
-  filter: drop-shadow(0.15rem 0.7rem 0.55rem rgb(18 41 31 / 0.26));
+  filter: drop-shadow(
+    0.15rem 0.7rem 0.55rem color-mix(in srgb, var(--shade) 32%, transparent)
+  );
 }
 
 .hang__box img {
@@ -1049,7 +1163,7 @@ img[data-cloth] {
   position: relative;
   display: flex;
   min-width: 0;
-  flex: 1 1 100%;
+  flex: 1 1 0;
   max-width: 48rem;
   gap: 0.5rem;
 }
@@ -1058,7 +1172,7 @@ img[data-cloth] {
   height: 3rem;
   min-width: 0;
   flex: 1 1 12rem;
-  padding-left: 3rem;
+  padding-left: 2.75rem;
   border-radius: 999px;
 }
 
@@ -1122,6 +1236,7 @@ img[data-cloth] {
 }
 
 .wardrobe-active-filters {
+  flex-basis: 100%;
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
@@ -1411,7 +1526,7 @@ img[data-cloth] {
   min-height: 2.75rem;
   align-items: center;
   padding-inline: 1rem;
-  border: 1px solid rgb(18 41 31 / 0.4);
+  border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
   border-radius: 999px;
   background: var(--paper);
   font-size: 0.88rem;
@@ -1434,7 +1549,9 @@ img[data-cloth] {
 /* Card stock with clipped corners, a punched eyelet and a string to the rail. */
 .swing-tag {
   position: relative;
-  filter: drop-shadow(4px 8px 8px rgb(18 41 31 / 0.2));
+  filter: drop-shadow(
+    4px 8px 8px color-mix(in srgb, var(--shade) 24%, transparent)
+  );
 }
 
 .swing-tag__card {
@@ -1491,7 +1608,7 @@ img[data-cloth] {
   margin-right: 0.45rem;
   border-radius: 50%;
   background: var(--swatch);
-  box-shadow: inset 0 0 0 1px rgb(18 41 31 / 0.25);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent);
   vertical-align: -0.1em;
 }
 
@@ -1547,7 +1664,9 @@ img[data-cloth] {
   min-height: 0;
   flex: 1 1 0;
   container-type: inline-size;
-  filter: drop-shadow(0.1rem 0.4rem 0.3rem rgb(18 41 31 / 0.2));
+  filter: drop-shadow(
+    0.1rem 0.4rem 0.3rem color-mix(in srgb, var(--ink) 20%, transparent)
+  );
 }
 
 .look__piece img {
@@ -1608,7 +1727,7 @@ img[data-cloth] {
   padding: 0.5rem;
   overflow: hidden;
   border-radius: 0.6rem;
-  background: rgb(18 41 31 / 0.07);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
   font-family: var(--font-display);
   font-size: clamp(0.8rem, 11cqi, 1.35rem);
   font-weight: 700;
@@ -1995,7 +2114,7 @@ button.outfit-row__selection {
 }
 
 .checkbox {
-  border-color: rgb(18 41 31 / 0.6);
+  border-color: color-mix(in srgb, var(--ink) 60%, transparent);
   border-radius: 0.35rem;
   background-color: var(--paper);
 }
@@ -2071,7 +2190,7 @@ button.outfit-row__selection {
   place-items: center;
   border-radius: 50%;
   background: var(--paper);
-  box-shadow: 2px 4px 5px rgb(18 41 31 / 0.25);
+  box-shadow: 2px 4px 5px color-mix(in srgb, var(--ink) 25%, transparent);
   font-family: var(--font-display);
   font-size: 2.35rem;
   font-weight: 850;
@@ -2177,7 +2296,7 @@ button.outfit-row__selection {
   align-self: stretch;
   gap: 0.6rem;
   padding-inline: 1rem;
-  border: 1.5px dashed rgb(18 41 31 / 0.35);
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent);
   border-radius: 1rem;
   color: var(--ink-soft);
   font-size: 0.92rem;
@@ -2258,7 +2377,7 @@ button.outfit-row__selection {
 
 @media (hover: hover) {
   .mini-calendar__day:hover {
-    background: rgb(18 41 31 / 0.1);
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
   }
 }
 
@@ -2924,12 +3043,15 @@ button.outfit-row__selection {
     background: rgb(252 253 249 / 0.14);
   }
 
-  .app-dock svg {
+  .app-dock svg,
+  .quick-add {
     display: none;
   }
 
   .app-dock .dock-label {
+    font-family: var(--font-body);
     font-size: 0.95rem;
+    font-weight: 650;
   }
 
   .bulk-bar {
@@ -2995,6 +3117,68 @@ button.outfit-row__selection {
   }
 }
 
+/* Below that the page title starts at the very top: no bar, only the profile
+   and the menu floating in the corner. Pages you go back from hide them. */
+@media (max-width: 1023px) {
+  :root:has(.app-page) {
+    --app-header-height: env(safe-area-inset-top, 0px);
+    --corner: 3.25rem;
+  }
+
+  :root:has(.app-page):has(.profile-switcher) {
+    --corner: 6.25rem;
+  }
+
+  body:has(> .app-page) .app-navbar {
+    position: absolute;
+    height: 0;
+    background: none;
+  }
+
+  body:has(> .app-page) .app-navbar::after {
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    bottom: auto;
+  }
+
+  body:has(> .app-page) .app-navbar__bar {
+    height: auto;
+    justify-content: flex-end;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 0.6rem);
+    padding-inline: var(--gutter);
+  }
+
+  body:has(> .app-page) :is(.app-brand, .app-navbar__account > a) {
+    display: none;
+  }
+
+  body:has(> .app-page) .app-navbar__bar > .app-navbar__menu {
+    order: 1;
+    margin-right: -0.5rem;
+  }
+
+  body:has(.app-page .back-link) .app-navbar__bar {
+    display: none;
+  }
+
+  .app-page:not(:has(.back-link)) :is(.page-header, .form-page__header) {
+    padding-right: var(--corner);
+  }
+}
+
+/* Only the title makes room for the corner; what follows has the full width. */
+@media (max-width: 639px) {
+  .app-page:not(:has(.back-link)) :is(.page-header, .form-page__header) {
+    padding-right: 0;
+  }
+
+  .app-page:not(:has(.back-link))
+    :is(.page-header, .form-page__header)
+    > :first-child {
+    flex: 0 0 calc(100% - var(--corner));
+  }
+}
+
 /* A tablet on its side gets the header tabs, but still needs room for a
    fingertip. */
 @media (min-width: 1024px) and (any-pointer: coarse) {
@@ -3022,11 +3206,13 @@ button.outfit-row__selection {
   }
 
   /* The dock steps aside for the selection bar and for the menu. */
-  .app-dock {
+  .app-dock,
+  .quick-add {
     transition: translate 260ms var(--glide);
   }
 
-  body:has(.wardrobe-page.selecting, #my-drawer-2:checked) .app-dock {
+  body:has(.wardrobe-page.selecting, #my-drawer-2:checked)
+    :is(.app-dock, .quick-add) {
     translate: 0 8rem;
   }
 }
@@ -3056,21 +3242,11 @@ button.outfit-row__selection {
     white-space: nowrap;
   }
 
+  /* The plus beside the dock does this job. */
   .wardrobe-page .page-actions {
-    width: auto;
-    margin-left: auto;
-    flex: none;
-    flex-wrap: nowrap;
+    display: none;
   }
 
-  .wardrobe-add {
-    width: 3rem;
-    height: 3rem;
-    padding: 0;
-    border-radius: 50%;
-  }
-
-  .wardrobe-add span,
   .tool-button span {
     position: absolute;
     overflow: hidden;
