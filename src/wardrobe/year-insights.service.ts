@@ -3,10 +3,10 @@ import { Injectable } from '@nestjs/common';
 import { Garment } from '../dal/entity/garment.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { WearLog } from '../dal/entity/wear-log.entity';
-import { toWears, type Wear } from './wears';
+import { tally, toWears, type Wear } from './wears';
 
 const MONTHS = 12;
-const TOP_COUNT = 5;
+const PATCH_COLORS = 4;
 
 /** Wear and spending figures for the past 12 months. */
 @Injectable()
@@ -46,15 +46,14 @@ export class YearInsightsService {
     const recent = wears.filter(
       (wear) => wear.date >= since && wear.date <= now,
     );
-    const counts = new Map<number, number>();
+    const wornThisYear = new Set(recent.map((wear) => wear.garmentId));
     const lastWorn = new Map<number, Date>();
-    for (const wear of recent) {
-      counts.set(wear.garmentId, (counts.get(wear.garmentId) ?? 0) + 1);
-    }
     for (const wear of [...wears, ...sharedWears]) {
       const last = lastWorn.get(wear.garmentId);
       if (!last || wear.date > last) lastWorn.set(wear.garmentId, wear.date);
     }
+
+    const wearCounts = tally(wears);
 
     const bought = garments.filter(
       (garment) =>
@@ -75,21 +74,28 @@ export class YearInsightsService {
           (a.lastWornAt?.getTime() ?? 0) - (b.lastWornAt?.getTime() ?? 0),
       );
 
+    const months = this.byMonth(recent, garments, since, now, locale);
+    const firstWorn = months.findIndex((month) => month.count);
     return {
-      months: this.byMonth(recent, since, locale),
+      months,
+      // A new wardrobe's history is short; don't draw a year of empty months.
+      shownMonths: firstWorn < 0 ? [] : months.slice(firstWorn),
       wearCount: recent.length,
-      garmentsWorn: counts.size,
+      garmentsWorn: wornThisYear.size,
       garmentCount: garments.length,
       boughtCount: bought.length,
+      // Everything bought this year is already the wardrobe's own total.
+      boughtSome: bought.length > 0 && bought.length < garments.length,
       spent: bought.reduce((sum, g) => sum + (g.purchasePrice ?? 0), 0),
-      mostWorn: garments
-        .filter((garment) => counts.has(garment.id))
-        .sort((a, b) => counts.get(b.id)! - counts.get(a.id)!)
-        .slice(0, TOP_COUNT)
-        .map((garment) => ({
-          ...this.toRow(garment),
-          wearCount: counts.get(garment.id)!,
-        })),
+      garments: garments.map((garment) => ({
+        ...this.toRow(garment),
+        color: garment.color,
+        wearCount: wearCounts.get(garment.id) ?? 0,
+        lastWornAt: lastWorn.get(garment.id),
+      })),
+      wornGarments: garments
+        .filter((garment) => wornThisYear.has(garment.id))
+        .map((garment) => this.toRow(garment)),
       unworn,
     };
   }
@@ -108,27 +114,50 @@ export class YearInsightsService {
     return toWears(entries, logs);
   }
 
-  private byMonth(wears: Wear[], since: Date, locale: string) {
-    const months = Array.from({ length: MONTHS }, (_, i) => {
+  /** Every day of the year, with what was worn on it and in which colours. */
+  private byMonth(
+    wears: Wear[],
+    garments: Garment[],
+    since: Date,
+    now: Date,
+    locale: string,
+  ) {
+    const colorOf = new Map(garments.map((g) => [g.id, g.color ?? 'other']));
+    const wornOn = new Map<string, number[]>();
+    for (const { date, garmentId } of wears) {
+      const day = date.toDateString();
+      wornOn.set(day, [...(wornOn.get(day) ?? []), garmentId]);
+    }
+    return Array.from({ length: MONTHS }, (_, i) => {
       const start = new Date(since.getFullYear(), since.getMonth() + i, 1);
+      const length = new Date(
+        start.getFullYear(),
+        start.getMonth() + 1,
+        0,
+      ).getDate();
+      const days = Array.from({ length }, (_, d) => {
+        const date = new Date(start.getFullYear(), start.getMonth(), d + 1);
+        const worn = wornOn.get(date.toDateString()) ?? [];
+        return {
+          label: date.toLocaleDateString(locale, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+          }),
+          future: date > now,
+          garmentIds: worn,
+          colors: [...new Set(worn.map((id) => colorOf.get(id)))].slice(
+            0,
+            PATCH_COLORS,
+          ),
+        };
+      });
       return {
         label: start.toLocaleDateString(locale, { month: 'short' }),
-        count: 0,
-        percent: 0,
+        count: days.reduce((sum, day) => sum + day.garmentIds.length, 0),
+        days,
       };
     });
-    for (const { date } of wears) {
-      const index =
-        (date.getFullYear() - since.getFullYear()) * 12 +
-        date.getMonth() -
-        since.getMonth();
-      months[index].count++;
-    }
-    const max = Math.max(...months.map((month) => month.count), 1);
-    for (const month of months) {
-      month.percent = Math.round((month.count / max) * 100);
-    }
-    return months;
   }
 
   /** When a garment arrived: its purchase date, or its cover photo's upload. */

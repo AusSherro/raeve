@@ -354,7 +354,12 @@ describe('packing, insights and reminders', () => {
         boughtCount: 2,
         spent: 40,
       });
-      expect(year.mostWorn).toMatchObject([{ name: 'Recent', wearCount: 2 }]);
+      expect(year.garments).toContainEqual(
+        expect.objectContaining({ name: 'Recent', wearCount: 2 }),
+      );
+      expect(year.months[11].days[0].garmentIds).toEqual([shirt.id]);
+      expect(year.months[11].days[14].future).toBe(false);
+      expect(year.months[11].days[15].future).toBe(true);
       expect(year.unworn.map((row) => row.name)).toEqual(['Never', 'Old']);
     });
   });
