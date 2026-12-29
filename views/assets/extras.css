@@ -27,12 +27,6 @@
 .packing-group > h2,
 .packing-add > h2,
 .packing-planned > h2,
-.bought-form > h2 {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 650;
-}
-
 .packing-dates,
 .packing-hint,
 .packing-card__count {
@@ -285,14 +279,8 @@
   object-fit: contain;
 }
 
-.bought-form {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: 1.1rem;
-  border: 1px solid var(--color-base-300);
-  background: var(--color-base-100);
+.bought-form .btn {
+  justify-self: start;
 }
 
 .bought-form__fields {
