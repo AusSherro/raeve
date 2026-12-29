@@ -102,13 +102,13 @@ function reset({ img, box, hang, shrinks }) {
   if (img.hasAttribute('style')) img.removeAttribute('style');
   // It may be on its way between pages
   if (viewTransitionName) img.style.viewTransitionName = viewTransitionName;
-  hang?.classList.remove('is-print');
+  (hang ?? img.closest('.look__piece'))?.classList.remove('is-print');
   if (shrinks) hang.style.aspectRatio = box.style.flex = box.style.height = '';
 }
 
 function place({ img, box, hang, shrinks, bounds, boxW, boxH }) {
   if (!bounds) {
-    hang?.classList.add('is-print');
+    (hang ?? img.closest('.look__piece'))?.classList.add('is-print');
   } else if (boxW && boxH) {
     const { naturalWidth: nw, naturalHeight: nh } = img;
     const scale = Math.min(boxW / (nw * bounds.w), boxH / (nh * bounds.h));
