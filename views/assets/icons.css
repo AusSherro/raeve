@@ -1,0 +1,177 @@
+/* Raeve's icons, from src/graphics/icons.ts: {{icon 'heart' class='size-6'}} */
+.icon {
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon__fill {
+  fill: currentColor;
+  fill-opacity: 0.16;
+  stroke: none;
+  transition: fill-opacity 200ms;
+}
+
+.icon__dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.icon__part {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ── Small movements ──────────────────────────────────────────────────────────
+   Each icon does what the thing it shows does, when it is brushed, pressed or
+   opens a page from the dock. */
+@keyframes icon-swing {
+  25% {
+    rotate: 14deg;
+  }
+  55% {
+    rotate: -9deg;
+  }
+  80% {
+    rotate: 4deg;
+  }
+}
+@keyframes icon-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes icon-lift {
+  45% {
+    translate: 0 -2.5px;
+  }
+}
+@keyframes icon-drop {
+  45% {
+    translate: 0 2.5px;
+  }
+}
+@keyframes icon-lid {
+  40% {
+    translate: 0 -2.5px;
+    rotate: -10deg;
+  }
+}
+@keyframes icon-beat {
+  25% {
+    scale: 1.2;
+  }
+  45% {
+    scale: 0.95;
+  }
+  65% {
+    scale: 1.1;
+  }
+}
+@keyframes icon-spin {
+  to {
+    rotate: 180deg;
+  }
+}
+@keyframes icon-quarter {
+  to {
+    rotate: 90deg;
+  }
+}
+@keyframes icon-aside {
+  45% {
+    translate: 2px 0;
+  }
+}
+@keyframes icon-snip {
+  35%,
+  75% {
+    scale: 1 0.35;
+  }
+  55% {
+    scale: 1 1;
+  }
+}
+
+/* What each icon does */
+.icon {
+  --whole: none;
+  --piece: none;
+  transform-box: view-box;
+  transform-origin: center;
+}
+.icon:is(.icon--hanger, .icon--tag, .icon--bell, .icon--shop, .icon--tops, .icon--dresses, .icon--outerwear, .icon--bags, .icon--bottoms, .icon--outfit) {
+  --whole: icon-swing;
+  transform-origin: 50% 12%;
+}
+.icon--heart {
+  --whole: icon-beat;
+}
+.icon:is(.icon--settings, .icon--refresh, .icon--close) {
+  --whole: icon-spin;
+}
+.icon--plus {
+  --whole: icon-quarter;
+}
+.icon:is(.icon--thumb-up, .icon--share, .icon--upload, .icon--footwear) {
+  --whole: icon-lift;
+}
+.icon:is(.icon--thumb-down, .icon--download) {
+  --whole: icon-drop;
+}
+.icon:is(.icon--calendar, .icon--select, .icon--check, .icon--needle) {
+  --piece: icon-draw;
+}
+.icon:is(.icon--trash, .icon--suitcase, .icon--collection, .icon--accessories, .icon--lock) {
+  --piece: icon-lid;
+}
+.icon:is(.icon--camera, .icon--pin, .icon--tape) {
+  --piece: icon-beat;
+}
+.icon:is(.icon--shuffle, .icon--filter, .icon--photos, .icon--next, .icon--link) {
+  --piece: icon-aside;
+}
+.icon--scissors {
+  --piece: icon-snip;
+}
+
+:is(a, button, summary, label):focus-visible > .icon,
+:is(a, button, summary, label):active > .icon,
+.app-dock .dock-active > .icon {
+  animation: var(--whole) 620ms var(--glide);
+}
+:is(a, button, summary, label):focus-visible > .icon > .icon__part,
+:is(a, button, summary, label):active > .icon > .icon__part,
+.app-dock .dock-active > .icon > .icon__part {
+  animation: var(--piece) 520ms var(--glide);
+}
+
+@media (hover: hover) {
+  :is(a, button, summary, label):hover > .icon {
+    animation: var(--whole) 620ms var(--glide);
+  }
+  :is(a, button, summary, label):hover > .icon > .icon__part {
+    animation: var(--piece) 520ms var(--glide);
+  }
+}
+
+:is(.dock-active, [aria-current='true'], [aria-pressed='true'], .filter-choice:has(:checked))
+  > .icon
+  > .icon__fill {
+  fill-opacity: 0.3;
+}
+
+.logo {
+  display: inline-block;
+  width: auto;
+  height: 2.5rem;
+}

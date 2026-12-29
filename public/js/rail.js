@@ -4,8 +4,8 @@
 //      below its hanger. Each [data-cloth] image is measured once and scaled so
 //      the garment itself, not its canvas, fills the space.
 //   2. Photos that still have a background are shown as clipped-up prints.
-//   3. Garments sway when a pointer brushes past them.
 //
+// How they move is in swing.js.
 // Listeners are delegated from document so they survive htmx body swaps.
 
 const SAMPLE = 96;
@@ -60,7 +60,10 @@ function fit(img) {
   if (!img.naturalWidth) return;
   const box = img.parentElement;
   const hang = img.closest('[data-hang]');
+  const { viewTransitionName } = img.style;
   img.removeAttribute('style');
+  // It may be on its way between pages
+  if (viewTransitionName) img.style.viewTransitionName = viewTransitionName;
   hang?.classList.remove('is-print');
   let bounds = null;
   try {
@@ -155,20 +158,6 @@ document.addEventListener('change', (event) => {
   if (event.target.matches('.bulk-check')) tick();
 });
 
-// ── Sway ────────────────────────────────────────────────────────────────────
-document.addEventListener('pointerover', (event) => {
-  const hang = event.target.closest?.('[data-hang]');
-  if (!hang || hang.contains(event.relatedTarget)) return;
-  if (hang.classList.contains('is-swinging')) return;
-  hang.style.setProperty('--push', event.movementX < 0 ? -1 : 1);
-  hang.classList.add('is-swinging');
-});
-document.addEventListener('animationend', (event) => {
-  if (event.animationName === 'sway') {
-    event.target.classList.remove('is-swinging');
-  }
-});
-
 // ── Take it off the rail ────────────────────────────────────────────────────
 // Names the clicked garment or look so the view transition carries it to its
 // page, where #garment-main-image or .outfit-stage has the same name.
@@ -183,3 +172,14 @@ document.addEventListener(
   },
   true,
 );
+
+// Its page shows a larger picture. Fetched as the finger lands, so that it has
+// usually arrived by the time the page opens.
+document.addEventListener('pointerdown', ({ target }) => {
+  const img = target
+    .closest?.('a[data-lift]')
+    ?.querySelector('img[data-cloth]');
+  if (img?.src.includes('/file/thumb/')) {
+    new Image().src = img.src.replace('/file/thumb/', '/file/nobg/');
+  }
+});
