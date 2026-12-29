@@ -1,4 +1,4 @@
-<nav class='dock app-dock' aria-label="{{t 'lang.MAIN_NAVIGATION'}}">
+<nav class='dock app-dock' data-room="{{room}}" aria-label="{{t 'lang.MAIN_NAVIGATION'}}">
   <a {{#ifEquals section "wardrobe"}} class='dock-active' {{/ifEquals}} href='/wardrobe' aria-label="{{t 'lang.WARDROBE'}}">
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
       <path
@@ -35,3 +35,26 @@
     <span class='dock-label'>{{t 'lang.COLLECTIONS'}}</span>
   </a>
 </nav>
+
+<details class="quick-add" data-sheet _="on click from elsewhere remove @open from me
+  on keyup[key is 'Escape'] remove @open from me then call (first <summary/> in me).focus()">
+  <summary aria-label="{{t 'lang.ADD'}}"></summary>
+  <div class="more-menu__list">
+    <a href="/wardrobe/new{{#if search.wishlist}}?wishlist=true{{/if}}"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M10 6.4a2 2 0 1 1 3 1.7c-.5.25-1 .7-1 1.2v2.2m0 0 7.9 3.9a2.2 2.2 0 0 1-1.1 4.1H5.2a2.2 2.2 0 0 1-1.1-4.1L12 11.500Z" />
+      </svg>
+      {{t 'lang.NEW_GARMENT'}}</a>
+    <a href="/bulk-add"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z" />
+      </svg>
+      {{t 'lang.BULK_ADD_TITLE'}}</a>
+    <a href="/outfits/new"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+      </svg>
+      {{t 'lang.BUILD_OUTFIT'}}</a>
+    <a href="/shop-check"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z" />
+      </svg>
+      {{t 'lang.CHECK_TITLE'}}</a>
+  </div>
+</details>

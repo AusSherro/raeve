@@ -64,7 +64,8 @@
   padding: 0.5rem 0.5rem 0.75rem;
   margin-block-start: 1rem;
   background: var(--paper);
-  box-shadow: 0 0.35rem 0.75rem rgb(18 41 31 / 0.16);
+  box-shadow: 0 0.35rem 0.75rem
+    color-mix(in srgb, var(--shade) 16%, transparent);
 }
 
 .bulk-add__item::before {
