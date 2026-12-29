@@ -9,6 +9,7 @@
   .btn,
   .app-icon-button,
   .app-dock > a,
+  .quick-add > summary,
   .filter-choice,
   .tag-choice,
   .tool-button,
@@ -131,8 +132,7 @@ html[data-dragging] {
   }
 
   /* A bar to say it can be pulled down. */
-  [data-sheet]:not(:has(.modal-box))::before,
-  [data-sheet] .modal-box::before {
+  [data-sheet] :is(.modal-box, .more-menu__list)::before {
     content: '';
     display: block;
     width: 2.5rem;
