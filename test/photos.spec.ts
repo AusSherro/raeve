@@ -75,7 +75,7 @@ test('fixes a cut-out by hand', async ({ page }) => {
   await expect(save).toBeDisabled();
   await canvas.click({ position: { x: 20, y: 20 } });
   await save.click();
-  await page.waitForURL(/\/wardrobe\/\d+$/);
+  await page.waitForURL(/\/wardrobe\/\d+#photos$/);
   await expect(page.getByRole('button', { name: 'Freshened' })).toHaveAttribute(
     'aria-pressed',
     'true',
