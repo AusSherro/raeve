@@ -85,6 +85,19 @@ const isPageLoad = ({ requestConfig }) =>
 const pageOf = ({ pathInfo }) =>
   pathInfo.finalRequestPath + (pathInfo.anchor ? `#${pathInfo.anchor}` : '');
 
+// After an update of Raeve, new pages need the new styles and scripts, which
+// only a full page load brings in.
+const stylesIn = (html) => /\/bundle\.css\?v=\w+/.exec(html)?.[0];
+
+document.addEventListener('htmx:beforeSwap', ({ detail }) => {
+  if (!isPageLoad(detail)) return;
+  const next = stylesIn(detail.xhr.responseText);
+  const current = stylesIn(document.head.innerHTML);
+  if (!next || !current || next === current) return;
+  detail.shouldSwap = false;
+  location.assign(pageOf(detail));
+});
+
 // Without a service worker, a tap would otherwise do nothing for minutes.
 document.addEventListener('htmx:beforeRequest', ({ detail }) => {
   if (!isPageLoad(detail) || navigator.serviceWorker?.controller) return;
