@@ -6,7 +6,8 @@
 //                     part that follows the finger.
 //   data-swipe-stage  A garment or look. Swiping goes through the list it was
 //                     opened from, using the step_through partial's links.
-//   data-sheet        A dialog or popover that can be dragged down to close.
+//   data-sheet        A dialog, or <details> with a menu, that can be dragged down
+//                     to close.
 //   data-move="url"   A grip on something planned for a day. Drag it to another
 //                     [data-date], or tap it to pick the day from a list.
 //   data-swap         The same grip, to swap two suggested days in the plan.
@@ -491,7 +492,8 @@ function wireSheet(sheet) {
   if (sheet.dataset.sheet === 'ready') return;
   sheet.dataset.sheet = 'ready';
   let drag = null;
-  const box = () => sheet.querySelector('.modal-box') ?? sheet;
+  const box = () =>
+    sheet.querySelector('.modal-box, .more-menu__list') ?? sheet;
 
   sheet.addEventListener(
     'touchstart',
@@ -553,7 +555,7 @@ function wireSheet(sheet) {
       swallowClick();
       await glide(el, { transform: 'translateY(110%)' }, 180);
       if (sheet instanceof HTMLDialogElement) sheet.close();
-      else sheet.hidePopover?.();
+      else sheet.open = false; // <details>
       setTimeout(() => (el.style.transform = ''), 320);
     } else {
       await settle(el);

@@ -78,6 +78,17 @@ test('holding a garment starts selecting', async ({ page }) => {
   await expect(page).toHaveURL(/keyword=/);
 });
 
+test('the add menu drags down to close', async ({ page }) => {
+  await page.goto('/wardrobe');
+  const menu = page.locator('.quick-add');
+  await menu.locator('summary').tap();
+  await page.waitForTimeout(400);
+  const box = (await menu.locator('.more-menu__list').boundingBox())!;
+  await drag(page, [box.x + 60, box.y + 30], [box.x + 60, box.y + 230]);
+  await expect(menu).not.toHaveAttribute('open');
+  await expect(page).toHaveURL(/\/wardrobe$/);
+});
+
 test('a sheet drags down to close', async ({ page }) => {
   await page.goto('/wardrobe');
   await page.locator('.wardrobe-search .tool-button').first().tap();
