@@ -13,6 +13,7 @@ and response bandwidth/latency. */
 @import './suggest-fields.css';
 @import './shop-link.css';
 @import './shop-check.css';
+@import './performance.css';
 @plugin "daisyui";
 
 @font-face {
