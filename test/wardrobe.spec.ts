@@ -77,7 +77,7 @@ test.describe('Wardrobe CRUD', () => {
 
   test('can navigate to wardrobe stats', async ({ page }) => {
     await page.goto('/wardrobe/stats');
-    await expect(page.locator('h1')).toContainText('Insights');
+    await expect(page.locator('h1')).toContainText('Wardrobe insights');
   });
 
   test('can navigate to export/import page', async ({ page }) => {
