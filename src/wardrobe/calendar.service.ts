@@ -132,6 +132,19 @@ export class CalendarService {
     await this.calendarRepository.getEntityManager().removeAndFlush(entry);
   }
 
+  /** Plan the same outfit for another day. */
+  async move(id: number, date: Date, userId?: number): Promise<void> {
+    if (Number.isNaN(date.getTime())) {
+      throw new BadRequestException('Invalid date');
+    }
+    const entry = await this.findOneOwned(id, userId);
+    if (entry.wornAt) {
+      throw new BadRequestException('Already worn on that day');
+    }
+    entry.date = date;
+    await this.calendarRepository.getEntityManager().flush();
+  }
+
   /**
    * Toggles the wornAt field.  If wornAt is null, sets it to the
    * planned day, or to today for an outfit worn ahead of its day.

@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { getRepositoryToken } from '@mikro-orm/nestjs';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CalendarService } from './calendar.service';
@@ -141,6 +141,36 @@ describe('CalendarService', () => {
       calendarRepo.findOne.mockResolvedValue(entry);
       const result = await service.toggleWorn(1, 1);
       expect(result.wornAt).toBeUndefined();
+    });
+  });
+
+  describe('move', () => {
+    const friday = new Date('2026-04-24');
+
+    it('plans the outfit for the other day', async () => {
+      const entry = { id: 1, date: new Date('2026-04-22'), owner: { id: 1 } };
+      calendarRepo.findOne.mockResolvedValue(entry);
+      await service.move(1, friday, 1);
+      expect(entry.date).toEqual(friday);
+      expect(mockEntityManager.flush).toHaveBeenCalled();
+    });
+
+    it('leaves an outfit on the day it was worn', async () => {
+      const date = new Date('2026-04-22');
+      const entry = { id: 1, date, wornAt: date, owner: { id: 1 } };
+      calendarRepo.findOne.mockResolvedValue(entry);
+      await expect(service.move(1, friday, 1)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(entry.date).toBe(date);
+    });
+
+    it("does not move someone else's outfit", async () => {
+      const entry = { id: 1, date: new Date('2026-04-22'), owner: { id: 2 } };
+      calendarRepo.findOne.mockResolvedValue(entry);
+      await expect(service.move(1, friday, 1)).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
     });
   });
 
