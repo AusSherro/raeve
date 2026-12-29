@@ -56,7 +56,7 @@
   padding: 0.4rem;
   border-radius: var(--radius-box);
   background: var(--paper);
-  box-shadow: 4px 8px 16px rgb(18 41 31 / 0.25);
+  box-shadow: 4px 8px 16px color-mix(in srgb, var(--shade) 25%, transparent);
 }
 
 .profile-switcher__menu button,
@@ -74,7 +74,7 @@
 }
 
 .profile-switcher__menu button:hover {
-  background: rgb(18 41 31 / 0.1);
+  background: color-mix(in srgb, var(--shade) 10%, transparent);
 }
 
 .profile-switcher__menu [aria-current] {
@@ -130,7 +130,7 @@
 }
 
 .profile-choice:hover {
-  box-shadow: 4px 8px 12px rgb(18 41 31 / 0.2);
+  box-shadow: 4px 8px 12px color-mix(in srgb, var(--shade) 20%, transparent);
 }
 
 .profile-choice[aria-current] {
