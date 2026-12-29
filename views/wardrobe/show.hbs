@@ -7,6 +7,7 @@
     {{else}}
     {{> back_link href="/wardrobe" label=(t 'lang.WARDROBE')}}
     {{/if}}
+    {{> step_through}}
     <div class="garment-detail-bar__tools">
       <button type="button" class="app-icon-button" data-share aria-label="{{t 'lang.SHARE'}}" title="{{t 'lang.SHARE'}}"
         data-title="{{#if garment.name}}{{garment.name}}{{else}}{{categoryLabel}}{{/if}}"
@@ -31,14 +32,14 @@
         </div>
       </details>
       {{/if}}
-      <a href="/wardrobe/{{garment.id}}/edit" class="btn btn-outline">{{icon 'edit' class='size-4'}} {{t 'lang.EDIT'}}</a>
+      <a href="/wardrobe/{{garment.id}}/edit" class="btn btn-outline garment-edit">{{icon 'edit' class='size-5'}} <span>{{t 'lang.EDIT'}}</span></a>
     </div>
   </div>
   <p id="garment-share-status" class="outfit-share-status hidden" aria-live="polite">{{t 'lang.COPIED'}}</p>
 
   <div class="garment-detail-layout on-rail">
   <section class="garment-detail-media">
-  <div class="garment-stage">
+  <div class="garment-stage" data-swipe-stage>
     <span class="hang hang--{{hangKind garment.category}}{{#unless garment.photo}} hang--bagged{{/unless}}" data-hang>
       <span class="hang__hook" aria-hidden="true"></span>
       <span class="hang__box">

@@ -13,6 +13,7 @@ and response bandwidth/latency. */
 @import './extras.css';
 @import './look-book.css';
 @import './phone.css';
+@import './touch.css';
 @import './suggest-fields.css';
 @import './shop-link.css';
 @import './shop-check.css';
@@ -370,18 +371,6 @@ textarea {
     box-shadow 140ms,
     translate 140ms,
     scale 260ms var(--spring);
-}
-
-/* Everything you can press gives a little under the thumb. */
-:is(
-  .btn,
-  .app-icon-button,
-  .app-dock > a,
-  .quick-add > summary,
-  .filter-choice,
-  .tag-choice
-):active {
-  scale: 0.95;
 }
 
 .btn-sm,

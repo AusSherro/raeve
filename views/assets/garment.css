@@ -424,6 +424,23 @@
   line-height: 1;
 }
 
+/* Only its pencil, so everything fits beside the arrows. */
+@media (max-width: 479px) {
+  .garment-detail-bar__tools .garment-edit {
+    width: 2.75rem;
+    padding: 0;
+    margin-left: 0.25rem;
+  }
+
+  .garment-edit span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
 @media (max-width: 719px) {
   /* What it is and "Wore it today" come straight after the garment; managing
      its photos comes last. */
