@@ -47,8 +47,8 @@ export class PhotoDetailsService {
   }
 
   /** Such as "Blue striped shirt", in the order the language wants. */
-  private nameFor(
-    { type, color, pattern }: PhotoDetails,
+  nameFor(
+    { type, color, pattern }: Omit<PhotoDetails, 'category'>,
     lang: string,
   ): string | undefined {
     if (!type) return undefined;

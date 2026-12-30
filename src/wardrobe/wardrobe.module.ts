@@ -55,6 +55,9 @@ import { ShopLinkController } from './shop-link/shop-link.controller';
 import { ShopLinkService } from './shop-link/shop-link.service';
 import { ShopCheckController } from './shop-check/shop-check.controller';
 import { ShopCheckService } from './shop-check/shop-check.service';
+import { RecreateController } from './recreate/recreate.controller';
+import { RecreateService } from './recreate/recreate.service';
+import { SeenPhotosService } from './seen-photos.service';
 
 @Module({
   imports: [
@@ -97,6 +100,7 @@ import { ShopCheckService } from './shop-check/shop-check.service';
     ProfileController,
     ShopLinkController,
     ShopCheckController,
+    RecreateController,
   ],
   providers: [
     GarmentService,
@@ -119,6 +123,8 @@ import { ShopCheckService } from './shop-check/shop-check.service';
     WardrobeArchiveService,
     ShopLinkService,
     ShopCheckService,
+    RecreateService,
+    SeenPhotosService,
   ],
   exports: [GarmentService, OutfitService, CalendarService, CollectionService],
 })

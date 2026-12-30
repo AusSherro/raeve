@@ -480,6 +480,27 @@ export abstract class FileService
     return result.fresh ? Buffer.from(result.fresh) : undefined;
   }
 
+  /**
+   * Everything someone wears in a photo that isn't stored, each cut out on its
+   * own. A photo without a person gives one image without a piece. Undefined
+   * when this computer can't cut photos out.
+   */
+  async cutOutAll(
+    photo: Uint8Array,
+  ): Promise<{ piece?: GarmentPiece; image: Buffer }[] | undefined> {
+    if (!(await this.cleaner.whenKnown())) return undefined;
+    const { worn, fresh, person } = await this.cleaner.clean({ photo });
+    if (!worn) {
+      return fresh && !person ? [{ image: Buffer.from(fresh) }] : [];
+    }
+    const pieces: { piece: GarmentPiece; image: Buffer }[] = [];
+    for (const piece of worn.names) {
+      const cut = await this.cleaner.clean({ photo, masks: worn.masks, piece });
+      if (cut.fresh) pieces.push({ piece, image: Buffer.from(cut.fresh) });
+    }
+    return pieces;
+  }
+
   /** Keep a version pressed by an AI service, cut out again, and show it. */
   async storePressedPhoto(fileName: string, image: Buffer): Promise<void> {
     // Some services remove the background themselves.

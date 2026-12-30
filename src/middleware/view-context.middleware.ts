@@ -16,6 +16,7 @@ const SECTION_OF: Record<string, string> = {
   'bulk-add': 'wardrobe',
   'shop-check': 'wardrobe',
   packing: 'collections',
+  recreate: 'outfits',
 };
 
 /** Pages painted differently from their section; see "rooms" in main.css. */

@@ -1,0 +1,37 @@
+{{>navbar}}
+
+<main class="app-page form-page recreate">
+  <header class="form-page__header">
+    {{> back_link href='/outfits' label=(t 'lang.OUTFITS')}}
+    <h1 class="page-title">{{t 'lang.RECREATE_TITLE'}}</h1>
+  </header>
+
+  {{#if forgotten}}
+  <p class="recreate__notice" role="status">{{t 'lang.RECREATE_FORGOTTEN'}}</p>
+  {{/if}}
+
+  <section class="form-card recreate__start" id="recreate-drop" aria-label="{{t 'lang.PHOTOS'}}">
+    <p>{{t 'lang.RECREATE_INTRO'}}</p>
+    <div class="photo-picker__buttons">
+      <label class="btn btn-primary btn-lg">
+        <input type="file" id="recreate-photo" class="sr-only" accept="image/jpeg,image/png,image/gif,image/webp" />
+        {{icon 'photos' class='size-5'}} {{t 'lang.RECREATE_CHOOSE'}}
+      </label>
+      <label class="btn btn-outline btn-lg photo-picker__camera">
+        <input type="file" id="recreate-camera" class="sr-only" accept="image/jpeg" capture="environment" />
+        {{icon 'camera' class='size-5'}} {{t 'lang.TAKE_PHOTO'}}
+      </label>
+    </div>
+    <p class="garment-form__drop">{{t 'lang.RECREATE_DROP'}}</p>
+    <p id="recreate-status" class="recreate__status" role="status" data-sending="{{t 'lang.RECREATE_SENDING'}}"
+      data-failed="{{t 'lang.RECREATE_SEND_FAILED'}}"></p>
+    <p class="recreate__small">{{t 'lang.RECREATE_PRIVATE'}}</p>
+  </section>
+
+  <script type="module">
+    import { wireUpRecreate } from '/js/recreate.js';
+    wireUpRecreate();
+  </script>
+</main>
+
+{{>dock}}

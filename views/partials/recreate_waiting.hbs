@@ -1,0 +1,7 @@
+{{!-- The photo while it is being read. Asks for the result, again and again. Params: id, query --}}
+<div class="recreate__waiting" hx-get="/recreate/{{id}}/result{{query}}" hx-trigger="load" hx-target="#recreate-result"
+  hx-push-url="false" hx-on::response-error="this.classList.add('is-failed')" hx-on::send-error="this.classList.add('is-failed')">
+  <span class="recreate__photo is-reading"><img src="/recreate/{{id}}/photo" alt="{{t 'lang.RECREATE_THEIRS'}}" /></span>
+  <p class="recreate__status">{{#if waiting}}{{t 'lang.RECREATE_READING_SLOW'}}{{else}}{{t 'lang.RECREATE_READING'}}{{/if}}</p>
+  <p class="recreate__failed">{{t 'lang.RECREATE_FAILED'}} <a href="/recreate/{{id}}{{query}}" class="link">{{t 'lang.CONNECTION_TRY_AGAIN'}}</a></p>
+</div>

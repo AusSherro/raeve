@@ -86,17 +86,41 @@ export class ProviderError extends Error {
   }
 }
 
+/** What to find out about a photo, and how to read the answer. */
+export interface PhotoQuestion<T> {
+  /** For services that want a name for the schema. */
+  name: string;
+  prompt: string;
+  schema: Record<string, unknown>;
+  /** Throws when the answer can't be used. */
+  parse: (reply: string) => T;
+}
+
+const LOOK_QUESTION: PhotoQuestion<GarmentLookData> = {
+  name: 'garment',
+  prompt: LOOK_PROMPT,
+  schema: LOOK_JSON_SCHEMA,
+  parse: parseLook,
+};
+
 /** Ask the chosen service to describe one garment photo (a JPEG). */
-export async function readLook(
+export const readLook = (
   config: ProviderConfig,
   jpeg: Buffer,
-): Promise<GarmentLookData> {
+): Promise<GarmentLookData> => askAboutPhoto(config, jpeg, LOOK_QUESTION);
+
+/** Ask the chosen service something about a photo (a JPEG). */
+export async function askAboutPhoto<T>(
+  config: ProviderConfig,
+  jpeg: Buffer,
+  question: PhotoQuestion<T>,
+): Promise<T> {
   const reply =
     config.provider === 'anthropic'
-      ? await askAnthropic(config, jpeg)
-      : await askChatService(config, jpeg);
+      ? await askAnthropic(config, jpeg, question)
+      : await askChatService(config, jpeg, question);
   try {
-    return parseLook(reply);
+    return question.parse(reply);
   } catch (err) {
     throw new ProviderError('reply', `Unusable reply: ${String(err)}`);
   }
@@ -105,6 +129,7 @@ export async function readLook(
 async function askAnthropic(
   config: ProviderConfig,
   jpeg: Buffer,
+  { prompt, schema }: PhotoQuestion<unknown>,
 ): Promise<string> {
   // Every setting is explicit so that ANTHROPIC_* variables meant for other
   // tools on this machine can't switch the account or the address.
@@ -120,7 +145,7 @@ async function askAnthropic(
       max_tokens: 4000,
       output_config: {
         effort: 'low',
-        format: { type: 'json_schema', schema: LOOK_JSON_SCHEMA },
+        format: { type: 'json_schema', schema },
       },
       messages: [
         {
@@ -134,7 +159,7 @@ async function askAnthropic(
                 data: jpeg.toString('base64'),
               },
             },
-            { type: 'text', text: LOOK_PROMPT },
+            { type: 'text', text: prompt },
           ],
         },
       ],
@@ -162,6 +187,7 @@ async function askAnthropic(
 async function askChatService(
   config: ProviderConfig,
   jpeg: Buffer,
+  { name, prompt, schema }: PhotoQuestion<unknown>,
 ): Promise<string> {
   const isLocal = config.provider === 'local';
   const baseUrl =
@@ -186,7 +212,7 @@ async function askChatService(
             {
               role: 'user',
               content: [
-                { type: 'text', text: LOOK_PROMPT },
+                { type: 'text', text: prompt },
                 {
                   type: 'image_url',
                   image_url: {
@@ -199,9 +225,9 @@ async function askChatService(
           response_format: {
             type: 'json_schema',
             json_schema: {
-              name: 'garment',
+              name,
               strict: true,
-              schema: LOOK_JSON_SCHEMA,
+              schema,
             },
           },
         }),
