@@ -23,6 +23,7 @@ and response bandwidth/latency. */
 @import './suggest-fields.css';
 @import './shop-link.css';
 @import './shop-check.css';
+@import './recreate.css';
 @import './garment.css';
 @import './garment-form.css';
 @import './settings.css';

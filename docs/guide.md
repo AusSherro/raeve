@@ -78,6 +78,12 @@ Give a suggestion a thumbs up or down, here or in **Plan my week**, and Raeve le
 
 <img src="images/suggestion.webp" alt="Today's suggestion: a yellow tee, mustard pleated skirt, biker jacket, lace-ups and beanie, with the reason for the choice" width="820" />
 
+### Recreate a look
+
+Seen an outfit you like? Press **Recreate a look** on the Outfits page (on a phone, under the plus) and add a photo or a screenshot. Raeve finds what is worn in it, picks the closest thing you own for each piece, and says what is missing. Tap another garment to swap it in, leave a piece out, or put a missing one on the wishlist. **Save as outfit** keeps the result.
+
+This happens on the computer Raeve runs on, and the photo is forgotten within 12 hours. It works best with one person, head to toe, or clothes laid out apart from each other. A T-shirt under a jacket is usually missed, and several people in one photo get mixed up. With an AI service switched on in Settings, **Look closer** finds layers and small things too. Only that button sends the photo to the service, whole, including anyone in it.
+
 ## Planning the week
 
 The calendar shows the outfits planned for each day. Press the plus on a day to pick a saved outfit for it, and **Worn?** once you have worn one. To move an outfit, drag it by its dots to another day, or tap the dots and choose the day. The month below shows what you wore and planned.

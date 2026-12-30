@@ -19,6 +19,7 @@ Raeve is a NestJS app that renders HTML with Handlebars. htmx swaps parts of pag
 | `src/wardrobe/suggest` | Surprise me, Plan my week, weather, and reading photos with an AI service |
 | `src/wardrobe/shop-link` | Reading a shop's product page |
 | `src/wardrobe/shop-check` | "Should I buy it?": a shop find against the wardrobe |
+| `src/wardrobe/recreate` | "Recreate a look": an outfit in a photo, matched with the wardrobe. Photos are only kept in memory |
 | `src/file` | Storing photos on disk or S3 |
 | `src/file/cleanup` | Cutting out, straightening and freshening photos |
 | `src/file/reading` | Suggesting a name, category and colour from a photo |

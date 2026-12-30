@@ -1,0 +1,13 @@
+{{!-- Offers to send the photo to the AI service in the settings. Params: id, ai, asked, problemKey --}}
+{{#if problemKey}}
+<p class="alert alert-warning" role="alert">{{t problemKey}}</p>
+{{/if}}
+{{#if ai}}{{#unless asked}}
+<div class="recreate__ask">
+  <button type="button" class="btn btn-outline" hx-post="/recreate/{{id}}/ask" hx-target="#recreate-result"
+    hx-push-url="/recreate/{{id}}" hx-disabled-elt="this">{{t 'lang.RECREATE_ASK' ai.args}}</button>
+  <p class="recreate__small">{{#if ai.local}}{{t 'lang.RECREATE_ASK_LOCAL'}}{{else}}{{t 'lang.RECREATE_ASK_CLOUD' ai.args}}{{/if}}</p>
+</div>
+{{/unless}}{{else}}
+<p class="recreate__small">{{t 'lang.RECREATE_ASK_OFF'}} <a href="/settings#ai" class="link">{{t 'lang.SETTINGS'}}</a></p>
+{{/if}}

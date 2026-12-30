@@ -54,6 +54,10 @@ Each garment has a tag with its wear count on a tape measure and what it has cos
 
 Paste a shop link into **Should I buy it?** and Raeve tells you whether you already own something like it, how much of your wardrobe it goes with, and which outfits it would make. Not sure yet? Put it on the wishlist.
 
+### Copy a look you saw
+
+Add a photo or screenshot of an outfit to **Recreate a look**. Raeve puts together the closest thing from your own clothes and says what is missing.
+
 ### Show off a look
 
 Turn an outfit into a picture in one of six styles, or a collection into a look book as a PDF. The pictures carry no logo or watermark.

@@ -131,7 +131,8 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
-const NEVER_SAVED = /^\/(backup|auth|settings|wardrobe\/export)(\/|$)/;
+// Looks in progress are only kept for a while, and may show other people.
+const NEVER_SAVED = /^\/(backup|auth|settings|recreate|wardrobe\/export)(\/|$)/;
 
 // Pages, whether opened by the browser or swapped in by a boosted link
 registerRoute(
