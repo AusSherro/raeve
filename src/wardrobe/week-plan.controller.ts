@@ -12,6 +12,7 @@ import {
 import { type Request, type Response } from 'express';
 import { I18n, I18nContext } from 'nestjs-i18n';
 import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
+import { EventService } from './event.service';
 import { dateString, isDateString, todayAsUtcDate } from './local-date';
 import type { DressLevel } from './suggest/outfit-engine';
 import { DRESS_LEVELS } from './suggest/shuffle-view';
@@ -23,7 +24,10 @@ const MAX_PIECES = 50;
 @UseGuards(ConditionalAuthGuard)
 @Controller('calendar/plan')
 export class WeekPlanController {
-  constructor(private readonly weekPlanService: WeekPlanService) {}
+  constructor(
+    private readonly weekPlanService: WeekPlanService,
+    private readonly eventService: EventService,
+  ) {}
 
   @Get()
   @Render('calendar/plan')
@@ -42,17 +46,17 @@ export class WeekPlanController {
       dress: dressByDay(query.dress),
       swap: isDateString(query.swap) ? query.swap : undefined,
     };
-    const plan = await this.weekPlanService.plan(
-      req.user?.userId,
-      from,
-      choices,
-    );
+    const [plan, events] = await Promise.all([
+      this.weekPlanService.plan(req.user?.userId, from, choices),
+      this.eventService.findAll(req.user?.userId),
+    ]);
     return buildWeekPlanView(
       plan,
       {
         from,
         today,
         choices,
+        events: events.map(({ event }) => event),
         // Without outfits this is a first visit, not a form with no ticks.
         ticked: choices.outfits.size ? texts(query.save) : undefined,
         missed: query.missed === '1',

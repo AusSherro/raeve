@@ -15,6 +15,7 @@ import { PackingList } from '../dal/entity/packing-list.entity';
 import { PasswordReset } from '../dal/entity/passwordReset.entity';
 import { SuggestionSettings } from '../dal/entity/suggestion-settings.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
+import { PlannedEvent } from '../dal/entity/planned-event.entity';
 import { User } from '../dal/entity/user.entity';
 import { UserDevice } from '../dal/entity/userDevice.entity';
 import { WardrobeSettings } from '../dal/entity/wardrobe-settings.entity';
@@ -43,6 +44,7 @@ describe('ProfileService', () => {
         OutfitCalendar,
         PackingItem,
         PackingList,
+        PlannedEvent,
         PasswordReset,
         SuggestionSettings,
         TagConfig,
@@ -142,6 +144,12 @@ describe('ProfileService', () => {
   it('keeps packing lists, settings and devices with their person', async () => {
     const add = async (owner?: number) => {
       orm.em.create(PackingList, { name: 'Trip', owner });
+      orm.em.create(PlannedEvent, {
+        name: 'Wedding',
+        date: '2030-05-01',
+        kind: 'wedding',
+        owner,
+      });
       orm.em.create(WardrobeSettings, { reminderTime: '06:45', owner });
       orm.em.create(OutfitRating, {
         liked: true,
@@ -160,6 +168,7 @@ describe('ProfileService', () => {
       const em = orm.em.fork();
       return [
         await em.count(PackingList, { owner: id }),
+        await em.count(PlannedEvent, { owner: id }),
         await em.count(WardrobeSettings, { owner: id }),
         await em.count(UserDevice, { user: id }),
         await em.count(OutfitRating, { owner: id }),
@@ -168,14 +177,14 @@ describe('ProfileService', () => {
 
     await add();
     const first = await service.create('Alex');
-    expect(await countFor(first.id)).toEqual([1, 1, 1, 1]);
-    expect(await countFor(null)).toEqual([0, 0, 0, 0]);
+    expect(await countFor(first.id)).toEqual([1, 1, 1, 1, 1]);
+    expect(await countFor(null)).toEqual([0, 0, 0, 0, 0]);
 
     const second = await service.create('Sam');
     await add(second.id);
     await service.removeAndMove(second.id, first.id);
     // Settings and taste are personal, so the removed profile's are dropped.
-    expect(await countFor(first.id)).toEqual([2, 1, 2, 1]);
+    expect(await countFor(first.id)).toEqual([2, 2, 1, 2, 1]);
     expect(await orm.em.fork().count(WardrobeSettings)).toBe(1);
   });
 

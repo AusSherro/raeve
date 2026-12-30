@@ -3,7 +3,7 @@
 <main class="app-page outfit-form-page">
   <header class="form-page__header">
     {{> back_link href=returnTo label=(t 'lang.CANCEL')}}
-    <h1 class="page-title">{{#if outfit}}{{t 'lang.EDIT_OUTFIT'}}{{else}}{{t 'lang.BUILD_OUTFIT_TITLE'}}{{/if}}</h1>
+    <h1 class="page-title">{{#if outfit}}{{t 'lang.EDIT_OUTFIT'}}{{else}}{{#if event}}{{event.name}}{{else}}{{t 'lang.BUILD_OUTFIT_TITLE'}}{{/if}}{{/if}}</h1>
   </header>
 
   {{#if trays.length}}
@@ -11,6 +11,7 @@
         [data-picked] are the outfit; everything else is drawn from them. --}}
   <form method="POST" action="/outfits{{#if outfit}}/{{outfit.id}}{{/if}}" class="outfit-builder" data-fitting{{#unless outfit}} data-done="{{t 'lang.OUTFIT_SAVED'}}" data-cheer{{/unless}}>
     <input type="hidden" name="returnTo" value="{{returnTo}}" />
+    {{#if event}}<input type="hidden" name="eventId" value="{{event.id}}" />{{/if}}
     {{#if returnToWeek}}<input type="hidden" name="returnToWeek" value="{{returnToWeek}}" />{{/if}}
     <div data-picked hidden>
       {{#each picked}}
@@ -41,7 +42,7 @@
       <p class="fitting-stage__hint">{{t 'lang.FITTING_START'}}</p>
       <div class="fitting-stage__tools">
         {{!-- Not boosted: htmx would go to the address it first saw, without the chosen pieces --}}
-        <a href="/outfits/shuffle" hx-boost="false" class="btn btn-ghost" data-finish>{{icon 'shuffle' class='size-5'}} {{t 'lang.FITTING_FINISH'}}</a>
+        <a href="/outfits/shuffle" hx-boost="false" class="btn btn-ghost" data-finish{{#if event}} data-event="{{event.id}}"{{/if}}>{{icon 'shuffle' class='size-5'}} {{t 'lang.FITTING_FINISH'}}</a>
         <button type="button" class="btn btn-ghost" data-clear>{{t 'lang.START_OVER'}}</button>
       </div>
       <p class="sr-only" role="status" data-now></p>
@@ -75,10 +76,12 @@
           <label class="field-label" for="outfit-name">{{t 'lang.NAME'}}</label>
           <input id="outfit-name" type="text" name="name" class="input w-full" value="{{#if outfit}}{{outfit.name}}{{/if}}" placeholder="{{t 'lang.OUTFIT_NAME_PLACEHOLDER'}}" />
         </div>
+        {{#unless event}}
         <div class="form-field">
           <label class="field-label" for="outfit-date">{{t 'lang.ADD_TO_CALENDAR'}}</label>
           <input id="outfit-date" type="date" name="scheduleDate" class="input w-full" {{#if scheduleDate}}value="{{scheduleDate}}"{{/if}} />
         </div>
+        {{/unless}}
         <div class="form-field outfit-fields__notes">
           <label class="field-label" for="outfit-notes">{{t 'lang.NOTES'}}</label>
           <textarea id="outfit-notes" name="notes" class="textarea w-full" rows="2" placeholder="{{t 'lang.OUTFIT_NOTES_PLACEHOLDER'}}">{{#if outfit}}{{outfit.notes}}{{/if}}</textarea>

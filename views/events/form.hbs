@@ -1,0 +1,51 @@
+{{>navbar}}
+
+<main class="app-page form-page event-form-page">
+  <header class="form-page__header">
+    {{#if event}}{{> back_link href=(concat '/events/' event.id) label=(t 'lang.CANCEL')}}{{else}}{{> back_link href=(concat '/calendar?week=' date) label=(t 'lang.CANCEL')}}{{/if}}
+    <h1 class="page-title">{{#if event}}{{t 'lang.EVENT_EDIT'}}{{else}}{{t 'lang.EVENT_NEW'}}{{/if}}</h1>
+  </header>
+
+  <form method="post" action="/events{{#if event}}/{{event.id}}{{/if}}" class="garment-form">
+    <div class="form-control form-field">
+      <label for="event-name" class="field-label">{{t 'lang.NAME'}}</label>
+      <input id="event-name" type="text" name="name" value="{{event.name}}" maxlength="255"
+        placeholder="{{t 'lang.EVENT_NAME_PLACEHOLDER'}}" class="input input-bordered w-full" autocomplete="off" required />
+    </div>
+
+    <fieldset class="form-field event-kinds">
+      <legend class="field-label">{{t 'lang.EVENT_KIND'}}</legend>
+      <div class="event-kinds__list">
+        {{#each kinds}}
+        <label class="filter-choice">
+          <input type="radio" name="kind" value="{{this.value}}" class="sr-only" autocomplete="off" {{#if this.checked}}checked{{/if}} />
+          <span>{{this.label}}</span>
+        </label>
+        {{/each}}
+      </div>
+      <p class="packing-hint">{{t 'lang.EVENT_KIND_HINT'}}</p>
+    </fieldset>
+
+    <div class="packing-form__dates">
+      <div class="form-control form-field">
+        <label for="event-date" class="field-label">{{t 'lang.EVENT_DATE'}}</label>
+        <input id="event-date" type="date" name="date" value="{{date}}" class="input input-bordered w-full" required />
+      </div>
+      <div class="form-control form-field">
+        <label for="event-place" class="field-label">{{t 'lang.EVENT_PLACE'}}</label>
+        <input id="event-place" type="text" name="place" value="{{event.place}}" maxlength="255" class="input input-bordered w-full" autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="form-control form-field">
+      <label for="event-notes" class="field-label">{{t 'lang.NOTES'}}</label>
+      <textarea id="event-notes" name="notes" maxlength="10000" class="textarea textarea-bordered w-full" rows="3">{{event.notes}}</textarea>
+    </div>
+
+    <div class="garment-form__actions">
+      <button type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
+    </div>
+  </form>
+</main>
+
+{{>dock}}

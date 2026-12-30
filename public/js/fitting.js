@@ -108,8 +108,12 @@ function draw(root) {
     );
   });
   root.toggleAttribute('data-empty', !ids.length);
-  root.querySelector('[data-finish]').href =
-    `/outfits/shuffle${ids.length ? `?keep=${ids.join(',')}` : ''}`;
+  const finish = root.querySelector('[data-finish]');
+  const { event } = finish.dataset;
+  finish.href = `/outfits/shuffle?${new URLSearchParams({
+    ...(event && { event }),
+    ...(ids.length && { keep: ids.join(',') }),
+  })}`;
   if (ids.length) document.getElementById('outfit-empty').hidden = true;
   tint(root, ids);
   // rail.js lines the hem up with the waistband.

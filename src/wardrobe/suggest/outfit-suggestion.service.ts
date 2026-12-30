@@ -15,6 +15,8 @@ import { isSameOutfit, learnTaste, toRatedPiece } from './taste';
 import { TasteService } from './taste.service';
 import {
   type DayWeather,
+  type Forecast,
+  type Place,
   type WeatherProblem,
   WeatherService,
 } from './weather.service';
@@ -45,7 +47,13 @@ export class OutfitSuggestionService {
 
   async suggest(
     userId: number | undefined,
-    options: Pick<SuggestOptions, 'dress' | 'keep' | 'avoid'>,
+    {
+      date,
+      ...options
+    }: Pick<SuggestOptions, 'dress' | 'keep' | 'avoid'> & {
+      /** The day to dress for (YYYY-MM-DD), if it isn't today. */
+      date?: string;
+    },
   ): Promise<OutfitSuggestion> {
     const {
       garments,
@@ -59,7 +67,7 @@ export class OutfitSuggestionService {
     const { latitude, longitude } = settings;
     const forecast =
       latitude != null && longitude != null
-        ? await this.weatherService.today({ latitude, longitude })
+        ? await this.forecast({ latitude, longitude }, date)
         : null;
 
     const weather = forecast?.weather ?? null;
@@ -85,6 +93,16 @@ export class OutfitSuggestionService {
         : 0,
       liked: likedBefore((suggestion?.pieces ?? []).map(({ id }) => id)),
     };
+  }
+
+  /** A day too far ahead has no weather, which isn't a problem. */
+  private async forecast(
+    place: Pick<Place, 'latitude' | 'longitude'>,
+    date?: string,
+  ): Promise<Forecast> {
+    if (!date) return this.weatherService.today(place);
+    const { days, problem } = await this.weatherService.daily(place);
+    return { weather: days.get(date) ?? null, problem };
   }
 
   /** Remember an opinion of an outfit. Undefined takes an earlier one back. */

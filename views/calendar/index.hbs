@@ -25,10 +25,13 @@
   {{!-- The week (Sun to Sat): each day is a size divider on the rail --}}
   <section id="week-grid" class="calendar-week" data-swipe-track>
     {{#each days}}
-    <article class="calendar-day{{#if this.isToday}} calendar-day--today{{/if}}{{#if this.isPast}} calendar-day--past{{/if}}{{#unless this.entries}} calendar-day--free{{/unless}}" data-date="{{this.dateParam}}">
+    <article class="calendar-day{{#if this.isToday}} calendar-day--today{{/if}}{{#if this.isPast}} calendar-day--past{{/if}}{{#unless this.entries}}{{#unless this.events}} calendar-day--free{{/unless}}{{/unless}}" data-date="{{this.dateParam}}">
       <h3 class="calendar-day__name"><span class="calendar-day__disc">{{this.dayNum}}</span> <span>{{#if this.isToday}}{{t 'lang.CALENDAR_TODAY'}}{{else}}{{this.dayName}}{{/if}}</span></h3>
 
       <div class="calendar-day__body">
+        {{#each this.events}}
+        <a href="/events/{{this.id}}" class="calendar-event">{{icon 'event' class='size-5'}}<span>{{this.name}}</span></a>
+        {{/each}}
         {{#each this.entries}}
         <div class="calendar-entry-group" data-tint="{{lookTint this.outfit.garments}}">
           <a class="calendar-entry" href="/outfits/{{this.outfit.id}}">
@@ -64,6 +67,28 @@
   </div>
   <dialog id="day-picker" data-sheet hx-on::after-swap="this.open || this.showModal()" class="modal modal-bottom sm:modal-middle" aria-label="{{t 'lang.CALENDAR_ADD'}}"></dialog>
 
+  <section class="events">
+    <header class="events__header">
+      <h2>{{t 'lang.EVENTS_COMING'}}</h2>
+      <a href="/events/new" class="btn btn-ghost">{{icon 'event' class='size-5'}} {{t 'lang.EVENT_ADD'}}</a>
+    </header>
+    {{#if comingUp.length}}
+    <div class="events__list">
+      {{#each comingUp}}{{> event_card this}}{{/each}}
+    </div>
+    {{else}}
+    <p class="events__intro">{{t 'lang.EVENTS_INTRO'}}</p>
+    {{/if}}
+    {{#if pastEvents.length}}
+    <details class="events__past">
+      <summary>{{t 'lang.EVENTS_PAST'}} ({{pastEvents.length}})</summary>
+      <div class="events__list">
+        {{#each pastEvents}}{{> event_card this}}{{/each}}
+      </div>
+    </details>
+    {{/if}}
+  </section>
+
   <section class="month" data-swipe>
     <header class="month__header">
       <h2 class="month__title">{{monthName}} {{year}}</h2>
@@ -87,9 +112,10 @@
         <tr>
           {{#each this.days}}
           <td>
-            <a href="/calendar?week={{../weekParam}}" class="month__day {{this.calCellClass}}" {{#if this.look}}data-tint="{{lookTint this.look}}"{{/if}} aria-label="{{formatDay this.date}}">
+            <a href="/calendar?week={{../weekParam}}" class="month__day {{this.calCellClass}}" {{#if this.look}}data-tint="{{lookTint this.look}}"{{/if}} aria-label="{{formatDay this.date}}{{#if this.event}}, {{this.event}}{{/if}}">
               <span class="month__num">{{this.dayNum}}</span>
               {{#if this.look}}{{> look garments=this.look}}{{/if}}
+              {{#if this.event}}<span class="month__event">{{icon 'event'}}</span>{{/if}}
             </a>
           </td>
           {{/each}}
