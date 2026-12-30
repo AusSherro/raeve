@@ -1,0 +1,19 @@
+{{!-- Fills the event page's sheet with saved outfits to add as options --}}
+<div class="modal-box day-picker event-picker">
+  <header class="day-picker__header">
+    <h2>{{t 'lang.EVENT_CHOOSE_SAVED'}}</h2>
+    <form method="dialog"><button class="app-icon-button" aria-label="{{t 'lang.CLOSE'}}">{{icon 'close' class='size-5'}}</button></form>
+  </header>
+  {{#if outfits.length}}
+  <form method="post" action="/events/{{eventId}}/outfits" class="event-picker__form" onchange="this.querySelector('[type=submit]').disabled = !this.querySelector(':checked')">
+    <div class="day-picker__looks">
+      {{#each outfits}}{{> look_choice outfit=this}}{{/each}}
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg w-full" disabled>{{t 'lang.EVENT_ADD_SELECTED'}}</button>
+  </form>
+  {{else}}
+  <p>{{t 'lang.EVENT_NONE_LEFT'}}</p>
+  <a href="/outfits/new?event={{eventId}}" class="btn btn-primary btn-lg w-full">{{icon 'plus' class='size-5'}} {{t 'lang.BUILD_OUTFIT_TITLE'}}</a>
+  {{/if}}
+</div>
+<form method="dialog" class="modal-backdrop"><button>{{t 'lang.CLOSE'}}</button></form>

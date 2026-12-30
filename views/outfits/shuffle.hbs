@@ -2,8 +2,8 @@
 
 <main class="app-page outfit-detail-page suggest-page">
   <header class="form-page__header">
-    {{> back_link href='/outfits' label=(t 'lang.OUTFITS')}}
-    <h1 class="page-title flex-1">{{t 'lang.SHUFFLE_TITLE'}}</h1>
+    {{#if event}}{{> back_link href=(concat '/events/' event.id) label=event.name}}{{else}}{{> back_link href='/outfits' label=(t 'lang.OUTFITS')}}{{/if}}
+    <h1 class="page-title flex-1">{{#if event}}{{event.name}}{{else}}{{t 'lang.SHUFFLE_TITLE'}}{{/if}}</h1>
   </header>
 
   <div class="suggest-context">
@@ -16,9 +16,9 @@
     {{> day_weather weather=weather place=placeName}}
     {{else}}
     <p class="suggest-note">
-      {{#if weatherProblem}}{{#ifEquals weatherProblem 'busy'}}{{t 'lang.WEATHER_BUSY'}}{{else}}{{t 'lang.WEATHER_UNAVAILABLE'}}{{/ifEquals}}{{else}}
+      {{#if weatherProblem}}{{#ifEquals weatherProblem 'busy'}}{{t 'lang.WEATHER_BUSY'}}{{else}}{{t 'lang.WEATHER_UNAVAILABLE'}}{{/ifEquals}}{{else}}{{#unless event}}
       <a href="/settings" class="link">{{t 'lang.WEATHER_ADD_TOWN'}}</a>
-      {{/if}}
+      {{/unless}}{{/if}}
     </p>
     {{/if}}
   </div>
@@ -26,6 +26,7 @@
   {{#if pieces.length}}
   <form method="GET" action="/outfits/shuffle" id="suggest-again" onsubmit="const kept = [...document.querySelectorAll('[data-keep]:checked')].map((box) => box.value); this.keep.value = kept.join(','); this.avoid.value = [...document.querySelectorAll('[data-keep]:not(:checked)')].map((box) => box.value).join(',');">
     {{#if dress}}<input type="hidden" name="dress" value="{{dress}}" />{{/if}}
+    {{#if event}}<input type="hidden" name="event" value="{{event.id}}" />{{/if}}
     <input type="hidden" name="keep" />
     <input type="hidden" name="avoid" />
   </form>
@@ -61,6 +62,7 @@
       {{/if}}
 
       <form method="POST" action="/outfits" id="suggest-save" class="suggest-save" data-done="{{t 'lang.OUTFIT_SAVED'}}" data-cheer>
+        {{#if event}}<input type="hidden" name="eventId" value="{{event.id}}" />{{/if}}
         <label class="sr-only" for="suggest-name">{{t 'lang.NAME'}}</label>
         <input id="suggest-name" type="text" name="name" class="input" placeholder="{{t 'lang.OUTFIT_NAME_PLACEHOLDER'}}" />
         {{#each pieces}}

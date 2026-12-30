@@ -88,6 +88,16 @@ The calendar shows the outfits planned for each day. Press the plus on a day to 
 
 <img src="images/plan-my-week.webp" alt="Seven days of suggested outfits, each with its forecast and a button to swap it" width="820" />
 
+### Big events
+
+For a wedding, a party or a dinner, press **Add an event** on the calendar page, in the plus menu, or after pressing the plus on a day. Give it a name, a kind and a day, then add a few outfits: saved ones, one you build, or one Raeve suggests for it.
+
+They line up side by side, each with the date it was last worn. Raeve points out clothes you already wore to the last event of that kind, anything in the wash or lent out, and pieces still on your wishlist. **Wear this one** puts the outfit in the calendar on the day, and choosing another swaps it.
+
+**What you wore last time** shows your outfits from earlier events of the same kind. You can add events that are over too, and press **I wore this**. When a day in **Plan my week** has an event, its suggestion starts unticked.
+
+### Morning reminder
+
 **Morning reminder**, at the bottom of the calendar, sends the day's outfit as a notification. It needs a secure address, as explained in [Phones and tablets](setup.md#phones-and-tablets).
 
 ## Reading photos with AI

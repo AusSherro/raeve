@@ -17,6 +17,7 @@ import { Outfit } from '../dal/entity/outfit.entity';
 import { OutfitRating } from '../dal/entity/outfit-rating.entity';
 import { PackingItem } from '../dal/entity/packing-item.entity';
 import { PackingList } from '../dal/entity/packing-list.entity';
+import { PlannedEvent } from '../dal/entity/planned-event.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { File } from '../dal/entity/file.entity';
@@ -1415,6 +1416,10 @@ export class GarmentService {
       .getEntityManager()
       .getRepository(PackingList)
       .find(where, { populate: ['items', 'items.garment'] });
+    const events = await this.garmentRepository
+      .getEntityManager()
+      .getRepository(PlannedEvent)
+      .find(where, { populate: ['outfits'] });
     const settings = await this.settingsService.find(userId);
     const ratings = await this.garmentRepository
       .getEntityManager()
@@ -1540,6 +1545,17 @@ export class GarmentService {
           label: item.label,
           packed: item.packed,
         })),
+      })),
+      events: events.map((event) => ({
+        name: event.name,
+        date: event.date,
+        kind: event.kind,
+        place: event.place,
+        notes: event.notes,
+        outfitIndexes: event.outfits
+          .getItems()
+          .map((outfit) => outfitIndexById.get(outfit.id))
+          .filter((index): index is number => index != null),
       })),
       ratings: ratings.map(({ liked, ratedAt, pieces }) => ({
         liked,
@@ -1748,6 +1764,7 @@ export class GarmentService {
       owner,
     );
     await this.importCollections(em, backup, newOutfits, outfitMap, owner);
+    await this.importEvents(em, backup, newOutfits, outfitMap, owner);
     await this.importWearLogs(
       em,
       backup,
@@ -1931,6 +1948,40 @@ export class GarmentService {
         data.outfitIndexes.map((index) => outfitMap.get(index)!),
       );
       em.persist(collection);
+    }
+  }
+
+  /** Events are matched by name and day, and keep any options added since. */
+  private async importEvents(
+    em: EntityManager,
+    backup: WardrobeBackup,
+    newOutfits: Map<number, Outfit>,
+    outfitMap: Map<number, Outfit>,
+    owner?: Garment['owner'],
+  ): Promise<void> {
+    if (!backup.events?.length) return;
+    const key = ({ name, date }: { name: string; date: string }) =>
+      JSON.stringify([name, date]);
+    const present = new Map(
+      (
+        await em.find(
+          PlannedEvent,
+          { owner: owner ?? null },
+          { populate: ['outfits'] },
+        )
+      ).map((event) => [key(event), event]),
+    );
+    for (const { outfitIndexes, ...data } of backup.events) {
+      const existing = present.get(key(data));
+      if (existing) {
+        existing.outfits.add(
+          outfitIndexes.flatMap((index) => newOutfits.get(index) ?? []),
+        );
+        continue;
+      }
+      const event = em.create(PlannedEvent, { ...data, owner });
+      event.outfits.set(outfitIndexes.map((index) => outfitMap.get(index)!));
+      em.persist(event);
     }
   }
 

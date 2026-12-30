@@ -36,6 +36,9 @@
         {{#if this.weather}}{{> day_weather weather=this.weather}}{{/if}}
 
         <div class="calendar-day__body">
+          {{#each this.events}}
+          <a href="/events/{{this.id}}" class="calendar-event">{{icon 'event' class='size-5'}}<span>{{this.name}}</span></a>
+          {{/each}}
           {{#if this.planned}}
           {{#each this.planned}}
           <div class="calendar-entry-group" data-tint="{{lookTint this.garments}}">

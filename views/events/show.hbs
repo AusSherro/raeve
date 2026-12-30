@@ -1,0 +1,98 @@
+{{>navbar}}
+
+<main class="app-page event-page">
+  <header class="form-page__header">
+    {{> back_link href=(concat '/calendar?week=' event.date) label=(t 'lang.CALENDAR')}}
+    <div class="flex-1">
+      <h1 class="page-title">{{event.name}}</h1>
+      <p class="event-when"><strong>{{formatLongDay event.date}}</strong> <span>{{kind}}</span>{{#if event.place}} <span>{{event.place}}</span>{{/if}}</p>
+    </div>
+  </header>
+
+  <div class="event-facts">
+    <p class="event-countdown{{#if isPast}} event-countdown--past{{/if}}">{{countdown event.date}}</p>
+    {{#if weather}}{{> day_weather weather=weather place=weather.place}}{{/if}}
+    {{#if event.notes}}<p class="event-notes">{{event.notes}}</p>{{/if}}
+  </div>
+
+  {{#if options.length}}
+  <section class="event-options" aria-label="{{t 'lang.EVENT_OPTIONS'}}">
+    <ul class="event-options__list" data-count="{{options.length}}">
+      {{#each options}}
+      <li class="event-option{{#if this.chosen}} is-chosen{{/if}}">
+        <a href="/outfits/{{this.id}}" class="event-option__card" data-tint="{{lookTint this.garments}}">{{> look garments=this.garments}}</a>
+        <h2 class="event-option__name">{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</h2>
+        <div class="event-option__facts">
+          {{#if this.lastWorn}}<p>{{t 'lang.LAST_WORN'}} {{formatDay this.lastWorn}}</p>{{else}}{{#unless this.isWorn}}<p>{{t 'lang.NEVER_WORN'}}</p>{{/unless}}{{/if}}
+          {{#if this.repeat}}<p class="event-option__notice">{{t 'lang.EVENT_REPEAT' this.repeat}}</p>{{/if}}
+          {{#if this.notReady}}<p class="event-option__notice">{{t 'lang.EVENT_NOT_READY' this.notReady}}</p>{{/if}}
+          {{#if this.notOwned}}<p class="event-option__notice">{{t 'lang.EVENT_NOT_OWNED' this.notOwned}}</p>{{/if}}
+        </div>
+        <div class="event-option__actions">
+          {{#if this.entryId}}
+          {{#if ../hasCome}}
+          {{> calendar_worn_button entryId=this.entryId week=../event.date isWorn=this.isWorn}}
+          {{else}}
+          <p class="event-option__picked">{{icon 'check' class='size-5'}} {{t 'lang.EVENT_PICKED'}}</p>
+          {{/if}}
+          <form method="post" action="/events/{{../event.id}}/outfits/{{this.id}}/unpick">
+            <button type="submit" class="btn btn-ghost">{{t 'lang.UNDO'}}</button>
+          </form>
+          {{else}}{{#if this.isWorn}}
+          <p class="event-option__picked">{{icon 'check' class='size-5'}} {{t 'lang.EVENT_WORN'}}</p>
+          {{else}}
+          <form method="post" action="/events/{{../event.id}}/outfits/{{this.id}}/pick" data-tick>
+            <button type="submit" class="btn btn-neutral">{{#if ../isPast}}{{t 'lang.EVENT_WORE'}}{{else}}{{t 'lang.EVENT_PICK'}}{{/if}}</button>
+          </form>
+          {{/if}}{{/if}}
+        </div>
+        <form method="post" action="/events/{{../event.id}}/outfits/{{this.id}}/remove" class="event-option__remove">
+          <button type="submit" class="app-icon-button" aria-label="{{t 'lang.EVENT_REMOVE_OPTION'}}: {{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}">{{icon 'close' class='size-5'}}</button>
+        </form>
+      </li>
+      {{/each}}
+    </ul>
+  </section>
+  {{else}}
+  <div class="wardrobe-empty on-rail">
+    {{> empty_art name='outfits'}}
+    <p>{{t 'lang.EVENT_OPTIONS_EMPTY'}}</p>
+  </div>
+  {{/if}}
+
+  <div class="event-add">
+    <button type="button" class="btn {{#if options.length}}btn-neutral{{else}}btn-primary btn-lg{{/if}}"
+      hx-get="/events/{{event.id}}/outfits" hx-target="#event-picker" hx-swap="innerHTML transition:false" hx-push-url="false">{{icon 'plus' class='size-5'}} {{t 'lang.EVENT_CHOOSE_SAVED'}}</button>
+    <a href="/outfits/new?event={{event.id}}" class="btn btn-ghost">{{icon 'outfit' class='size-5'}} {{t 'lang.BUILD_OUTFIT_TITLE'}}</a>
+    <a href="/outfits/shuffle?event={{event.id}}{{#if dress}}&dress={{dress}}{{/if}}" class="btn btn-ghost">{{icon 'shuffle' class='size-5'}} {{t 'lang.EVENT_SUGGEST'}}</a>
+  </div>
+  <dialog id="event-picker" data-sheet hx-on::after-swap="this.open || this.showModal()" class="modal modal-bottom sm:modal-middle" aria-label="{{t 'lang.EVENT_CHOOSE_SAVED'}}"></dialog>
+
+  {{#if lastTime.length}}
+  <section class="event-last">
+    <h2>{{t 'lang.EVENT_LAST_TIME'}}</h2>
+    <ul class="event-last__list">
+      {{#each lastTime}}
+      <li>
+        <a href="/events/{{this.id}}" class="event-last__event">
+          <span class="event-last__looks">
+            {{#each this.looks}}<span class="look-choice__card" data-tint="{{lookTint this.garments}}">{{> look garments=this.garments}}</span>{{/each}}
+          </span>
+          <span class="look-choice__name">{{this.name}}</span>
+          <span class="event-last__date">{{formatDay this.date}}</span>
+        </a>
+      </li>
+      {{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
+  <div class="packing-manage event-manage">
+    <a href="/events/{{event.id}}/edit" class="btn btn-ghost">{{icon 'edit' class='size-5'}} {{t 'lang.EVENT_EDIT'}}</a>
+    <button type="button" class="quiet-delete" hx-delete="/events/{{event.id}}" hx-confirm="{{t 'lang.CONFIRM_DELETE'}}">
+      {{icon 'trash' class='size-5'}} {{t 'lang.DELETE'}}
+    </button>
+  </div>
+</main>
+
+{{>dock}}

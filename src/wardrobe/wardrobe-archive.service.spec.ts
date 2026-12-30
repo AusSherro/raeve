@@ -22,6 +22,7 @@ import { PackingList } from '../dal/entity/packing-list.entity';
 import { PasswordReset } from '../dal/entity/passwordReset.entity';
 import { SuggestionSettings } from '../dal/entity/suggestion-settings.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
+import { PlannedEvent } from '../dal/entity/planned-event.entity';
 import { User } from '../dal/entity/user.entity';
 import { UserDevice } from '../dal/entity/userDevice.entity';
 import { WardrobeSettings } from '../dal/entity/wardrobe-settings.entity';
@@ -45,6 +46,7 @@ const ENTITIES = [
   OutfitRating,
   PackingItem,
   PackingList,
+  PlannedEvent,
   PasswordReset,
   SuggestionSettings,
   TagConfig,
@@ -163,8 +165,16 @@ describe('WardrobeArchiveService', () => {
       endDate: '2026-01-11',
       notes: 'Sunscreen',
     });
+    const wedding = em.create(PlannedEvent, {
+      name: "Sam's wedding",
+      date: '2026-01-10',
+      kind: 'wedding',
+      place: 'The Boathouse',
+    });
+    wedding.outfits.set([outfit]);
     em.persist([
       trip,
+      wedding,
       em.create(PackingItem, { list: trip, garment: top, packed: true }),
       em.create(PackingItem, { list: trip, label: 'Charger', packed: true }),
       em.create(WardrobeSettings, {
@@ -217,6 +227,7 @@ describe('WardrobeArchiveService', () => {
         WearLog,
         File,
         PackingList,
+        PlannedEvent,
         PackingItem,
         WardrobeSettings,
         OutfitRating,
@@ -236,6 +247,7 @@ describe('WardrobeArchiveService', () => {
     WearLog: 1,
     File: 2,
     PackingList: 1,
+    PlannedEvent: 1,
     PackingItem: 2,
     WardrobeSettings: 1,
     OutfitRating: 1,
@@ -289,6 +301,7 @@ describe('WardrobeArchiveService', () => {
           ],
         },
       ],
+      events: [{ date: '2026-01-10', kind: 'wedding', outfitIndexes: [0] }],
       settings: { reminderTime: '06:45' },
     });
 

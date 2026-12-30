@@ -20,7 +20,9 @@ import { I18n, I18nContext } from 'nestjs-i18n';
 import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import { NotificationService } from '../notification/notification.service';
 import { CalendarService } from './calendar.service';
-import { isDateString } from './local-date';
+import { addEventsToCalendar, toEventCard } from './event-view';
+import { EventService } from './event.service';
+import { dateString, isDateString, todayAsUtcDate } from './local-date';
 import { SettingsService } from './settings.service';
 
 @UseGuards(ConditionalAuthGuard)
@@ -29,6 +31,7 @@ export class CalendarController {
   constructor(
     @Inject()
     private readonly calendarService: CalendarService,
+    private readonly eventService: EventService,
     private readonly settingsService: SettingsService,
     private readonly notificationService: NotificationService,
     private readonly configService: ConfigService,
@@ -47,7 +50,7 @@ export class CalendarController {
     @Req() req: Request,
     @I18n() i18n: I18nContext,
   ) {
-    const [viewModel, settings] = await Promise.all([
+    const [viewModel, settings, plans] = await Promise.all([
       this.calendarService.buildIndexViewModel(
         weekParam,
         calMonthParam,
@@ -55,9 +58,15 @@ export class CalendarController {
         i18n,
       ),
       this.settingsService.find(this.userId(req)),
+      this.eventService.findAll(this.userId(req)),
     ]);
+    const today = dateString(todayAsUtcDate());
+    const events = plans.map(toEventCard);
     return {
       ...viewModel,
+      ...addEventsToCalendar(viewModel.days, viewModel.calendarWeeks, events),
+      comingUp: events.filter(({ date }) => date >= today),
+      pastEvents: events.filter(({ date }) => date < today).reverse(),
       // Shown once, after saving a planned week
       plannedTo: isDateString(plannedTo) ? plannedTo : undefined,
       reminder: {
