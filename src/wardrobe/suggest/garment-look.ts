@@ -75,9 +75,9 @@ export const LOOK_JSON_SCHEMA = {
 
 export const LOOK_PROMPT = `Describe the garment in this photo so an app can match it with other clothes. Ignore the background, any person wearing it, and other items.
 
-- slot: where it is worn. Knitwear and shirts are "top". Jumpsuits are "dress". Only coats and jackets are "outerwear".
+- slot: where it is worn. Knitwear and shirts are "top". Jumpsuits are "dress". Only coats and jackets are "outerwear". Hats, caps, scarves and belts are "accessory".
 - colors: one to three #rrggbb values for the fabric as it looks in daylight, most visible first.
-- pattern: "solid" for one plain colour, "subtle" for texture or a pattern that reads as plain from a few steps away.
+- pattern: name any print or weave you can see: "stripes", "check" (also plaid and tartan), "floral", "graphic" (logos, pictures, geometric shapes), "animal", or "other". "solid" for one plain colour. "subtle" only for a texture or tiny pattern you can barely see.
 - styles: up to three that fit.
 - formality: 1 gym or lounge, 2 casual, 3 smart casual, 4 business or cocktail, 5 black tie.
 - warmth: 1 hot days, 2 warm, 3 mild, 4 cold, 5 freezing.
