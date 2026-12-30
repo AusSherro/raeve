@@ -8,7 +8,7 @@
 
 A private digital wardrobe that runs on your own computer. Photograph your clothes, put outfits together, and plan what to wear.
 
-<img src="docs/images/wardrobe.webp" alt="The Raeve wardrobe: cut-out clothes hanging from a rail, with categories, search and filters above" width="820" />
+<img src="docs/images/wardrobe.webp" alt="The Raeve wardrobe: cut-out clothes hanging on a rail for each category, with search and filters above" width="820" />
 
 [What it does](#what-it-does) · [Quick start](#quick-start) · [User guide](docs/guide.md) · [Configuration](#configuration) · [Changelog](CHANGELOG.md)
 

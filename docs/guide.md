@@ -15,9 +15,9 @@ How to use Raeve day to day. To install it, see the [README](../README.md#quick-
 
 ## Adding clothes
 
-Press **New Garment** and choose a photo. Raeve suggests a name, category and colour from it, marked "From the photo". It never replaces something you typed. Only the category is required.
+Press **New garment** (on a phone, the plus beside the menu at the bottom) and choose a photo. Raeve suggests a name, category and colour from it, marked "From the photo". It never replaces something you typed. Only the category is required.
 
-<img src="images/new-garment.webp" alt="The add form with a photo of a green shirt, and its name, category and colour filled in from the photo" width="820" />
+<img src="images/new-garment.webp" alt="The add form with a photo of a green dress on a hanger, and its name, category and colour filled in from the photo" width="820" />
 
 - **Shop link:** paste the address of a product page and press **Fill in** to get the shop's name, brand, price, colour, fabric and washing instructions (in Notes), as far as the page states them. The shop's photos appear below it: tap the ones you want. Raeve only opens public websites, never devices on your network. Some shops block it, and then you fill in the form yourself. Amazon pages work too, but Amazon's conditions of use rule out tools that read its pages, so using them is your call.
 - **Add many**, in the wardrobe's **⋯** menu: pick all your photos at once. Each one becomes a garment, and you check the suggested details afterwards.
@@ -74,7 +74,7 @@ To change several garments at once, choose **Select** in the **⋯** menu.
 
 Give a suggestion a thumbs up or down, here or in **Plan my week**, and Raeve learns which clothes and colours you like together. An outfit you turn down rarely comes back, and one you like comes up a little more often. Press the same thumb again to take it back. Everyone's taste is their own, it works without AI, and **Settings** has a button to start over.
 
-<img src="images/suggestion.webp" alt="Today's suggestion: a denim shirt, chestnut skirt, biker jacket, trainers and trilby, with the reasons for the choice" width="820" />
+<img src="images/suggestion.webp" alt="Today's suggestion: a yellow tee, mustard pleated skirt, biker jacket, lace-ups and beanie, with the reason for the choice" width="820" />
 
 ## Planning the week
 
@@ -119,7 +119,7 @@ Pages are drawn on the computer Raeve runs on and shared as pictures, never as l
 
 ## Packing lists
 
-<img src="images/packing.webp" alt="A packing list on a phone, half ticked off" width="300" />
+<img src="images/packing.webp" alt="A packing list on a phone: an open suitcase with six of eleven things packed" width="300" />
 
 Open **Packing lists** from the Collections page, or from the menu on a phone. Give the trip its dates and Raeve offers the outfits planned for those days. You can also add garments, outfits, whole collections, and other things such as a phone charger.
 
@@ -127,9 +127,9 @@ Tapping a garment packs it: it drops into the suitcase at the top. Back home, **
 
 ## Profiles
 
-<img src="images/profiles.webp" alt="Who's dressing? Two profiles, Alex and Sam" width="820" />
+<img src="images/profiles.webp" alt="Who's dressing? Two name tags on a rail, Alex and Sam, and a blank one for adding a person" width="820" />
 
-Profiles give each person in the household their own wardrobe, outfits, calendar and insights. Add them at `/profiles`, or from **Profiles** in the menu on a phone. Everything already in Raeve moves to the first profile you add.
+Profiles give each person in the household their own wardrobe, outfits, calendar and insights. Open `/profiles`, or **Profiles** in the menu on a phone, and write a name on the blank tag. Everything already in Raeve moves to the first profile you add.
 
 - Tick **Share with everyone in the household** on a garment to let everyone see it and use it in outfits.
 - Profiles have no passwords, so anyone using Raeve can open any of them. For separate logins, set `AUTH_ENABLED=true` instead. The two can't be used together.
