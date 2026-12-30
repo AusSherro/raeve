@@ -8,11 +8,12 @@ import {
   PublicFetchError,
   type PublicResponse,
 } from './public-fetch';
+import { readPage } from './page-data';
 import { readProduct, type ShopProduct } from './read-product';
 import { shopifyDataUrl } from './shopify';
 
 export type ShopLinkProblem =
-  FetchProblem | 'blocked' | 'notFound' | 'noProduct' | 'noPhoto';
+  FetchProblem | 'blocked' | 'notFound' | 'emptyPage' | 'noProduct' | 'noPhoto';
 
 export class ShopLinkError extends Error {
   constructor(
@@ -52,6 +53,9 @@ const BLOCKED_STATUSES = [401, 403, 407, 429, 451, 503];
 const BOT_CHECK =
   /captcha-delivery|px-captcha|_Incapsula_|cf-challenge|_cf_chl_|\/errors\/validateCaptcha|<title>\s*(?:Access Denied|Just a moment|Robot or human|Attention Required|Pardon Our Interruption)/i;
 
+/** The title and a line or two are not a page yet. */
+const MIN_PAGE_TEXT = 200;
+
 /** Reads a garment's details from the page of a shop that sells it. */
 @Injectable()
 export class ShopLinkService {
@@ -68,6 +72,7 @@ export class ShopLinkService {
     if (!product) {
       // The shop's name says enough to find out why, without the link itself.
       this.logger.log(`No product found on a page of ${page.url.hostname}`);
+      if (isEmptyPage(html)) throw new ShopLinkError('emptyPage');
       throw new ShopLinkError(BOT_CHECK.test(html) ? 'blocked' : 'noProduct');
     }
     return { ...product, shop: page.url.hostname.replace(/^www\./, '') };
@@ -156,6 +161,12 @@ export function findLink(input: string): URL {
     throw new ShopLinkError('invalid');
   return url;
 }
+
+/** Some shops send a page without words, which scripts in a browser fill. */
+const isEmptyPage = (html: string) =>
+  /<script\b[^>]*\ssrc=/i.test(html) &&
+  !BOT_CHECK.test(html) &&
+  readPage(html).lines.join('').length < MIN_PAGE_TEXT;
 
 function decodeHtml({ body, headers }: PublicResponse): string {
   const charset = /charset\s*=\s*["']?([\w-]+)/i;
