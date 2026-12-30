@@ -16,12 +16,13 @@ import sharp from 'sharp';
 import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import type { Collection } from '../dal/entity/collection.entity';
 import type { Outfit } from '../dal/entity/outfit.entity';
-import { LOOK_STYLES, PAGE } from '../look-book/compose-look';
+import { LOOK_STYLES } from '../look-book/compose-look';
 import {
   LookBookService,
   type LookOptions,
 } from '../look-book/look-book.service';
 import { picturePdf } from '../look-book/picture-pdf';
+import { PAGE } from '../look-book/scenery';
 import { CollectionService } from './collection.service';
 import { OutfitService } from './outfit.service';
 
@@ -29,6 +30,8 @@ interface LookQuery {
   style?: string;
   title?: string;
   captions?: string;
+  /** Which page of a look book it is. */
+  turn?: string;
   /** Small version, for choosing a style. */
   small?: string;
   /** Save it instead of showing it. */
@@ -90,6 +93,7 @@ export class LookBookController {
     const picture = await this.lookBookService.drawOutfit(
       outfit,
       this.readOptions(query, outfit.name),
+      query.small != null,
     );
     return this.sendPicture(res, picture, query, outfit.name);
   }
@@ -114,9 +118,9 @@ export class LookBookController {
     const pages = outfits.length
       ? [
           { name: i18n.t('lang.LOOK_COVER'), src: `${cover}?${search}` },
-          ...outfits.map((outfit) => ({
+          ...outfits.map((outfit, turn) => ({
             name: outfit.name || i18n.t('lang.UNTITLED_OUTFIT'),
-            src: `/look-book/outfits/${outfit.id}/look.jpg?${search}`,
+            src: `/look-book/outfits/${outfit.id}/look.jpg?${search}&turn=${turn}`,
           })),
         ]
       : [];
@@ -144,7 +148,11 @@ export class LookBookController {
       id,
       this.userId(req),
     );
-    const picture = await this.drawCover(collection, this.readOptions(query));
+    const picture = await this.drawCover(
+      collection,
+      this.readOptions(query),
+      query.small != null,
+    );
     return this.sendPicture(res, picture, query, collection.name);
   }
 
@@ -161,11 +169,12 @@ export class LookBookController {
     );
     const options = this.readOptions(query);
     const pictures = [await this.drawCover(collection, options)];
-    for (const outfit of this.pagesOf(collection)) {
+    for (const [turn, outfit] of this.pagesOf(collection).entries()) {
       pictures.push(
         await this.lookBookService.drawOutfit(outfit, {
           ...options,
           title: outfit.name,
+          turn,
         }),
       );
     }
@@ -180,12 +189,21 @@ export class LookBookController {
       .filter((outfit) => outfit.garments.length > 0);
   }
 
-  private drawCover(collection: Collection, { style }: LookOptions) {
-    return this.lookBookService.drawCover(this.pagesOf(collection), {
+  private drawCover(
+    collection: Collection,
+    { style }: LookOptions,
+    preview = false,
+  ) {
+    const page = {
       style,
       title: collection.name,
       subtitle: collection.description,
-    });
+    };
+    return this.lookBookService.drawCover(
+      this.pagesOf(collection),
+      page,
+      preview,
+    );
   }
 
   /** The form always sends a style, so without one these are the defaults. */
@@ -193,9 +211,10 @@ export class LookBookController {
     const title =
       typeof query.title === 'string' ? query.title : (defaultTitle ?? '');
     return {
-      style: LOOK_STYLES.find((style) => style === query.style) ?? 'flatlay',
+      style: LOOK_STYLES.find((style) => style === query.style) ?? 'sunlight',
       title: title.trim().slice(0, MAX_TITLE_LENGTH),
       captions: query.style == null || query.captions === '1',
+      turn: Math.abs(parseInt(query.turn ?? '', 10)) || 0,
     };
   }
 

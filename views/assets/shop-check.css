@@ -7,6 +7,22 @@
   margin-bottom: 2rem;
 }
 
+.shop-check__ask {
+  display: grid;
+  max-width: 44rem;
+  gap: 1.25rem;
+}
+
+.shop-check__question .hang {
+  width: 11rem;
+  margin-inline: auto;
+}
+
+.shop-check__question .hang__cover {
+  font-size: 7rem;
+  font-weight: 850;
+}
+
 .shop-check__failed,
 .is-failed .shop-check__waiting {
   display: none;
@@ -28,17 +44,25 @@
 }
 
 .shop-check__answer {
-  display: flex;
+  display: grid;
   min-width: 0;
-  max-width: 36rem;
-  flex-direction: column;
-  align-items: flex-start;
+  max-width: 40rem;
   gap: 1rem;
+  justify-items: start;
+}
+
+.shop-check__answer > .swing-tag {
+  width: 100%;
+}
+
+.shop-check__answer .swing-tag__card {
+  display: grid;
+  gap: 1.1rem;
 }
 
 .shop-check__verdict {
-  font-size: clamp(2.4rem, 7vw, 4rem);
-  font-weight: 800;
+  font-size: clamp(2.75rem, 7vw, 4.5rem);
+  font-weight: 850;
   line-height: 0.92;
   text-wrap: balance;
 }
@@ -54,9 +78,25 @@
   color: var(--ink-soft);
 }
 
-.shop-check__answer .garment-facts {
-  width: 100%;
-  margin-top: -0.75rem;
+.shop-check__matches {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: -0.5rem;
+}
+
+.shop-check__matches > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.shop-check__matches dd {
+  display: grid;
+  align-items: center;
+  font-weight: 650;
+  grid-template-columns: minmax(0, 1fr) 4.5rem;
+  gap: 1rem;
 }
 
 /* All four side by side where there is room. */
@@ -94,6 +134,23 @@
   width: 100%;
 }
 
+.form-card.shop-check__details {
+  display: block;
+  padding-block: 0.75rem;
+}
+
+.shop-check__details.form-card[open] {
+  padding-bottom: 1.5rem;
+}
+
+.shop-check__details summary {
+  font-weight: 600;
+}
+
+.shop-check__retry {
+  max-width: 44rem;
+}
+
 .shop-check__problem {
   max-width: 44rem;
   margin-bottom: 1.5rem;
@@ -107,7 +164,7 @@
 
 .shop-check__heading {
   margin-bottom: 1rem;
-  font-size: 2.25rem;
+  font-size: clamp(2.25rem, 4vw, 3rem);
 }
 
 .shop-check__pieces {
@@ -129,16 +186,33 @@
   text-decoration: underline;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 720px) {
   .shop-check__find {
-    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   }
 
   .shop-check__find > .hang {
-    width: 100%;
+    width: min(100%, 24rem, 52dvh);
   }
 
   .shop-check__answer {
+    padding-top: 3.75rem;
+  }
+
+  .shop-check__top.is-start:has(.shop-check__ask) {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .shop-check__question .hang {
+    width: 100%;
+  }
+
+  .is-start .shop-check__ask {
+    position: relative;
+    z-index: 1;
     padding-top: 3.5rem;
   }
 }

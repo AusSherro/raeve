@@ -718,53 +718,7 @@ export abstract class FileService
   versionOf(fileName: string): Promise<string | undefined> {
     return Promise.resolve(undefined);
   }
-  abstract getByShareableId(shareableId: string): Promise<Readable | undefined>;
   protected abstract store(fileName: string, stream: Readable): Promise<void>;
-
-  async getWatermark() {
-    return sharp(
-      join(
-        process.cwd(),
-        'public',
-        'assets',
-        this.configService.getOrThrow('ICON_NAME'),
-      ),
-    )
-      .resize(150, 150)
-      .extend({
-        top: 0,
-        bottom: 20,
-        left: 20,
-        right: 0,
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-      })
-      .composite([
-        {
-          input: Buffer.from([0, 0, 0, 200]),
-          raw: {
-            width: 1,
-            height: 1,
-            channels: 4,
-          },
-          tile: true,
-          blend: 'dest-in',
-        },
-      ])
-      .toBuffer();
-  }
-
-  async watermarkImage(
-    fileStream: Stream.Readable | undefined,
-  ): Promise<Readable | undefined> {
-    if (!fileStream) return undefined;
-    const watermark = await this.getWatermark();
-    const transformer = sharp()
-      .jpeg()
-      .resize(1080, 1080, { fit: sharp.fit.inside })
-      .composite([{ input: watermark, gravity: 'southwest' }]);
-    fileStream.on('error', (err) => transformer.destroy(err));
-    return fileStream.pipe(transformer);
-  }
 
   /** Collect a readable stream into a single Buffer. */
   protected async streamToBuffer(stream: Readable): Promise<Buffer> {
@@ -777,7 +731,7 @@ export abstract class FileService
 
   /**
    * Return an image as a Buffer, preferring the transparent (nobg) variant so
-   * it composites cleanly onto a share card. Falls back to the original file.
+   * it composites cleanly onto a look book page. Falls back to the original file.
    */
   async getBufferPreferNobg(fileName: string): Promise<Buffer | undefined> {
     for (const name of [this.nobgFileName(fileName), fileName]) {
@@ -786,203 +740,10 @@ export abstract class FileService
         try {
           return await this.streamToBuffer(stream);
         } catch (err) {
-          this.logger.warn(`Failed reading ${name} for share card`, err);
+          this.logger.warn(`Failed reading ${name} for a picture`, err);
         }
       }
     }
     return undefined;
-  }
-
-  private escapeXml(value: string): string {
-    return (value ?? '').replace(
-      /[<>&'"]/g,
-      (char) =>
-        ({
-          '<': '&lt;',
-          '>': '&gt;',
-          '&': '&amp;',
-          "'": '&apos;',
-          '"': '&quot;',
-        })[char] ?? char,
-    );
-  }
-
-  /** Greedy word-wrap into at most `maxLines` lines, adding an ellipsis if truncated. */
-  private wrapText(text: string, maxChars: number, maxLines: number): string[] {
-    const words = (text ?? '').trim().split(/\s+/).filter(Boolean);
-    if (!words.length) return [];
-    const lines: string[] = [];
-    let line = '';
-    for (const word of words) {
-      if (!line) {
-        line = word;
-        continue;
-      }
-      const candidate = `${line} ${word}`;
-      if (candidate.length <= maxChars) {
-        line = candidate;
-        continue;
-      }
-      lines.push(line);
-      line = word;
-      if (lines.length === maxLines) break;
-    }
-    return this.finalizeWrappedLines(
-      lines,
-      line,
-      words.length,
-      maxChars,
-      maxLines,
-    );
-  }
-
-  private finalizeWrappedLines(
-    lines: string[],
-    pending: string,
-    totalWords: number,
-    maxChars: number,
-    maxLines: number,
-  ): string[] {
-    if (lines.length < maxLines && pending) lines.push(pending);
-    const usedWords = lines.join(' ').split(/\s+/).filter(Boolean).length;
-    if (usedWords < totalWords && lines.length) {
-      const last = lines[lines.length - 1];
-      const trimmed =
-        last.length > maxChars - 1
-          ? last.slice(0, maxChars - 1).trimEnd()
-          : last;
-      lines[lines.length - 1] = `${trimmed}…`;
-    }
-    return lines;
-  }
-
-  /**
-   * Render a shareable "poster" card (1080×1350 PNG): one garment hanging from
-   * a clothes rail, above a paper tag with its name and metadata. Outfits have
-   * look book pages instead.
-   */
-  async composeShareCard(opts: {
-    title?: string;
-    eyebrow?: string;
-    subtitle?: string;
-    image?: Buffer;
-  }): Promise<Buffer> {
-    const layout = { width: 1080, height: 1350, margin: 96 };
-    const brandName = this.configService.get<string>('APP_NAME', 'Raeve');
-    const title = (opts.title ?? '').trim() || brandName;
-
-    const composites = opts.image
-      ? [await this.placeShareCardImage(opts.image, layout)]
-      : [];
-    const svg = this.buildShareCardSvg({
-      ...layout,
-      brandName,
-      title,
-      eyebrow: (opts.eyebrow ?? '').trim(),
-      subtitle: (opts.subtitle ?? '').trim(),
-      hasImage: composites.length > 0,
-    });
-
-    return sharp(Buffer.from(svg)).composite(composites).png().toBuffer();
-  }
-
-  /** Hang a garment from the hanger, as large as it fits. */
-  private async placeShareCardImage(
-    image: Buffer,
-    layout: { width: number; margin: number },
-  ): Promise<sharp.OverlayOptions> {
-    const top = 176;
-    const { data, info } = await sharp(await this.trimCutOut(image))
-      .resize(layout.width - layout.margin * 2, 900 - top, {
-        fit: sharp.fit.inside,
-      })
-      .png()
-      .toBuffer({ resolveWithObject: true });
-    return {
-      input: data,
-      left: Math.round((layout.width - info.width) / 2),
-      top,
-    };
-  }
-
-  /** Drop the empty margin around a cut-out; leave ordinary photos alone. */
-  private async trimCutOut(image: Buffer): Promise<Buffer> {
-    try {
-      const { hasAlpha } = await sharp(image).metadata();
-      if (!hasAlpha) return image;
-      return await sharp(image)
-        .trim({ background: { r: 0, g: 0, b: 0, alpha: 0 } })
-        .toBuffer();
-    } catch {
-      return image;
-    }
-  }
-
-  private buildShareCardSvg(opts: {
-    width: number;
-    height: number;
-    margin: number;
-    brandName: string;
-    title: string;
-    eyebrow: string;
-    subtitle: string;
-    hasImage: boolean;
-  }): string {
-    const { width: W, height: H, margin: M } = opts;
-    const { brandName, title, eyebrow, subtitle, hasImage } = opts;
-
-    const display =
-      "'Sofia Sans Extra Condensed', 'Arial Narrow', 'Liberation Sans Narrow', Arial, sans-serif";
-    const body = "Onest, 'Helvetica Neue', Arial, sans-serif";
-    const ink = '#12291f';
-
-    const titleLines = this.wrapText(title, 20, 2);
-    const titleSize = titleLines.length > 1 ? 72 : 96;
-    const titleLineHeight = titleSize;
-    const titleBaseY = titleLines.length > 1 ? 1086 : 1100;
-    const titleTspans = titleLines
-      .map(
-        (line, i) =>
-          `<tspan x="${M}" y="${titleBaseY + i * titleLineHeight}">${this.escapeXml(line)}</tspan>`,
-      )
-      .join('');
-    const subtitleY =
-      titleBaseY + (titleLines.length - 1) * titleLineHeight + 54;
-    const monogram = (title[0] || brandName[0] || 'R').toUpperCase();
-
-    const monogramEl = hasImage
-      ? ''
-      : `<text x="${W / 2}" y="660" text-anchor="middle" font-family="${display}" font-weight="800" font-size="480" fill="${ink}" fill-opacity="0.12">${this.escapeXml(monogram)}</text>`;
-    const hangerEl = hasImage
-      ? `<g transform="translate(${W / 2 - 200} 58) scale(2.5)" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M69 13a11 11 0 1 1 15 10c-3 1.200-4 3-4 6v5M80 34 14 58h132Z"/></g>`
-      : '';
-    const eyebrowEl = eyebrow
-      ? `<text x="${M}" y="1000" font-family="${body}" font-size="30" fill="#3c5346">${this.escapeXml(eyebrow[0].toUpperCase() + eyebrow.slice(1))}</text>`
-      : '';
-    const subtitleEl = subtitle
-      ? `<text x="${M}" y="${subtitleY}" font-family="${body}" font-size="32" fill="#3c5346">${this.escapeXml(subtitle)}</text>`
-      : '';
-
-    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#5d7468"/>
-      <stop offset="0.28" stop-color="#f4f8f2"/>
-      <stop offset="0.48" stop-color="#cdd8cf"/>
-      <stop offset="0.82" stop-color="#6b8276"/>
-      <stop offset="1" stop-color="#42574b"/>
-    </linearGradient>
-  </defs>
-  <rect width="${W}" height="${H}" fill="#c9d9c6"/>
-  <rect y="72" width="${W}" height="22" fill="url(#rail)"/>
-  ${hangerEl}
-  ${monogramEl}
-  <rect y="940" width="${W}" height="${H - 940}" fill="#fcfdf9"/>
-  <rect y="940" width="${W}" height="12" fill="#ffd028"/>
-  ${eyebrowEl}
-  <text font-family="${display}" font-size="${titleSize}" font-weight="800" fill="${ink}">${titleTspans}</text>
-  ${subtitleEl}
-  <text x="${W - M}" y="1300" text-anchor="end" font-family="${display}" font-size="44" font-weight="900" fill="${ink}">${this.escapeXml(brandName)}</text>
-</svg>`;
   }
 }

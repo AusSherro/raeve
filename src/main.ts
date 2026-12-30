@@ -24,6 +24,7 @@ import { weatherArt } from './graphics/weather-art';
 import { emptyArt, standIn } from './graphics/empty-art';
 import type { DayWeather } from './wardrobe/suggest/weather.service';
 import { hangKind, lookSlot, lookTint } from './wardrobe/garment-presentation';
+import { timeAgo } from './wardrobe/time-ago';
 
 interface BlockHelperOptions {
   fn(context: unknown): string;
@@ -148,6 +149,11 @@ async function bootstrap() {
       });
     },
   );
+  // "3 days ago", for things that happened on a day
+  hbs.registerHelper('timeAgo', function (date: Date, options: HelperOptions) {
+    if (!date) return '';
+    return timeAgo(date, dateLocale(options));
+  });
   // For whole days stored as YYYY-MM-DD, which must not shift with time zones
   hbs.registerHelper(
     'formatDay',

@@ -28,7 +28,6 @@ class MemoryFileService extends FileService {
   }
   storeImageFromFileUpload = (): Promise<File> => Promise.reject(new Error());
   deleteById = (): Promise<void> => Promise.reject(new Error());
-  getByShareableId = (): Promise<undefined> => Promise.resolve(undefined);
 }
 
 const square = (background: string) =>

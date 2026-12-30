@@ -62,7 +62,7 @@
     {{/each}}
   </section>
   </div>
-  <dialog id="day-picker" hx-on::after-swap="this.open || this.showModal()" class="modal modal-bottom sm:modal-middle" aria-label="{{t 'lang.CALENDAR_ADD'}}"></dialog>
+  <dialog id="day-picker" data-sheet hx-on::after-swap="this.open || this.showModal()" class="modal modal-bottom sm:modal-middle" aria-label="{{t 'lang.CALENDAR_ADD'}}"></dialog>
 
   <section class="month" data-swipe>
     <header class="month__header">

@@ -38,9 +38,9 @@ If a cut-out isn't right, **Fix the cut-out by hand** lets you paint away what s
 
 Raeve also suggests a category, a colour and a name such as "Blue striped shirt" from each new photo, both on the add form and in **Add many**. It never replaces something you typed. This happens on the computer Raeve runs on, without sending the photo anywhere, and takes about a second. The first time, Raeve downloads an image model (352 MB, once) to `DATA_PATH/models`.
 
-Each garment's page lets you switch between the freshened photo, the plain cut-out and the original, which is always kept. For photos added before this existed, or cleaned up by an older version, use **Settings → Photos**. That also finds shoes, bags and hats in older photos of people, without changing what those photos show, unless the garment is itself footwear, a bag or an accessory.
+Press **Edit photos** on a garment's page to switch between the freshened photo, the plain cut-out and the original, which is always kept. For photos added before this existed, or cleaned up by an older version, use **Settings → Photos**. That also finds shoes, bags and hats in older photos of people, without changing what those photos show, unless the garment is itself footwear, a bag or an accessory.
 
-With ChatGPT or Gemini switched on in **Settings**, a garment's page also offers **Make a flat photo with AI**, which irons the garment properly and shows it as if laid flat, even if it was worn in the photo. It sends only the cut-out garment to the service each time you press it, and the result may differ from the garment in small details. If there is no clean cut-out, Raeve warns you first that anyone in the photo may be sent too.
+With ChatGPT or Gemini switched on in **Settings**, **Edit photos** also offers **Make a flat photo with AI**, which irons the garment properly and shows it as if laid flat, even if it was worn in the photo. It sends only the cut-out garment to the service each time you press it, and the result may differ from the garment in small details. If there is no clean cut-out, Raeve warns you first that anyone in the photo may be sent too.
 
 For the best cut-out, lay the garment flat on a plain surface in a contrasting colour, with all of it in the picture. When someone is wearing it, have them face the camera with their arms away from their body and their hair behind their shoulders.
 
@@ -52,7 +52,7 @@ The settings for all of this are in the [README](../README.md#configuration).
 
 Search matches every word against names, notes, brands, colours, categories, sizes, fabrics and tags, so "white cotton" works. Filters narrow the wardrobe by colour, size, tag or status. A garment can be available, in the wash, packed or lent out, and only available ones are suggested in outfits.
 
-Press **Wore it today** on a garment or an outfit to count a wear. **Undo** takes it back. Outfits ticked as worn in the calendar count too, and the same outfit counts once a day.
+Press **Wore it today** on a garment or an outfit to count a wear. **Undo** takes it back. Outfits ticked as worn in the calendar count too, and the same outfit counts once a day. A garment's page also shows the outfits it is in, and **Style it** builds a new one around it.
 
 To change several garments at once, choose **Select** in the **⋯** menu.
 
@@ -109,9 +109,11 @@ A collection groups outfits by season, trip or mood.
 
 <img src="images/collections.webp" alt="Collections, each with its outfits laid out side by side" width="820" />
 
-**Share** on an outfit, or **Look book** on a collection, makes pages to save or send. Choose flat lay, magazine, stickers or colour blocks, change the title of an outfit's page, and decide whether to name the pieces. A collection gets a cover and one page per outfit, and can be saved as one PDF.
+**Share** on an outfit, or **Look book** on a collection, makes pages to save or send. Choose sunlight, magazine cover, scrapbook, studio, close-ups or pop, change the title of an outfit's page, and decide whether to name the pieces. A collection gets a cover and one page per outfit, and can be saved as one PDF. Colours and layout change from page to page. The pictures don't mention Raeve anywhere.
 
-<img src="images/look-book.webp" alt="A look book page in the magazine style, with the other styles to choose from" width="820" />
+Photos that couldn't be cut out are shown large, side by side, so an outfit of plain photos still makes a tidy page.
+
+<img src="images/look-book.webp" alt="A look book page in the magazine cover style, with the other styles to choose from" width="820" />
 
 Pages are drawn on the computer Raeve runs on and shared as pictures, never as links, because friends can't open an address in your home. The **Share** button on that page only appears on secure (`https`) addresses. Elsewhere, use **Save picture**, or press and hold the picture on a phone.
 

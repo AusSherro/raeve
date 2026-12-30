@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { createHash } from 'node:crypto';
 import type { Garment } from '../dal/entity/garment.entity';
 import type { Outfit } from '../dal/entity/outfit.entity';
@@ -13,6 +12,8 @@ export interface LookOptions {
   style: LookStyle;
   title?: string;
   captions?: boolean;
+  /** Which page of a book it is. */
+  turn?: number;
 }
 
 /** Finished pictures kept in memory, at well under 1 MB each. */
@@ -44,36 +45,56 @@ const slotOf = (garment: Garment): Slot =>
 @Injectable()
 export class LookBookService {
   private readonly kept = new Map<string, Buffer>();
-  private queue: Promise<unknown> = Promise.resolve();
+  /** Pages waiting to be drawn, and small previews that let them go first. */
+  private readonly waiting: Record<'pages' | 'previews', (() => void)[]> = {
+    pages: [],
+    previews: [],
+  };
+  private drawing = false;
 
-  constructor(
-    private readonly fileService: FileService,
-    private readonly configService: ConfigService,
-  ) {}
+  constructor(private readonly fileService: FileService) {}
 
   /** One outfit as a page. Returns a JPEG. */
-  async drawOutfit(outfit: Outfit, options: LookOptions): Promise<Buffer> {
+  async drawOutfit(
+    outfit: Outfit,
+    options: LookOptions,
+    preview = false,
+  ): Promise<Buffer> {
     const garments = outfit.garments
       .getItems()
       .sort((a, b) => LISTED.indexOf(slotOf(a)) - LISTED.indexOf(slotOf(b)))
       .slice(0, MAX_PIECES);
-    const page = { ...options, brandName: this.brandName };
-    return this.draw(garments, page, (pieces) => composeLook(pieces, page));
+    const compose = (pieces: LookGarment[]) => composeLook(pieces, options);
+    return this.draw(garments, options, compose, preview);
+  }
+
+  /** One garment on a page of its own, for sharing. Returns a JPEG. */
+  async drawGarment(garment: Garment): Promise<Buffer> {
+    const title = garment.name || garment.category;
+    // The title says the name, so only the brand is left to add.
+    const page = { style: 'sunlight', title, captions: true } as const;
+    return this.draw([garment], page, ([piece]) =>
+      composeLook(
+        [{ ...piece, name: garment.photo ? undefined : title }],
+        page,
+      ),
+    );
+  }
+
+  /** A photo that belongs to nothing in particular. Returns a JPEG. */
+  async drawPhoto(fileName: string): Promise<Buffer> {
+    const photo = await this.fileService.getBufferPreferNobg(fileName);
+    return composeLook([{ slot: 'other', photo }], { style: 'sunlight' });
   }
 
   /** The front page for several outfits. Returns a JPEG. */
   async drawCover(
     outfits: Outfit[],
     options: LookOptions & { subtitle?: string },
+    preview = false,
   ): Promise<Buffer> {
-    const page = { ...options, brandName: this.brandName };
-    return this.draw(this.pickForCover(outfits), page, (pieces) =>
-      composeCover(pieces, page),
-    );
-  }
-
-  private get brandName(): string {
-    return this.configService.get<string>('APP_NAME', 'Raeve');
+    const compose = (pieces: LookGarment[]) => composeCover(pieces, options);
+    return this.draw(this.pickForCover(outfits), options, compose, preview);
   }
 
   /** One piece per outfit, without showing the same one twice. */
@@ -96,6 +117,7 @@ export class LookBookService {
     garments: Garment[],
     page: object,
     compose: (pieces: LookGarment[]) => Promise<Buffer>,
+    preview = false,
   ): Promise<Buffer> {
     const pieces = await Promise.all(garments.map((g) => this.load(g)));
     const hash = createHash('sha1').update(JSON.stringify(page));
@@ -104,8 +126,8 @@ export class LookBookService {
       if (photo) hash.update(photo);
     }
     const key = hash.digest('hex');
-    // One at a time, so a long look book can't use up the memory.
-    const picture = this.queue.then(async () => {
+    await this.takeTurn(preview);
+    try {
       const drawn = this.kept.get(key) ?? (await compose(pieces));
       this.kept.delete(key);
       this.kept.set(key, drawn);
@@ -114,9 +136,28 @@ export class LookBookService {
         this.kept.delete(oldest);
       }
       return drawn;
-    });
-    this.queue = picture.catch(() => undefined);
-    return picture;
+    } finally {
+      this.endTurn();
+    }
+  }
+
+  /**
+   * One at a time, so a long look book can't use up the memory. The previews
+   * of the other styles wait until the page someone came to see is done.
+   */
+  private takeTurn(preview: boolean): Promise<void> | void {
+    if (this.drawing) {
+      return new Promise((start) => {
+        this.waiting[preview ? 'previews' : 'pages'].push(start);
+      });
+    }
+    this.drawing = true;
+  }
+
+  private endTurn(): void {
+    const next = this.waiting.pages.shift() ?? this.waiting.previews.shift();
+    if (next) next();
+    else this.drawing = false;
   }
 
   private async load(garment: Garment): Promise<LookGarment> {

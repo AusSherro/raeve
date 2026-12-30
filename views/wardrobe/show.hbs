@@ -8,15 +8,33 @@
     {{> back_link href="/wardrobe" label=(t 'lang.WARDROBE')}}
     {{/if}}
     {{> step_through}}
-    <a href="/wardrobe/{{garment.id}}/edit" class="btn btn-outline">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
-        class="size-4" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round"
-          d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
-      </svg>
-      {{t 'lang.EDIT'}}
-    </a>
+    <div class="garment-detail-bar__tools">
+      <button type="button" class="app-icon-button" data-share aria-label="{{t 'lang.SHARE'}}" title="{{t 'lang.SHARE'}}"
+        data-title="{{#if garment.name}}{{garment.name}}{{else}}{{categoryLabel}}{{/if}}"
+        data-share-path="/share?shareableId={{garment.shareableId}}&amp;type=garment"
+        data-card-url="/share/card?shareableId={{garment.shareableId}}&amp;type=garment"
+        data-status-id="garment-share-status">{{icon 'share' class='size-5'}}</button>
+      {{#if isOwner}}
+      <details class="more-menu">
+        <summary class="app-icon-button" aria-label="{{t 'lang.GARMENT_MORE'}}" title="{{t 'lang.GARMENT_MORE'}}">{{icon 'more' class='size-5'}}</summary>
+        <div class="more-menu__list">
+          {{#unless garment.wishlist}}
+          <button type="button" hx-post="/wardrobe/bulk" hx-swap="none" hx-indicator="#loading"
+            hx-vals='{"ids":"{{garment.id}}","action":"wishlist_add","returnTo":"/wardrobe/{{garment.id}}"}'>
+            {{icon 'heart' class='size-5'}} {{t 'lang.MOVE_TO_WISHLIST'}}
+          </button>
+          {{/unless}}
+          <button type="button" class="garment-delete" hx-delete="/wardrobe/{{garment.id}}"
+            hx-confirm="{{t 'lang.CONFIRM_DELETE'}}" hx-indicator="#loading">
+            {{icon 'trash' class='size-5'}} {{t 'lang.DELETE'}}
+          </button>
+        </div>
+      </details>
+      {{/if}}
+      <a href="/wardrobe/{{garment.id}}/edit" class="btn btn-outline garment-edit">{{icon 'edit' class='size-5'}} <span>{{t 'lang.EDIT'}}</span></a>
+    </div>
   </div>
+  <p id="garment-share-status" class="outfit-share-status hidden" aria-live="polite">{{t 'lang.COPIED'}}</p>
 
   <div class="garment-detail-layout on-rail">
   <section class="garment-detail-media">
@@ -33,6 +51,7 @@
     </span>
   </div>
 
+  <div class="photo-tray" role="group" aria-label="{{t 'lang.PHOTOS'}}">
   {{!-- Photo gallery (all angles) --}}
   {{#if gallery.length}}
   <div class="garment-gallery" role="list" aria-label="{{t 'lang.PHOTOS'}}">
@@ -44,26 +63,29 @@
         _="on click set @src of #garment-main-image to '/file/nobg/{{this.fileName}}'
           then remove .is-active from .garment-gallery__thumb then add .is-active to me">
         <img src="/file/thumb/{{this.fileName}}" alt="" loading="lazy" />
-        {{#if this.isCover}}<span class="garment-gallery__badge">{{t 'lang.COVER'}}</span>{{/if}}
       </button>
       <div class="garment-gallery__actions">
-        {{#unless this.isCover}}
-        <button type="button" class="garment-gallery__action"
-          hx-post="/wardrobe/{{../garment.id}}/photo/{{this.id}}/cover" hx-indicator="#loading">
-          {{t 'lang.SET_AS_COVER'}}
-        </button>
-        {{/unless}}
-        <button type="button" class="garment-gallery__action garment-gallery__action--danger"
+        {{#if this.isCover}}
+        <span class="garment-gallery__badge">{{t 'lang.COVER'}}</span>
+        {{else}}
+        <button type="button" class="garment-gallery__action" title="{{t 'lang.SET_AS_COVER'}}" aria-label="{{t 'lang.SET_AS_COVER'}}"
+          hx-post="/wardrobe/{{../garment.id}}/photo/{{this.id}}/cover" hx-indicator="#loading">{{icon 'pin' class='size-5'}}</button>
+        {{/if}}
+        <button type="button" class="garment-gallery__action garment-gallery__action--danger" title="{{t 'lang.DELETE'}}" aria-label="{{t 'lang.DELETE'}}"
           hx-delete="/wardrobe/{{../garment.id}}/photo/{{this.id}}"
-          hx-confirm="{{t 'lang.CONFIRM_DELETE_PHOTO'}}" hx-indicator="#loading">
-          {{t 'lang.DELETE'}}
-        </button>
+          hx-confirm="{{t 'lang.CONFIRM_DELETE_PHOTO'}}" hx-indicator="#loading">{{icon 'trash' class='size-5'}}</button>
       </div>
     </div>
     {{/each}}
   </div>
   {{/if}}
 
+  {{!-- Opens by itself while a new photo is being cleaned up, and on return from fixing one --}}
+  <details class="photo-tray__tools" id="photos" {{#unless garment.photo}}open{{/unless}}
+    _="on load if window.location.hash is '#photos' set my.open to true end
+      on htmx:afterSettle if my.querySelector('.photo-look [hx-trigger^=load]') set my.open to true">
+  <summary class="btn btn-ghost">{{icon 'photos' class='size-5'}} {{t 'lang.EDIT_PHOTOS'}}</summary>
+  <div class="photo-tray__body">
   {{!-- Which version of the photo is shown --}}
   {{#if garment.photo}}
   <div id="photo-look" class="photo-look" hx-get="/wardrobe/{{garment.id}}/photo/{{garment.photo.id}}/look" hx-trigger="load"></div>
@@ -78,6 +100,9 @@
       <span id="loading" class="htmx-indicator loading loading-ring loading-sm"></span>
     </button>
   </form>
+  </div>
+  </details>
+  </div>
   <script type="module">
     import { wireUpPhotoPicker } from '/js/photo-picker.js';
     wireUpPhotoPicker();
@@ -99,10 +124,13 @@
         {{> shared_badge garment=garment showOwner=true}}
       </div>
 
+      {{#if garment.wishlist}}
+      <a href="/shop-check?garment={{garment.id}}" class="btn btn-primary btn-lg garment-check">{{t 'lang.CHECK_TITLE'}}</a>
+      {{else}}
       <section class="garment-wear" aria-label="{{t 'lang.WEAR'}}">
         {{#if wornToday}}
         <form method="POST" action="/wardrobe/{{garment.id}}/wear/undo" class="garment-wear__log worn-today">
-          <p role="status">✓ {{t 'lang.WORN_TODAY'}}</p>
+          <p role="status">{{icon 'check' class='size-5'}} {{t 'lang.WORN_TODAY'}}</p>
           <button type="submit" class="btn btn-ghost">{{t 'lang.UNDO'}}</button>
         </form>
         {{else}}
@@ -110,6 +138,9 @@
           <button type="submit" class="btn btn-primary btn-lg">{{t 'lang.WORE_TODAY'}}</button>
         </form>
         {{/if}}
+        <div class="tape" style="--n: {{wearCount}}; --max: {{tape.length}}" aria-hidden="true">
+          <ol>{{#each tape.marks}}<li>{{this}}</li>{{/each}}</ol>
+        </div>
         <div class="garment-wear__figures">
           <div>
             <strong>{{wearCount}}</strong>
@@ -121,27 +152,28 @@
             <span>{{t 'lang.COST_PER_WEAR'}}</span>
           </div>
           {{/if}}{{/if}}
-          {{#if lastWornAt}}
-          <div>
-            <strong>{{formatDate lastWornAt}}</strong>
-            <span>{{t 'lang.LAST_WORN'}}</span>
-          </div>
-          {{/if}}
         </div>
+        {{#if lastWornAt}}
+        <p class="garment-wear__hint">{{t 'lang.LAST_WORN'}}: {{timeAgo lastWornAt}}</p>
+        {{/if}}
         {{#if garment.purchasePrice}}{{#unless costPerWear}}
         <p class="garment-wear__hint">{{t 'lang.COST_PER_WEAR_NO_WEARS'}}</p>
         {{/unless}}{{/if}}
       </section>
+      {{/if}}
+    </div>
+    </div>
 
+    {{#if garment.wishlist}}{{>bought_form}}{{/if}}
+
+    {{!-- The label sewn inside: who made it, what it's made of, how to care for it --}}
+    <div class="care-label">
+      {{#if garment.brand}}
+      <p class="care-label__brand"><span class="sr-only">{{t 'lang.BRAND'}}: </span>{{garment.brand}}</p>
+      {{/if}}
       <dl class="garment-facts">
-        {{#if garment.brand}}
-        <div><dt>{{t 'lang.BRAND'}}</dt><dd>{{garment.brand}}</dd></div>
-        {{/if}}
         {{#if garment.size}}
         <div><dt>{{t 'lang.SIZE'}}</dt><dd>{{garment.size}}</dd></div>
-        {{/if}}
-        {{#if garment.fabric}}
-        <div><dt>{{t 'lang.FABRIC'}}</dt><dd>{{garment.fabric}}</dd></div>
         {{/if}}
         {{#if garment.color}}
         <div><dt>{{t 'lang.COLOR'}}</dt><dd class="garment-colour capitalize"><i data-swatch="{{garment.color}}" aria-hidden="true"></i>{{t (concat 'lang.COLOR_' (toUpper garment.color))}}</dd></div>
@@ -152,17 +184,13 @@
         {{#if garment.purchasedAt}}
         <div><dt>{{t 'lang.PURCHASE_DATE'}}</dt><dd>{{formatDay garment.purchasedAt}}</dd></div>
         {{/if}}
+        {{#if garment.fabric}}
+        <div class="garment-facts__wide"><dt>{{t 'lang.FABRIC'}}</dt><dd>{{garment.fabric}}</dd></div>
+        {{/if}}
       </dl>
-
-      {{#if garment.wishlist}}
-      <a href="/shop-check?garment={{garment.id}}" class="btn btn-outline">{{t 'lang.CHECK_TITLE'}}</a>
-      {{>bought_form}}
-      {{/if}}
-
       {{#if garment.notes}}
       <p class="garment-notes">{{garment.notes}}</p>
       {{/if}}
-
       {{#if (allTags garment.tags)}}
       <div class="garment-detail-tags" role="group" aria-label="{{t 'lang.TAGS'}}">
         {{#each (allTags garment.tags)}}
@@ -170,38 +198,33 @@
         {{/each}}
       </div>
       {{/if}}
-
-      <div class="garment-detail-actions">
-        <button type="button" class="btn btn-outline" data-share
-      data-title="{{#if garment.name}}{{garment.name}}{{else}}{{categoryLabel}}{{/if}}"
-      data-text="{{#if garment.name}}{{garment.name}}{{else}}{{categoryLabel}}{{/if}} · {{appName}}"
-      data-share-path="/share?shareableId={{garment.shareableId}}&amp;type=garment"
-      data-card-url="/share/card?shareableId={{garment.shareableId}}&amp;type=garment"
-      data-status-id="garment-share-status">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
-        class="size-4">
-        <path stroke-linecap="round" stroke-linejoin="round"
-          d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.935-2.185 2.25 2.25 0 0 0-3.935 2.185Z" />
-      </svg>
-      {{t 'lang.SHARE'}}
-    </button>
-        {{#if isOwner}}
-        {{#unless garment.wishlist}}
-        <button type="button" class="btn btn-outline" hx-post="/wardrobe/bulk" hx-swap="none" hx-indicator="#loading"
-          hx-vals='{"ids":"{{garment.id}}","action":"wishlist_add","returnTo":"/wardrobe/{{garment.id}}"}'>
-          {{t 'lang.MOVE_TO_WISHLIST'}}
-        </button>
-        {{/unless}}
-        <button class="btn btn-error btn-outline" hx-delete="/wardrobe/{{garment.id}}"
-          hx-confirm="{{t 'lang.CONFIRM_DELETE'}}" hx-indicator="#loading">
-          {{t 'lang.DELETE'}}
-        </button>
-        {{/if}}
-      </div>
-      <p id="garment-share-status" class="outfit-share-status hidden" aria-live="polite">{{t 'lang.COPIED'}}</p>
-    </div>
     </div>
   </section>
+
+  {{#unless garment.wishlist}}
+  <section class="garment-looks" aria-labelledby="garment-looks-title">
+    <header>
+      <h2 id="garment-looks-title">{{t 'lang.GARMENT_OUTFITS'}}</h2>
+      {{#if canStyle}}
+      <a href="/outfits/shuffle?keep={{garment.id}}" class="btn btn-neutral">{{icon 'shuffle' class='size-5'}} {{t 'lang.GARMENT_STYLE'}}</a>
+      {{/if}}
+    </header>
+    {{#if outfits.length}}
+    <ul class="garment-looks__list">
+      {{#each outfits}}
+      <li>
+        <a href="/outfits/{{this.id}}" data-lift="look">
+          <span class="garment-looks__canvas">{{> look garments=this.garments}}</span>
+          <span class="garment-looks__name">{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</span>
+        </a>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p>{{t 'lang.GARMENT_NO_OUTFITS'}}</p>
+    {{/if}}
+  </section>
+  {{/unless}}
   </div>
 </main>
 

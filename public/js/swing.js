@@ -124,7 +124,8 @@ document.addEventListener('pointerover', (event) => {
   if (event.pointerType === 'mouse') knockNeighbours(hang, speed);
 });
 
-let scrolledTo = scrollY;
+// Not read from the page here: that would lay it all out before it is shown.
+let scrolledTo = 0;
 let scrolledAt = 0;
 let scrollSpeed = 0;
 addEventListener(

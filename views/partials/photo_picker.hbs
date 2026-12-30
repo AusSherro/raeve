@@ -5,11 +5,11 @@
   <div class="photo-picker__buttons">
     <label class="btn btn-neutral photo-picker__camera">
       <input type="file" id="cameraInput" class="sr-only" accept="image/jpeg" capture="environment" />
-      {{t 'lang.TAKE_PHOTO'}}
+      {{icon 'camera' class='size-5'}} {{t 'lang.TAKE_PHOTO'}}
     </label>
     <label class="btn btn-outline">
       <input type="file" id="photoInput" class="sr-only" multiple accept="image/jpeg,image/png,image/gif,image/webp" />
-      {{label}}
+      {{icon 'photos' class='size-5'}} {{label}}
     </label>
   </div>
   <div id="bgStatus" class="hidden bg-removal-status"

@@ -3,8 +3,10 @@
 <div class="shop-check__problem" role="alert">
   <p>{{problem}}</p>
 </div>
-<h2 class="shop-check__heading">{{t 'lang.CHECK_BY_HAND'}}</h2>
+<section class="form-card shop-check__retry">
+<h2>{{t 'lang.CHECK_BY_HAND'}}</h2>
 {{> shop_check_details}}
+</section>
 {{else}}
 <div class="shop-check__find on-rail" data-wall="{{find.color}}">
   <span class="hang hang--{{hangKind find.category}}{{#unless find.photo}} hang--bagged{{/unless}}" data-hang>
@@ -18,6 +20,8 @@
     </span>
   </span>
   <div class="shop-check__answer">
+    <div class="swing-tag swing-tag--strung">
+    <div class="swing-tag__card">
     {{#if verdict}}<h2 class="shop-check__verdict">{{verdict}}</h2>{{/if}}
     {{#if needs}}<h2 class="shop-check__verdict">{{needs}}</h2>{{/if}}
     <p class="shop-check__about">
@@ -26,15 +30,20 @@
     </p>
     {{#if matches.length}}
     <h3 class="field-label">{{t 'lang.CHECK_GOES_WITH'}}</h3>
-    <dl class="garment-facts">
+    <dl class="shop-check__matches">
       {{#each matches}}
-      <div><dt>{{categoryName this.category}}</dt><dd>{{this.count}}</dd></div>
+      <div>
+        <dt>{{categoryName this.category}}</dt>
+        <dd><span class="tape tape--slim" style="--n: {{this.matching}}; --max: {{this.total}}" aria-hidden="true"></span>{{this.count}}</dd>
+      </div>
       {{/each}}
     </dl>
     {{/if}}
     <div class="shop-check__actions">
       {{#if wishLink}}<a href="{{wishLink}}" class="btn btn-primary">{{t 'lang.CHECK_ADD_WISH'}}</a>{{/if}}
       {{#if find.url}}<a href="{{find.url}}" class="btn btn-outline" target="_blank" rel="noopener noreferrer">{{t 'lang.CHECK_OPEN_SHOP'}}</a>{{/if}}
+    </div>
+    </div>
     </div>
     {{#if request.garmentId}}
     <a href="/wardrobe/{{request.garmentId}}/edit" class="link">{{t 'lang.CHECK_FIX'}}</a>

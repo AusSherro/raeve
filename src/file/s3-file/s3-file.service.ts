@@ -118,12 +118,6 @@ export class S3FileService extends FileService {
     }
   }
 
-  async getByShareableId(shareableId: string): Promise<Readable | undefined> {
-    const file = await this.fileRepository.findOne({ shareableId });
-    if (!file) throw new NotFoundException('File not found');
-    return this.get(file.fileName);
-  }
-
   protected async store(fileName: string, stream: Readable): Promise<void> {
     const upload = new Upload({
       client: this.s3,

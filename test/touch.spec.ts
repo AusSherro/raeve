@@ -99,3 +99,18 @@ test('a sheet drags down to close', async ({ page }) => {
   await drag(page, [200, box.y + 20], [200, box.y + 340]);
   await expect(sheet).not.toHaveAttribute('open');
 });
+
+test('swiping the week leaves it in place for the back button', async ({
+  page,
+}) => {
+  await page.goto('/calendar');
+  const label = page.locator('.calendar-week-label');
+  const week = (await label.textContent())!;
+  const grid = page.locator('#week-grid');
+  const box = (await grid.boundingBox())!;
+  await drag(page, [330, box.y + 30], [110, box.y + 30]);
+  await expect(label).not.toHaveText(week);
+  await page.goBack();
+  await expect(label).toHaveText(week);
+  await expect(grid).toHaveCSS('opacity', '1');
+});

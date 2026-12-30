@@ -8,7 +8,6 @@ import { File } from '../dal/entity/file.entity';
 import { User } from '../dal/entity/user.entity';
 import { FileController } from './controller/file.controller';
 import { FileService } from './file-service.abstract';
-import { FileUrlService } from './file-url/file-url.service';
 import { LocalFileService } from './local-file/local-file.service';
 import { PhotoReader } from './reading/photo-reader';
 import { S3FileService } from './s3-file/s3-file.service';
@@ -84,10 +83,9 @@ import { S3FileService } from './s3-file/s3-file.service';
     } as FactoryProvider,
     S3FileService,
     LocalFileService,
-    FileUrlService,
     PhotoReader,
   ],
-  exports: [FileService, FileUrlService, PhotoReader],
+  exports: [FileService, PhotoReader],
 })
 export class FileModule {
   public static logger = new Logger(FileModule.name);

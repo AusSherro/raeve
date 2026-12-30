@@ -43,14 +43,16 @@
 .look-book__tools,
 .look-book__tools form {
   display: grid;
+  min-width: 0;
   align-content: start;
   gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .look-book__styles {
   display: grid;
   gap: 0.6rem;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .look-book__styles legend {
@@ -58,6 +60,8 @@
 }
 
 .look-style {
+  /* Holds the hidden radio button, which would widen the page on a phone. */
+  position: relative;
   cursor: pointer;
   font-size: 0.85rem;
   line-height: 1.2;
@@ -120,6 +124,42 @@ html:not(.shares-files) .look-book__share {
 @media (max-width: 55.99rem) {
   .look-book__layout:has(.look-book__pages--many) .look-book__tools {
     order: -1;
+  }
+}
+
+/* The styles come first on a phone, in a strip to swipe through. */
+@media (max-width: 44.99rem) {
+  .look-book__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .look-book__layout:not(:has(.look-book__pages--many)) .look-book__tools,
+  .look-book__layout:not(:has(.look-book__pages--many)) .look-book__tools form {
+    display: contents;
+  }
+
+  .look-book__layout:not(:has(.look-book__pages--many)) {
+    gap: 1.25rem;
+  }
+
+  .look-book__layout:not(:has(.look-book__pages--many)) .look-book__styles {
+    order: -1;
+  }
+
+  .look-book__styles {
+    min-width: 0;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0.5rem var(--gutter);
+    grid-auto-columns: 5.25rem;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .look-book__styles legend {
+    position: sticky;
+    left: 0;
   }
 }
 

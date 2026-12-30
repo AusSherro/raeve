@@ -25,8 +25,6 @@ describe('FileController', () => {
             delete: jest.fn(),
             deleteById: jest.fn(),
             get: jest.fn(),
-            getByShareableId: jest.fn(),
-            getWatermark: jest.fn(),
             versionOf: jest.fn().mockResolvedValue('7'),
             thumbFileName: (name: string) => `thumb-${name}`,
             getOrCreateThumbnail: jest.fn(),
