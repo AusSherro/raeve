@@ -141,23 +141,16 @@ export class CalendarController {
     @Body() body: { week?: string },
     @Req() req: Request,
     @Res() res: Response,
-    @I18n() i18n: I18nContext,
   ) {
     const entry = await this.calendarService.toggleWorn(id, this.userId(req));
     const week = body.week ?? '';
 
     if (req.headers['hx-request']) {
-      const isWorn = !!entry.wornAt;
-      const btnClass = isWorn ? 'is-worn' : '';
-      const label = isWorn
-        ? `✓ ${i18n.t('lang.CALENDAR_WORN')}`
-        : i18n.t('lang.CALENDAR_MARK_WORN_PROMPT');
       return res.render('partials/calendar_worn_button', {
         layout: false,
         entryId: id,
         week,
-        btnClass,
-        label,
+        isWorn: !!entry.wornAt,
       });
     }
 

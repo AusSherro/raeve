@@ -1,5 +1,5 @@
-<form method="post" action="/calendar/{{entryId}}/worn" class="calendar-worn-form"
-    hx-post="/calendar/{{entryId}}/worn" hx-target="this" hx-swap="outerHTML">
+<form method="post" action="/calendar/{{entryId}}/worn" class="calendar-worn-form"{{#unless isWorn}} data-tick{{/unless}}
+    hx-post="/calendar/{{entryId}}/worn" hx-target="this" hx-swap="outerHTML transition:false">
     <input type="hidden" name="week" value="{{week}}" />
-    <button type="submit" class="calendar-worn-toggle {{btnClass}}">{{label}}</button>
+    <button type="submit" class="calendar-worn-toggle {{#if isWorn}}is-worn{{/if}}">{{#if isWorn}}{{icon 'check' class='size-4'}} {{t 'lang.CALENDAR_WORN'}}{{else}}{{t 'lang.CALENDAR_MARK_WORN_PROMPT'}}{{/if}}</button>
 </form>

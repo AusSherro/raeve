@@ -6,6 +6,8 @@
 //   <form data-tick>                      only a tick where you pressed, for
 //                                         things done many times a day
 //
+// A swapped-in part can carry data-celebrate="Everything is packed".
+//
 // From JavaScript:
 //   document.dispatchEvent(new CustomEvent('raeve:done',
 //     { detail: { text: 'Copied', cheer: false } }));
@@ -55,7 +57,7 @@ document.addEventListener(
     const button = target.closest?.('[data-tick] button, [data-tick] input');
     if (!button) return;
     const { left, top, width, height } = button.getBoundingClientRect();
-    pressed = { x: left + Math.min(width / 2, 160), y: top + height / 2 };
+    pressed = { x: left + width / 2, y: top + height / 2 };
   },
   true,
 );
@@ -78,6 +80,14 @@ document.addEventListener('htmx:afterRequest', ({ detail }) => {
   const at = pressed;
   pressed = null;
   if (at) pageIsStill().then(() => tick(at));
+});
+
+// A part of the page that arrives with its own good news
+document.addEventListener('htmx:load', ({ detail }) => {
+  const text = detail.elt.dataset?.celebrate;
+  if (!text) return;
+  delete detail.elt.dataset.celebrate;
+  announce({ text, cheer: true });
 });
 
 // ── Forms ───────────────────────────────────────────────────────────────────

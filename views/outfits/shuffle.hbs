@@ -29,8 +29,8 @@
     <input type="hidden" name="keep" />
     <input type="hidden" name="avoid" />
   </form>
-  <div class="outfit-detail-layout">
-    <div class="outfit-stage" data-tint="{{lookTint pieces}}">
+  <div class="outfit-detail-layout" data-swipe>
+    <div class="outfit-stage" data-swipe-track data-tint="{{lookTint pieces}}">
       {{> look garments=pieces}}
       {{> outfit_rating rating}}
     </div>
@@ -60,7 +60,7 @@
       <p class="suggest-note"><a href="/settings#ai" class="link">{{t 'lang.AI_UNREAD_HINT'}}</a></p>
       {{/if}}
 
-      <form method="POST" action="/outfits" id="suggest-save" class="suggest-save">
+      <form method="POST" action="/outfits" id="suggest-save" class="suggest-save" data-done="{{t 'lang.OUTFIT_SAVED'}}" data-cheer>
         <label class="sr-only" for="suggest-name">{{t 'lang.NAME'}}</label>
         <input id="suggest-name" type="text" name="name" class="input" placeholder="{{t 'lang.OUTFIT_NAME_PLACEHOLDER'}}" />
         {{#each pieces}}
@@ -70,7 +70,7 @@
         <a href="{{builderHref}}" class="btn btn-ghost">{{icon 'edit' class='size-5'}} {{t 'lang.CHANGE_BY_HAND'}}</a>
       </form>
       <div class="suggest-bar">
-        <button type="submit" form="suggest-again" class="btn btn-neutral btn-lg">{{icon 'shuffle' class='size-5'}} {{t 'lang.SHUFFLE_AGAIN'}}</button>
+        <button type="submit" form="suggest-again" data-swipe-next class="btn btn-neutral btn-lg">{{icon 'shuffle' class='size-5'}} {{t 'lang.SHUFFLE_AGAIN'}}</button>
         <button type="submit" form="suggest-save" class="btn btn-primary btn-lg">{{t 'lang.SAVE_AS_OUTFIT'}}</button>
       </div>
     </section>
