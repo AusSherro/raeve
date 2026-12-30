@@ -1,3 +1,4 @@
+import { fabricFeel, readFibres } from '../fabric';
 import { GarmentCategory } from '../garment-category.enum';
 import { GarmentColor } from '../garment-color.enum';
 import type { GarmentTags } from '../garment-tags';
@@ -11,6 +12,7 @@ export interface OwnerDetails {
   name?: string | null;
   category: string;
   color?: GarmentColor | null;
+  fabric?: string | null;
   tags?: GarmentTags | null;
 }
 
@@ -92,6 +94,8 @@ export function describePiece(
   daysSinceWorn: number | null,
 ): Piece {
   const { look } = seen;
+  const fibres = readFibres(garment.fabric);
+  const feel = fibres ? fabricFeel(fibres) : {};
   return {
     id: garment.id,
     slot: findSlot(garment, look),
@@ -103,19 +107,44 @@ export function describePiece(
       tagAverage(garment.tags, ['style', 'occasion'], TAG_FORMALITY),
       look?.formality,
     ),
-    warmth:
-      blend(tagAverage(garment.tags, ['season'], TAG_WARMTH), look?.warmth) ??
-      NAME_WARMTH.find(([words]) => words.test(garment.name ?? ''))?.[1],
+    warmth: findWarmth(garment, look, feel.warmth),
     waterproof:
       look?.waterproof ??
-      (/rain|waterproof|gumboot|gore-?tex/i.test(garment.name ?? '') ||
+      (/rain|waterproof|gumboot|gore-?tex/i.test(
+        `${garment.name ?? ''} ${garment.fabric ?? ''}`,
+      ) ||
         undefined),
+    breathes: feel.breathes,
+    rainShy: feel.rainShy,
+    fabric: feel.mostly,
     daysSinceWorn,
   };
 }
 
 function findSlot(garment: OwnerDetails, look?: GarmentLookData): Slot {
   return categorySlot(garment.category) ?? look?.slot ?? 'other';
+}
+
+/**
+ * A tag says it outright. Otherwise the fabric counts as much as the photo, or
+ * as the name: a linen jumper is lighter than a wool one.
+ */
+function findWarmth(
+  garment: OwnerDetails,
+  look: GarmentLookData | undefined,
+  fromFabric: number | undefined,
+): number | undefined {
+  const fromTags = tagAverage(garment.tags, ['season'], TAG_WARMTH);
+  const seen =
+    look?.warmth ??
+    NAME_WARMTH.find(([words]) => words.test(garment.name ?? ''))?.[1];
+  const guesses = [seen, fromFabric].filter((guess) => guess != null);
+  return blend(
+    fromTags,
+    guesses.length
+      ? guesses.reduce((sum, guess) => sum + guess, 0) / guesses.length
+      : undefined,
+  );
 }
 
 /** What kind of clothing a category stands for, if its name says so. */

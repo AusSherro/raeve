@@ -72,6 +72,12 @@ export function reasonText(
       ? garments.find(({ id }) => id === reason.pieceId)
       : undefined;
   return i18n.t(`lang.WHY_${reason.kind.toUpperCase()}`, {
-    args: { name: garment?.name || garment?.category },
+    args: {
+      name: garment?.name || garment?.category,
+      fabric:
+        'fabric' in reason
+          ? i18n.t(`lang.FABRIC_${reason.fabric.toUpperCase()}`)
+          : undefined,
+    },
   });
 }

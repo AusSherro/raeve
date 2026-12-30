@@ -110,6 +110,11 @@ test('a fabric can be written down, found and removed', async ({ page }) => {
   await page.waitForURL(/\/wardrobe\/\d+$/);
   const url = page.url();
   await expect(page.locator('.garment-facts')).toContainText(fabric);
+  await expect(page.locator('.care-tips li')).toHaveText([
+    'Cool wool wash',
+    'Dry flat',
+    'Steam out creases',
+  ]);
 
   await page.goto(`/wardrobe?keyword=WOOL+${id}`);
   await expect(page.locator('.garment-tile')).toHaveCount(1);
@@ -120,4 +125,5 @@ test('a fabric can be written down, found and removed', async ({ page }) => {
   await page.click('.garment-form [type="submit"]');
   await page.waitForURL(url);
   await expect(page.locator('.garment-facts')).not.toContainText(id);
+  await expect(page.locator('.care-tips')).toHaveCount(0);
 });

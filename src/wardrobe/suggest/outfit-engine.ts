@@ -1,3 +1,4 @@
+import type { Fibre } from '../fabric';
 import { hexToOklch, type Oklch } from '../photo-colors';
 import type { Slot } from './garment-look';
 import { findFavourite, matchTaste, pieceTaste, type Taste } from './taste';
@@ -16,6 +17,12 @@ export interface Piece {
   /** 1 (hot days) to 5 (freezing). */
   warmth?: number;
   waterproof?: boolean;
+  /** Lets the heat out (natural fabrics) or doesn't (synthetic ones). */
+  breathes?: boolean;
+  /** Marked by water, such as suede. */
+  rainShy?: boolean;
+  /** What it is mostly made of. */
+  fabric?: Fibre;
   /** Null when never worn. */
   daysSinceWorn: number | null;
 }
@@ -38,7 +45,8 @@ export interface SuggestOptions {
 export type Reason =
   | { kind: 'neutral' | 'tonal' | 'contrast' }
   | { kind: 'accent' | 'rested' | 'liked'; pieceId: number }
-  | { kind: 'cold' | 'mild' | 'hot' | 'rain' };
+  | { kind: 'cold' | 'mild' | 'hot' | 'rain' }
+  | { kind: 'fabric_cold' | 'fabric_hot'; fabric: Fibre };
 
 export interface Suggestion {
   pieces: Piece[];
@@ -66,6 +74,12 @@ const RESTED_DAYS = 30;
 const COAT_BELOW = 16;
 const NO_COAT_ABOVE = 22;
 const RAIN_LIKELY = 55;
+/** Days with an ideal warmth beyond these are cold or hot. */
+const COLD_FROM = 3.6;
+const HOT_UNTIL = 2;
+/** Fabrics worth naming as the reason, on a hot and on a cold day. */
+const COOL_FABRICS: Fibre[] = ['linen', 'hemp'];
+const WARM_FABRICS: Fibre[] = ['wool', 'cashmere', 'fleece', 'down'];
 const DRESS_TARGET: Record<DressLevel, number> = {
   casual: 2,
   smart: 3.2,
@@ -222,8 +236,14 @@ function pieceScore(piece: Piece, options: SuggestOptions): number {
     score -= Math.abs(piece.formality - DRESS_TARGET[options.dress]) * 0.7;
   }
   const { weather } = options;
-  if (weather && piece.warmth != null && isClothing(piece)) {
-    score += 0.4 - Math.abs(piece.warmth - idealWarmth(weather)) * 0.45;
+  if (weather && isClothing(piece)) {
+    const ideal = idealWarmth(weather);
+    if (piece.warmth != null) {
+      score += 0.4 - Math.abs(piece.warmth - ideal) * 0.45;
+    } else if (ideal >= COLD_FROM) {
+      // Something known to be warm is the safer choice in the cold.
+      score -= 0.5;
+    }
   }
   if (
     weather &&
@@ -232,6 +252,13 @@ function pieceScore(piece: Piece, options: SuggestOptions): number {
     (piece.slot === 'outerwear' || piece.slot === 'footwear')
   ) {
     score += 0.8;
+  }
+  if (weather && piece.breathes != null && isClothing(piece)) {
+    if (idealWarmth(weather) <= HOT_UNTIL)
+      score += piece.breathes ? 0.2 : -0.25;
+  }
+  if (weather && weather.rainChance >= RAIN_LIKELY && piece.rainShy) {
+    score -= 0.8;
   }
   return score;
 }
@@ -375,8 +402,17 @@ function explainWeather(
   // Only claim the outfit suits the day when what we know supports it.
   const ideal = idealWarmth(weather);
   if (Math.abs(average(levels) - ideal) > 1.2) return undefined;
-  if (ideal >= 3.6) return { kind: 'cold' };
-  return ideal <= 2 ? { kind: 'hot' } : { kind: 'mild' };
+  const wearing = (fabrics: Fibre[]) =>
+    outfit
+      .filter(isClothing)
+      .find(({ fabric }) => fabric && fabrics.includes(fabric))?.fabric;
+  if (ideal >= COLD_FROM) {
+    const fabric = wearing(WARM_FABRICS);
+    return fabric ? { kind: 'fabric_cold', fabric } : { kind: 'cold' };
+  }
+  if (ideal > HOT_UNTIL) return { kind: 'mild' };
+  const fabric = wearing(COOL_FABRICS);
+  return fabric ? { kind: 'fabric_hot', fabric } : { kind: 'hot' };
 }
 
 function average(values: number[]): number {
