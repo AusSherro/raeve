@@ -55,3 +55,26 @@ test('a small thing done often gets a tick where you pressed', async ({
   await expect(page.locator('.done-tag')).toHaveCount(0);
   await expect(page.locator('.done-tick')).toHaveCount(0);
 });
+
+test('the last thing packed is celebrated, the others are not', async ({
+  page,
+}) => {
+  await page.goto('/packing/new');
+  await page.locator('main input[name="name"]').fill('Weekend');
+  for (const date of await page.locator('main input[type="date"]').all()) {
+    await date.fill('2030-01-05');
+  }
+  await page.locator('main button[type="submit"]').click();
+  await page.waitForURL(/\/packing\/\d+$/);
+  for (const name of ['Charger', 'Umbrella']) {
+    await page.locator('.packing-add__extra input[type="text"]').fill(name);
+    await page.locator('.packing-add__extra button').click();
+    await expect(page.locator('.packing-row', { hasText: name })).toBeVisible();
+  }
+  const box = (name: string) => page.getByRole('checkbox', { name });
+  await box('Charger').click();
+  await expect(box('Charger')).toBeChecked();
+  await expect(page.locator('.done-tag')).toHaveCount(0);
+  await box('Umbrella').click();
+  await expect(page.locator('.done-tag')).toContainText('Everything is packed');
+});

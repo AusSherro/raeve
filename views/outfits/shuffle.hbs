@@ -60,7 +60,7 @@
       <p class="suggest-note"><a href="/settings#ai" class="link">{{t 'lang.AI_UNREAD_HINT'}}</a></p>
       {{/if}}
 
-      <form method="POST" action="/outfits" id="suggest-save" class="suggest-save">
+      <form method="POST" action="/outfits" id="suggest-save" class="suggest-save" data-done="{{t 'lang.OUTFIT_SAVED'}}" data-cheer>
         <label class="sr-only" for="suggest-name">{{t 'lang.NAME'}}</label>
         <input id="suggest-name" type="text" name="name" class="input" placeholder="{{t 'lang.OUTFIT_NAME_PLACEHOLDER'}}" />
         {{#each pieces}}

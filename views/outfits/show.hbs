@@ -20,7 +20,7 @@
         {{#if canUndoWear}}<button type="submit" class="btn btn-ghost">{{t 'lang.UNDO'}}</button>{{/if}}
       </form>
       {{else}}{{#if outfit.garments.length}}
-      <form method="POST" action="/outfits/{{outfit.id}}/wear" class="outfit-detail__wear">
+      <form method="POST" action="/outfits/{{outfit.id}}/wear" class="outfit-detail__wear" data-tick>
         <button type="submit" class="btn btn-primary btn-lg">{{icon 'check' class='size-5'}} {{t 'lang.WORE_THIS_OUTFIT'}}</button>
       </form>
       {{/if}}{{/if}}
