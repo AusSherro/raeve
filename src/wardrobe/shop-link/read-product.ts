@@ -70,7 +70,11 @@ export function readProduct(
     name: name || undefined,
     brand: text(found.brand) ?? shopName(page),
     ...offer,
-    color: findProductColor(found.color ?? shown?.color, name, lines),
+    color: findProductColor(
+      found.color ?? shown?.color,
+      [name, seen?.heading ?? ''],
+      lines,
+    ),
     category: readCategory(name) ?? readCategory(found.category ?? ''),
     size: text(found.size),
     fabric: readFabric(text(found.material), description, lines),
@@ -105,12 +109,12 @@ export interface Found {
 
 function findProductColor(
   color = '',
-  name: string,
+  names: string[],
   lines: string[],
 ): GarmentColor | undefined {
   return (
     readColor(color) ??
-    readColorFromName(name) ??
+    names.map(readColorFromName).find(Boolean) ??
     readColor(readLabelled(lines, COLOR_LABEL) ?? '')
   );
 }
@@ -135,26 +139,40 @@ function shopName({ meta, jsonLd }: PageData): string | undefined {
 const IMAGE_SIZING =
   /^(?:w|h|width|height|wid|hei|q|qlt|quality|crop|fit|fm|fmt|format|auto|dpr|v|sw|sh|sm)$/i;
 
-/** Each photo once; shops list the same one in several sizes. */
+/** Shopify's file names can end in a size: shirt_600x800.jpg */
+const SIZED_FILE = /_(?:(\d+)x\d*|x\d+)(?:_crop_\w+)?(?=(?:@\dx)?\.\w+$)/;
+
+/** Each photo once, as large as it comes; shops list several sizes. */
 function pickImages(sources: string[], pageUrl: URL): string[] {
-  const images = new Map<string, string>();
+  const images = new Map<string, URL>();
   for (const src of sources) {
     const url = webAddress(src, pageUrl);
     if (!url) continue;
     const key = imageKey(url);
-    if (!images.has(key)) images.set(key, url.href);
+    const known = images.get(key);
+    if (!known || widthOf(url) > widthOf(known)) images.set(key, url);
   }
-  return [...images.values()].slice(0, MAX_IMAGES);
+  return [...images.values()].slice(0, MAX_IMAGES).map(({ href }) => href);
+}
+
+/** The width an address asks for. Without one, it's the photo as it is. */
+function widthOf({ pathname, searchParams }: URL): number {
+  const asked =
+    ['w', 'width', 'wid'].map((name) => searchParams.get(name)).find(Boolean) ??
+    SIZED_FILE.exec(pathname)?.[1];
+  return Number.parseInt(asked ?? '', 10) || Infinity;
 }
 
 function imageKey(url: URL): string {
+  // Next to a file name, the rest only says how to show the photo.
+  const isFile = /\.(?:jpe?g|png|webp|avif|gif)$/i.test(url.pathname);
   const params = [...url.searchParams]
-    .filter(([name]) => !IMAGE_SIZING.test(name))
+    .filter(([name]) => !isFile && !IMAGE_SIZING.test(name))
     .map(([name, value]) => `${name}=${value}`);
   // Shopify serves its files both from its own address and from the shop's.
   const file = /\/(?:cdn\/shop|s\/files(?:\/\d+)+)\/(.+)$/.exec(url.pathname);
   const path = (file ? file[1] : url.host + url.pathname).replace(
-    /_(?:\d+x\d*|x\d+)(?:_crop_\w+)?(?=(?:@\dx)?\.\w+$)/,
+    SIZED_FILE,
     '',
   );
   return [path, ...params].join('&');
