@@ -3,6 +3,8 @@
 //
 //   <form data-done="Saved">              after the form goes through
 //   <form data-done="Added" data-cheer>   the same, with a burst of buttons
+//   <form data-tick>                      only a tick where you pressed, for
+//                                         things done many times a day
 //
 // From JavaScript:
 //   document.dispatchEvent(new CustomEvent('raeve:done',
@@ -15,7 +17,7 @@ const KEPT = 'raeve-done';
 const SHOWN_MS = 2400;
 
 const TICK =
-  '<svg class="done-tag__tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path pathLength="1" d="m7 12.6 3.500 3.6L17.200 8.5"/></svg>';
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path pathLength="1" d="m7 12.6 3.500 3.6L17.200 8.5"/></svg>';
 
 let hideTimer;
 
@@ -26,6 +28,7 @@ function show({ text, cheer }) {
   tag.className = 'done-tag';
   tag.setAttribute('role', 'status');
   tag.innerHTML = `<span class="done-tag__swing"><span class="done-tag__paper">${TICK}<span></span></span></span>`;
+  tag.querySelector('svg').classList.add('done-tag__tick');
   document.body.append(tag);
   // Filled in after it exists, so that screen readers announce it
   requestAnimationFrame(() => {
@@ -43,6 +46,39 @@ function show({ text, cheer }) {
 const announce = (done) => void pageIsStill().then(() => show(done));
 
 document.addEventListener('raeve:done', ({ detail }) => announce(detail));
+
+/** Where the last press was; the button itself may be gone by then. */
+let pressed = null;
+document.addEventListener(
+  'click',
+  ({ target }) => {
+    const button = target.closest?.('[data-tick] button, [data-tick] input');
+    if (!button) return;
+    const { left, top, width, height } = button.getBoundingClientRect();
+    pressed = { x: left + Math.min(width / 2, 160), y: top + height / 2 };
+  },
+  true,
+);
+
+function tick({ x, y }) {
+  document.querySelector('.done-tick')?.remove();
+  const holder = document.createElement('div');
+  holder.innerHTML = TICK;
+  const mark = holder.firstElementChild;
+  mark.classList.add('done-tick');
+  mark.style.left = `${x}px`;
+  mark.style.top = `${y}px`;
+  document.body.append(mark);
+  navigator.vibrate?.(8);
+  setTimeout(() => mark.remove(), 950);
+}
+
+document.addEventListener('htmx:afterRequest', ({ detail }) => {
+  if (!detail.successful || !detail.elt.closest?.('[data-tick]')) return;
+  const at = pressed;
+  pressed = null;
+  if (at) pageIsStill().then(() => tick(at));
+});
 
 // ── Forms ───────────────────────────────────────────────────────────────────
 let waiting = null;
