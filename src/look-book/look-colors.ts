@@ -73,3 +73,36 @@ function panelColor({ l, c, h }: Oklch, accent: Oklch): Oklch {
   if (l > 0.72) return { l: 0.52, c: 0.085, h: hue };
   return { l: 0.87, c: 0.065, h: hue };
 }
+
+/** How different two colours look: about 0.1 is clear, 0.4 is a lot. */
+function difference(a: Oklch, b: Oklch): number {
+  const flat = ({ c, h }: Oklch) => [
+    c * Math.cos((h * Math.PI) / 180),
+    c * Math.sin((h * Math.PI) / 180),
+  ];
+  const [a1, b1] = [flat(a), flat(b)];
+  return Math.hypot(a.l - b.l, a1[0] - b1[0], a1[1] - b1[1]);
+}
+
+/**
+ * A backdrop every garment stands out from. When several do, `turn` picks
+ * between them, so that the pages of a book differ.
+ */
+export function pickBackdrop<T extends { ground: string }>(
+  garments: string[],
+  backdrops: T[],
+  turn = 0,
+): T {
+  const colors = garments.map(hexToOklch);
+  const contrast = ({ ground }: T) => {
+    const color = hexToOklch(ground);
+    const all = colors.map((garment) => difference(garment, color));
+    // Past a point, more contrast doesn't help.
+    return all.length ? Math.min(...all, 0.28) : 0;
+  };
+  const best = Math.max(...backdrops.map(contrast));
+  const good = backdrops
+    .filter((backdrop) => contrast(backdrop) >= best * 0.75)
+    .sort((a, b) => (turn ? 0 : contrast(b) - contrast(a)));
+  return good[turn % good.length];
+}

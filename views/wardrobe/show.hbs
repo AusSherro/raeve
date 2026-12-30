@@ -11,7 +11,6 @@
     <div class="garment-detail-bar__tools">
       <button type="button" class="app-icon-button" data-share aria-label="{{t 'lang.SHARE'}}" title="{{t 'lang.SHARE'}}"
         data-title="{{#if garment.name}}{{garment.name}}{{else}}{{categoryLabel}}{{/if}}"
-        data-text="{{#if garment.name}}{{garment.name}}{{else}}{{categoryLabel}}{{/if}} · {{appName}}"
         data-share-path="/share?shareableId={{garment.shareableId}}&amp;type=garment"
         data-card-url="/share/card?shareableId={{garment.shareableId}}&amp;type=garment"
         data-status-id="garment-share-status">{{icon 'share' class='size-5'}}</button>

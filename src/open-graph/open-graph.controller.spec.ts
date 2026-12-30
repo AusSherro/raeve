@@ -4,9 +4,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { File } from '../dal/entity/file.entity';
 import { Garment } from '../dal/entity/garment.entity';
 import { Outfit } from '../dal/entity/outfit.entity';
-import { FileUrlService } from '../file/file-url/file-url.service';
 import { LookBookService } from '../look-book/look-book.service';
-import { FileService } from '../file/file-service.abstract';
 import { OpenGraphController } from './open-graph.controller';
 import { OpenGraphService } from './open-graph.service';
 
@@ -18,15 +16,7 @@ describe('OpenGraphController', () => {
       controllers: [OpenGraphController],
       providers: [
         OpenGraphService,
-        FileUrlService,
         { provide: LookBookService, useValue: { drawOutfit: jest.fn() } },
-        {
-          provide: FileService,
-          useValue: {
-            getBufferPreferNobg: jest.fn(),
-            composeShareCard: jest.fn(),
-          },
-        },
         {
           provide: getRepositoryToken(File),
           useValue: {

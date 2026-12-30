@@ -109,9 +109,11 @@ A collection groups outfits by season, trip or mood.
 
 <img src="images/collections.webp" alt="Collections, each with its outfits laid out side by side" width="820" />
 
-**Share** on an outfit, or **Look book** on a collection, makes pages to save or send. Choose flat lay, magazine, stickers or colour blocks, change the title of an outfit's page, and decide whether to name the pieces. A collection gets a cover and one page per outfit, and can be saved as one PDF.
+**Share** on an outfit, or **Look book** on a collection, makes pages to save or send. Choose sunlight, magazine cover, scrapbook, studio, close-ups or pop, change the title of an outfit's page, and decide whether to name the pieces. A collection gets a cover and one page per outfit, and can be saved as one PDF. Colours and layout change from page to page. The pictures don't mention Raeve anywhere.
 
-<img src="images/look-book.webp" alt="A look book page in the magazine style, with the other styles to choose from" width="820" />
+Photos that couldn't be cut out are shown large, side by side, so an outfit of plain photos still makes a tidy page.
+
+<img src="images/look-book.webp" alt="A look book page in the magazine cover style, with the other styles to choose from" width="820" />
 
 Pages are drawn on the computer Raeve runs on and shared as pictures, never as links, because friends can't open an address in your home. The **Share** button on that page only appears on secure (`https`) addresses. Elsewhere, use **Save picture**, or press and hold the picture on a phone.
 
