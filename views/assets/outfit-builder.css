@@ -249,7 +249,7 @@
     padding: 0.6rem 0.4rem;
   }
 
-  .fitting-stage .look {
+  .fitting-stage .look:not(.fitting-stage__patterns) {
     max-width: none;
     width: auto;
     height: 38dvh;

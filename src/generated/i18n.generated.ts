@@ -281,8 +281,6 @@ export type I18nTranslations = {
         "BUILD_OUTFIT": string;
         "BUILD_OUTFIT_TITLE": string;
         "START_OVER": string;
-        "DRAG_TO_REORDER": string;
-        "ADD_ROW": string;
         "NO_GARMENTS_FOR_BUILDER": string;
         "ADD_TO_CALENDAR": string;
         "CALENDAR_ADD_OUTFIT_PROMPT": string;
@@ -299,6 +297,11 @@ export type I18nTranslations = {
         "OUTFIT_PICK_ONE": string;
         "PREVIOUS_GARMENT": string;
         "NEXT_GARMENT": string;
+        "STEP_THROUGH": string;
+        "STEP_PREVIOUS": string;
+        "STEP_NEXT": string;
+        "MOVE_TO_DAY": string;
+        "SWAP_WITH_DAY": string;
         "NO_MATCHES": string;
         "WISHLIST_EMPTY": string;
         "WISHLIST_ADD": string;
@@ -612,6 +615,14 @@ export type I18nTranslations = {
         "LOOK_SHARE_AGAIN": string;
         "LOOK_COVER": string;
         "LOOK_EMPTY": string;
+        "DRESS_ME_TITLE": string;
+        "KEEP_HINT": string;
+        "CHANGE_BY_HAND": string;
+        "FITTING_START": string;
+        "FITTING_FINISH": string;
+        "FITTING_LAYER": string;
+        "CALENDAR_ADD": string;
+        "PLAN_MORE": string;
     };
 };
 /* prettier-ignore */
