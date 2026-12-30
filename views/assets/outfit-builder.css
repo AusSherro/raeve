@@ -226,6 +226,10 @@
   [data-empty] .fitting-save {
     display: none;
   }
+
+  .fitting-stage__patterns {
+    bottom: 6.75rem;
+  }
 }
 
 .fitting-save .btn {
