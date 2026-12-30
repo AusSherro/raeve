@@ -95,6 +95,24 @@ const PATTERNS = {
     folds: 'M44 66c-1 6-1 8 0 12 24 8 64 8 88 0 1-4 1-6 0-12',
     tape: 'M45 52c26 9 60 9 86 0l1 14c-24 9-64 9-88 0Z',
   },
+  // One of a pair: what you find when a page is missing
+  sock: {
+    hangs: 'clips',
+    size: [110, 170],
+    cloth: '#8fc7e8',
+    cut: 'M34 3h52l2 92c0 8 3 14 5 22 6 24-6 38-22 44l-34 9c-18 4-32-6-33-22-1-12 6-20 17-25 9-4 13-10 13-20Z',
+    folds: 'M34 26h53M35 58h52M35 72h52',
+    tape: 'M5 142c5 2 26 2 33 28-18 4-33-6-34-22Z',
+  },
+  // Raeve's computer has nodded off
+  mask: {
+    hangs: 'hook',
+    size: [180, 120],
+    cloth: '#b9a5e3',
+    cut: 'M90 42c30-12 62-10 74 2 10 12 10 40-2 56-14 18-44 20-60 2-6-6-18-6-24 0-16 18-46 16-60-2C6 84 6 56 16 44c12-12 44-14 74-2Z',
+    folds:
+      'M16 44C40-10 140-10 164 44M36 72c8 10 24 10 32 0M112 72c8 10 24 10 32 0M42 79l-4 7M52 81v8M62 79l4 7M118 79l-4 7M128 81v8M138 79l4 7',
+  },
   coat: {
     hangs: 'hanger',
     size: [150, 210],
@@ -134,6 +152,8 @@ const SCENES: Record<
   packing: ['hat', 'suitcase', 'tee'],
   wishlist: ['bag', 'heart', 'dress'],
   search: ['tee', 'lens', 'dress'],
+  missing: ['tee', 'sock', 'dress'],
+  asleep: ['tee', 'mask', 'trousers'],
   insights: ['tee', 'measure', 'trousers'],
 };
 

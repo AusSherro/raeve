@@ -24,7 +24,7 @@
       </div>
       {{else}}
       <h1><label for="start-name">{{t 'lang.START_TITLE'}}</label></h1>
-      <form method="POST" action="/profiles" data-done>
+      <form method="POST" action="/profiles" data-done="{{t 'lang.START_DONE'}}" data-cheer>
         <input id="start-name" name="name" class="start__name" maxlength="40" required autocomplete="given-name" autocapitalize="words" placeholder="{{t 'lang.NAME'}}" aria-describedby="start-hint" />
         <p id="start-hint">{{t 'lang.START_HINT'}}</p>
         <button type="submit" class="btn btn-primary btn-lg">{{t 'lang.START_OPEN'}}</button>

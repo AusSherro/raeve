@@ -30,16 +30,26 @@ test('no script is loaded under two addresses', async ({ page }) => {
   expect(new Set(paths).size).toBe(paths.length);
 });
 
-test('after an update, the next tap loads the whole page', async ({ page }) => {
-  await page.goto('/wardrobe');
-  await page.evaluate(() => {
-    const styles = document.querySelector<HTMLLinkElement>(
-      'link[href*="bundle.css"]',
-    )!;
-    styles.setAttribute('href', '/bundle.css?v=older');
-    document.documentElement.dataset.oldPage = '';
+test.describe('after an update', () => {
+  // Requests made by a service worker can't be changed below.
+  test.use({ serviceWorkers: 'block' });
+
+  test('the next tap loads the whole page', async ({ page }) => {
+    await page.goto('/wardrobe');
+    await page.evaluate(() => {
+      document.documentElement.dataset.oldPage = '';
+    });
+    await page.route('**/outfits', async (route) => {
+      const response = await route.fetch();
+      const html = await response.text();
+      await route.fulfill({
+        response,
+        body: html.replace(/bundle\.css\?v=\w+/, 'bundle.css?v=newer'),
+      });
+    });
+    await page.locator('a[href="/outfits"]:visible').first().click();
+    await expect(page).toHaveURL(/\/outfits$/);
+    await expect(page.locator('html[data-old-page]')).toHaveCount(0);
+    await expect(page.locator('link[href$="?v=newer"]')).toHaveCount(1);
   });
-  await page.locator('a[href="/outfits"]:visible').first().click();
-  await expect(page).toHaveURL(/\/outfits$/);
-  await expect(page.locator('html[data-old-page]')).toHaveCount(0);
 });
