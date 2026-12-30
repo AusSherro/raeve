@@ -132,23 +132,23 @@ function open(rail) {
   rail.addEventListener('pointerup', release);
   rail.addEventListener('pointercancel', release);
 
+  // Also runs once before the rail is first shown. Measuring it right here
+  // would lay out the whole page while nothing can be seen yet.
   new ResizeObserver(() => {
     if (!rail.clientWidth) return;
     measure();
-    if (!running) paint();
+    paint();
   }).observe(rail);
   new IntersectionObserver(([{ isIntersecting }]) => {
     onScreen = isIntersecting;
     if (onScreen) start();
   }).observe(rail);
 
-  measure();
   if (!stillness.matches) {
     // Far enough back that it stops with the first garment near the left edge
     speed = lastSpeed = -ARRIVE;
     place = (ARRIVE * ARRIVE) / (2 * BRAKE);
   }
-  paint();
   rail.classList.add('is-riding');
 
   // Don't set off before there is something to see
