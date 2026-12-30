@@ -1,6 +1,6 @@
 {{>navbar}}
 
-<main class="app-page form-page collection-form-page">
+<main class="app-page form-page collection-form-page" data-room="packing">
   <header class="form-page__header">
     {{#if list}}{{> back_link href=(concat '/packing/' list.id) label=(t 'lang.CANCEL')}}{{else}}{{> back_link href="/packing" label=(t 'lang.CANCEL')}}{{/if}}
     <h1 class="page-title">{{#if list}}{{t 'lang.EDIT_PACKING_LIST'}}{{else}}{{t 'lang.NEW_PACKING_LIST'}}{{/if}}</h1>

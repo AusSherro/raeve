@@ -1,0 +1,11 @@
+{{!-- A saved outfit on its own card. Params: outfit, schedule --}}
+<article class="outfit-tile">
+  <a href="/outfits/{{outfit.id}}" class="outfit-tile__canvas" data-tint="{{lookTint outfit.garments}}" data-lift="look" tabindex="-1" aria-hidden="true">
+    {{#if outfit.garments.length}}{{> look garments=outfit.garments}}{{else}}<span class="look look--empty">{{t 'lang.OUTFIT_EMPTY'}}</span>{{/if}}
+  </a>
+  <div class="outfit-tile__heading">
+    <h2><a href="/outfits/{{outfit.id}}" class="outfit-tile__title">{{#if outfit.name}}{{outfit.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</a></h2>
+    {{#if schedule}}{{> schedule_outfit outfitId=outfit.id name=outfit.name}}{{/if}}
+  </div>
+  {{#if outfit.notes}}<p class="outfit-tile__notes line-clamp-2">{{outfit.notes}}</p>{{/if}}
+</article>

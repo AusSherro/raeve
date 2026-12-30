@@ -29,6 +29,7 @@ export function buildShuffleView(
       id: garment.id,
       name: garment.name,
       category: garment.category,
+      color: garment.color,
       photo: garment.photo,
       kept: kept.includes(garment.id),
     })),
@@ -38,9 +39,11 @@ export function buildShuffleView(
     rating: ratingView(ids, suggestion.liked, 'today'),
     weather,
     weatherProblem: suggestion.weatherProblem,
-    placeName: suggestion.placeName,
+    // The town is enough; the state and country only helped to find it.
+    placeName: suggestion.placeName?.split(',')[0],
     unread: suggestion.unread,
     dress: chosen.dress,
+    builderHref: `/outfits/new?pieces=${ids.join(',')}`,
     dressOptions: [undefined, ...DRESS_LEVELS].map((level) => ({
       label: i18n.t(`lang.DRESS_${(level ?? 'any').toUpperCase()}`),
       href: link(level),

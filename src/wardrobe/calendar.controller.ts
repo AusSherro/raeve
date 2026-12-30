@@ -70,6 +70,21 @@ export class CalendarController {
     };
   }
 
+  /** Saved outfits to put on one day, for the calendar's picker. */
+  @Get('pick')
+  async pick(
+    @Query('date') date: string | undefined,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    if (!isDateString(date)) throw new BadRequestException('Invalid date');
+    return res.render('partials/day_picker', {
+      layout: false,
+      date,
+      outfits: await this.calendarService.findOutfitsForUser(this.userId(req)),
+    });
+  }
+
   @Post()
   async create(
     @Body()
@@ -85,7 +100,8 @@ export class CalendarController {
       },
       this.userId(req),
     );
-    if (req.headers['hx-request'] === 'true') {
+    // The outfit's own page stays put; the calendar's sheet shows the new entry
+    if (req.headers['hx-request'] && !req.headers['hx-boosted']) {
       return res.status(204).send();
     }
     return res.redirect(`/calendar?week=${body.week ?? body.date}`);

@@ -23,7 +23,7 @@ import { categoryIconName, iconSvg } from './graphics/icons';
 import { weatherArt } from './graphics/weather-art';
 import { emptyArt, standIn } from './graphics/empty-art';
 import type { DayWeather } from './wardrobe/suggest/weather.service';
-import { hangKind, lookSlot } from './wardrobe/garment-presentation';
+import { hangKind, lookSlot, lookTint } from './wardrobe/garment-presentation';
 import { timeAgo } from './wardrobe/time-ago';
 
 interface BlockHelperOptions {
@@ -259,6 +259,14 @@ async function bootstrap() {
     (category: string) => new hbs.handlebars.SafeString(standIn(category)),
   );
   hbs.registerHelper('hangKind', (category: string) => hangKind(category));
+  hbs.registerHelper('lookTint', (garments: Parameters<typeof lookTint>[0]) =>
+    lookTint(garments),
+  );
+  hbs.registerHelper(
+    'first',
+    (items: Iterable<unknown> | undefined, count: number) =>
+      [...(items ?? [])].slice(0, count),
+  );
   hbs.registerHelper(
     'inSlot',
     function (

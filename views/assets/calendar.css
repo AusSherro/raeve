@@ -1,0 +1,787 @@
+/* The calendar, its month of looks, and Plan my week. */
+.calendar-week-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.calendar-week-nav > .app-icon-button,
+.month__header .app-icon-button {
+  background: color-mix(in srgb, var(--paper) 65%, transparent);
+}
+
+.calendar-week-label {
+  margin-inline: 0.75rem;
+  font-size: 1.9rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.calendar-week-nav__today {
+  margin-left: auto;
+  background: color-mix(in srgb, var(--paper) 65%, transparent);
+}
+
+.calendar-week {
+  display: grid;
+}
+
+.calendar-day {
+  position: relative;
+  min-width: 0;
+}
+
+/* Days are the round size dividers that separate a shop rail. */
+.calendar-day__disc {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: var(--lift);
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 850;
+  line-height: 1;
+}
+
+.calendar-day--today .calendar-day__disc {
+  background: var(--tape);
+}
+
+.calendar-day--past .calendar-day__disc {
+  background: color-mix(in srgb, var(--paper) 60%, var(--wall));
+}
+
+.calendar-day__name {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.calendar-day--today .calendar-day__name {
+  font-weight: 800;
+}
+
+.calendar-day__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.calendar-entry-group {
+  position: relative;
+  border-radius: var(--radius-box);
+  background: var(--card, var(--paper));
+  box-shadow: var(--lift);
+}
+
+.calendar-entry {
+  display: block;
+  padding: 0.75rem;
+  color: inherit;
+}
+
+.calendar-entry__name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 750;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+.calendar-entry__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0 0.4rem 0.4rem;
+}
+
+.calendar-worn-form {
+  min-width: 0;
+  flex: 1;
+}
+
+.calendar-worn-toggle {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 75%, transparent);
+  font-size: 0.88rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.calendar-worn-toggle.is-worn {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* An empty day is a gap on the rail, waiting for an outfit. */
+.calendar-day__plan {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding-inline: 1.1rem;
+  border: 2px dashed color-mix(in srgb, var(--shade) 35%, transparent);
+  border-radius: var(--radius-box);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 0.92rem;
+  font-weight: 650;
+  transition: background-color 140ms;
+}
+
+@media (hover: hover) {
+  .calendar-day__plan:hover {
+    background: color-mix(in srgb, var(--paper) 60%, transparent);
+    color: var(--ink);
+  }
+}
+
+/* Once the day has an outfit, adding another shrinks to a plus. */
+.calendar-entry-group ~ .calendar-day__plan {
+  width: 2.75rem;
+  min-height: 2.75rem;
+  align-self: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.calendar-entry-group ~ .calendar-day__plan > span {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+/* The sheet for choosing a saved outfit */
+.day-picker {
+  display: flex;
+  max-width: 44rem;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.day-picker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.day-picker__header h2 {
+  font-size: 2.1rem;
+}
+
+.day-picker__looks {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  overflow-y: auto;
+  gap: 1rem 0.75rem;
+  padding: 0.35rem;
+}
+
+/* ── The month, as a diary of looks ───────────────────────────────────────── */
+.month {
+  margin-top: 3rem;
+}
+
+.month__header {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.month__title {
+  margin-right: auto;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+}
+
+.month__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: clamp(0.2rem, 0.6vw, 0.5rem);
+  table-layout: fixed;
+}
+
+.month__table th {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 650;
+  text-align: center;
+}
+
+.month__table td {
+  padding: 0;
+}
+
+.month__day {
+  position: relative;
+  display: grid;
+  aspect-ratio: 4 / 5;
+  border-radius: clamp(0.6rem, 1.4vw, 1.1rem);
+  background: color-mix(in srgb, var(--paper) 40%, transparent);
+  color: inherit;
+}
+
+.month__day[data-tint] {
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+
+.month__day .look {
+  align-self: end;
+  padding: 24% 5% 5%;
+  aspect-ratio: auto;
+  height: 100%;
+  grid-area: 1 / 1;
+}
+
+.month__day .look__piece {
+  filter: none;
+}
+
+.month__num {
+  z-index: 2;
+  padding: 0.3em 0.45em;
+  align-self: start;
+  justify-self: start;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.8vw, 1.5rem);
+  font-weight: 800;
+  grid-area: 1 / 1;
+  line-height: 1;
+}
+
+.cal-out-month {
+  opacity: 0.5;
+}
+
+.cal-today {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+.cal-today .month__num {
+  margin: 0.2em;
+  padding: 0.12em 0.35em;
+  border-radius: 999px;
+  background: var(--tape);
+}
+
+@media (hover: hover) {
+  .month__day {
+    transition: scale 260ms var(--spring);
+  }
+
+  .month__day:hover {
+    scale: 1.06;
+    z-index: 3;
+  }
+}
+
+/* ── Plan my week ─────────────────────────────────────────────────────────── */
+.plan-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--radius-box);
+  background: var(--paper);
+  box-shadow: var(--lift);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.plan-notice svg {
+  flex: none;
+}
+
+.plan-intro {
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.plan-intro > div:first-child {
+  display: grid;
+  max-width: 56ch;
+  gap: 0.35rem;
+}
+
+.plan-save {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Tapping the outfit itself says whether the day is wanted. */
+.plan-include {
+  position: relative;
+  display: block;
+  padding: 0.75rem;
+  cursor: pointer;
+}
+
+.plan-include__mark {
+  position: absolute;
+  z-index: 2;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 50%;
+  background: var(--paper);
+  color: transparent;
+  place-items: center;
+}
+
+.plan-include :checked + .plan-include__mark {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.plan-include:has(:focus-visible) {
+  border-radius: var(--radius-box);
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.plan-include .look {
+  transition: opacity 160ms;
+}
+
+.plan-include:has(input:not(:checked)) .look {
+  opacity: 0.3;
+}
+
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.plan-actions > .btn {
+  flex: 1 1 auto;
+  background: color-mix(in srgb, var(--paper) 75%, transparent);
+}
+
+.plan-actions .htmx-request {
+  opacity: 0.5;
+}
+
+:is(.plan-actions, .plan-more)[hidden] {
+  display: none;
+}
+
+.plan-more > summary {
+  display: flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  font-weight: 600;
+  list-style: none;
+}
+
+.plan-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.plan-more > summary svg {
+  transition: rotate 200ms;
+}
+
+.plan-more[open] > summary svg {
+  rotate: 180deg;
+}
+
+.plan-more[open] {
+  display: grid;
+  gap: 0.6rem;
+  padding-bottom: 0.4rem;
+}
+
+.plan-pieces {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.plan-why {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.plan-actions .outfit-rating {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.plan-actions [data-swap] {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+}
+
+.plan-actions [data-swap] svg {
+  border-radius: 0.4rem;
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
+}
+
+/* Two thumbs explain themselves; the words come once one is pressed. */
+.plan-actions .outfit-rating p {
+  flex: 1 0 100%;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.plan-actions .outfit-rating:not(:has([aria-pressed='true'])) p {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.plan-already,
+.plan-nothing {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.85rem 0.85rem;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.plan-nothing {
+  padding-top: 0.85rem;
+}
+
+/* Phones and upright tablets: the week's rail runs down the side. Today is
+   large, the other days are a line each. */
+@media (max-width: 1023px) {
+  .calendar-week {
+    gap: 0.9rem;
+  }
+
+  .calendar-day {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-content: start;
+    gap: 0.35rem 0.85rem;
+  }
+
+  .plan-save::before {
+    display: block;
+  }
+
+  .calendar-day::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: -0.9rem;
+    left: 1.5rem;
+    width: 0.5rem;
+    background: var(--rail-tube);
+    background: linear-gradient(
+      90deg,
+      #5d7468,
+      #f4f8f2 28%,
+      #cdd8cf 48%,
+      #6b8276 82%,
+      #42574b
+    );
+  }
+
+  .calendar-day:last-child::before {
+    bottom: 50%;
+  }
+
+  .calendar-day__name {
+    display: contents;
+  }
+
+  .calendar-day__name > :last-child {
+    align-self: center;
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .calendar-day__disc {
+    grid-row: 1;
+  }
+
+  .calendar-day__body {
+    grid-column: 2;
+  }
+
+  .calendar-day > .day-weather {
+    align-self: center;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .calendar-day:not(.calendar-day--today) .calendar-entry {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.9rem;
+    padding: 0.5rem 3.25rem 0.5rem 0.5rem;
+  }
+
+  .calendar-day:not(.calendar-day--today) .calendar-entry__actions {
+    position: absolute;
+    right: 0;
+    bottom: 0.1rem;
+    left: 8rem;
+  }
+
+  .calendar-day:not(.calendar-day--today) .calendar-entry__name {
+    padding-bottom: 2.25rem;
+  }
+
+  /* The grip takes the free corner: three buttons don't fit in one row. */
+  .calendar-day:not(.calendar-day--today) .calendar-entry__actions [data-move] {
+    position: absolute;
+    right: 0.4rem;
+    bottom: 100%;
+  }
+
+  /* What's over stays small, so today is near the top. */
+  .calendar-day--past .calendar-entry.calendar-entry {
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+  }
+
+  .calendar-day--past .calendar-entry__actions.calendar-entry__actions {
+    left: 5.25rem;
+  }
+
+  .calendar-day--past .calendar-entry__name {
+    overflow: hidden;
+    font-size: 1.35rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .calendar-day--today .calendar-entry .look {
+    max-width: 19rem;
+    margin-inline: auto;
+  }
+
+  .calendar-day--today .calendar-entry__name {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+  }
+
+  /* A free day only needs its number and a plus. */
+  .calendar-day--free .calendar-day__body {
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .calendar-day--free .calendar-day__plan {
+    min-height: 2.75rem;
+    border-radius: 999px;
+  }
+
+  .calendar-day--free.calendar-day--past .calendar-day__plan {
+    border-color: transparent;
+  }
+
+  .calendar-entry-group ~ .calendar-day__plan {
+    position: absolute;
+    top: 3.9rem;
+    left: 0.375rem;
+    background: var(--wall-lit);
+  }
+
+  .plan-suggestion {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    padding-right: 0.75rem;
+  }
+
+  .plan-suggestion > .plan-include {
+    grid-row: 1 / span 2;
+  }
+
+  .plan-suggestion > .plan-actions {
+    align-self: end;
+  }
+
+  .plan-suggestion > .plan-more {
+    align-self: start;
+  }
+
+  .plan-suggestion:has(.plan-more[open]) > .plan-actions {
+    grid-row: 1;
+  }
+
+  .plan-suggestion > .plan-more[open] {
+    grid-column: 2;
+  }
+
+  .plan-week .calendar-day:not(.calendar-day--today) .plan-already {
+    position: absolute;
+    bottom: 0;
+    left: 8.4rem;
+    padding: 0 0 0.75rem;
+  }
+
+  .plan-save {
+    position: fixed;
+    z-index: 30;
+    right: var(--gutter);
+    bottom: calc(
+      var(--app-dock-height) + env(safe-area-inset-bottom, 0px) + 0.4rem
+    );
+    left: var(--gutter);
+  }
+
+  .plan-save .btn {
+    flex: 1;
+    padding-inline: 0.75rem;
+  }
+
+  .calendar-page:has(.plan-save) {
+    padding-bottom: calc(var(--app-dock-height) + 6.5rem);
+  }
+}
+
+/* An upright tablet has room for two days side by side. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .calendar-week {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.5rem;
+  }
+
+  .calendar-day::before {
+    bottom: -1.25rem;
+  }
+
+  .calendar-day--today {
+    grid-row: span 2;
+  }
+
+  .plan-week .calendar-day--today {
+    grid-row: auto;
+  }
+}
+
+/* Seven days along one rail. The dock is in the header here. */
+@media (min-width: 1024px) {
+  .month__day {
+    aspect-ratio: 1;
+  }
+
+  .month__day .look {
+    padding: 8% 12% 6%;
+  }
+
+  .calendar-week {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .calendar-day::before {
+    content: '';
+    position: absolute;
+    top: 1.45rem;
+    right: -100vw;
+    left: -100vw;
+    height: 0.6rem;
+    background: var(--rail-tube);
+  }
+
+  .calendar-day__name {
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .calendar-day > .day-weather {
+    display: flex;
+    justify-content: center;
+    margin: -0.35rem 0 0.75rem;
+  }
+
+  .calendar-entry__name {
+    margin-top: 0.6rem;
+  }
+
+  .calendar-day--free .calendar-day__plan {
+    aspect-ratio: 4 / 5;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.75rem;
+    text-align: center;
+  }
+
+  .plan-intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .plan-save {
+    flex: none;
+  }
+
+  .plan-suggestion {
+    padding-bottom: 0.4rem;
+  }
+
+  .plan-suggestion > :is(.plan-actions, .plan-more) {
+    padding-inline: 0.6rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .calendar-week-label {
+    font-size: 1.55rem;
+  }
+
+  .month__day .look__side {
+    display: none;
+  }
+
+  .month__day .look__body:not(:has(.look__piece)) + .look__side {
+    display: flex;
+  }
+}

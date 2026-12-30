@@ -22,27 +22,19 @@
 
     <fieldset class="collection-picker">
       <legend class="field-label">{{t 'lang.COLLECTION_OUTFITS'}}</legend>
-      <div class="collection-picker__list">
+      {{#if outfits.length}}
+      <div class="look-choices">
         {{#each outfits}}
-        <label class="collection-picker__option">
-          {{#ifContains ../selectedOutfitIds this.id}}
-          <input type="checkbox" name="outfitIds" value="{{this.id}}" class="checkbox checkbox-primary" checked />
-          {{else}}
-          <input type="checkbox" name="outfitIds" value="{{this.id}}" class="checkbox checkbox-primary" />
-          {{/ifContains}}
-          <span class="collection-picker__name">{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</span>
-          {{#if this.garments.length}}
-          <span class="collection-picker__count">{{this.garments.length}}</span>
-          {{/if}}
-        </label>
-        {{else}}
-        <p>{{t 'lang.NO_OUTFITS'}} <a href="/outfits/new" class="link">{{t 'lang.ADD_FIRST_OUTFIT'}}</a></p>
+        {{#ifContains ../selectedOutfitIds this.id}}{{> look_choice outfit=this checked=true}}{{else}}{{> look_choice outfit=this}}{{/ifContains}}
         {{/each}}
       </div>
+      {{else}}
+      <p>{{t 'lang.NO_OUTFITS'}} <a href="/outfits/new" class="link">{{t 'lang.ADD_FIRST_OUTFIT'}}</a></p>
+      {{/if}}
     </fieldset>
 
-    <div class="garment-form__actions">
-      <button type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
+    <div class="garment-form__actions thumb-bar">
+      <button type="submit" class="btn btn-primary btn-lg">{{t 'lang.SAVE'}}</button>
     </div>
   </form>
 </main>

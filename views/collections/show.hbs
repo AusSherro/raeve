@@ -4,44 +4,32 @@
   <header class="form-page__header">
     {{> back_link href='/collections' label=(t 'lang.COLLECTIONS')}}
     <h1 class="page-title flex-1">{{collection.name}}</h1>
-    <a href="/collections/{{collection.id}}/edit" class="btn btn-outline">{{t 'lang.EDIT'}}</a>
-    {{#if collection.outfits.length}}
-    <a href="/look-book/collections/{{collection.id}}" class="btn btn-primary">{{t 'lang.LOOK_BOOK'}}</a>
-    {{/if}}
   </header>
 
-  {{#if collection.description}}
-  <p class="lede">{{collection.description}}</p>
-  {{/if}}
+  <div class="collection-intro">
+    {{#if collection.description}}<p>{{collection.description}}</p>{{/if}}
+    <div class="collection-intro__actions">
+      {{#if collection.outfits.length}}
+      <a href="/look-book/collections/{{collection.id}}" class="btn btn-primary">{{icon 'share' class='size-5'}} {{t 'lang.LOOK_BOOK'}}</a>
+      {{/if}}
+      <a href="/collections/{{collection.id}}/edit" class="btn btn-outline">{{icon 'edit' class='size-5'}} {{t 'lang.EDIT'}}</a>
+    </div>
+  </div>
 
   {{#if collection.outfits.length}}
-  <h2 class="sr-only">{{t 'lang.COLLECTION_OUTFITS'}} ({{collection.outfits.length}})</h2>
   <div class="outfit-gallery">
-    {{#each collection.outfits}}
-    <article class="outfit-tile">
-      <a href="/outfits/{{this.id}}" class="outfit-tile__canvas" data-lift="look" tabindex="-1" aria-hidden="true">
-        {{> look garments=this.garments}}
-      </a>
-      <h3 class="outfit-tile__heading"><a href="/outfits/{{this.id}}" class="outfit-tile__title">{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</a></h3>
-      {{#if this.notes}}
-      <p class="outfit-tile__notes line-clamp-2">{{this.notes}}</p>
-      {{/if}}
-    </article>
-    {{/each}}
+    {{#each collection.outfits}}{{> outfit_tile outfit=this}}{{/each}}
   </div>
   {{else}}
   <div class="wardrobe-empty on-rail">
-    <span class="hang hang--hanger" data-hang aria-hidden="true"><span class="hang__hook"></span></span>
+    {{> empty_art name='outfits'}}
     <p>{{t 'lang.NO_OUTFITS'}}</p>
   </div>
   {{/if}}
 
-  <div class="collection-show__danger">
-    <button class="btn btn-error btn-outline" hx-delete="/collections/{{collection.id}}"
-      hx-confirm="{{t 'lang.CONFIRM_DELETE'}}" hx-indicator="#loading">
-      {{t 'lang.DELETE'}}
-    </button>
-  </div>
+  <button type="button" class="quiet-delete" hx-delete="/collections/{{collection.id}}" hx-confirm="{{t 'lang.CONFIRM_DELETE'}}" hx-indicator="#loading">
+    {{icon 'trash' class='size-5'}} {{t 'lang.DELETE'}}
+  </button>
 </main>
 
 {{>dock}}

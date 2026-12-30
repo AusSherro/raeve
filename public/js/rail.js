@@ -205,6 +205,8 @@ document.addEventListener(
   true,
 );
 document.addEventListener('htmx:afterSettle', fitAll);
+// The outfit builder changes a look without loading a page.
+document.addEventListener('look:changed', fitAll);
 
 let resizeTimer;
 window.addEventListener('resize', () => {

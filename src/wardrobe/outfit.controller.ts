@@ -9,7 +9,6 @@ import {
   Param,
   ParseIntPipe,
   Post,
-  Query,
   Render,
   Req,
   Res,
@@ -60,19 +59,14 @@ export class OutfitController {
   @Render('outfits/form')
   async newForm(@Req() req: Request, @I18n() i18n: I18nContext) {
     const garments = await this.garmentService.findAll(this.userId(req));
-    const categoryRows = this.outfitService.buildCategoryRows(
-      garments,
-      [],
-      i18n,
-    );
-    const scheduleDate = (req.query['scheduleDate'] as string) || null;
-    const returnTo = localPath(req.query['returnTo'], '/outfits');
+    // Carried over from a suggestion, to change by hand
+    const wanted = this.idList(req.query['pieces']);
     return {
       outfit: null,
-      scheduleDate,
-      returnTo,
-      categoryRows,
-      allCategoryRows: categoryRows,
+      scheduleDate: (req.query['scheduleDate'] as string) || null,
+      returnTo: localPath(req.query['returnTo'], '/outfits'),
+      trays: this.outfitService.buildTrays(garments, i18n),
+      picked: garments.filter(({ id }) => wanted.includes(id)),
     };
   }
 
@@ -115,23 +109,6 @@ export class OutfitController {
       return res.redirect(week ? `/calendar?week=${week}` : '/calendar');
     }
     return res.redirect(`/outfits/${outfit.id}`);
-  }
-
-  @Get('row-fragment')
-  async rowFragment(
-    @Query('category') category: string,
-    @Query('index') indexStr: string,
-    @Req() req: Request,
-    @Res() res: Response,
-    @I18n() i18n: I18nContext,
-  ) {
-    if (!category?.trim()) return res.status(400).send();
-    const garments = await this.garmentService.findAll(this.userId(req));
-    const items = garments.filter((g) => g.category === category);
-    const count = items.length;
-    const idx = Math.min(Math.max(parseInt(indexStr) || 0, 0), count);
-    const row = this.outfitService.buildRow(category, items, idx, i18n);
-    return res.render('partials/outfit_row', { layout: false, row });
   }
 
   @Get('shuffle')
@@ -188,20 +165,14 @@ export class OutfitController {
       ...owned,
       ...outfit.garments.getItems().filter((g) => !ownedIds.has(g.id)),
     ];
-    const selectedGarmentIds = outfit.garments.getItems().map((g) => g.id);
     const returnTo = localPath(req.query['returnTo'], `/outfits/${id}`);
     const returnToWeek = (req.query['returnToWeek'] as string) || null;
     return {
       outfit,
       returnTo,
       returnToWeek,
-      categoryRows: this.outfitService.buildCategoryRows(
-        garments,
-        selectedGarmentIds,
-        i18n,
-        outfit.slots,
-      ),
-      allCategoryRows: this.outfitService.buildCategoryRows(garments, [], i18n),
+      trays: this.outfitService.buildTrays(garments, i18n),
+      picked: this.outfitService.pickedPieces(outfit),
     };
   }
 

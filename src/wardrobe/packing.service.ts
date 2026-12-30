@@ -44,7 +44,7 @@ export class PackingService {
   /** Newest trips first; lists without dates come last. */
   async findAll(userId?: number): Promise<PackingList[]> {
     const lists = await this.em.find(PackingList, this.ownedBy(userId), {
-      populate: ['items'],
+      populate: ['items', 'items.garment', 'items.garment.photo'],
     });
     return lists.sort(
       (a, b) =>
@@ -190,7 +190,10 @@ export class PackingService {
         this.garmentService.withVisibility({ wishlist: false }, userId),
         { populate: ['photo'], orderBy: { category: 'ASC', id: 'DESC' } },
       ),
-      this.em.find(Outfit, owned, { orderBy: { id: 'DESC' } }),
+      this.em.find(Outfit, owned, {
+        populate: ['garments', 'garments.photo'],
+        orderBy: { id: 'DESC' },
+      }),
       this.em.find(Collection, owned, { orderBy: { name: 'ASC' } }),
       this.findPlannedOutfits(list, userId),
     ]);

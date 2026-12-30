@@ -138,7 +138,7 @@ test.describe('Outfit suggestions', () => {
 test.describe('Calendar', () => {
   test('can navigate to calendar page', async ({ page }) => {
     await page.goto('/calendar');
-    await expect(page.locator('h1')).toContainText('Outfit calendar');
+    await expect(page.locator('h1')).toContainText('Calendar');
   });
 
   test('calendar shows week navigation', async ({ page }) => {
@@ -209,7 +209,7 @@ test.describe('Week planner', () => {
     await expect(page.locator('h1')).toContainText('Plan the week');
     await expect(page.locator('input[name="day"]')).toHaveCount(7);
 
-    await page.locator('input[name="save"]').nth(6).uncheck();
+    await page.locator('.plan-include').nth(6).click();
     await page.getByRole('button', { name: /^Swap/ }).first().click();
     await expect(page).toHaveURL(new RegExp(`swap=${from}`));
     await expect(page.locator('input[name="save"]:checked')).toHaveCount(6);

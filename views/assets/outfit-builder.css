@@ -1,0 +1,296 @@
+/* The outfit builder: a stage with the look on it, and trays of clothes to put
+   on. public/js/fitting.js does the dressing. */
+.outfit-form-page {
+  --page-width: 90rem;
+}
+
+.outfit-builder {
+  display: grid;
+  gap: 1rem clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+}
+
+.outfit-builder__details {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.fitting-stage {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  view-transition-name: none;
+}
+
+.fitting-stage__step {
+  z-index: 2;
+  background: color-mix(in srgb, var(--paper) 75%, transparent);
+}
+
+.fitting-stage__look [data-piece] {
+  cursor: pointer;
+}
+
+/* Only the piece that was just put on arrives. */
+@keyframes put-on {
+  from {
+    opacity: 0;
+    translate: 0 -0.75rem;
+    rotate: 2deg;
+  }
+}
+
+.fitting-stage__look .is-new {
+  animation: put-on 420ms var(--spring);
+}
+
+.fitting-stage__look {
+  position: relative;
+}
+
+.fitting-stage .fitting-stage__patterns {
+  position: absolute;
+  inset: 3% 4% 3.75rem;
+  display: none;
+  width: auto;
+  height: auto;
+  aspect-ratio: auto;
+  gap: 6%;
+  opacity: 0.75;
+}
+
+[data-empty] .fitting-stage .fitting-stage__patterns {
+  display: flex;
+}
+
+.fitting-stage__hint {
+  position: absolute;
+  right: 1rem;
+  bottom: 4.75rem;
+  left: 1rem;
+  display: none;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 800;
+  line-height: 0.9;
+  pointer-events: none;
+  text-align: center;
+  text-wrap: balance;
+}
+
+[data-empty] .fitting-stage__hint {
+  display: flex;
+}
+
+.fitting-stage__tools {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.fitting-stage__tools .btn {
+  background: color-mix(in srgb, var(--paper) 75%, transparent);
+}
+
+[data-empty] [data-clear] {
+  visibility: hidden;
+}
+
+.fitting-tabs {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.35rem;
+  margin-inline: calc(var(--side) * -1);
+  padding: 0.25rem var(--side);
+  scrollbar-width: none;
+}
+
+.fitting-tabs [role='tab'] {
+  position: relative;
+  display: inline-flex;
+  min-height: 2.75rem;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 65%, transparent);
+  cursor: pointer;
+  font-size: 0.92rem;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+.fitting-tabs svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.fitting-tabs [aria-selected='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Something from this tray is on. */
+.fitting-tabs [data-worn]::after {
+  content: '';
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--tape-deep);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.fitting-tray {
+  position: relative;
+  display: grid;
+  overflow: auto;
+  gap: 0.6rem;
+  padding: 0.35rem;
+  scrollbar-width: thin;
+}
+
+.fitting-tray[hidden] {
+  display: none;
+}
+
+.tray-piece {
+  display: flex;
+  min-width: 0;
+  cursor: pointer;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: left;
+}
+
+.tray-piece__cloth {
+  transition:
+    box-shadow 160ms,
+    scale 260ms var(--spring);
+}
+
+.tray-piece__cloth svg {
+  width: 45%;
+  height: auto;
+}
+
+.tray-piece__name {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tray-piece:active .tray-piece__cloth {
+  scale: 0.94;
+}
+
+.tray-piece[aria-pressed='true'] .tray-piece__cloth {
+  background: var(--tape);
+  box-shadow: 0 0 0 2.5px var(--ink);
+}
+
+.fitting-layer {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-self: start;
+  gap: 0.65rem;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+
+.outfit-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+
+.outfit-fields__notes {
+  grid-column: 1 / -1;
+}
+
+.fitting-save {
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* Nothing to save yet, so on a phone it doesn't float over the clothes. */
+@media (max-width: 1023px) {
+  [data-empty] .fitting-save {
+    position: static;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+.fitting-save .btn {
+  width: 100%;
+}
+
+#outfit-empty:not([hidden]) {
+  padding: 0.75rem 1.1rem;
+  border-radius: var(--radius-field);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+/* Phones: the look, the tabs and the tray share one screen, and the look stays
+   put while the tray slides under it. */
+@media (max-width: 719px) {
+  .fitting-stage {
+    grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+    padding: 0.6rem 0.4rem;
+  }
+
+  .fitting-stage .look:not(.fitting-stage__patterns) {
+    max-width: none;
+    width: auto;
+    height: 38dvh;
+  }
+
+  .fitting-tray {
+    grid-auto-columns: 6rem;
+    grid-auto-flow: column;
+    margin-inline: calc(var(--side) * -1);
+    padding-inline: var(--side);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .outfit-form-page .form-page__header {
+    margin-bottom: 0.75rem;
+  }
+}
+
+@media (min-width: 720px) {
+  .outfit-builder {
+    grid-template-columns: minmax(0, 1.1fr) minmax(19rem, 1fr);
+  }
+
+  .fitting-stage {
+    position: sticky;
+    top: calc(var(--app-header-height) + 1rem);
+  }
+
+  .fitting-tabs {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+  }
+
+  .fitting-tray {
+    max-height: max(18rem, 46dvh);
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    margin: -0.35rem;
+  }
+}
