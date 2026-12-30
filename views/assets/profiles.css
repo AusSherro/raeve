@@ -190,21 +190,54 @@
   font-size: 3.6rem;
 }
 
+/* The blank tag at the end of the rail. */
+.profile-new .profile-choice {
+  gap: 0.85rem;
+  padding-inline: 1.1rem;
+  cursor: default;
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+.profile-new input {
+  width: 100%;
+  padding: 0.1rem 0.25rem 0.2rem;
+  border-bottom: 2.5px solid var(--ink);
+  font-size: 1.75rem !important;
+  font-weight: 700;
+  text-align: center;
+}
+
+.profile-new input::placeholder {
+  color: color-mix(in srgb, var(--ink) 62%, var(--paper));
+  font-weight: 500;
+}
+
+.profile-new input:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--tape) 22%, transparent);
+  box-shadow: none;
+}
+
+.profile-new .btn {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+}
+
 /* ── Add and edit ─────────────────────────────────────────────────────────── */
-.profile-panel {
-  max-width: 44rem;
-  border-top: 1px solid var(--line);
-}
-
-.profile-panel:last-of-type {
-  border-bottom: 1px solid var(--line);
-}
-
 .profile-panel > summary {
-  min-height: 3.25rem;
-  padding-block: 0.85rem;
-  cursor: pointer;
-  font-weight: 600;
+  list-style: none;
+}
+
+.profile-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.profile-panel[open] > summary {
+  margin-bottom: 1.5rem;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .profile-form {

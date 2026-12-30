@@ -1,0 +1,500 @@
+/* One garment's own page: it hangs on the rail, its swing tag measures the
+   wears, its sewn-in label holds the facts, and its outfits follow below. */
+.garment-detail-page {
+  --page-width: 84rem;
+}
+
+.garment-detail-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.garment-detail-bar .back-link {
+  margin-left: -0.75rem;
+}
+
+.garment-detail-bar__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.garment-detail-bar__tools .btn {
+  margin-left: 0.5rem;
+}
+
+.more-menu__list > .garment-delete {
+  color: var(--thread);
+}
+
+.garment-detail-layout {
+  display: grid;
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.garment-detail-media {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.garment-stage .hang {
+  width: min(100%, 36rem, 64dvh);
+  margin-inline: auto;
+}
+
+/* rail.js measures these right after changing them. Reduced motion gives
+   everything a very short transition, which would make them zero high. */
+.garment-stage :is(.hang, .hang__box) {
+  transition: none !important;
+}
+
+/* An empty bag or shoebox needn't fill the wall. */
+.garment-stage .hang--bagged {
+  width: min(100%, 17rem, 40dvh);
+}
+
+.garment-stage .hang__hook {
+  max-width: 17rem;
+}
+
+#garment-main-image {
+  view-transition-name: garment;
+}
+
+.garment-detail-info {
+  display: grid;
+  min-width: 0;
+  gap: 1.5rem;
+}
+
+.garment-detail-kind {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.garment-detail-name {
+  margin-top: 0.25rem;
+  font-size: clamp(3.25rem, 6vw, 5.25rem);
+  font-weight: 850;
+  letter-spacing: -0.015em;
+  line-height: 0.84;
+  overflow-wrap: anywhere;
+}
+
+.garment-check {
+  width: 100%;
+  margin-top: 1.25rem;
+}
+
+/* ── Wears, measured in tape ──────────────────────────────────────────────── */
+.garment-wear {
+  margin-top: 1.25rem;
+}
+
+.garment-wear__log .btn-primary {
+  width: 100%;
+}
+
+.garment-wear__log.worn-today {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.worn-today p {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* --n of --max is unrolled. Ten numbered marks, five small ones between each. */
+.tape {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 2.9rem;
+  margin-block: 1.5rem 1.25rem;
+  border-radius: 0.3rem;
+  background:
+    linear-gradient(90deg, transparent calc(100% - 1.5px), var(--ink) 0) 0 0 /
+      10% 1.1rem repeat-x,
+    linear-gradient(90deg, transparent calc(100% - 1px), var(--ink-soft) 0) 0
+      0 / 2% 0.5rem repeat-x,
+    linear-gradient(
+      90deg,
+      var(--tape) calc(100% * var(--n) / var(--max)),
+      var(--ink) 0 calc(100% * var(--n) / var(--max) + 3px),
+      color-mix(in srgb, var(--tape) 24%, transparent) 0
+    );
+}
+
+.tape ol {
+  display: grid;
+  height: 100%;
+  align-items: end;
+  grid-template-columns: repeat(10, 1fr);
+}
+
+.tape li {
+  padding: 0 0.3rem 0.2rem 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 750;
+  line-height: 1;
+  text-align: right;
+}
+
+/* A count out of a total, with one mark for each garment. */
+.tape--slim {
+  height: 1.1rem;
+  margin: 0;
+  background:
+    linear-gradient(90deg, transparent calc(100% - 1.5px), var(--ink) 0) 0 0 /
+      calc(100% / var(--max)) 0.55rem repeat-x,
+    linear-gradient(
+      90deg,
+      var(--tape) calc(100% * var(--n) / var(--max)),
+      color-mix(in srgb, var(--tape) 24%, transparent) 0
+    );
+}
+
+.garment-wear__figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.garment-wear__figures > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.garment-wear__figures strong {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 850;
+  letter-spacing: -0.01em;
+  line-height: 0.85;
+}
+
+.garment-wear__figures span,
+.garment-wear__hint {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.garment-wear__hint {
+  margin-top: 0.6rem;
+}
+
+/* ── The label sewn inside ────────────────────────────────────────────────── */
+.care-label {
+  position: relative;
+  padding: 2rem clamp(1.25rem, 3vw, 2.25rem) 1.5rem;
+  border-radius: 0.35rem;
+  background: var(--paper);
+  box-shadow: var(--lift);
+}
+
+/* The two stitched ends that hold it in the seam. */
+.care-label::before {
+  content: '';
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  left: 0.65rem;
+  border-top: 2px dashed color-mix(in srgb, var(--thread) 65%, transparent);
+}
+
+.care-label:not(:has(> .care-label__brand, dl > div, > .garment-notes)) {
+  display: none;
+}
+
+.care-label__brand {
+  margin-bottom: 1.1rem;
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+.garment-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.garment-facts__wide {
+  grid-column: 1 / -1;
+}
+
+.garment-facts dt {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.garment-facts dd {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.garment-notes {
+  max-width: 60ch;
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.garment-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 1.1rem;
+}
+
+.garment-detail-tags span {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--wall-lit);
+  font-size: 0.85rem;
+}
+
+/* ── Its photos ───────────────────────────────────────────────────────────── */
+.photo-tray {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+}
+
+.photo-tray__tools {
+  width: 100%;
+}
+
+.photo-tray__tools > summary {
+  display: flex;
+  width: max-content;
+  margin-inline: auto;
+  list-style: none;
+}
+
+.photo-tray__tools > summary::-webkit-details-marker {
+  display: none;
+}
+
+.photo-tray__body {
+  display: grid;
+  margin-top: 0.75rem;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-box);
+  background: color-mix(in srgb, var(--paper) 65%, transparent);
+}
+
+/* One photo needs no choosing, and none of them need managing, until then. */
+.photo-tray:not(:has(> .photo-tray__tools[open]))
+  > .garment-gallery:not(:has(> :nth-child(2))),
+.photo-tray:not(:has(> .photo-tray__tools[open])) .garment-gallery__actions {
+  display: none;
+}
+
+.garment-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.garment-gallery__item {
+  width: 5.75rem;
+}
+
+.garment-gallery__thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  cursor: pointer;
+  padding: 0.4rem;
+  border-radius: var(--radius-field);
+  background: var(--paper);
+}
+
+.garment-gallery__thumb.is-active {
+  box-shadow: 0 0 0 3px var(--tape);
+}
+
+.garment-gallery__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.garment-gallery__actions {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.garment-gallery__badge {
+  padding-left: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.garment-gallery__action {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+  place-items: center;
+}
+
+.garment-gallery__action--danger {
+  color: var(--thread);
+}
+
+.garment-photo-update {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* ── Outfits it's in ──────────────────────────────────────────────────────── */
+.garment-looks {
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+
+.garment-looks > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.garment-looks h2 {
+  font-size: clamp(2.25rem, 4vw, 3rem);
+}
+
+/* Runs off the side of the screen, like the rail. */
+.garment-looks__list {
+  display: grid;
+  overflow-x: auto;
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 0.25rem var(--gutter) 1.75rem;
+  gap: 1rem;
+  grid-auto-columns: clamp(11rem, 22vw, 15rem);
+  grid-auto-flow: column;
+  justify-content: start;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.garment-looks__list li {
+  scroll-snap-align: start;
+}
+
+.garment-looks__canvas {
+  display: block;
+  aspect-ratio: 4 / 5;
+  padding: 0.9rem;
+  border-radius: var(--radius-box);
+  background: var(--paper);
+  box-shadow: var(--lift);
+}
+
+.garment-looks__name {
+  display: block;
+  padding-top: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+/* Only its pencil, so everything fits beside the arrows. */
+@media (max-width: 479px) {
+  .garment-detail-bar__tools .garment-edit {
+    width: 2.75rem;
+    padding: 0;
+    margin-left: 0.25rem;
+  }
+
+  .garment-edit span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 719px) {
+  /* What it is and "Wore it today" come straight after the garment; managing
+     its photos comes last. */
+  .garment-detail-layout {
+    gap: 1.5rem;
+  }
+
+  .garment-detail-media {
+    display: contents;
+  }
+
+  .garment-detail-info {
+    order: 1;
+  }
+
+  .garment-looks {
+    order: 2;
+    margin-top: 1rem;
+  }
+
+  .photo-tray {
+    order: 3;
+  }
+
+  .garment-stage .hang {
+    width: min(100%, 27rem, 33dvh);
+  }
+
+  .garment-stage .hang--bagged {
+    width: 24dvh;
+  }
+
+  /* Below the garment the tag has no rail to hang from. */
+  :is(.garment-detail-info, .shop-check__answer) .swing-tag--strung::after {
+    display: none;
+  }
+
+  .garment-detail-name {
+    font-size: clamp(3rem, 14vw, 4rem);
+  }
+}
+
+@media (min-width: 720px) {
+  .garment-detail-layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(20rem, 1fr);
+  }
+
+  .garment-detail-info {
+    margin-top: 3.75rem;
+  }
+}

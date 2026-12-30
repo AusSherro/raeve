@@ -106,6 +106,9 @@ export const wireUpShopLink = (photoPicker) => {
     }
   };
 
+  root.addEventListener('toggle', () => {
+    if (root.open && !input.value) input.focus();
+  });
   button.addEventListener('click', start);
   input.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter') return;

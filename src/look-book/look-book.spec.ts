@@ -1,9 +1,19 @@
 import sharp from 'sharp';
-import { arrange, bounds, divide, realSize, type Shape } from './arrange';
-import { composeCover, composeLook, LOOK_STYLES, PAGE } from './compose-look';
-import { fitText, textWidth } from './lettering';
+import {
+  arrange,
+  bounds,
+  cluster,
+  divide,
+  realSize,
+  type Shape,
+} from './arrange';
+import { composeCover, composeLook, LOOK_STYLES } from './compose-look';
+import { findSpot, findSpotOn, PageMap } from './labels';
+import { FACES, fitText, hasOwnFont, textWidth } from './lettering';
 import { picturePdf } from './picture-pdf';
 import { type LookGarment, preparePiece } from './pieces';
+import { pickBackdrop } from './look-colors';
+import { PAGE } from './scenery';
 
 const AREA = { x: 100, y: 50, width: 1000, height: 1200 };
 
@@ -88,6 +98,18 @@ describe('arrange', () => {
     expect(apart).toBe(true);
   });
 
+  it('piles pieces up inside the space', () => {
+    for (let count = 1; count <= outfit.length; count++) {
+      const placed = cluster(outfit.slice(0, count), AREA);
+      const box = bounds(placed);
+      expect(placed).toHaveLength(count);
+      expect(box.x).toBeGreaterThanOrEqual(AREA.x - 1);
+      expect(box.y).toBeGreaterThanOrEqual(AREA.y - 1);
+      expect(box.width).toBeLessThanOrEqual(AREA.width + 1);
+      expect(box.height).toBeLessThanOrEqual(AREA.height + 1);
+    }
+  });
+
   it('divides the space without gaps or overlaps', () => {
     for (let count = 1; count <= outfit.length; count++) {
       const panels = divide(outfit.slice(0, count), AREA);
@@ -98,7 +120,84 @@ describe('arrange', () => {
   });
 });
 
+describe('labels', () => {
+  const size = { width: 150, height: 60 };
+  const everywhere = { x: 0, y: 0, ...PAGE };
+  const reach = { gap: 20, reach: 200 };
+
+  it('go beside their piece without covering anything', async () => {
+    const map = new PageMap(PAGE);
+    const block = (
+      width: number,
+      height: number,
+      left: number,
+      top: number,
+    ) => ({
+      width,
+      height,
+      left,
+      top,
+      data: Buffer.alloc(width * height * 4, 255),
+    });
+    await map.add(0, block(300, 600, 300, 300));
+    await map.add(1, block(300, 600, 900, 300));
+    const spots = [0, 1, 0].map((i) =>
+      findSpot(map, i, size, everywhere, reach),
+    );
+    const apart = (a: typeof everywhere, b: typeof everywhere) =>
+      a.x + a.width <= b.x ||
+      b.x + b.width <= a.x ||
+      a.y + a.height <= b.y ||
+      b.y + b.height <= a.y;
+    const boxes = spots.map((spot) => ({ ...everywhere, ...spot?.box }));
+    expect(apart(boxes[0], boxes[2])).toBe(true);
+    for (const box of boxes) {
+      expect(apart(box, { x: 300, y: 300, width: 300, height: 600 })).toBe(
+        true,
+      );
+    }
+    map.block(everywhere);
+    expect(findSpot(map, 0, size, everywhere, reach)).toBeNull();
+  });
+
+  it('names a piece narrower than its label', async () => {
+    const map = new PageMap(PAGE);
+    const strip = { width: 210, height: 600, left: 600, top: 600 };
+    await map.add(0, { ...strip, data: Buffer.alloc(210 * 600 * 4, 255) });
+    const box = findSpotOn(map, 0, { width: 300, height: 60 });
+    expect(box).toMatchObject({ width: 300, height: 60 });
+    expect(box?.y).toBeGreaterThanOrEqual(600);
+    map.block({ x: 0, y: 0, ...PAGE });
+    expect(findSpotOn(map, 0, { width: 300, height: 60 })).toBeNull();
+  });
+});
+
+describe('pickBackdrop', () => {
+  const backdrops = ['#ffffff', '#101010', '#7a1f1f'].map((ground) => ({
+    ground,
+  }));
+
+  it('avoids the colour of the clothes', () => {
+    expect(pickBackdrop(['#fafafa'], backdrops).ground).not.toBe('#ffffff');
+    expect(pickBackdrop(['#181818'], backdrops).ground).toBe('#ffffff');
+  });
+
+  it('changes from page to page', () => {
+    const picked = [0, 1].map(
+      (turn) => pickBackdrop(['#3a7bd5'], backdrops, turn).ground,
+    );
+    expect(new Set(picked).size).toBe(2);
+  });
+});
+
 describe('lettering', () => {
+  it.each(Object.keys(FACES) as (keyof typeof FACES)[])(
+    'finds the font for %s',
+    (face) => {
+      expect(hasOwnFont(face)).toBe(true);
+    },
+  );
+
   const space = { width: 600, maxLines: 2, maxSize: 200, minSize: 60 };
 
   it('fits titles into their space', () => {
@@ -148,7 +247,6 @@ describe('preparePiece', () => {
 });
 
 describe('look book pages', () => {
-  const brandName = 'Raeve';
   let garments: LookGarment[];
 
   beforeAll(async () => {
@@ -163,9 +261,11 @@ describe('look book pages', () => {
   it.each(LOOK_STYLES)(
     'draws a %s page and cover',
     async (style) => {
-      const page = { style, title: 'Out & about', captions: true, brandName };
+      const page = { style, title: 'Out & about', captions: true };
       for (const picture of [
         await composeLook(garments, page),
+        await composeLook(garments.slice(2), { ...page, turn: 1 }),
+        await composeLook([], { style }),
         await composeCover(garments.slice(0, 2), page),
         await composeCover([], page),
       ]) {

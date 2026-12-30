@@ -42,3 +42,16 @@ test('every page still opens from the dock', async ({ page }) => {
     await expect(page.locator('html')).not.toHaveAttribute('data-going');
   }
 });
+
+test('a small thing done often gets a tick where you pressed', async ({
+  page,
+}) => {
+  await page.goto('/collections/new');
+  const form = page.locator('main form').first();
+  await form.evaluate((el) => (el.dataset.tick = ''));
+  await form.locator('input[name="name"]').fill('Tick');
+  await form.locator('button[type="submit"]').click();
+  await expect(page.locator('.done-tick')).toBeVisible();
+  await expect(page.locator('.done-tag')).toHaveCount(0);
+  await expect(page.locator('.done-tick')).toHaveCount(0);
+});

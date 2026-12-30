@@ -4,9 +4,12 @@ This changelog starts with Raeve.
 
 ## Unreleased
 
-- Insights redrawn: wears on tape measures, the past year as a quilt you can explore day by day, the whole wardrobe on one rail that re-sorts itself, and cost per wear as a falling curve. Made to work with three garments as well as three hundred. Prices now have thousands separators.
+- A garment's page measures its wears on a tape, shows the outfits it's in and builds one around it with "Style it". Photo tools are behind "Edit photos", and Delete is out of the way.
+- Adding a garment takes a photo and a category: tap a category or colour and the garment on the rail follows along, drop photos in from another window, and open "More details" for the rest. Save stays in reach.
+- Settings lead with what is on, and the AI choices appear once AI is. "Should I buy it?" measures what a find goes with.
 - Raeve opens straight into your wardrobe. The home page is now only a start page for writing your name on the first visit; with several profiles, each device remembers its own.
 - A full wardrobe hangs on one rail per category, with shoes on a shelf, and a new one hangs large with an empty hanger for the next piece.
+- Insights redrawn: wears on tape measures, the past year as a quilt you can explore day by day, the whole wardrobe on one rail that re-sorts itself, and cost per wear as a falling curve. Made to work with three garments as well as three hundred. Prices now have thousands separators.
 - Painted rooms: every section has its own fresh wall colour, phones lose the header bar so titles and clothes start at the top, and a plus beside the dock holds every way to add something.
 - Raeve's own graphics: an icon set drawn from the wardrobe, a new app icon, weather patches, and sewing patterns for empty pages and garments without a photo.
 - Clothes hang by real hooks: they swing when you brush them, scroll or fling the opening rail, and fly to their page and back. Dock pages slide past like rooms, and a tag drops in when something is saved. All of it stays still with reduced motion.
@@ -27,7 +30,7 @@ This changelog starts with Raeve.
 - Thumbs up or down on suggested outfits, in Surprise me and Plan my week: Raeve learns each person's taste in clothes and colours, without AI.
 - Marking an earlier day's outfit as worn records that day, and an outfit both ticked in the calendar and logged the same day counts as one wear.
 - Weather: town search now works from slow or distant connections and understands "Newcastle NSW", and Settings shows today's forecast or says what is wrong.
-- Look books: any outfit becomes a styled picture (flat lay, magazine, stickers or colour blocks), and a collection becomes a book with a cover, saved as pictures or one PDF.
+- Look books: any outfit becomes a styled picture (sunlight, magazine cover, scrapbook, studio, close-ups or pop), and a collection becomes a book with a cover, saved as pictures or one PDF. Shared pictures carry no Raeve name or logo.
 - Fits tablets: garments, outfits, suggestions and single look books show the picture beside the details on an upright iPad, header tabs are finger sized, and fields no longer zoom the page when tapped.
 - Works like a phone app: install it from Settings, share photos to it from the gallery, see saved pages when the computer it runs on is asleep, and get a clear notice instead of taps that do nothing.
 - Paste a shop's product link into the add form to fill in the photo, name, brand, price and color. Raeve only opens public websites, never devices on your network.

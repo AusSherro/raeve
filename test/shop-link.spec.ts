@@ -2,6 +2,9 @@ import { randomUUID } from 'crypto';
 import { test, expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
 
+// Safari sends requests through the service worker, past the pretend shop.
+test.use({ serviceWorkers: 'block' });
+
 const link = 'https://www.example-shop.com/products/linen-shirt';
 
 /** Stands in for the shop, which the app may only reach on the internet. */
@@ -22,6 +25,9 @@ async function mockShop(page: Page, product: object) {
 }
 
 async function fillIn(page: Page, address = link) {
+  if (!(await page.locator('#shop-link-input').isVisible())) {
+    await page.click('#shopLink summary');
+  }
   await page.fill('#shop-link-input', address);
   await page.press('#shop-link-input', 'Enter');
   await expect(page.locator('#shop-link-status')).not.toHaveAttribute(

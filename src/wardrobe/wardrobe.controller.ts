@@ -23,9 +23,10 @@ import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import { GarmentCategory } from './garment-category.enum';
 import { GarmentColor } from './garment-color.enum';
 import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
-import { byWearingOrder } from './garment-presentation';
+import { byWearingOrder, hangKind } from './garment-presentation';
 import { GarmentService } from './garment.service';
 import { isDateString } from './local-date';
+import { OutfitService } from './outfit.service';
 import {
   costCurve,
   LAST_WORN,
@@ -52,12 +53,15 @@ const FEW_GARMENTS = 7;
 /** Beyond this many, the wardrobe opens as one rail per category. */
 const MOST_ON_ONE_GRID = 11;
 
+const onFloor = (category: string) => Number(hangKind(category) === 'floor');
+
 @UseGuards(ConditionalAuthGuard)
 @Controller('wardrobe')
 export class WardrobeController {
   constructor(
     @Inject()
     private readonly garmentService: GarmentService,
+    private readonly outfitService: OutfitService,
     private readonly yearInsightsService: YearInsightsService,
     private readonly automaticCopyService: AutomaticCopyService,
   ) {}
@@ -177,6 +181,8 @@ export class WardrobeController {
                 garments: garments.filter((g) => g.category === category.value),
               }))
               .filter((rail) => rail.garments.length)
+              // Shoes stand at the bottom of a wardrobe.
+              .sort((a, b) => onFloor(a.value) - onFloor(b.value))
           : undefined,
       otherCount,
       availableCategories,
@@ -488,6 +494,7 @@ export class WardrobeController {
       garment.purchasePrice && wearCount > 0
         ? garment.purchasePrice / wearCount
         : null;
+    const outfits = await this.outfitService.findUsing(id, this.userId(req));
     const gallery = this.garmentService.buildGallery(garment).map((file) => ({
       id: file.id,
       fileName: file.fileName,
@@ -499,6 +506,9 @@ export class WardrobeController {
       ownerId: garment.owner?.id,
       gallery,
       wearCount,
+      tape: wearTape(wearCount),
+      outfits,
+      canStyle: !garment.wishlist && garment.status === GarmentStatus.AVAILABLE,
       lastWornAt,
       wornToday: today.garmentIds.has(id),
       costPerWear,
@@ -667,4 +677,15 @@ export class WardrobeController {
     await this.garmentService.undoWear(id, this.userId(req));
     return res.redirect(303, `/wardrobe/${id}`);
   }
+}
+
+const TAPE_MARKS = 10;
+
+/** A tape measure with ten numbered marks, always a little longer than needed. */
+function wearTape(count: number) {
+  const step = Math.floor(count / TAPE_MARKS) + 1;
+  return {
+    length: step * TAPE_MARKS,
+    marks: Array.from({ length: TAPE_MARKS }, (_, i) => (i + 1) * step),
+  };
 }
