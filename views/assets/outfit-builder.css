@@ -222,10 +222,13 @@
   gap: 0.5rem;
 }
 
-/* Nothing to save yet, so on a phone it doesn't cover the clothes. */
+/* Nothing to save yet, so on a phone it doesn't float over the clothes. */
 @media (max-width: 1023px) {
   [data-empty] .fitting-save {
-    display: none;
+    position: static;
+    padding: 0;
+    background: none;
+    box-shadow: none;
   }
 }
 

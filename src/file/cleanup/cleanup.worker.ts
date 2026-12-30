@@ -2,7 +2,12 @@ import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import type { FoundAccessories } from './accessories';
-import { findAccessories, findClothes, findPerson } from './clothes-models';
+import {
+  cutOutGarment,
+  findAccessories,
+  findClothes,
+  findPerson,
+} from './clothes-models';
 import { freshenCutout } from './freshen-cutout';
 import type {
   CleanupMessage,
@@ -26,6 +31,12 @@ type RemoveBackground =
   typeof import('@imgly/background-removal-node').removeBackground;
 
 const MODEL_FOLDER = dirname(require.resolve('@imgly/background-removal-node'));
+
+/** Also steps in when the best model can't be used. */
+const IMGLY_MODEL =
+  process.env.CLEANUP_MODEL === 'best'
+    ? 'medium'
+    : (process.env.CLEANUP_MODEL as 'small' | 'medium' | 'large');
 
 const send = (message: CleanupMessage) => process.send?.(message);
 
@@ -52,7 +63,16 @@ async function time<T>(step: string, work: Promise<T>): Promise<T> {
   }
 }
 
-async function cutOut(photo: Uint8Array): Promise<Buffer> {
+async function cutOut(photo: Buffer, id: number): Promise<Buffer> {
+  if (process.env.CLEANUP_MODEL === 'best') {
+    try {
+      return await cutOutGarment(photo, process.env.MODEL_FOLDER!, () =>
+        send({ type: 'downloading', id, what: 'cut-out model (973 MB)' }),
+      );
+    } catch (err) {
+      console.warn('Could not use the best cut-out model:', err);
+    }
+  }
   const removeBackground = await loading;
   if (!removeBackground) throw new Error('Background removal is unavailable');
   const { format } = await sharp(photo).metadata();
@@ -61,7 +81,7 @@ async function cutOut(photo: Uint8Array): Promise<Buffer> {
     {
       // The default depends on the folder the app was started from.
       publicPath: `${pathToFileURL(MODEL_FOLDER).href}/`,
-      model: process.env.CLEANUP_MODEL as 'small' | 'medium' | 'large',
+      model: IMGLY_MODEL,
       output: { format: 'image/webp', quality: 0.92 },
     },
   );
@@ -83,7 +103,7 @@ async function lookForClothes(
       (await time(
         'clothes',
         findClothes(photo, process.env.MODEL_FOLDER!, () =>
-          send({ type: 'downloading', id }),
+          send({ type: 'downloading', id, what: 'clothes model (176 MB)' }),
         ),
       ));
   } catch (err) {
@@ -123,7 +143,7 @@ async function cleanPhoto(request: CleanupRequest): Promise<CleanupResult> {
     const fresh = await freshenCutout(cutout, photo, request.chosen);
     return { cutout, fresh };
   }
-  const cutout = await time('background', cutOut(photo));
+  const cutout = await time('background', cutOut(photo, request.id));
   const clothes = await lookForClothes(photo, request).catch((err) => {
     console.warn('Could not look for a person:', err);
     return null;

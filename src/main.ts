@@ -125,10 +125,16 @@ async function bootstrap() {
       return arg1 == arg2 ? options.fn(this) : options.inverse(this);
     },
   );
-  hbs.registerHelper('formatPrice', function (value: number) {
-    if (value == null) return '';
-    return Number(value).toFixed(2);
-  });
+  hbs.registerHelper(
+    'formatPrice',
+    function (value: number, options: HelperOptions) {
+      if (value == null) return '';
+      return Number(value).toLocaleString(dateLocale(options), {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    },
+  );
   hbs.registerHelper(
     'formatDate',
     function (value: unknown, options: HelperOptions) {

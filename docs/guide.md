@@ -56,9 +56,15 @@ Press **Wore it today** on a garment or an outfit to count a wear. **Undo** take
 
 To change several garments at once, choose **Select** in the **⋯** menu.
 
-**Insights**, in the same menu, shows what you own by category and colour, what you wear most, cost per wear, and the past 12 months: wears by month, what you spent, and what you haven't worn.
+**Insights**, in the same menu, measures how often you wear your clothes:
 
-<img src="images/insights.webp" alt="Wardrobe insights with totals, categories, colours and the most worn garments" width="820" />
+- **Most worn** hangs each garment beside a tape measure with a mark for every wear. With five garments or fewer it shows all of them, and you can tap **Wore it today** right there.
+- **Past 12 months** is a quilt with a patch for each day, in the colours you wore. Point at or tap a patch to see that day's clothes.
+- **Everything on one rail** sorts your whole wardrobe by category, by colour or by when you last wore it.
+- **Waiting for an outing** lists what you have never worn, or not for a year, and can build an outfit around each piece.
+- **Best cost per wear** shows how far the price per wear has come down, and what the next wear brings it to.
+
+<img src="images/insights.webp" alt="Wardrobe insights: the most worn garments on a rail, each beside a tape measure marked with its wears" width="820" />
 
 ## Outfits
 
