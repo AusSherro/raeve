@@ -76,6 +76,8 @@ export class ShopCheckController {
           i18n.t(`lang.CHECK_NEEDS_${result.missing.toUpperCase()}`),
         matches: matches.map(({ slot, matching, total }) => ({
           category: SLOT_CATEGORY[slot],
+          matching,
+          total,
           count: i18n.t('lang.CHECK_COUNT', {
             args: { count: matching, total },
           }),

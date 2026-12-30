@@ -7,8 +7,10 @@ test('moves a garment to the wishlist and finds it there', async ({ page }) => {
     multipart: { confirmDuplicate: 'true', name, category: 'dresses' },
   });
   await page.goto(response.url());
+  await page.locator('.garment-detail-bar summary').click();
   await page.getByRole('button', { name: 'Move to wishlist' }).click();
   await expect(page.locator('.garment-badge--wishlist')).toBeVisible();
+  await page.locator('.garment-detail-bar summary').click();
   await expect(
     page.getByRole('button', { name: 'Move to wishlist' }),
   ).toHaveCount(0);

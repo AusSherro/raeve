@@ -21,9 +21,40 @@
   font-family: var(--font-body);
 }
 
-.bulk-add .form-field {
-  max-width: 32rem;
-  margin-block-end: 1.25rem;
+/* Garment bags waiting for their clothes, with the photos put in below. */
+.bulk-add__rail {
+  display: flex;
+  overflow: visible;
+  gap: clamp(0.5rem, 3vw, 2.5rem);
+}
+
+.bulk-add__rail .hang {
+  flex: 1 1 0;
+}
+
+.bulk-add__start {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(-8rem, -8vw, -2.5rem);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.bulk-add__start .bulk-add__intro {
+  margin: 0;
+}
+
+.bulk-add__start .form-field {
+  max-width: 24rem;
+}
+
+@media (max-width: 639px) {
+  .bulk-add__rail .hang:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+.bulk-review > .form-field {
+  max-width: 24rem;
 }
 
 .bulk-add__progress {
@@ -63,9 +94,9 @@
   gap: 0.2rem;
   padding: 0.5rem 0.5rem 0.75rem;
   margin-block-start: 1rem;
+  border-radius: 0.4rem;
   background: var(--paper);
-  box-shadow: 0 0.35rem 0.75rem
-    color-mix(in srgb, var(--shade) 16%, transparent);
+  box-shadow: var(--lift);
 }
 
 .bulk-add__item::before {
@@ -116,16 +147,19 @@
 }
 
 .bulk-review__list {
-  margin-block-start: 2rem;
-  border-block-start: 1px solid var(--line);
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.5rem 2rem;
 }
 
 .bulk-review__row {
   display: grid;
   grid-template-columns: 7rem minmax(0, 1fr);
   gap: 1.25rem;
-  padding-block: 1.25rem;
-  border-block-end: 1px solid var(--line);
+  padding: 1rem;
+  border-radius: var(--radius-box);
+  background: var(--paper);
+  box-shadow: var(--lift);
 }
 
 .bulk-review__row:has(input[type='checkbox']:checked) .bulk-review__photo {

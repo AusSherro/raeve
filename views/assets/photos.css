@@ -39,13 +39,15 @@
 .photo-picker__previews li {
   position: relative;
   padding: 0.35rem;
+  border-radius: var(--radius-field);
   background: var(--paper);
-  box-shadow: 0 0.25rem 0.6rem color-mix(in srgb, var(--shade) 16%, transparent);
+  box-shadow: var(--lift);
 }
 
 .photo-picker__previews img {
-  width: 5.5rem;
-  height: 7rem;
+  width: 4.75rem;
+  height: 6rem;
+  border-radius: 0.5rem;
   object-fit: cover;
 }
 
@@ -64,9 +66,7 @@
 }
 
 .photo-look {
-  width: min(100%, 30rem);
   min-height: 2.75rem;
-  margin-inline: auto;
 }
 
 .photo-look__panel {
@@ -76,25 +76,28 @@
   text-align: center;
 }
 
+/* One strip to switch between versions, tools or pieces. */
 .photo-look__styles {
   display: flex;
+  max-width: 100%;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 1.6rem;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 
 .photo-look__styles button {
   min-height: 2.75rem;
-  padding: 0.4rem 0.8rem;
-  border-radius: var(--radius-field);
-  font-size: 0.9rem;
-  font-weight: 600;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 650;
   cursor: pointer;
 }
 
 .photo-look__styles button[aria-pressed='true'] {
-  background: var(--paper);
-  box-shadow: inset 0 -0.3rem var(--tape);
+  background: var(--tape);
 }
 
 .photo-look__status {
@@ -124,12 +127,6 @@
   justify-content: center;
 }
 
-/* Previews make this taller than the hanger beside it, so keep it off the rail. */
-.garment-form__photo .garment-form__photo-control {
-  align-self: start;
-  padding-block-start: 4rem;
-}
-
 .photo-look__pieces {
   display: grid;
   gap: 0.5rem;
@@ -148,7 +145,16 @@
   min-height: 2.75rem;
   display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
   cursor: pointer;
+}
+
+@media (hover: hover) {
+  .photo-look__fixes > :hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 .photo-fix {
@@ -182,8 +188,9 @@
   height: min(70svh, 48rem);
   overflow: auto;
   overscroll-behavior: contain;
+  border-radius: var(--radius-box);
   background: var(--paper);
-  box-shadow: 0 0.25rem 0.6rem color-mix(in srgb, var(--shade) 16%, transparent);
+  box-shadow: var(--lift);
 }
 
 .photo-fix__stage canvas {

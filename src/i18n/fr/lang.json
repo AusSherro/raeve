@@ -628,5 +628,19 @@
   "FITTING_FINISH": "Compléter pour moi",
   "FITTING_LAYER": "En porter plusieurs",
   "CALENDAR_ADD": "Ajouter une tenue",
-  "PLAN_MORE": "Détails"
+  "PLAN_MORE": "Détails",
+  "GARMENT_OUTFITS": "Tenues avec cette pièce",
+  "GARMENT_STYLE": "Créer une tenue",
+  "GARMENT_NO_OUTFITS": "Dans aucune tenue pour l'instant. Raeve peut en composer une autour.",
+  "GARMENT_BASICS": "L'essentiel",
+  "GARMENT_DETAILS": "Plus de détails",
+  "GARMENT_MORE": "Plus d'options pour cette pièce",
+  "SHOP_LINK_START": "Vu dans une boutique ?",
+  "SETTINGS_ALSO": "Votre garde-robe",
+  "DROP_PHOTOS": "Ou déposez des photos ici",
+  "EDIT_PHOTOS": "Modifier les photos",
+  "SETTINGS_HOW": "Comment ça marche",
+  "WEATHER_LOW": "Mini",
+  "WEATHER_HIGH": "Maxi",
+  "WEATHER_RAIN": "Risque de pluie"
 }

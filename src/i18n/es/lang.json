@@ -628,5 +628,19 @@
   "FITTING_FINISH": "Complétalo por mí",
   "FITTING_LAYER": "Llevar más de una de estas",
   "CALENDAR_ADD": "Añadir conjunto",
-  "PLAN_MORE": "Detalles"
+  "PLAN_MORE": "Detalles",
+  "GARMENT_OUTFITS": "Conjuntos con esta prenda",
+  "GARMENT_STYLE": "Combinar",
+  "GARMENT_NO_OUTFITS": "Aún no está en ningún conjunto. Raeve puede crear uno con ella.",
+  "GARMENT_BASICS": "Lo básico",
+  "GARMENT_DETAILS": "Más detalles",
+  "GARMENT_MORE": "Más opciones para esta prenda",
+  "SHOP_LINK_START": "¿Lo viste en una tienda?",
+  "SETTINGS_ALSO": "Tu armario",
+  "DROP_PHOTOS": "O suelta las fotos aquí",
+  "EDIT_PHOTOS": "Editar fotos",
+  "SETTINGS_HOW": "Cómo funciona",
+  "WEATHER_LOW": "Mínima",
+  "WEATHER_HIGH": "Máxima",
+  "WEATHER_RAIN": "Prob. de lluvia"
 }

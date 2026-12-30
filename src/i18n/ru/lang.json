@@ -628,5 +628,19 @@
   "FITTING_FINISH": "Дополнить за меня",
   "FITTING_LAYER": "Надеть несколько таких вещей",
   "CALENDAR_ADD": "Добавить образ",
-  "PLAN_MORE": "Подробнее"
+  "PLAN_MORE": "Подробнее",
+  "GARMENT_OUTFITS": "Образы с этой вещью",
+  "GARMENT_STYLE": "Подобрать образ",
+  "GARMENT_NO_OUTFITS": "Пока нет ни в одном образе. Raeve может собрать образ вокруг этой вещи.",
+  "GARMENT_BASICS": "Главное",
+  "GARMENT_DETAILS": "Подробнее",
+  "GARMENT_MORE": "Ещё действия с этой вещью",
+  "SHOP_LINK_START": "Увидели в магазине?",
+  "SETTINGS_ALSO": "Ваш гардероб",
+  "DROP_PHOTOS": "Или перетащите фото сюда",
+  "EDIT_PHOTOS": "Изменить фото",
+  "SETTINGS_HOW": "Как это работает",
+  "WEATHER_LOW": "Минимум",
+  "WEATHER_HIGH": "Максимум",
+  "WEATHER_RAIN": "Вероятность дождя"
 }
