@@ -23,6 +23,8 @@ export interface Box extends Size {
 export interface Placed extends Box {
   index: number;
   angle: number;
+  /** Fill this space with the photo, cutting off what doesn't fit. */
+  crop?: boolean;
 }
 
 interface Item extends Placed {
@@ -54,9 +56,10 @@ const COLUMN: Slot[] = [
 ];
 /** How much of a piece may sit over or under the clothes beside it. */
 const OVERLAP: Partial<Record<Slot, number>> = {
-  outerwear: 0.36,
-  bag: 0.1,
-  accessory: 0.08,
+  outerwear: 0.4,
+  bag: 0.2,
+  accessory: 0.16,
+  footwear: 0.1,
 };
 const TILT: Partial<Record<Slot, number>> = {
   outerwear: 4,
@@ -66,7 +69,7 @@ const TILT: Partial<Record<Slot, number>> = {
 };
 const GAP = 4;
 /** Small things may grow this much to use up empty space at the sides. */
-const BOOSTS = [1, 1.2, 1.4];
+const BOOSTS = [1, 1.2, 1.4, 1.6];
 const SMALL = new Set<Slot>(['bag', 'accessory', 'footwear']);
 /** Beyond this, trying every way to split the sides takes too long. */
 const MAX_TRIED = 8;
@@ -170,7 +173,8 @@ function placeColumn(
     const solid = item.solid || beside.some((part) => part.solid);
     const overlap = solid ? -GAP / 2 : (OVERLAP[item.slot] ?? 0) * item.width;
     item.x = side * (edge + item.width / 2 - overlap);
-    item.angle = side * tilt * (TILT[item.slot] ?? 3);
+    // A tilted photo looks like a mistake.
+    item.angle = item.solid ? 0 : side * tilt * (TILT[item.slot] ?? 3);
   }
 }
 
@@ -253,6 +257,71 @@ export function arrange(shapes: Shape[], area: Box, tilt = 1): Placed[] {
       height: h * scale,
       angle,
     }));
+}
+
+/**
+ * Pile pieces up in one or two staggered rows, each lying a little over the
+ * last, as large as they fit. For showing clothes of several outfits at once.
+ */
+export function cluster(shapes: Shape[], area: Box, tilt = 5): Placed[] {
+  if (!shapes.length) return [];
+  let best = { scale: 0, items: [] as Placed[] };
+  for (const rows of [1, 2, 3]) {
+    if (rows > shapes.length) break;
+    for (const reach of [0.78, 0.68, 0.58]) {
+      const items = pileUp(shapes.map(realSize), rows, reach, tilt);
+      const box = bounds(items);
+      const scale = Math.min(area.width / box.width, area.height / box.height);
+      if (scale <= best.scale * 1.02) continue;
+      const left = area.x + (area.width - box.width * scale) / 2;
+      const top = area.y + (area.height - box.height * scale) / 2;
+      best = {
+        scale,
+        items: items.map((item) => ({
+          ...item,
+          x: left + (item.x - box.x) * scale,
+          y: top + (item.y - box.y) * scale,
+          width: item.width * scale,
+          height: item.height * scale,
+        })),
+      };
+    }
+  }
+  return best.items;
+}
+
+function pileUp(
+  sizes: Size[],
+  rows: number,
+  reach: number,
+  tilt: number,
+): Placed[] {
+  const items: Placed[] = [];
+  let top = 0;
+  for (let row = 0; row < rows; row++) {
+    const from = Math.floor((row * sizes.length) / rows);
+    const until = Math.floor(((row + 1) * sizes.length) / rows);
+    const line = sizes.slice(from, until);
+    const span = line.reduce(
+      (sum, { width }, i) => sum + width * (i < line.length - 1 ? reach : 1),
+      0,
+    );
+    const tallest = Math.max(...line.map(({ height }) => height));
+    let left = -span / 2;
+    line.forEach((size, i) => {
+      const index = from + i;
+      items.push({
+        ...size,
+        index,
+        x: left + size.width / 2,
+        y: top + size.height / 2 + (i % 2) * tallest * 0.06,
+        angle: (index % 2 ? 1 : -1) * tilt * (0.6 + (index % 3) * 0.3),
+      });
+      left += size.width * reach;
+    });
+    top += tallest * 0.72;
+  }
+  return items;
 }
 
 /** Divide an area into one panel per piece, sized to suit what goes in it. */

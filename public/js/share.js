@@ -19,7 +19,7 @@ function revealStatus(statusId) {
 }
 
 function sanitizeFileName(name) {
-  return (name || 'raeve').replace(/[^\w.-]+/g, '-').slice(0, 60) || 'raeve';
+  return (name || '').replace(/[^\w.-]+/g, '-').slice(0, 60) || 'look';
 }
 
 // Pictures for [data-share-files] buttons, fetched once per button.
@@ -74,7 +74,6 @@ async function shareFromButton(btn) {
     ? new URL(sharePath, window.location.origin).href
     : window.location.href;
   const title = btn.getAttribute('data-title') || document.title;
-  const text = btn.getAttribute('data-text') || title;
   const statusId = btn.getAttribute('data-status-id');
 
   // 1) Try to share the generated poster image as a file.
@@ -83,11 +82,11 @@ async function shareFromButton(btn) {
       const response = await fetch(cardUrl, { credentials: 'same-origin' });
       if (response.ok) {
         const blob = await response.blob();
-        const file = new File([blob], `${sanitizeFileName(title)}.png`, {
-          type: blob.type || 'image/png',
+        const file = new File([blob], `${sanitizeFileName(title)}.jpg`, {
+          type: blob.type || 'image/jpeg',
         });
         if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title, text });
+          await navigator.share({ files: [file], title });
           return;
         }
       }
@@ -100,7 +99,7 @@ async function shareFromButton(btn) {
   // 2) Fall back to sharing the link.
   if (typeof navigator.share === 'function') {
     try {
-      await navigator.share({ title, text, url: shareUrl });
+      await navigator.share({ title, url: shareUrl });
       return;
     } catch (err) {
       if (err && err.name === 'AbortError') return;

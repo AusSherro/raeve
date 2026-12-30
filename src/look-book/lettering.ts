@@ -1,13 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { type Font, parse } from 'opentype.js';
 
-export type Face = 'display' | 'serif' | 'italic' | 'body';
+export type Face =
+  'display' | 'serif' | 'italic' | 'body' | 'masthead' | 'hand' | 'loud';
 
-const FACES: Record<Face, [family: string, style: string]> = {
+export const FACES: Record<Face, [family: string, style: string]> = {
   display: ['sofia-sans-extra-condensed', '800-normal'],
   serif: ['instrument-serif', '400-normal'],
   italic: ['instrument-serif', '400-italic'],
   body: ['onest', '400-normal'],
+  masthead: ['prata', '400-normal'],
+  hand: ['caveat', '700-normal'],
+  loud: ['unbounded', '800-normal'],
 };
 const SCRIPTS = ['latin', 'latin-ext', 'cyrillic'];
 
@@ -19,6 +23,8 @@ export interface TextLook {
   size: number;
   fill: string;
   anchor?: 'start' | 'middle' | 'end';
+  /** Draw only the edge of the letters, this thick. */
+  stroke?: number;
 }
 
 const loaded = new Map<string, Font | null>();
@@ -42,6 +48,9 @@ function loadFont(face: Face, script: string): Font | null {
   }
   return font;
 }
+
+/** Whether a font is there, rather than the one that stands in for it. */
+export const hasOwnFont = (face: Face) => loadFont(face, 'latin') !== null;
 
 function fontFor(char: string, face: Face): Font | undefined {
   for (const candidate of [face, 'body'] as const) {
@@ -85,7 +94,7 @@ export function drawText(
   text: string,
   x: number,
   y: number,
-  { face, size, fill, anchor = 'start' }: TextLook,
+  { face, size, fill, anchor = 'start', stroke }: TextLook,
 ): string {
   const width = anchor === 'start' ? 0 : textWidth(text, face, size);
   let left = x - (anchor === 'middle' ? width / 2 : width);
@@ -94,7 +103,9 @@ export function drawText(
     path += run.font.getPath(run.text, left, y, size).toPathData(1);
     left += run.font.getAdvanceWidth(run.text, size);
   }
-  return `<path d="${path}" fill="${fill}"/>`;
+  return stroke
+    ? `<path d="${path}" fill="none" stroke="${fill}" stroke-width="${stroke}"/>`
+    : `<path d="${path}" fill="${fill}"/>`;
 }
 
 /** Shorten text that is too wide, ending it with an ellipsis. */

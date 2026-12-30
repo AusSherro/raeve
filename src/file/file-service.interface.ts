@@ -17,5 +17,4 @@ export interface FileServiceInterface {
   delete(fileName: string): Promise<void>;
   deleteById(fileId: number, userId: number): Promise<void>;
   get(fileName: string): Promise<Readable | undefined>;
-  getByShareableId(shareableId: string): Promise<Readable | undefined>;
 }

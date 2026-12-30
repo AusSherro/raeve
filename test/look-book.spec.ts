@@ -57,6 +57,24 @@ test('saves an outfit and a collection as a look book', async ({ page }) => {
   expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
 });
 
+test('fits a phone, with the styles in a strip that scrolls', async ({
+  page,
+}) => {
+  const garmentId = await addGarment(page, `Cap ${randomUUID()}`, 'hats');
+  const outfit = await page.request.post('/outfits', {
+    form: { name: 'Cap day', category: 'hats', garmentId },
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const book = outfit.url().replace('/outfits', '/look-book/outfits');
+  await page.goto(`${book}?style=pop&captions=1`);
+  const width = () =>
+    page.evaluate(() => document.body.parentElement!.scrollWidth);
+  expect(await width()).toBe(390);
+  await expect(
+    page.locator('.look-style', { hasText: 'Pop' }),
+  ).toBeInViewport();
+});
+
 test('shares the pictures themselves where the browser can', async ({
   page,
 }) => {

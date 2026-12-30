@@ -6,6 +6,10 @@ export interface Shadow {
   blur: number;
   offset: number;
   opacity: number;
+  /** How far to the right it falls, as a share of `offset`. */
+  slant?: number;
+  /** One solid shape instead of a soft shadow, in this colour. */
+  solid?: string;
 }
 
 /** Uncompressed RGBA pixels and where their top left corner goes. */
@@ -18,7 +22,7 @@ interface Layer {
 }
 
 const CLEAR = { r: 0, g: 0, b: 0, alpha: 0 };
-const SHADOW_COLOR = [14, 30, 22];
+const SHADOW_COLOR = [22, 18, 20];
 /** Shadows are blurry anyway, so they are made at a quarter of the size. */
 const SHADOW_SCALE = 4;
 
@@ -32,7 +36,7 @@ export async function paintPiece(
   placed: Placed,
   page: Size,
   options: { shadow: Shadow; outline?: number },
-): Promise<sharp.OverlayOptions[]> {
+): Promise<{ overlays: sharp.OverlayOptions[]; piece: Layer }> {
   const width = Math.max(1, Math.round(placed.width));
   const height = Math.max(1, Math.round(placed.height));
   const margin = options.outline ? options.outline * 2 : 0;
@@ -62,19 +66,56 @@ export async function paintPiece(
   const backing = options.outline
     ? await outline(piece, options.outline)
     : undefined;
-  const { blur, offset, opacity } = options.shadow;
+  const { shadow } = options;
   const caster = backing ?? piece;
   const layers = [
-    await castShadow(caster, blur, offset, opacity),
-    // A second, tight shadow shows that the piece is touching the ground.
-    await castShadow(caster, blur / 5, offset / 5, opacity * 1.1),
+    ...(shadow.solid
+      ? [await offsetShape(caster, shadow)]
+      : await softShadows(caster, shadow)),
     ...(backing ? [backing] : []),
     piece,
   ];
-  return Promise.all(layers.map((layer) => toOverlay(layer, page))).then(
-    (overlays) => overlays.filter((overlay) => overlay !== null),
+  const overlays = await Promise.all(
+    layers.map((layer) => toOverlay(layer, page)),
   );
+  return { overlays: overlays.filter((overlay) => overlay !== null), piece };
 }
+
+/** A wide shadow, and a tight one to show the piece touches the ground. */
+function softShadows(caster: Layer, shadow: Shadow): Promise<Layer[]> {
+  const { blur, offset, opacity } = shadow;
+  return Promise.all([
+    castShadow(caster, shadow),
+    castShadow(caster, {
+      ...shadow,
+      blur: blur / 5,
+      offset: offset / 5,
+      opacity: opacity * 1.1,
+    }),
+  ]);
+}
+
+/** The shape of a piece in one colour, moved to the side. */
+async function offsetShape(
+  piece: Layer,
+  { offset, slant = 1, solid = '#000000' }: Shadow,
+): Promise<Layer> {
+  const color = [1, 3, 5].map((i) => parseInt(solid.slice(i, i + 2), 16));
+  const alpha = await alphaOf(piece);
+  return {
+    ...piece,
+    data: tint(alpha, color),
+    left: piece.left + Math.round(offset * slant),
+    top: piece.top + offset,
+  };
+}
+
+const alphaOf = (piece: Layer) =>
+  sharp(piece.data, rawOptions(piece))
+    .extractChannel(3)
+    .toColourspace('b-w')
+    .raw()
+    .toBuffer();
 
 /** A solid colour in the shape of an alpha channel. */
 function tint(alpha: Buffer, [r, g, b]: number[], opacity = 1): Buffer {
@@ -89,17 +130,12 @@ function tint(alpha: Buffer, [r, g, b]: number[], opacity = 1): Buffer {
 }
 
 async function castShadow(
-  { data, width, height, left, top }: Layer,
-  blur: number,
-  offset: number,
-  opacity: number,
+  piece: Layer,
+  { blur, offset, opacity, slant = 0.45 }: Shadow,
 ): Promise<Layer> {
+  const { width, height, left, top } = piece;
   const pad = Math.ceil((blur * 3) / SHADOW_SCALE);
-  const alpha = await sharp(data, rawOptions({ width, height }))
-    .extractChannel(3)
-    .toColourspace('b-w')
-    .raw()
-    .toBuffer();
+  const alpha = await alphaOf(piece);
   const small = {
     width: Math.ceil(width / SHADOW_SCALE),
     height: Math.ceil(height / SHADOW_SCALE),
@@ -137,7 +173,7 @@ async function castShadow(
   return {
     data: tint(enlarged, SHADOW_COLOR, opacity),
     ...full,
-    left: left - pad * SHADOW_SCALE + Math.round(offset * 0.45),
+    left: left - pad * SHADOW_SCALE + Math.round(offset * slant),
     top: top - pad * SHADOW_SCALE + Math.round(offset),
   };
 }
@@ -145,11 +181,7 @@ async function castShadow(
 /** The paper left around a sticker: the same shape, grown outwards. */
 async function outline(piece: Layer, size: number): Promise<Layer> {
   const { width, height } = piece;
-  const alpha = await sharp(piece.data, rawOptions(piece))
-    .extractChannel(3)
-    .toColourspace('b-w')
-    .raw()
-    .toBuffer();
+  const alpha = await alphaOf(piece);
   const grown = await sharp(alpha, rawOptions({ width, height }, 1))
     .blur(size / 1.6)
     .linear(14, -255 * 0.75)
