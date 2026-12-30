@@ -20,7 +20,9 @@ import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import { OutfitService } from './outfit.service';
 import { GarmentService } from './garment.service';
 import { CalendarService } from './calendar.service';
+import { EventService } from './event.service';
 import { OutfitSuggestionService } from './suggest/outfit-suggestion.service';
+import { dateString, todayAsUtcDate } from './local-date';
 import { buildShuffleView, DRESS_LEVELS } from './suggest/shuffle-view';
 
 /** Only link back into the app: "returnTo" may hold a javascript: or other URL. */
@@ -42,6 +44,7 @@ export class OutfitController {
     private readonly calendarService: CalendarService,
     @Inject()
     private readonly suggestionService: OutfitSuggestionService,
+    private readonly eventService: EventService,
   ) {}
 
   private userId(req: Request): number | undefined {
@@ -61,10 +64,14 @@ export class OutfitController {
     const garments = await this.garmentService.findAll(this.userId(req));
     // Carried over from a suggestion, to change by hand
     const wanted = this.idList(req.query['pieces']);
+    const event = await this.findEvent(req);
     return {
       outfit: null,
+      event,
       scheduleDate: (req.query['scheduleDate'] as string) || null,
-      returnTo: localPath(req.query['returnTo'], '/outfits'),
+      returnTo: event
+        ? `/events/${event.id}`
+        : localPath(req.query['returnTo'], '/outfits'),
       trays: this.outfitService.buildTrays(garments, i18n),
       picked: garments.filter(({ id }) => wanted.includes(id)),
     };
@@ -81,6 +88,7 @@ export class OutfitController {
       garmentId?: string | string[];
       returnTo?: string;
       returnToWeek?: string;
+      eventId?: string;
     },
     @Req() req: Request,
     @Res() res: Response,
@@ -94,6 +102,8 @@ export class OutfitController {
     if (!slots.some((slot) => slot.garmentId)) {
       throw new BadRequestException('Pick at least one garment');
     }
+    const eventId = Number(body.eventId) || undefined;
+    if (eventId) await this.eventService.findOne(eventId, this.userId(req));
     const outfit = await this.outfitService.create(
       { name: body.name, notes: body.notes, slots },
       this.userId(req),
@@ -103,6 +113,14 @@ export class OutfitController {
         { date: new Date(body.scheduleDate), outfitId: outfit.id },
         this.userId(req),
       );
+    }
+    if (eventId) {
+      await this.eventService.addOutfits(
+        eventId,
+        [outfit.id],
+        this.userId(req),
+      );
+      return res.redirect(303, `/events/${eventId}`);
     }
     if (body.returnTo === '/calendar') {
       const week = body.returnToWeek ?? body.scheduleDate;
@@ -117,12 +135,29 @@ export class OutfitController {
     const { query } = req;
     const dress = DRESS_LEVELS.find((level) => level === query.dress);
     const keep = this.idList(query.keep);
+    const event = await this.findEvent(req);
     const suggestion = await this.suggestionService.suggest(this.userId(req), {
       dress,
       keep,
       avoid: this.idList(query.avoid),
+      // A day that is over can only be dressed for as if it were today.
+      date:
+        event && event.date > dateString(todayAsUtcDate())
+          ? event.date
+          : undefined,
     });
-    return buildShuffleView(suggestion, { dress, keep }, i18n);
+    return buildShuffleView(suggestion, { dress, keep, event }, i18n);
+  }
+
+  /** The event an outfit is being made for, from "?event=3". */
+  private async findEvent(req: Request) {
+    const id = Number(req.query['event']);
+    if (!Number.isInteger(id) || id <= 0) return undefined;
+    const { name, date } = await this.eventService.findOne(
+      id,
+      this.userId(req),
+    );
+    return { id, name, date };
   }
 
   /** Parse "3,17" from a query string. */

@@ -9,6 +9,7 @@ and response bandwidth/latency. */
 @import './looks.css';
 @import './outfit-builder.css';
 @import './calendar.css';
+@import './events.css';
 @import './collections.css';
 @import './packing.css';
 @import './photos.css';

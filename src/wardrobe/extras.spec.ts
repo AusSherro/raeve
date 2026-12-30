@@ -8,6 +8,7 @@ import { Outfit } from '../dal/entity/outfit.entity';
 import { PackingItem } from '../dal/entity/packing-item.entity';
 import { PackingList } from '../dal/entity/packing-list.entity';
 import { PasswordReset } from '../dal/entity/passwordReset.entity';
+import { PlannedEvent } from '../dal/entity/planned-event.entity';
 import { User } from '../dal/entity/user.entity';
 import { UserDevice } from '../dal/entity/userDevice.entity';
 import { WardrobeSettings } from '../dal/entity/wardrobe-settings.entity';
@@ -42,6 +43,7 @@ describe('packing, insights and reminders', () => {
         OutfitCalendar,
         PackingItem,
         PackingList,
+        PlannedEvent,
         PasswordReset,
         User,
         UserDevice,
