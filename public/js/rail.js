@@ -58,9 +58,9 @@ function alignment(img, hang) {
   if (hang) return hang.classList.contains('hang--floor') ? 1 : 0;
   // In a look, a top drops to meet the waistband and the bottoms rise to it.
   const body = img.closest('.look__body');
-  if (body?.querySelector('.look__piece--bottoms')) {
-    if (img.closest('.look__piece--bottoms')) return 0;
-    if (img.closest('.look__piece--tops')) return 1;
+  if (body?.querySelector('.look__piece--bottom')) {
+    if (img.closest('.look__piece--bottom')) return 0;
+    if (img.closest('.look__piece--top')) return 1;
   }
   return img.dataset.cloth === 'center' ? 0.5 : 0;
 }

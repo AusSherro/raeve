@@ -156,6 +156,16 @@ export function categorySlot(name: string): Slot | undefined {
   );
 }
 
+/** The category, or else the name: "other" says nothing, "Black jeans" does. */
+export function garmentSlot(garment: {
+  category?: string | null;
+  name?: string | null;
+}): Slot | undefined {
+  return (
+    categorySlot(garment.category ?? '') ?? categorySlot(garment.name ?? '')
+  );
+}
+
 /**
  * Lead with the colour the owner chose. The photo supplies the exact shade
  * when it agrees, and the other colours either way.

@@ -3,6 +3,7 @@ import {
   hangKind,
   lookSlot,
   lookTint,
+  wornAs,
 } from './garment-presentation';
 
 describe('garment presentation', () => {
@@ -24,11 +25,19 @@ describe('garment presentation', () => {
   });
 
   it('puts clothes on the body and everything else beside it', () => {
-    expect(lookSlot('tops')).toBe('body');
-    expect(lookSlot('bottoms')).toBe('body');
-    expect(lookSlot('kimonos')).toBe('body');
-    expect(lookSlot('footwear')).toBe('side');
-    expect(lookSlot('outerwear')).toBe('side');
+    expect(lookSlot({ category: 'tops' })).toBe('body');
+    expect(lookSlot({ category: 'bottoms' })).toBe('body');
+    expect(lookSlot({ category: 'kimonos' })).toBe('body');
+    expect(lookSlot({ category: 'footwear' })).toBe('side');
+    expect(lookSlot({ category: 'outerwear' })).toBe('side');
+  });
+
+  it('knows where clothes in your own categories are worn', () => {
+    expect(wornAs({ category: 'Jeans' })).toBe('bottom');
+    expect(wornAs({ category: 'other', name: 'Black jeans' })).toBe('bottom');
+    expect(wornAs({ category: 'tops', name: 'Jean shirt' })).toBe('top');
+    expect(wornAs({ category: 'kimonos' })).toBe('other');
+    expect(lookSlot({ category: 'Sneakers' })).toBe('side');
   });
 
   it("tints a look's card with its biggest real colour", () => {

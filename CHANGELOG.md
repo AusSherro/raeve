@@ -4,6 +4,7 @@ This changelog starts with Raeve.
 
 ## Unreleased
 
+- Outfit pictures show clothes the way they are worn even in a category of your own: jeans under "Pants" or "Other" no longer hang above the top.
 - Sell or donate: set clothes aside, get a listing with a clean square photo to paste into Marketplace or Depop, and be asked about clothes that have gone unworn for half a year.
 - Recreate a look: add a photo or screenshot of an outfit, and Raeve finds each piece in it, puts the closest look together from your own clothes and says what is missing. It works without AI; an AI service can look closer if you ask it to.
 - Events: add a wedding, party or dinner to the calendar, save a few outfits for it, and compare them side by side with when each was last worn and what you wore to the last event like it. The one you pick goes in the calendar.
