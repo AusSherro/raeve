@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { test, expect, type Page } from '@playwright/test';
 
 const swinging = (page: Page) =>
@@ -77,4 +78,19 @@ test('the last thing packed is celebrated, the others are not', async ({
   await expect(page.locator('.done-tag')).toHaveCount(0);
   await box('Umbrella').click();
   await expect(page.locator('.done-tag')).toContainText('Everything is packed');
+});
+
+test('a new garment gets the tag, and wearing it only a tick', async ({
+  page,
+}) => {
+  await page.goto('/wardrobe/new');
+  await page.locator('input[name="name"]').fill(`Shirt ${randomUUID()}`);
+  await page.locator('input[name="category"]').fill('tops');
+  await page.locator('.garment-form button[type="submit"]').last().click();
+  await page.waitForURL(/\/wardrobe\/\d+$/);
+  await expect(page.locator('.done-tag')).toContainText('Garment added');
+  await expect(page.locator('.done-tag')).toHaveCount(0, { timeout: 8000 });
+  await page.locator('.garment-wear__log button').click();
+  await expect(page.locator('.done-tick')).toBeVisible();
+  await expect(page.locator('.done-tag')).toHaveCount(0);
 });
