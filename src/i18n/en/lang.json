@@ -783,5 +783,22 @@
   "EVENT_REPEAT": "Already worn to {event}: {garments}",
   "EVENT_NOT_READY": "Not in the wardrobe right now: {garments}",
   "EVENT_NOT_OWNED": "Still on your wishlist: {garments}",
-  "EVENT_LAST_TIME": "What you wore last time"
+  "EVENT_LAST_TIME": "What you wore last time",
+  "SEND_TITLE": "Send to Raeve",
+  "SEND_INSTEAD": "Send the page from your browser instead",
+  "SEND_INTRO": "Some shops turn Raeve away, or only show their products inside a browser. This bookmark sends Raeve the product page you have open, so it works for those shops too. You set it up once on each device.",
+  "SEND_COMPUTER": "On a computer",
+  "SEND_COMPUTER_ADD": "Drag this button to your browser's bookmarks bar.",
+  "SEND_COMPUTER_USE": "On a product page, choose your color, then click the bookmark.",
+  "SEND_APPLE": "On an iPhone or iPad, in Safari",
+  "SEND_ANDROID": "On an Android phone, in Chrome",
+  "SEND_STEP_COPY": "Press Copy the bookmark, below.",
+  "SEND_APPLE_ADD": "Bookmark this page: press Share, then Add Bookmark.",
+  "SEND_ANDROID_ADD": "Bookmark this page: open Chrome's menu and press the star.",
+  "SEND_STEP_EDIT": "Edit that bookmark: name it Raeve, and replace its address with what you copied.",
+  "SEND_APPLE_USE": "On a product page, choose your color, open your bookmarks and press Raeve.",
+  "SEND_ANDROID_USE": "On a product page, choose your color, type Raeve in the address bar and press the bookmark in the list.",
+  "SEND_COPY": "Copy the bookmark",
+  "SEND_COPY_FAILED": "Copying didn't work. Select the text below and copy it yourself.",
+  "SEND_NOTE": "The page goes only to your Raeve, which fills in the form and keeps nothing until you save. Set the bookmark up again if Raeve's address changes."
 }

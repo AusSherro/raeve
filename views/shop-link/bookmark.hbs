@@ -1,0 +1,53 @@
+{{>navbar}}
+
+<main class="app-page utility-page settings-page">
+  <header class="form-page__header">
+    {{> back_link href='/wardrobe/new' label=(t 'lang.CLOSE')}}
+    <h1 class="page-title">{{t 'lang.SEND_TITLE'}}</h1>
+  </header>
+
+  <section class="data-section send-page">
+    <p>{{t 'lang.SEND_INTRO'}}</p>
+
+    <details class="send-page__device" id="send-computer" name="device">
+      <summary>{{t 'lang.SEND_COMPUTER'}}</summary>
+      <ol>
+        <li>{{t 'lang.SEND_COMPUTER_ADD'}}<br /><a id="send-bookmark" class="btn btn-neutral" draggable="true">{{t 'lang.SEND_TITLE'}}</a></li>
+        <li>{{t 'lang.SEND_COMPUTER_USE'}}</li>
+      </ol>
+    </details>
+    <details class="send-page__device" id="send-apple" name="device">
+      <summary>{{t 'lang.SEND_APPLE'}}</summary>
+      <ol>
+        <li>{{t 'lang.SEND_STEP_COPY'}}</li>
+        <li>{{t 'lang.SEND_APPLE_ADD'}}</li>
+        <li>{{t 'lang.SEND_STEP_EDIT'}}</li>
+        <li>{{t 'lang.SEND_APPLE_USE'}}</li>
+      </ol>
+    </details>
+    <details class="send-page__device" id="send-android" name="device">
+      <summary>{{t 'lang.SEND_ANDROID'}}</summary>
+      <ol>
+        <li>{{t 'lang.SEND_STEP_COPY'}}</li>
+        <li>{{t 'lang.SEND_ANDROID_ADD'}}</li>
+        <li>{{t 'lang.SEND_STEP_EDIT'}}</li>
+        <li>{{t 'lang.SEND_ANDROID_USE'}}</li>
+      </ol>
+    </details>
+
+    <div class="settings-form__actions">
+      <button type="button" class="btn btn-primary" id="send-copy">{{t 'lang.SEND_COPY'}}</button>
+      <p id="send-copied" role="status" data-copied="{{t 'lang.COPIED'}}" data-failed="{{t 'lang.SEND_COPY_FAILED'}}"></p>
+    </div>
+    <textarea id="send-code" class="textarea textarea-bordered w-full" rows="4" readonly hidden aria-label="{{t 'lang.SEND_TITLE'}}"></textarea>
+
+    <p class="send-page__note">{{t 'lang.SEND_NOTE'}}</p>
+  </section>
+
+  <script type="module">
+    import { wireUpSendToRaeve } from '/js/send-to-raeve.js';
+    wireUpSendToRaeve();
+  </script>
+</main>
+
+{{>dock}}

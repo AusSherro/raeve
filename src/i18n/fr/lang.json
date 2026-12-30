@@ -783,5 +783,22 @@
   "EVENT_REPEAT": "Déjà porté pour {event} : {garments}",
   "EVENT_NOT_READY": "Pas dans la garde-robe en ce moment : {garments}",
   "EVENT_NOT_OWNED": "Encore dans votre liste de souhaits : {garments}",
-  "EVENT_LAST_TIME": "Ce que vous portiez la dernière fois"
+  "EVENT_LAST_TIME": "Ce que vous portiez la dernière fois",
+  "SEND_TITLE": "Envoyer à Raeve",
+  "SEND_INSTEAD": "Envoyer plutôt la page depuis votre navigateur",
+  "SEND_INTRO": "Certaines boutiques refusent Raeve ou n'affichent leurs produits que dans un navigateur. Ce favori envoie à Raeve la page du produit que vous avez ouverte, il fonctionne donc aussi avec elles. À configurer une fois par appareil.",
+  "SEND_COMPUTER": "Sur un ordinateur",
+  "SEND_COMPUTER_ADD": "Faites glisser ce bouton dans la barre de favoris de votre navigateur.",
+  "SEND_COMPUTER_USE": "Sur la page d'un produit, choisissez la couleur, puis cliquez sur le favori.",
+  "SEND_APPLE": "Sur iPhone ou iPad, dans Safari",
+  "SEND_ANDROID": "Sur un téléphone Android, dans Chrome",
+  "SEND_STEP_COPY": "Appuyez ci-dessous sur Copier le favori.",
+  "SEND_APPLE_ADD": "Ajoutez cette page aux signets : Partager, puis Ajouter un signet.",
+  "SEND_ANDROID_ADD": "Ajoutez cette page aux favoris : ouvrez le menu de Chrome et appuyez sur l'étoile.",
+  "SEND_STEP_EDIT": "Modifiez ce favori : nommez-le Raeve et remplacez son adresse par ce que vous avez copié.",
+  "SEND_APPLE_USE": "Sur la page d'un produit, choisissez la couleur, ouvrez vos signets et appuyez sur Raeve.",
+  "SEND_ANDROID_USE": "Sur la page d'un produit, choisissez la couleur, tapez Raeve dans la barre d'adresse et appuyez sur le favori dans la liste.",
+  "SEND_COPY": "Copier le favori",
+  "SEND_COPY_FAILED": "La copie a échoué. Sélectionnez le texte ci-dessous et copiez-le.",
+  "SEND_NOTE": "La page n'est envoyée qu'à votre Raeve, qui remplit le formulaire et ne garde rien avant votre enregistrement. Recréez le favori si l'adresse de Raeve change."
 }

@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto';
+import { gunzipSync } from 'zlib';
 import { test, expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
 
@@ -154,4 +155,75 @@ test.describe('Shop links', () => {
       await expect(page.locator('#photoBtn')).toBeEnabled();
     });
   }
+
+  test('sends a page from the browser with the bookmark', async ({ page }) => {
+    const name = `Slim Shirt ${randomUUID()}`;
+    await mockShop(page, {});
+    await page.unroute('**/shop-link');
+    await page.route('https://www.example-shop.com/**', async (route) =>
+      route.request().url().endsWith('.png')
+        ? route.fulfill({
+            contentType: 'image/png',
+            body: await sharp({
+              create: {
+                width: 400,
+                height: 500,
+                channels: 3,
+                background: '#234',
+              },
+            })
+              .png()
+              .toBuffer(),
+          })
+        : route.fulfill({
+            contentType: 'text/html',
+            // An empty page that a script fills, as some shops have.
+            body: `<!doctype html><title>Shop</title><body><script>
+              document.body.innerHTML = '<header>Hello Sam</header><main><h1></h1><p>$49.95</p><p>100% Linen</p><img src="/a.png"><input value="secret"></main>';
+              document.querySelector('h1').textContent = ${JSON.stringify(name)};
+            </script>`,
+          }),
+    );
+    await page.goto('/shop-link/bookmark');
+    const bookmark = await page
+      .locator('#send-code')
+      .evaluate((code: HTMLTextAreaElement) => code.value);
+    expect(bookmark).toMatch(/^javascript:/);
+
+    await page.goto(link);
+    await page.waitForFunction(() => document.images[0]?.complete);
+    const sent = page.waitForRequest('**/shop-link/sent');
+    await page
+      .evaluate(decodeURIComponent(bookmark.slice('javascript:'.length)))
+      .catch(() => {}); // It leaves the page.
+    const packed = gunzipSync((await sent).postDataBuffer()!).toString();
+    expect(packed).not.toMatch(/Hello Sam|secret/);
+
+    await expect(page).toHaveURL(/\/wardrobe\/new$/);
+    await expect(page.locator('input[name="name"]')).toHaveValue(name);
+    await expect(page.locator('input[name="purchasePrice"]')).toHaveValue(
+      '49.95',
+    );
+    await expect(page.locator('input[name="fabric"]')).toHaveValue(
+      '100% Linen',
+    );
+    await expect(page.locator('#shop-link-input')).toHaveValue(link);
+    await expect(page.locator('#photoPreviews li')).toHaveCount(1);
+  });
+
+  test('points to the bookmark when a shop refuses', async ({ page }) => {
+    await page.route('**/shop-link', (route) =>
+      route.fulfill({
+        status: 422,
+        json: { problem: 'blocked', message: 'Refused.' },
+      }),
+    );
+    await page.goto('/wardrobe/new');
+    await fillIn(page);
+    await page.click('#shop-link-help a');
+    await expect(page.locator('#send-copy')).toBeVisible();
+    await expect(page.locator('details[name="device"][open]')).toHaveCount(1);
+    await page.click('#send-copy');
+    await expect(page.locator('#send-copied')).not.toBeEmpty();
+  });
 });
