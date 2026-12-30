@@ -1,0 +1,108 @@
+{{>navbar}}
+
+<main class="app-page listing-page">
+  <header class="form-page__header">
+    {{> back_link href='/pile' label=(t 'lang.PILE_TITLE')}}
+    <h1 class="page-title">{{garmentName garment}}</h1>
+  </header>
+
+  <div class="listing-layout">
+    <section class="listing-photos" aria-label="{{t 'lang.PHOTOS'}}">
+      {{#if photos.length}}
+      <div class="listing-photos__clean">
+        {{#each photos}}
+        <figure>
+          <img src="{{this.clean}}" alt="{{garmentName ../garment}}" width="1440" height="1440" {{#if @index}}loading="lazy"{{/if}} />
+          <a href="{{this.clean}}?save=1" download hx-boost="false" class="btn {{#if @index}}btn-outline{{else}}btn-neutral{{/if}}">{{icon 'download' class='size-5'}} {{t 'lang.LOOK_SAVE_PICTURE'}}</a>
+        </figure>
+        {{/each}}
+      </div>
+      <button type="button" class="btn btn-outline look-book__share" data-share data-share-files="{{shareFiles}}"
+        data-title="{{garmentName garment}}" data-status-id="listing-share-status">{{icon 'share' class='size-5'}} {{t 'lang.SHARE'}}</button>
+      <p id="listing-share-status" class="hidden" role="status">{{t 'lang.LOOK_SHARE_AGAIN'}}</p>
+      <p class="pile-hint">{{t 'lang.LOOK_SAVE_HINT'}}</p>
+      <details class="form-card form-card--folds">
+        <summary>{{t 'lang.PILE_AS_TAKEN'}}</summary>
+        <div class="form-card__body">
+          <p>{{t 'lang.PILE_AS_TAKEN_HINT'}}</p>
+          <div class="listing-photos__taken">
+            {{#each photos}}
+            <figure>
+              <img src="{{this.taken}}" alt="{{t 'lang.PILE_AS_TAKEN'}}" loading="lazy" />
+              <a href="{{this.taken}}&amp;save=1" download hx-boost="false" class="btn btn-outline">{{icon 'download' class='size-5'}} {{t 'lang.LOOK_SAVE_PICTURE'}}</a>
+            </figure>
+            {{/each}}
+          </div>
+        </div>
+      </details>
+      {{else}}
+      <div class="listing-photos__none">
+        <p>{{t 'lang.PILE_NO_PHOTO'}}</p>
+        <a href="/wardrobe/{{garment.id}}#photos" class="btn btn-outline">{{t 'lang.ADD_PHOTOS'}}</a>
+      </div>
+      {{/if}}
+    </section>
+
+    <div class="listing-words">
+      <form class="form-card listing-form" method="post" action="/pile/{{garment.id}}/listing" hx-boost="false" data-listing data-copied="{{t 'lang.COPIED'}}">
+        <fieldset>
+          <legend class="field-label">{{t 'lang.PILE_CONDITION'}}</legend>
+          <div class="choice-list">
+            {{#each conditions}}
+            <label class="filter-choice"><input type="radio" name="condition" value="{{this.value}}" class="sr-only" autocomplete="off" {{#if this.checked}}checked{{/if}} /><span>{{this.label}}</span></label>
+            {{/each}}
+          </div>
+        </fieldset>
+        <div class="form-field listing-form__price">
+          <label class="field-label" for="listing-price">{{t 'lang.PILE_PRICE'}}</label>
+          <input id="listing-price" type="number" name="price" value="{{garment.pilePrice}}" min="0" step="0.01" inputmode="decimal"
+            placeholder="0.00" autocomplete="off" class="input input-bordered w-full" {{#if paid}}aria-describedby="listing-paid"{{/if}} />
+          {{#if paid}}<p id="listing-paid" class="pile-hint">{{t 'lang.PILE_PAID' paid}}</p>{{/if}}
+        </div>
+        <div class="form-field">
+          <div class="listing-form__label">
+            <label class="field-label" for="listing-title">{{t 'lang.PILE_LISTING_TITLE'}}</label>
+            <button type="button" class="btn btn-ghost" data-copy="listing-title" aria-label="{{t 'lang.PILE_COPY'}}: {{t 'lang.PILE_LISTING_TITLE'}}">{{t 'lang.PILE_COPY'}}</button>
+          </div>
+          <input id="listing-title" type="text" name="title" value="{{listing.title}}" maxlength="100" autocomplete="off" class="input input-bordered w-full" />
+        </div>
+        <div class="form-field">
+          <div class="listing-form__label">
+            <label class="field-label" for="listing-text">{{t 'lang.PILE_LISTING_TEXT'}}</label>
+            <button type="button" class="btn btn-ghost" data-copy="listing-text" aria-label="{{t 'lang.PILE_COPY'}}: {{t 'lang.PILE_LISTING_TEXT'}}">{{t 'lang.PILE_COPY'}}</button>
+          </div>
+          <textarea id="listing-text" name="text" rows="9" maxlength="5000" autocomplete="off" class="textarea textarea-bordered w-full" aria-describedby="listing-hint">
+{{listing.text}}</textarea>
+          <p id="listing-hint" class="pile-hint">{{t 'lang.PILE_LISTING_HINT'}}</p>
+          <button type="button" class="btn btn-ghost listing-form__rewrite" data-rewrite {{#unless edited}}hidden{{/unless}}>{{icon 'refresh' class='size-5'}} {{t 'lang.PILE_REWRITE'}}</button>
+        </div>
+        <div class="form-field">
+          <div class="listing-form__label">
+            <span class="field-label" id="listing-tags-label">{{t 'lang.PILE_HASHTAGS'}}</span>
+            <button type="button" class="btn btn-ghost" data-copy="listing-tags" aria-label="{{t 'lang.PILE_COPY'}}: {{t 'lang.PILE_HASHTAGS'}}">{{t 'lang.PILE_COPY'}}</button>
+          </div>
+          <p id="listing-tags" class="listing-form__tags" aria-labelledby="listing-tags-label">{{listing.hashtags}}</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-lg" data-copy="listing-title listing-text listing-tags">{{t 'lang.PILE_COPY_ALL'}}</button>
+        <p class="listing-form__problem" role="alert" data-problem hidden
+          data-copy-failed="{{t 'lang.PILE_COPY_FAILED'}}" data-not-saved="{{t 'lang.PILE_NOT_SAVED'}}"></p>
+        <p class="pile-hint">{{t 'lang.PILE_POST_HINT'}}</p>
+      </form>
+
+      <div class="listing-end">
+        {{#if garment.goneAt}}
+        <p>{{t 'lang.PILE_SOLD'}} · {{formatDate garment.goneAt}}</p>
+        {{else}}
+        <form method="post" action="/pile/{{garment.id}}/gone" data-done="{{t 'lang.PILE_SOLD'}}" data-cheer>
+          <button type="submit" class="btn btn-neutral btn-lg">{{icon 'check' class='size-5'}} {{#ifEquals garment.pile 'sell'}}{{t 'lang.PILE_SOLD_IT'}}{{else}}{{t 'lang.PILE_DONATED_IT'}}{{/ifEquals}}</button>
+        </form>
+        {{/if}}
+        <form method="post" action="/pile/{{garment.id}}/back">
+          <button type="submit" class="btn btn-outline btn-lg">{{t 'lang.PILE_TAKE_BACK'}}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+{{>dock}}

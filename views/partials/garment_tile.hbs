@@ -13,6 +13,9 @@
       {{#if garment.shared}}
       <div class="garment-tile__badges">{{> shared_badge garment=garment}}</div>
       {{/if}}
+      {{#if garment.pile}}
+      <div class="garment-tile__badges">{{> pile_badge garment=garment}}</div>
+      {{/if}}
       {{#ifEquals garment.status 'available'}}{{else}}
       <div class="garment-tile__badges">
         <span class="garment-badge garment-badge--{{garment.status}}">{{t (concat 'lang.STATUS_' (toUpper garment.status))}}</span>

@@ -17,6 +17,7 @@ const SECTION_OF: Record<string, string> = {
   'shop-check': 'wardrobe',
   events: 'calendar',
   packing: 'collections',
+  pile: 'wardrobe',
   recreate: 'outfits',
 };
 

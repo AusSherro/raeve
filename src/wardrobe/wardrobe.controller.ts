@@ -473,9 +473,9 @@ export class WardrobeController {
       .filter((value) => Number.isInteger(value));
   }
 
-  /** Only allow redirects back into the wardrobe to avoid open-redirects. */
+  /** Only allow redirects back into the wardrobe or its pile to avoid open-redirects. */
   private safeReturnTo(returnTo?: string): string {
-    return returnTo && returnTo.startsWith('/wardrobe')
+    return returnTo && /^\/(wardrobe|pile)(?![\w-])/.test(returnTo)
       ? returnTo
       : '/wardrobe';
   }
@@ -510,7 +510,13 @@ export class WardrobeController {
       wearCount,
       tape: wearTape(wearCount),
       outfits,
-      canStyle: !garment.wishlist && garment.status === GarmentStatus.AVAILABLE,
+      // Nothing new is built around clothes on their way out
+      showOutfits: !garment.wishlist && (outfits.length > 0 || !garment.pile),
+      canStyle:
+        !garment.wishlist &&
+        !garment.pile &&
+        !garment.goneAt &&
+        garment.status === GarmentStatus.AVAILABLE,
       lastWornAt,
       wornToday: today.garmentIds.has(id),
       costPerWear,

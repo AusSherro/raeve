@@ -32,6 +32,8 @@ import { WardrobeController } from './wardrobe.controller';
 import { ProfileController } from './profile.controller';
 import { OutfitController } from './outfit.controller';
 import { LookBookController } from './look-book.controller';
+import { PileController } from './pile/pile.controller';
+import { PileService } from './pile/pile.service';
 import { PackingController } from './packing.controller';
 import { PackingService } from './packing.service';
 import { ReminderController } from './reminder.controller';
@@ -99,6 +101,7 @@ import { SeenPhotosService } from './seen-photos.service';
     PhotoDetailsController,
     LookBookController,
     PackingController,
+    PileController,
     ReminderController,
     SettingsController,
     TasteController,
@@ -115,6 +118,7 @@ import { SeenPhotosService } from './seen-photos.service';
     EventService,
     CollectionService,
     PackingService,
+    PileService,
     ReminderService,
     SettingsService,
     YearInsightsService,

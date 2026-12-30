@@ -1,0 +1,1 @@
+{{#if garment.pile}}<span class="garment-badge garment-badge--pile">{{#ifEquals garment.pile 'sell'}}{{#if garment.goneAt}}{{t 'lang.PILE_SOLD'}}{{else}}{{t 'lang.PILE_TO_SELL'}}{{/if}}{{else}}{{#if garment.goneAt}}{{t 'lang.PILE_DONATED'}}{{else}}{{t 'lang.PILE_TO_DONATE'}}{{/if}}{{/ifEquals}}</span>{{/if}}

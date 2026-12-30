@@ -127,7 +127,11 @@ export class OutfitSuggestionService {
     search: SearchGarmentDto = { status: GarmentStatus.AVAILABLE },
   ) {
     const settings = await this.settingsService.get(userId);
-    const garments = await this.garmentService.findAll(userId, search);
+    // Clothes on their way out are still in the wardrobe, but not worth
+    // building on.
+    const garments = (await this.garmentService.findAll(userId, search)).filter(
+      (garment) => !garment.pile,
+    );
     const looks = settings.aiEnabled
       ? await this.lookService.findLooks(garments)
       : new Map<number, never>();

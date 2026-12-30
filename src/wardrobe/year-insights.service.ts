@@ -18,7 +18,7 @@ export class YearInsightsService {
     const [garments, entries, logs] = await Promise.all([
       this.em.find(
         Garment,
-        { ...owned, wishlist: false },
+        { ...owned, wishlist: false, goneAt: null },
         { populate: ['photo'] },
       ),
       this.em.find(

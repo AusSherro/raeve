@@ -1,0 +1,122 @@
+{{>navbar}}
+
+<main class="app-page utility-page pile-page">
+  <header class="form-page__header">
+    {{> back_link href='/wardrobe' label=(t 'lang.WARDROBE')}}
+    <h1 class="page-title">{{t 'lang.PILE_TITLE'}}</h1>
+  </header>
+
+  {{#if isEmpty}}
+  <div class="wardrobe-empty on-rail">
+    {{> empty_art name='pile'}}
+    <p>{{t 'lang.PILE_EMPTY'}}</p>
+    {{#if ownsClothes}}
+    <a href="/wardrobe#select" hx-boost="false" class="btn btn-primary btn-lg">{{t 'lang.PILE_CHOOSE'}}</a>
+    {{else}}
+    <a href="/wardrobe/new" class="btn btn-primary btn-lg">{{t 'lang.ADD_FIRST_GARMENT'}}</a>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  {{#if unworn.length}}
+  <section class="pile-section">
+    <h2>{{t 'lang.PILE_UNWORN'}}</h2>
+    <ul class="pile-list on-rail">
+      {{#each unworn}}
+      <li>
+        <a class="pile-item" href="/wardrobe/{{this.garment.id}}" data-lift>
+          {{> hang category=this.garment.category photo=this.garment.photo.fileName name=this.garment.name}}
+          <span class="pile-item__name">{{garmentName this.garment}}</span>
+          <span class="pile-item__note">{{#if this.lastWornAt}}{{t 'lang.LAST_WORN'}}: {{timeAgo this.lastWornAt}}{{else}}{{t 'lang.PILE_UNWORN_SINCE' this.added}}{{/if}}</span>
+        </a>
+        <div class="pile-item__actions">
+          <form method="post" action="/pile/{{this.garment.id}}">
+            <button type="submit" name="kind" value="sell" class="btn" aria-label="{{t 'lang.PILE_SELL'}}: {{garmentName this.garment}}">{{t 'lang.PILE_SELL'}}</button>
+            <button type="submit" name="kind" value="donate" class="btn" aria-label="{{t 'lang.PILE_DONATE'}}: {{garmentName this.garment}}">{{t 'lang.PILE_DONATE'}}</button>
+          </form>
+          <form method="post" action="/pile/{{this.garment.id}}/keep">
+            <button type="submit" class="btn" aria-label="{{t 'lang.PILE_KEEP'}}: {{garmentName this.garment}}">{{t 'lang.PILE_KEEP'}}</button>
+          </form>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
+  {{#if sell.length}}
+  <section class="pile-section" id="sell">
+    <h2>{{t 'lang.PILE_TO_SELL'}} <span class="page-count">{{sell.length}}</span></h2>
+    <ul class="pile-list on-rail">
+      {{#each sell}}
+      <li>
+        <a class="pile-item" href="/pile/{{this.id}}" data-lift>
+          {{> hang category=this.category photo=this.photo.fileName name=this.name}}
+          <span class="pile-item__name">{{garmentName this}}</span>
+          {{#if this.pilePrice}}<span class="pile-item__price">{{formatPrice this.pilePrice}}</span>{{/if}}
+        </a>
+        <div class="pile-item__actions">
+          <a href="/pile/{{this.id}}" class="btn" aria-label="{{t 'lang.PILE_OPEN_LISTING'}}: {{garmentName this}}">{{t 'lang.PILE_LISTING'}}</a>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
+  {{#if donate.length}}
+  <section class="pile-section" id="donate">
+    <h2>{{t 'lang.PILE_TO_DONATE'}} <span class="page-count">{{donate.length}}</span></h2>
+    <ul class="pile-list on-rail">
+      {{#each donate}}
+      <li>
+        <a class="pile-item" href="/wardrobe/{{this.id}}" data-lift>
+          {{> hang category=this.category photo=this.photo.fileName name=this.name}}
+          <span class="pile-item__name">{{garmentName this}}</span>
+        </a>
+        <div class="pile-item__actions">
+          <form method="post" action="/pile/{{this.id}}/gone" data-done="{{t 'lang.PILE_DONATED'}}">
+            <button type="submit" class="btn" aria-label="{{t 'lang.PILE_DONATED_IT'}}: {{garmentName this}}">{{t 'lang.PILE_DONATED_IT'}}</button>
+          </form>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
+  {{#unless isEmpty}}
+  {{#if ownsClothes}}
+  <a href="/wardrobe#select" hx-boost="false" class="btn btn-primary btn-lg pile-choose">{{t 'lang.PILE_CHOOSE'}}</a>
+  {{/if}}
+  {{/unless}}
+
+  {{#if gone.length}}
+  <section class="pile-section" id="gone">
+    <h2>{{t 'lang.PILE_GONE'}} <span class="page-count">{{gone.length}}</span></h2>
+    {{#if earned}}<p class="pile-earned">{{t 'lang.PILE_EARNED' earned}}</p>{{/if}}
+    <ul class="pile-gone">
+      {{#each gone}}
+      <li>
+        <a href="/wardrobe/{{this.id}}">
+          {{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" loading="lazy" />{{else}}{{standIn this.category}}{{/if}}
+          <span>
+            <strong>{{garmentName this}}</strong>
+            <span>{{#ifEquals this.pile 'sell'}}{{t 'lang.PILE_SOLD'}}{{#if this.pilePrice}} · {{formatPrice this.pilePrice}}{{/if}}{{else}}{{t 'lang.PILE_DONATED'}}{{/ifEquals}} · {{formatDate this.goneAt}}</span>
+          </span>
+        </a>
+        <form method="post" action="/pile/{{this.id}}/back">
+          <button type="submit" class="btn btn-ghost" aria-label="{{t 'lang.PILE_TAKE_BACK'}}: {{garmentName this}}">{{t 'lang.PILE_TAKE_BACK'}}</button>
+        </form>
+      </li>
+      {{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
+  {{#unless unworn.length}}
+  <p class="pile-hint">{{t 'lang.PILE_WATCHING'}}</p>
+  {{/unless}}
+</main>
+
+{{>dock}}

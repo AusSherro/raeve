@@ -173,6 +173,22 @@ describe('EventService', () => {
     expect(other.notOwned).toHaveLength(1);
   });
 
+  it('only offers sold clothes for events that are over', async () => {
+    const sold = { category: 'dresses', goneAt: new Date() };
+    const before = await addOutfit([sold]);
+    const kept = await addOutfit([{ category: 'dresses' }]);
+    const saved = await addOutfit([sold, { category: 'footwear' }]);
+    const next = await addEvent(30, [saved]);
+    const past = await addEvent(-30, []);
+
+    expect(await events.findChoices(next.id)).toEqual([kept]);
+    expect(await events.findChoices(past.id)).toEqual(
+      expect.arrayContaining([before, kept, saved]),
+    );
+    const { history } = await events.compare(next.id);
+    expect(history.get(saved.id)!.notReady).toHaveLength(1);
+  });
+
   it('counts "Wore it today" on the day as worn', async () => {
     const dress = await addOutfit([{ category: 'dresses' }]);
     await addEvent(0, [dress]);

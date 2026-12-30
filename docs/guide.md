@@ -5,6 +5,7 @@ How to use Raeve day to day. To install it, see the [README](../README.md#quick-
 - [Adding clothes](#adding-clothes)
 - [Garment photos](#garment-photos)
 - [Finding and wearing clothes](#finding-and-wearing-clothes)
+- [Selling and donating](#selling-and-donating)
 - [Outfits](#outfits)
 - [Planning the week](#planning-the-week)
 - [Reading photos with AI](#reading-photos-with-ai)
@@ -67,6 +68,16 @@ To change several garments at once, choose **Select** in the **⋯** menu.
 - **Best cost per wear** shows how far the price per wear has come down, and what the next wear brings it to.
 
 <img src="images/insights.webp" alt="Wardrobe insights: the most worn garments on a rail, each beside a tape measure marked with its wears" width="820" />
+
+## Selling and donating
+
+Open **Sell or donate** in the wardrobe's **⋯** menu. To set something aside, choose **Sell** or **Donate** in the **⋯** menu on its page, or press **Choose clothes** to pick several at once. It stays in your wardrobe with a badge, but Raeve stops suggesting outfits with it.
+
+Clothes to sell get a listing: a title, a description and hashtags written from the garment's details, and a square photo of the cut-out on a plain background. Pick the condition, set a price and change the wording as you like. It saves by itself, and **Write it again** goes back to Raeve's version. Then copy the text, save the photos and paste them into Marketplace, Depop or anywhere else. Raeve doesn't post anything, needs no AI for this, and never puts your notes in a listing. **Photo as taken** offers the original photo, for showing wear that the clean-up may have smoothed out.
+
+Press **Sold it** or **Donated it** once it has gone. It leaves your wardrobe and insights, but stays in the outfits it was part of, and **Back to wardrobe** undoes it.
+
+Raeve also asks **Still want these?** about clothes that have gone unworn for six months, or a year for coats and anything tagged with a season. It counts from the day a garment was added to Raeve and only speaks up if you have been recording wears on at least 20 days since then. **Keep** stops it asking about that garment for as long again.
 
 ## Outfits
 

@@ -18,11 +18,23 @@
       <details class="more-menu">
         <summary class="app-icon-button" aria-label="{{t 'lang.GARMENT_MORE'}}" title="{{t 'lang.GARMENT_MORE'}}">{{icon 'more' class='size-5'}}</summary>
         <div class="more-menu__list">
+          {{#unless garment.goneAt}}
           {{#unless garment.wishlist}}
+          {{#unless garment.pile}}
+          <button type="button" hx-post="/wardrobe/bulk" hx-swap="none" hx-indicator="#loading"
+            hx-vals='{"ids":"{{garment.id}}","action":"pile","value":"sell","returnTo":"/pile/{{garment.id}}"}'>
+            {{icon 'tag' class='size-5'}} {{t 'lang.PILE_SELL'}}
+          </button>
+          <button type="button" hx-post="/wardrobe/bulk" hx-swap="none" hx-indicator="#loading"
+            hx-vals='{"ids":"{{garment.id}}","action":"pile","value":"donate","returnTo":"/pile"}'>
+            {{icon 'collection' class='size-5'}} {{t 'lang.PILE_DONATE'}}
+          </button>
+          {{/unless}}
           <button type="button" hx-post="/wardrobe/bulk" hx-swap="none" hx-indicator="#loading"
             hx-vals='{"ids":"{{garment.id}}","action":"wishlist_add","returnTo":"/wardrobe/{{garment.id}}"}'>
             {{icon 'heart' class='size-5'}} {{t 'lang.MOVE_TO_WISHLIST'}}
           </button>
+          {{/unless}}
           {{/unless}}
           <button type="button" class="garment-delete" hx-delete="/wardrobe/{{garment.id}}"
             hx-confirm="{{t 'lang.CONFIRM_DELETE'}}" hx-indicator="#loading">
@@ -122,11 +134,14 @@
         {{#if garment.wishlist}}
         <span class="garment-badge garment-badge--wishlist">{{t 'lang.WISHLIST_BADGE'}}</span>
         {{/if}}
+        {{> pile_badge garment=garment}}
         {{> shared_badge garment=garment showOwner=true}}
       </div>
 
       {{#if garment.wishlist}}
       <a href="/shop-check?garment={{garment.id}}" class="btn btn-primary btn-lg garment-check">{{t 'lang.CHECK_TITLE'}}</a>
+      {{else if garment.goneAt}}
+      <p class="garment-gone">{{formatDate garment.goneAt}}. {{t 'lang.PILE_GONE_HINT'}}</p>
       {{else}}
       <section class="garment-wear" aria-label="{{t 'lang.WEAR'}}">
         {{#if wornToday}}
@@ -166,6 +181,17 @@
     </div>
 
     {{#if garment.wishlist}}{{>bought_form}}{{/if}}
+
+    {{#if garment.pile}}{{#if isOwner}}
+    <div class="garment-pile">
+      {{#ifEquals garment.pile 'sell'}}
+      {{#unless garment.goneAt}}<a href="/pile/{{garment.id}}" class="btn btn-neutral">{{icon 'tag' class='size-5'}} {{t 'lang.PILE_OPEN_LISTING'}}</a>{{/unless}}
+      {{/ifEquals}}
+      <form method="post" action="/pile/{{garment.id}}/back">
+        <button type="submit" class="btn btn-outline">{{t 'lang.PILE_TAKE_BACK'}}</button>
+      </form>
+    </div>
+    {{/if}}{{/if}}
 
     {{!-- The label sewn inside: who made it, what it's made of, how to care for it --}}
     <div class="care-label">
@@ -212,7 +238,7 @@
     </div>
   </section>
 
-  {{#unless garment.wishlist}}
+  {{#if showOutfits}}
   <section class="garment-looks" aria-labelledby="garment-looks-title">
     <header>
       <h2 id="garment-looks-title">{{t 'lang.GARMENT_OUTFITS'}}</h2>
@@ -235,7 +261,7 @@
     <p>{{t 'lang.GARMENT_NO_OUTFITS'}}</p>
     {{/if}}
   </section>
-  {{/unless}}
+  {{/if}}
   </div>
 </main>
 

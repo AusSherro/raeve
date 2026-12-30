@@ -1,0 +1,256 @@
+/* Clothes to sell or donate, and the page that writes a listing. */
+.garment-badge.garment-badge--pile {
+  background: #5b3f8c;
+}
+
+.garment-gone,
+.pile-hint {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.garment-gone {
+  margin-top: 1rem;
+}
+
+.garment-pile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.pile-section {
+  margin-bottom: 3rem;
+}
+
+.pile-section > h2 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(2.25rem, 4vw, 3rem);
+}
+
+.pile-list {
+  display: grid;
+  gap: 2.25rem 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+}
+
+/* A handful shouldn't grow to fill a wide screen. */
+.pile-list > li {
+  position: relative;
+  display: flex;
+  max-width: 13rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pile-item {
+  color: inherit;
+}
+
+.pile-item__name {
+  display: block;
+  margin-top: 0.9rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 750;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.pile-item__note {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.pile-item__price {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.3rem;
+  background: var(--tape);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+
+.pile-item__actions,
+.pile-item__actions form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pile-item__actions .btn {
+  min-height: 2.75rem;
+  padding-inline: 0.9rem;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--paper) 75%, transparent);
+}
+
+.pile-choose {
+  margin-bottom: 3rem;
+}
+
+.pile-page > .pile-hint {
+  max-width: 62ch;
+}
+
+.pile-earned {
+  margin-bottom: 1rem;
+  font-weight: 650;
+}
+
+.pile-gone {
+  display: grid;
+  max-width: 44rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius-box);
+  background: var(--paper);
+  box-shadow: var(--lift);
+}
+
+.pile-gone li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-block: 0.6rem;
+}
+
+.pile-gone li + li {
+  border-top: 1px solid var(--line);
+}
+
+.pile-gone a {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 13rem;
+  align-items: center;
+  gap: 0.9rem;
+  color: inherit;
+}
+
+.pile-gone :is(img, svg) {
+  width: 3rem;
+  height: 3.5rem;
+  flex: none;
+  object-fit: contain;
+}
+
+.pile-gone a > span {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pile-gone a > span > span {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+/* ── A listing ────────────────────────────────────────────────────────────── */
+.listing-page {
+  --page-width: 76rem;
+}
+
+.listing-layout,
+.listing-photos,
+.listing-words {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 1.25rem;
+}
+
+.listing-layout {
+  gap: 2rem clamp(1.5rem, 4vw, 4rem);
+}
+
+.listing-photos__clean,
+.listing-photos__taken {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.listing-photos__clean > :first-child {
+  grid-column: 1 / -1;
+}
+
+.listing-photos figure {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+}
+
+.listing-photos img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-box);
+  box-shadow: var(--lift);
+}
+
+.listing-photos__none {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.listing-form__price {
+  max-width: 14rem;
+}
+
+.listing-form__price .pile-hint,
+.listing-form .form-field > .pile-hint {
+  margin-top: 0.5rem;
+}
+
+.listing-form__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.listing-form__label .field-label {
+  margin: 0;
+}
+
+.listing-form textarea {
+  height: auto;
+  line-height: 1.55;
+}
+
+.listing-form__rewrite {
+  margin: 0.25rem 0 0 -1rem;
+}
+
+.listing-form__tags {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.listing-form__problem {
+  color: var(--thread);
+  font-weight: 600;
+}
+
+.listing-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+@media (min-width: 860px) {
+  .listing-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+}

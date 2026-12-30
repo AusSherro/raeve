@@ -55,7 +55,7 @@ export interface OptionHistory {
   lastWorn?: string;
   /** Clothes in it that were already seen at an event of this kind. */
   repeat?: { event: PlannedEvent; garments: Garment[] };
-  /** In the wash, lent out or packed. */
+  /** In the wash, lent out, packed, or sold or given away since. */
   notReady: Garment[];
   notOwned: Garment[];
 }
@@ -189,8 +189,13 @@ export class EventService {
     const event = await this.findOne(id, userId);
     const options = new Set(event.outfits.getItems().map((one) => one.id));
     const outfits = await this.calendarService.findOutfitsForUser(userId);
+    // Sold clothes can't be worn again, but may have been to a past event.
+    const isOver = event.date < dateString(todayAsUtcDate());
     return outfits.filter(
-      (outfit) => !options.has(outfit.id) && outfit.garments.length,
+      ({ id, garments }) =>
+        !options.has(id) &&
+        garments.length &&
+        (isOver || !garments.getItems().some(({ goneAt }) => goneAt)),
     );
   }
 
@@ -321,7 +326,8 @@ function historyOf(
     lastWorn: days.sort().at(-1),
     repeat: repeats.find((one) => one.garments.length),
     notReady: garments.filter(
-      ({ status, wishlist }) => !wishlist && status !== GarmentStatus.AVAILABLE,
+      ({ status, wishlist, goneAt }) =>
+        !wishlist && (goneAt || status !== GarmentStatus.AVAILABLE),
     ),
     notOwned: garments.filter(({ wishlist }) => wishlist),
   };

@@ -101,7 +101,10 @@
   {{!-- Never worn, or not for a year: each can start an outfit --}}
   {{#if waiting.length}}
   <section class="insights-section" id="waiting" data-reveal>
-    <h2>{{t 'lang.STATS_WAITING'}} <span class="insights-section__count">{{waiting.length}}</span></h2>
+    <div class="insights-section__head">
+      <h2>{{t 'lang.STATS_WAITING'}} <span class="insights-section__count">{{waiting.length}}</span></h2>
+      <a href="/pile" class="btn">{{icon 'tag' class='size-5'}} {{t 'lang.PILE_TITLE'}}</a>
+    </div>
     <div class="waiting-scroll">
       <ul class="waiting on-rail">
         {{#each waiting}}

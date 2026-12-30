@@ -20,6 +20,11 @@ import { GarmentColor } from '../../wardrobe/garment-color.enum';
 import { normalizeCategory } from '../../wardrobe/garment-category.enum';
 import { GarmentStatus } from '../../wardrobe/garment-status.enum';
 import type { GarmentTags } from '../../wardrobe/garment-tags';
+import type {
+  Condition,
+  ListingEdits,
+  PileKind,
+} from '../../wardrobe/pile/pile';
 
 export { GarmentColor };
 
@@ -88,6 +93,32 @@ export class Garment extends ShareableId {
 
   @Property({ type: 'json', nullable: true })
   public tags?: GarmentTags;
+
+  /** Set for clothes waiting to be sold or donated. */
+  @Property({ type: 'string', nullable: true })
+  public pile?: PileKind | null;
+
+  /** What it should fetch and, once it has gone, what it did. */
+  @Property({ type: 'float', nullable: true })
+  public pilePrice?: number | null;
+
+  @Property({ type: 'string', nullable: true })
+  public condition?: Condition | null;
+
+  /** The person's own wording in its listing. */
+  @Property({ type: 'json', nullable: true })
+  public listing?: ListingEdits | null;
+
+  /** When someone last chose to keep it, though it had gone unworn. */
+  @Property({ nullable: true })
+  public keptAt?: Date;
+
+  /**
+   * When it was sold or donated. It is out of the wardrobe from then on, but
+   * outfits and wears still know it, and it can come back.
+   */
+  @Property({ type: 'datetime', nullable: true })
+  public goneAt?: Date | null;
 
   @OneToOne({
     entity: () => File,
