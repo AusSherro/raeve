@@ -42,7 +42,12 @@ const sendPage = async (raeve) => {
     const photos = [...document.images]
       .filter((image) => {
         const { top, width, height } = image.getBoundingClientRect();
+        // Closed menus keep their size, and often hold ads.
+        const isHidden =
+          image.closest('nav, footer') ||
+          getComputedStyle(image).visibility === 'hidden';
         return (
+          !isHidden &&
           width >= 200 &&
           height >= 200 &&
           top + scrollY < Math.max(innerHeight * 1.5, 1200)

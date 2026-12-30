@@ -44,6 +44,30 @@ describe('a page sent from a browser', () => {
     });
   });
 
+  it('finds the colour in the heading, and photos in their best size', () => {
+    const shirt = (query: string) => `https://img.shop.com/BLK_1.png${query}`;
+    const data = JSON.stringify({
+      '@type': 'Product',
+      name: 'Slim Stretch Shirt',
+      image: shirt('?bg=e6e6e6&fm=jpg?bg=e6e6e6&rect=440%2C0&w=358'),
+    });
+    return expect(
+      send({
+        ...page,
+        photos: [
+          shirt('?bg=e6e6e6&rect=440%2C0&w=650&dpr=2'),
+          photo.replace('a.jpg', 'a_200x300.jpg'),
+          photo,
+        ],
+        html: `<script type="application/ld+json">${data}</script>`,
+      }),
+    ).resolves.toMatchObject({
+      name: 'Slim Stretch Shirt',
+      color: 'black',
+      images: [shirt('?bg=e6e6e6&rect=440%2C0&w=650&dpr=2'), photo],
+    });
+  });
+
   it('takes the sale price, and none when unsure', async () => {
     await expect(
       priceIn('Was $1,199.00', 'Now $999', 'or 4 payments of $249.75'),

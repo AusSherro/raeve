@@ -179,7 +179,7 @@ test.describe('Shop links', () => {
             contentType: 'text/html',
             // An empty page that a script fills, as some shops have.
             body: `<!doctype html><title>Shop</title><body><script>
-              document.body.innerHTML = '<header>Hello Sam</header><main><h1></h1><p>$49.95</p><p>100% Linen</p><img src="/a.png"><input value="secret"></main>';
+              document.body.innerHTML = '<header>Hello Sam<div style="position:absolute;visibility:hidden"><img src="/ad.png"></div></header><main><h1></h1><p>$49.95</p><p>100% Linen</p><img src="/a.png"><input value="secret"></main>';
               document.querySelector('h1').textContent = ${JSON.stringify(name)};
             </script>`,
           }),
@@ -191,13 +191,15 @@ test.describe('Shop links', () => {
     expect(bookmark).toMatch(/^javascript:/);
 
     await page.goto(link);
-    await page.waitForFunction(() => document.images[0]?.complete);
+    await page.waitForFunction(() =>
+      [...document.images].every(({ naturalWidth }) => naturalWidth),
+    );
     const sent = page.waitForRequest('**/shop-link/sent');
     await page
       .evaluate(decodeURIComponent(bookmark.slice('javascript:'.length)))
       .catch(() => {}); // It leaves the page.
     const packed = gunzipSync((await sent).postDataBuffer()!).toString();
-    expect(packed).not.toMatch(/Hello Sam|secret/);
+    expect(packed).not.toMatch(/Hello Sam|secret|ad\.png/);
 
     await expect(page).toHaveURL(/\/wardrobe\/new$/);
     await expect(page.locator('input[name="name"]')).toHaveValue(name);
