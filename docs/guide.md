@@ -1,6 +1,6 @@
 # User guide
 
-How to use Raeve day to day. To install it, see the [README](../README.md#quick-start).
+How to use Raeve day to day. To install it, see the [README](../README.md#quick-start), and [Setup and settings](setup.md) for everything you can configure.
 
 - [Adding clothes](#adding-clothes)
 - [Garment photos](#garment-photos)
@@ -44,7 +44,7 @@ With ChatGPT or Gemini switched on in **Settings**, **Edit photos** also offers 
 
 For the best cut-out, lay the garment flat on a plain surface in a contrasting colour, with all of it in the picture. When someone is wearing it, have them face the camera with their arms away from their body and their hair behind their shoulders.
 
-The settings for all of this are in the [README](../README.md#configuration).
+The settings for all of this are in [Setup and settings](setup.md#settings).
 
 ## Finding and wearing clothes
 
@@ -86,7 +86,7 @@ The calendar shows the outfits planned for each day. Press the plus on a day to 
 
 <img src="images/plan-my-week.webp" alt="Seven days of suggested outfits, each with its forecast and a button to swap it" width="820" />
 
-**Morning reminder**, at the bottom of the calendar, sends the day's outfit as a notification. It needs a secure address, as explained in [On your phone](../README.md#on-your-phone).
+**Morning reminder**, at the bottom of the calendar, sends the day's outfit as a notification. It needs a secure address, as explained in [Phones and tablets](setup.md#phones-and-tablets).
 
 ## Reading photos with AI
 
