@@ -42,7 +42,13 @@
   font-weight: 650;
 }
 
-.cover__about span {
+.cover__about strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cover__about > span {
   color: var(--ink-soft);
   font-weight: 400;
 }
