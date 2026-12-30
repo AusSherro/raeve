@@ -5,6 +5,8 @@ This changelog starts with Raeve.
 ## Unreleased
 
 - Insights redrawn: wears on tape measures, the past year as a quilt you can explore day by day, the whole wardrobe on one rail that re-sorts itself, and cost per wear as a falling curve. Made to work with three garments as well as three hundred. Prices now have thousands separators.
+- Raeve opens straight into your wardrobe. The home page is now only a start page for writing your name on the first visit; with several profiles, each device remembers its own.
+- A full wardrobe hangs on one rail per category, with shoes on a shelf, and a new one hangs large with an empty hanger for the next piece.
 - Painted rooms: every section has its own fresh wall colour, phones lose the header bar so titles and clothes start at the top, and a plus beside the dock holds every way to add something.
 - Sharper look throughout: a softly lit wall that takes on the colour of the garment you open, slimmer hangers, rounder surfaces, looks laid out as they are worn, a floating phone dock and smoother page changes.
 - Interface redesigned around a clothes rail: garments hang by category, outfits are shown as composed looks, and the calendar, collections, insights, sign-in and share cards follow the same style.

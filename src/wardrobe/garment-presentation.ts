@@ -27,6 +27,23 @@ export function hangKind(category?: string | null): HangKind {
   return HANG_KINDS[category ?? ''] ?? 'clips';
 }
 
+/** Head to toe, then what you carry; categories of your own come last. */
+const WEARING_ORDER = [
+  'tops',
+  'bottoms',
+  'dresses',
+  'outerwear',
+  'footwear',
+  'bags',
+  'accessories',
+];
+
+export function byWearingOrder(categories: string[]): string[] {
+  const place = (category: string) =>
+    (WEARING_ORDER.indexOf(category) + 1 || WEARING_ORDER.length + 1) - 1;
+  return [...categories].sort((a, b) => place(a) - place(b));
+}
+
 export function lookSlot(category?: string | null): LookSlot {
   return SIDE_CATEGORIES.has(category ?? '') ? 'side' : 'body';
 }

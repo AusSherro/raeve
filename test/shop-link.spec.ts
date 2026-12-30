@@ -105,12 +105,12 @@ test.describe('Shop links', () => {
     await page.goto('/wardrobe/new');
     await fillIn(page);
     const status = page.locator('#shop-link-status');
-    await expect(status).toContainText('page: Color, Fabric, Purchase Price');
+    await expect(status).toContainText('page: Color, Fabric, Purchase price');
 
     sendDetails();
-    await expect(status).toContainText('page: Fabric, Purchase Price');
+    await expect(status).toContainText('page: Fabric, Purchase price');
     await page.fill('input[name="fabric"]', 'Linen');
-    await expect(status).toContainText('page: Purchase Price');
+    await expect(status).toContainText('page: Purchase price');
   });
 
   test('keeps what was typed and replaces the last link', async ({ page }) => {
