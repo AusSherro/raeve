@@ -87,12 +87,29 @@
     );
 }
 
-/* Too few to rank: up to three share the width equally, even on a phone. */
+/* Too few to rank, so every garment is the same size. A tape is as long as the
+   clothes beside it, however many wears it measures, which keeps the buttons
+   underneath close to the names. */
+.tapes.tapes--all {
+  --reach: calc(100cqh - 3.75rem);
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+}
+
+.tapes--all > li {
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+
+.tapes--all .tapes__lane {
+  height: auto;
+  min-height: 10rem;
+  container-type: size;
+}
+
+/* Up to three fit a phone's width. */
 .tapes:not(:has(> :nth-child(4))) {
-  --reach: 13rem;
   --lane: 1.75rem;
   min-width: 0;
-  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
 }
 
 /* Nothing measured yet, so the clothes get the tapes' room as well. */
@@ -766,8 +783,11 @@ button.patch::after {
 /* ── Wider screens ────────────────────────────────────────────────────────── */
 @media (min-width: 720px) {
   .tapes:is(.tapes, :not(:has(> :nth-child(4)))) {
-    --reach: 26rem;
     --lane: 2.2rem;
+  }
+
+  .tapes:not(.tapes--all) {
+    --reach: 26rem;
   }
 
   .tapes__log .btn {
