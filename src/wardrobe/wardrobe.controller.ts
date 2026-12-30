@@ -23,7 +23,7 @@ import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import { GarmentCategory } from './garment-category.enum';
 import { GarmentColor } from './garment-color.enum';
 import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
-import { byWearingOrder } from './garment-presentation';
+import { byWearingOrder, hangKind } from './garment-presentation';
 import { GarmentService } from './garment.service';
 import { isDateString } from './local-date';
 import {
@@ -51,6 +51,8 @@ import { firstValueFrom, Observable, toArray } from 'rxjs';
 const FEW_GARMENTS = 7;
 /** Beyond this many, the wardrobe opens as one rail per category. */
 const MOST_ON_ONE_GRID = 11;
+
+const onFloor = (category: string) => Number(hangKind(category) === 'floor');
 
 @UseGuards(ConditionalAuthGuard)
 @Controller('wardrobe')
@@ -177,6 +179,8 @@ export class WardrobeController {
                 garments: garments.filter((g) => g.category === category.value),
               }))
               .filter((rail) => rail.garments.length)
+              // Shoes stand at the bottom of a wardrobe.
+              .sort((a, b) => onFloor(a.value) - onFloor(b.value))
           : undefined,
       otherCount,
       availableCategories,

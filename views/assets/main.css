@@ -2448,6 +2448,15 @@ img[data-cloth] {
     padding-inline: var(--gutter);
   }
 
+  /* Only the buttons in the corner catch a tap, not the strip they sit in. */
+  body:has(> .app-page) .app-navbar {
+    pointer-events: none;
+  }
+
+  body:has(> .app-page) .app-navbar__bar > * {
+    pointer-events: auto;
+  }
+
   body:has(> .app-page) :is(.app-brand, .app-navbar__account > a) {
     display: none;
   }
@@ -2511,13 +2520,17 @@ img[data-cloth] {
 
   /* Side by side while they fit; long translations go one above the other. */
   .wardrobe-switch {
-    column-gap: 1rem;
+    column-gap: 0.75rem;
     white-space: nowrap;
+  }
+
+  .wardrobe-switch a {
+    font-size: clamp(1.4rem, 6.4vw, 1.75rem);
   }
 
   .wardrobe-page .page-title {
     padding-top: 0.6rem;
-    font-size: clamp(2.9rem, 14vw, 3.9rem);
+    font-size: clamp(2.75rem, 13vw, 3.9rem);
     white-space: nowrap;
   }
 
