@@ -15,7 +15,7 @@
     </div>
     <div class="insights-hero__rail">
       <div class="tapes-scroll">
-        <ol class="tapes on-rail{{#unless totalWears}} tapes--blank{{/unless}}" style="--count: {{tapes.garments.length}}; --scale: {{tapes.scale}}; --unit: {{tapes.unit}}">
+        <ol class="tapes on-rail{{#if tapes.showsAll}} tapes--all{{/if}}{{#unless totalWears}} tapes--blank{{/unless}}" style="--count: {{tapes.garments.length}}; --scale: {{tapes.scale}}; --unit: {{tapes.unit}}">
           {{#each tapes.garments}}
           <li style="--n: {{this.wearCount}}; --i: {{@index}}">
             <a class="tapes__garment" href="/wardrobe/{{this.id}}" data-lift>
