@@ -53,6 +53,9 @@ document.addEventListener('htmx:pushedIntoHistory', () => {
   cameFrom = here;
   here = location.pathname;
 });
+document.addEventListener('htmx:replacedInHistory', () => {
+  here = location.pathname;
+});
 document.addEventListener('htmx:historyRestore', () => {
   cameFrom = null;
   here = location.pathname;

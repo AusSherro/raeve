@@ -8,7 +8,7 @@ import type { PlanChoices, PlannedDay, WeekPlan } from './week-plan.service';
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 /** These talk about today. Each day shows its own forecast instead. */
 const TODAY_ONLY: Reason['kind'][] = ['cold', 'mild', 'hot'];
-const MAX_REASONS = 2;
+const MAX_REASONS = 1;
 
 /** The page's form carries the whole plan, so there is nothing to store. */
 export function buildWeekPlanView(
@@ -70,8 +70,8 @@ export function buildWeekPlanView(
   };
 }
 
-function toPiece({ id, name, category, photo }: Garment) {
-  return { id, name: name || category, category, photo };
+function toPiece({ id, name, category, color, photo }: Garment) {
+  return { id, name: name || category, category, color, photo };
 }
 
 function pair(date: string, ids: number[]): string {

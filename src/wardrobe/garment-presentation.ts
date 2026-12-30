@@ -47,3 +47,36 @@ export function byWearingOrder(categories: string[]): string[] {
 export function lookSlot(category?: string | null): LookSlot {
   return SIDE_CATEGORIES.has(category ?? '') ? 'side' : 'body';
 }
+
+const NEUTRAL = new Set([
+  'white',
+  'beige',
+  'brown',
+  'black',
+  'grey',
+  'silver',
+  'pattern',
+  'other',
+]);
+
+/** The biggest areas of colour come first. */
+const TINT_ORDER: string[] = [
+  GarmentCategory.DRESSES,
+  GarmentCategory.BOTTOMS,
+  GarmentCategory.TOPS,
+  GarmentCategory.OUTERWEAR,
+];
+
+/** The garment colour that a look's card takes after: a real one if it can. */
+export function lookTint(
+  garments: Iterable<{ category?: string; color?: string | null }> | undefined,
+): string {
+  const rank = (category?: string) => {
+    const index = TINT_ORDER.indexOf(category ?? '');
+    return index < 0 ? TINT_ORDER.length : index;
+  };
+  const colors = [...(garments ?? [])]
+    .sort((a, b) => rank(a.category) - rank(b.category))
+    .flatMap(({ color }) => (color ? [color] : []));
+  return colors.find((color) => !NEUTRAL.has(color)) ?? colors[0] ?? '';
+}

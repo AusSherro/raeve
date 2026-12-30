@@ -2,112 +2,102 @@
 
 <main class="app-page calendar-page">
   <header class="page-header">
-    <h1 class="page-title">{{pageTitle}}</h1>
-    <nav class="calendar-week-nav" aria-label="{{weekLabel}}">
-      <p class="calendar-week-label">{{weekLabel}}</p>
-      <a href="/calendar?week={{prevWeekParam}}" class="app-icon-button"
-        aria-label="{{t 'lang.CALENDAR_PREVIOUS_WEEK'}}">‹</a>
-      <a href="/calendar?week={{today}}" class="btn btn-neutral">{{t 'lang.CALENDAR_TODAY'}}</a>
-      <a href="/calendar?week={{nextWeekParam}}" class="app-icon-button"
-        aria-label="{{t 'lang.CALENDAR_NEXT_WEEK'}}">›</a>
-    </nav>
+    <h1 class="page-title">{{t 'lang.CALENDAR'}}</h1>
+    {{#unless isPast}}
+    <div class="page-actions">
+      <a href="/calendar/plan?from={{weekParam}}" class="btn btn-primary calendar-plan-link">{{icon 'shuffle' class='size-5'}} {{t 'lang.PLAN_BUTTON'}}</a>
+    </div>
+    {{/unless}}
   </header>
 
   {{#if plannedTo}}
-  <p class="plan-notice" role="status">{{t 'lang.PLAN_SAVED'}} {{formatDay plannedTo}}</p>
+  <p class="plan-notice" role="status">{{icon 'check' class='size-5'}} {{t 'lang.PLAN_SAVED'}} {{formatDay plannedTo}}</p>
   {{/if}}
-  {{#unless isPast}}
-  <a href="/calendar/plan?from={{weekParam}}" class="btn btn-primary calendar-plan-link">{{t 'lang.PLAN_BUTTON'}}</a>
-  {{/unless}}
 
-  {{!-- The week (Sun → Sat): each day is a size divider on the rail --}}
-  <section id="week-grid" class="calendar-week">
+  <div data-swipe>
+  <nav class="calendar-week-nav" aria-label="{{weekLabel}}">
+    <a href="/calendar?week={{prevWeekParam}}" class="app-icon-button" data-swipe-prev aria-label="{{t 'lang.CALENDAR_PREVIOUS_WEEK'}}">{{icon 'previous' class='size-6'}}</a>
+    <h2 class="calendar-week-label">{{weekLabel}}</h2>
+    <a href="/calendar?week={{nextWeekParam}}" class="app-icon-button" data-swipe-next aria-label="{{t 'lang.CALENDAR_NEXT_WEEK'}}">{{icon 'next' class='size-6'}}</a>
+    <a href="/calendar?week={{today}}" class="btn btn-ghost calendar-week-nav__today">{{t 'lang.CALENDAR_TODAY'}}</a>
+  </nav>
+
+  {{!-- The week (Sun to Sat): each day is a size divider on the rail --}}
+  <section id="week-grid" class="calendar-week" data-swipe-track>
     {{#each days}}
-    <article class="calendar-day {{#if this.isToday}}calendar-day--today{{/if}}{{#if this.isPast}}{{#unless this.entries}}calendar-day--missed{{/unless}}{{/if}}">
-      <span class="calendar-day__disc" aria-hidden="true">{{this.dayNum}}</span>
-      <h2 class="calendar-day__name">{{this.dayName}}<span class="sr-only"> {{this.dayNum}}</span></h2>
+    <article class="calendar-day{{#if this.isToday}} calendar-day--today{{/if}}{{#if this.isPast}} calendar-day--past{{/if}}{{#unless this.entries}} calendar-day--free{{/unless}}" data-date="{{this.dateParam}}">
+      <h3 class="calendar-day__name"><span class="calendar-day__disc">{{this.dayNum}}</span> <span>{{#if this.isToday}}{{t 'lang.CALENDAR_TODAY'}}{{else}}{{this.dayName}}{{/if}}</span></h3>
 
       <div class="calendar-day__body">
         {{#each this.entries}}
-        <div class="calendar-entry-group">
-          <a class="calendar-entry" href="/outfits/{{this.outfit.id}}/edit?returnTo=/calendar&returnToWeek={{../dateParam}}">
+        <div class="calendar-entry-group" data-tint="{{lookTint this.outfit.garments}}">
+          <a class="calendar-entry" href="/outfits/{{this.outfit.id}}">
             {{#if this.outfit.garments.length}}{{> look garments=this.outfit.garments}}{{/if}}
             <span class="calendar-entry__name">{{#if this.outfit.name}}{{this.outfit.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</span>
           </a>
           <div class="calendar-entry__actions">
             <form method="post" action="/calendar/{{this.id}}/worn" class="calendar-worn-form"
-              hx-post="/calendar/{{this.id}}/worn" hx-target="this" hx-swap="outerHTML">
+              hx-post="/calendar/{{this.id}}/worn" hx-target="this" hx-swap="outerHTML transition:false">
               <input type="hidden" name="week" value="{{../dateParam}}" />
               <button type="submit" class="calendar-worn-toggle {{#if this.wornAt}}is-worn{{/if}}">
                 {{#if this.wornAt}}✓ {{t 'lang.CALENDAR_WORN'}}{{else}}{{t 'lang.CALENDAR_MARK_WORN_PROMPT'}}{{/if}}
               </button>
             </form>
+            <button type="button" class="app-icon-button" data-move="/calendar/{{this.id}}/move" data-close="{{t 'lang.CLOSE'}}" aria-label="{{t 'lang.MOVE_TO_DAY'}}">{{icon 'drag' class='size-5'}}</button>
             <form method="post" action="/calendar/{{this.id}}/delete"
               hx-post="/calendar/{{this.id}}/delete"
               hx-confirm="{{t 'lang.CALENDAR_DELETE_CONFIRM'}}"
               hx-vals='{"week": "{{../dateParam}}"}'>
               <input type="hidden" name="week" value="{{../dateParam}}" />
-              <button type="submit" class="app-icon-button calendar-entry__delete" aria-label="{{t 'lang.DELETE'}}">×</button>
+              <button type="submit" class="app-icon-button calendar-entry__delete" aria-label="{{t 'lang.DELETE'}}">{{icon 'close' class='size-5'}}</button>
             </form>
           </div>
         </div>
         {{/each}}
 
-        <a href="/outfits/new?scheduleDate={{this.dateParam}}&returnTo=/calendar" class="calendar-day__plan">{{t 'lang.BUILD_OUTFIT'}}</a>
+        <a href="/outfits/new?scheduleDate={{this.dateParam}}&returnTo=/calendar" class="calendar-day__plan"
+          hx-get="/calendar/pick?date={{this.dateParam}}" hx-target="#day-picker" hx-swap="innerHTML transition:false" hx-push-url="false">{{icon 'plus' class='size-5'}}<span>{{t 'lang.CALENDAR_ADD'}}<span class="sr-only">: {{this.dayName}} {{this.dayNum}}</span></span></a>
       </div>
     </article>
     {{/each}}
   </section>
+  </div>
+  <dialog id="day-picker" hx-on::after-swap="this.open || this.showModal()" class="modal modal-bottom sm:modal-middle" aria-label="{{t 'lang.CALENDAR_ADD'}}"></dialog>
 
-    <section class="mini-calendar">
-
-      {{!-- Month header with prev/next navigation --}}
-      <header class="mini-calendar__header">
-        <a
-          href="/calendar?week={{prevMonthWeekParam}}&calMonth={{prevMonthParam}}"
-          class="app-icon-button"
-          aria-label="{{t 'lang.PREVIOUS_MONTH'}}"
-        >‹</a>
-        <p class="mini-calendar__title">
-          {{monthName}} {{year}}
-        </p>
-        <a
-          href="/calendar?week={{nextMonthWeekParam}}&calMonth={{nextMonthParam}}"
-          class="app-icon-button"
-          aria-label="{{t 'lang.NEXT_MONTH'}}"
-        >›</a>
-      </header>
-
-      <div class="mini-calendar__body">
-      <table class="mini-calendar__table">
-        <thead>
-          <tr>
-            <th scope="col">{{t 'lang.CALENDAR_CAL_SUN_LETTER'}}</th>
-            <th scope="col">{{t 'lang.CALENDAR_CAL_MON_LETTER'}}</th>
-            <th scope="col">{{t 'lang.CALENDAR_CAL_TUE_LETTER'}}</th>
-            <th scope="col">{{t 'lang.CALENDAR_CAL_WED_LETTER'}}</th>
-            <th scope="col">{{t 'lang.CALENDAR_CAL_THU_LETTER'}}</th>
-            <th scope="col">{{t 'lang.CALENDAR_CAL_FRI_LETTER'}}</th>
-            <th scope="col">{{t 'lang.CALENDAR_CAL_SAT_LETTER'}}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {{#each calendarWeeks}}
-          <tr>
-            {{#each this.days}}
-            <td>
-              <a
-                href="/calendar?week={{../weekParam}}"
-                class="mini-calendar__day {{this.calCellClass}}"
-              >{{this.dayNum}}</a>
-            </td>
-            {{/each}}
-          </tr>
+  <section class="month" data-swipe>
+    <header class="month__header">
+      <h2 class="month__title">{{monthName}} {{year}}</h2>
+      <a href="/calendar?week={{prevMonthWeekParam}}&calMonth={{prevMonthParam}}" class="app-icon-button" data-swipe-prev aria-label="{{t 'lang.PREVIOUS_MONTH'}}">{{icon 'previous' class='size-6'}}</a>
+      <a href="/calendar?week={{nextMonthWeekParam}}&calMonth={{nextMonthParam}}" class="app-icon-button" data-swipe-next aria-label="{{t 'lang.NEXT_MONTH'}}">{{icon 'next' class='size-6'}}</a>
+    </header>
+    <table class="month__table" data-swipe-track>
+      <thead>
+        <tr>
+          <th scope="col">{{t 'lang.CALENDAR_CAL_SUN_LETTER'}}</th>
+          <th scope="col">{{t 'lang.CALENDAR_CAL_MON_LETTER'}}</th>
+          <th scope="col">{{t 'lang.CALENDAR_CAL_TUE_LETTER'}}</th>
+          <th scope="col">{{t 'lang.CALENDAR_CAL_WED_LETTER'}}</th>
+          <th scope="col">{{t 'lang.CALENDAR_CAL_THU_LETTER'}}</th>
+          <th scope="col">{{t 'lang.CALENDAR_CAL_FRI_LETTER'}}</th>
+          <th scope="col">{{t 'lang.CALENDAR_CAL_SAT_LETTER'}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each calendarWeeks}}
+        <tr>
+          {{#each this.days}}
+          <td>
+            <a href="/calendar?week={{../weekParam}}" class="month__day {{this.calCellClass}}" {{#if this.look}}data-tint="{{lookTint this.look}}"{{/if}} aria-label="{{formatDay this.date}}">
+              <span class="month__num">{{this.dayNum}}</span>
+              {{#if this.look}}{{> look garments=this.look}}{{/if}}
+            </a>
+          </td>
           {{/each}}
-        </tbody>
-      </table>
-      </div>
-    </section>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </section>
   {{>outfit_reminder reminder}}
 </main>
 

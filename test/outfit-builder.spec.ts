@@ -1,0 +1,62 @@
+import { randomUUID } from 'crypto';
+import { test, expect, type Page } from '@playwright/test';
+
+async function addGarment(page: Page, name: string, category: string) {
+  await page.goto('/wardrobe/new');
+  await page.fill('input[name="name"]', name);
+  await page.fill('input[name="category"]', category);
+  await page.click('#photoBtn');
+  await page.waitForURL(/\/wardrobe\/\d+$/);
+}
+
+test('dresses a look by tapping clothes, then plans it for a free day', async ({
+  page,
+}) => {
+  const id = randomUUID();
+  const [shirtA, shirtB, jeans] = ['Shirt A', 'Shirt B', 'Jeans'].map(
+    (name) => `${name} ${randomUUID()}`,
+  );
+  await addGarment(page, shirtA, 'tops');
+  await addGarment(page, shirtB, 'tops');
+  await addGarment(page, jeans, 'bottoms');
+
+  await page.goto('/outfits/new');
+  const worn = page.locator('.fitting-stage [data-piece]');
+  const garment = (name: string) => page.getByRole('button', { name });
+
+  // A second top takes the first one's place, unless both are wanted
+  await garment(shirtA).click();
+  await garment(shirtB).click();
+  await expect(worn).toHaveCount(1);
+  await expect(garment(shirtA)).toHaveAttribute('aria-pressed', 'false');
+  await page.getByLabel('Wear more than one of these').check();
+  await garment(shirtA).click();
+  await expect(worn).toHaveCount(2);
+  await garment(shirtA).click();
+  await expect(worn).toHaveCount(1);
+
+  await page.getByRole('tab', { name: 'Bottoms' }).click();
+  await garment(jeans).click();
+  await expect(worn).toHaveCount(2);
+  await page.fill('#outfit-name', `Look ${id}`);
+  await page.click('.outfit-builder [type="submit"]');
+  await page.waitForURL(/\/outfits\/\d+$/);
+  await expect(page.locator('.piece-card')).toHaveCount(2);
+
+  // Editing starts from what was saved
+  await page.goto(`${page.url()}/edit`);
+  await expect(worn).toHaveCount(2);
+
+  // Far ahead and random, since every browser shares one calendar
+  const days = 21_000 + Math.floor(Math.random() * 20_000);
+  const week = new Date(Date.now() + days * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  await page.goto(`/calendar?week=${week}`);
+  await page.locator('.calendar-day__plan').first().click();
+  await page
+    .locator('#day-picker')
+    .getByRole('button', { name: `Look ${id}` })
+    .click();
+  await expect(page.locator('.calendar-entry__name')).toHaveText(`Look ${id}`);
+});

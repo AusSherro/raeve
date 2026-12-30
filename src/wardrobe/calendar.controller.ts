@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   HttpCode,
@@ -69,6 +70,21 @@ export class CalendarController {
     };
   }
 
+  /** Saved outfits to put on one day, for the calendar's picker. */
+  @Get('pick')
+  async pick(
+    @Query('date') date: string | undefined,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    if (!isDateString(date)) throw new BadRequestException('Invalid date');
+    return res.render('partials/day_picker', {
+      layout: false,
+      date,
+      outfits: await this.calendarService.findOutfitsForUser(this.userId(req)),
+    });
+  }
+
   @Post()
   async create(
     @Body()
@@ -84,7 +100,8 @@ export class CalendarController {
       },
       this.userId(req),
     );
-    if (req.headers['hx-request'] === 'true') {
+    // The outfit's own page stays put; the calendar's sheet shows the new entry
+    if (req.headers['hx-request'] && !req.headers['hx-boosted']) {
       return res.status(204).send();
     }
     return res.redirect(`/calendar?week=${body.week ?? body.date}`);
@@ -101,6 +118,21 @@ export class CalendarController {
     await this.calendarService.remove(id, this.userId(req));
     res.setHeader('HX-Redirect', `/calendar?week=${body.week ?? ''}`);
     return res.send();
+  }
+
+  /** Answers with the week the outfit was moved to. */
+  @Post(':id/move')
+  async move(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: { date?: string },
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    if (!isDateString(body.date)) {
+      throw new BadRequestException('Invalid date');
+    }
+    await this.calendarService.move(id, new Date(body.date), this.userId(req));
+    return res.redirect(303, `/calendar?week=${body.date}`);
   }
 
   @Post(':id/worn')

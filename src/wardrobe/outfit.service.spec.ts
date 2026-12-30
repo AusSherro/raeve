@@ -143,39 +143,35 @@ describe('OutfitService', () => {
     });
   });
 
-  describe('buildRow', () => {
-    const mockI18n = {
-      t: jest.fn((key: string) => key),
+  it('sorts the wardrobe into trays, in dressing order', () => {
+    const garment = (id: number, category: string) => ({ id, category });
+    const trays = service.buildTrays(
+      [
+        garment(1, 'swimwear'),
+        garment(2, 'footwear'),
+        garment(3, 'tops'),
+        garment(4, 'Tops'),
+      ] as any,
+      {} as any,
+    );
+    expect(trays.map(({ category }) => category)).toEqual([
+      'tops',
+      'footwear',
+      'swimwear',
+    ]);
+    expect(trays[0].garments.map(({ id }) => id)).toEqual([3, 4]);
+  });
+
+  it('keeps the order the pieces were picked in', () => {
+    const outfit = {
+      slots: [
+        { category: 'tops', garmentId: 9 },
+        { category: 'tops', garmentId: null },
+        { category: 'bottoms', garmentId: 2 },
+      ],
+      garments: { getItems: () => [{ id: 2 }, { id: 5 }, { id: 9 }] },
     } as any;
-
-    it('should build row with no selection (index 0)', () => {
-      const items = [
-        { id: 1, name: 'Shirt', photo: { fileName: 'a.webp' } },
-      ] as any;
-      const row = service.buildRow('tops', items, 0, mockI18n);
-      expect(row.value).toBe('tops');
-      expect(row.garmentCount).toBe(1);
-      expect(row.currentIndex).toBe(0);
-      expect(row.currentGarment).toBeNull();
-    });
-
-    it('should build row with selection (index 1)', () => {
-      const items = [
-        {
-          id: 1,
-          name: 'Shirt',
-          photo: { fileName: 'a.webp' },
-          brand: 'Nike',
-          color: 'blue',
-          size: 'M',
-          notes: null,
-        },
-      ] as any;
-      const row = service.buildRow('tops', items, 1, mockI18n);
-      expect(row.currentIndex).toBe(1);
-      expect(row.currentGarment).not.toBeNull();
-      expect(row.currentGarment!.id).toBe(1);
-    });
+    expect(service.pickedPieces(outfit).map(({ id }) => id)).toEqual([9, 2, 5]);
   });
 
   it('only links garments the user owns', async () => {

@@ -1,110 +1,111 @@
 {{>navbar}}
 
-<main class="app-page form-page packing-page">
+<main class="app-page packing-page" data-room="packing">
   <header class="form-page__header">
     {{> back_link href="/packing" label=(t 'lang.PACKING_LISTS')}}
     <div class="flex-1">
       <h1 class="page-title">{{list.name}}</h1>
       {{>packing_dates startDate=list.startDate endDate=list.endDate}}
     </div>
-    <a href="/packing/{{list.id}}/edit" class="btn btn-outline">{{t 'lang.EDIT'}}</a>
   </header>
 
-  {{#if list.notes}}<p class="packing-notes">{{list.notes}}</p>{{/if}}
+  <div class="packing-layout">
+    {{>packing_progress}}
 
-  {{>packing_progress}}
+    <div class="packing-main">
+      {{#if list.notes}}<p class="packing-notes">{{list.notes}}</p>{{/if}}
 
-  {{#if planned.length}}
-  <section class="packing-planned">
-    <h2>{{t 'lang.PACKING_PLANNED'}}</h2>
-    <form method="post" action="/packing/{{list.id}}/items">
-      {{#each planned}}
-      <input type="hidden" name="outfitIds" value="{{this.id}}" />
-      <div class="packing-planned__outfit">
-        <span class="packing-planned__photos" aria-hidden="true">
-          {{#each this.garments}}{{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" loading="lazy" />{{/if}}{{/each}}
-        </span>
-        <span>{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</span>
+      {{#if planned.length}}
+      <section class="packing-planned">
+        <h2>{{t 'lang.PACKING_PLANNED'}}</h2>
+        <form method="post" action="/packing/{{list.id}}/items">
+          <div class="packing-planned__looks">
+            {{#each planned}}
+            <input type="hidden" name="outfitIds" value="{{this.id}}" />
+            <div class="look-choice">
+              <span class="look-choice__card" data-tint="{{lookTint this.garments}}">{{> look garments=this.garments}}</span>
+              <span class="look-choice__name">{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</span>
+            </div>
+            {{/each}}
+          </div>
+          <button type="submit" class="btn btn-primary">{{icon 'plus' class='size-5'}} {{t 'lang.PACKING_ADD_PLANNED'}}</button>
+        </form>
+      </section>
+      {{/if}}
+
+      {{#if groups.length}}
+      <section class="packing-items">
+        {{#each groups}}
+        <div class="packing-group{{#if this.extras}} packing-group--extras{{/if}}">
+          <h2>{{this.label}}</h2>
+          <ul>
+            {{#each this.items}}{{>packing_row}}{{/each}}
+          </ul>
+        </div>
+        {{/each}}
+      </section>
+      {{/if}}
+
+      <section class="packing-add">
+        <h2>{{t 'lang.PACKING_ADD'}}</h2>
+        <form method="post" action="/packing/{{list.id}}/items" class="packing-add__extra">
+          <label for="packing-label" class="sr-only">{{t 'lang.PACKING_EXTRA_LABEL'}}</label>
+          <input id="packing-label" type="text" name="label" maxlength="255" required class="input"
+            placeholder="{{t 'lang.PACKING_EXTRA_LABEL'}}" autocomplete="off" />
+          <button type="submit" class="btn btn-neutral">{{t 'lang.PACKING_ADD_BUTTON'}}</button>
+        </form>
+
+        {{#if garmentGroups.length}}
+        <form method="post" action="/packing/{{list.id}}/items" class="packing-add__clothes" onchange="this.querySelector('.packing-add__submit').disabled = !this.querySelector(':checked')">
+          {{#if outfits.length}}
+          <details class="packing-choices" name="packing-add" open>
+            <summary>{{icon 'outfit' class='size-6'}} {{t 'lang.OUTFITS'}} <span>{{outfits.length}}</span></summary>
+            <div class="look-choices look-choices--strip">
+              {{#each outfits}}{{> look_choice outfit=this}}{{/each}}
+            </div>
+          </details>
+          {{/if}}
+          {{#if collections.length}}
+          <details class="packing-choices" name="packing-add">
+            <summary>{{icon 'collection' class='size-6'}} {{t 'lang.COLLECTIONS'}} <span>{{collections.length}}</span></summary>
+            <div class="packing-choices__list">
+              {{#each collections}}
+              <label class="filter-choice">
+                <input type="checkbox" name="collectionIds" value="{{this.id}}" class="sr-only" />
+                <span>{{this.name}}</span>
+              </label>
+              {{/each}}
+            </div>
+          </details>
+          {{/if}}
+          {{#each garmentGroups}}
+          <details class="packing-choices" name="packing-add">
+            <summary>{{#each (first this.items 1)}}{{categoryIcon this.category}}{{/each}} {{this.label}} <span>{{this.items.length}}</span></summary>
+            <div class="packing-choices__garments">
+              {{#each this.items}}
+              <label class="packing-garment">
+                <input type="checkbox" name="garmentIds" value="{{this.id}}" class="sr-only" />
+                <span class="packing-garment__photo">
+                  {{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" loading="lazy" data-cloth="center" />{{else}}{{categoryIcon this.category}}{{/if}}
+                </span>
+                <span class="packing-garment__name">{{garmentName this}}</span>
+              </label>
+              {{/each}}
+            </div>
+          </details>
+          {{/each}}
+          <button type="submit" class="btn btn-primary btn-lg packing-add__submit" disabled>{{t 'lang.PACKING_ADD_SELECTED'}}</button>
+        </form>
+        {{/if}}
+      </section>
+
+      <div class="packing-manage">
+        <a href="/packing/{{list.id}}/edit" class="btn btn-ghost">{{icon 'edit' class='size-5'}} {{t 'lang.EDIT_PACKING_LIST'}}</a>
+        <button type="button" class="quiet-delete" hx-delete="/packing/{{list.id}}" hx-confirm="{{t 'lang.CONFIRM_DELETE'}}">
+          {{icon 'trash' class='size-5'}} {{t 'lang.DELETE'}}
+        </button>
       </div>
-      {{/each}}
-      <button type="submit" class="btn btn-primary">{{t 'lang.PACKING_ADD_PLANNED'}}</button>
-    </form>
-  </section>
-  {{/if}}
-
-  {{#each groups}}
-  <section class="packing-group">
-    <h2>{{this.label}}</h2>
-    <ul>
-      {{#each this.items}}{{>packing_row}}{{/each}}
-    </ul>
-  </section>
-  {{else}}
-  <p class="packing-empty">{{t 'lang.PACKING_EMPTY'}}</p>
-  {{/each}}
-
-  <section class="packing-add">
-    <h2>{{t 'lang.PACKING_ADD'}}</h2>
-    <form method="post" action="/packing/{{list.id}}/items" class="packing-add__extra">
-      <label for="packing-label" class="sr-only">{{t 'lang.PACKING_EXTRA_LABEL'}}</label>
-      <input id="packing-label" type="text" name="label" maxlength="255" required class="input input-bordered"
-        placeholder="{{t 'lang.PACKING_EXTRA_LABEL'}}" autocomplete="off" />
-      <button type="submit" class="btn btn-outline">{{t 'lang.PACKING_ADD_BUTTON'}}</button>
-    </form>
-
-    {{#if garmentGroups.length}}
-    <form method="post" action="/packing/{{list.id}}/items" onchange="this.querySelector('.packing-add__submit').disabled = !this.querySelector(':checked')">
-      {{#if outfits.length}}
-      <details class="packing-choices">
-        <summary>{{t 'lang.OUTFITS'}}</summary>
-        <div class="packing-choices__list">
-          {{#each outfits}}
-          <label class="filter-choice">
-            <input type="checkbox" name="outfitIds" value="{{this.id}}" class="sr-only" />
-            <span>{{#if this.name}}{{this.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</span>
-          </label>
-          {{/each}}
-        </div>
-      </details>
-      {{/if}}
-      {{#if collections.length}}
-      <details class="packing-choices">
-        <summary>{{t 'lang.COLLECTIONS'}}</summary>
-        <div class="packing-choices__list">
-          {{#each collections}}
-          <label class="filter-choice">
-            <input type="checkbox" name="collectionIds" value="{{this.id}}" class="sr-only" />
-            <span>{{this.name}}</span>
-          </label>
-          {{/each}}
-        </div>
-      </details>
-      {{/if}}
-      {{#each garmentGroups}}
-      <details class="packing-choices">
-        <summary>{{this.label}} <span>{{this.items.length}}</span></summary>
-        <div class="packing-choices__garments">
-          {{#each this.items}}
-          <label class="packing-garment">
-            <input type="checkbox" name="garmentIds" value="{{this.id}}" class="sr-only" />
-            <span class="packing-garment__photo">
-              {{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" loading="lazy" />{{/if}}
-            </span>
-            <span class="packing-garment__name">{{#if this.name}}{{this.name}}{{else}}{{categoryName this.category}}{{/if}}</span>
-          </label>
-          {{/each}}
-        </div>
-      </details>
-      {{/each}}
-      <button type="submit" class="btn btn-primary packing-add__submit" disabled>{{t 'lang.PACKING_ADD_SELECTED'}}</button>
-    </form>
-    {{/if}}
-  </section>
-
-  <div class="collection-show__danger">
-    <button class="btn btn-error btn-outline" hx-delete="/packing/{{list.id}}" hx-confirm="{{t 'lang.CONFIRM_DELETE'}}">
-      {{t 'lang.DELETE'}}
-    </button>
+    </div>
   </div>
 </main>
 

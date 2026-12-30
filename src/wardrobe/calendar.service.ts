@@ -67,13 +67,7 @@ export class CalendarService {
     const weekEnd = new Date(weekStart);
     weekEnd.setUTCDate(weekEnd.getUTCDate() + 7);
 
-    const ownerFilter =
-      userId != null ? { owner: { id: userId } } : { owner: null };
-
-    const entries = await this.calendarRepository.find(
-      { ...ownerFilter, date: { $gte: weekStart, $lt: weekEnd } },
-      { populate: ['outfit', 'outfit.garments', 'outfit.garments.photo'] },
-    );
+    const entries = await this.findEntries(weekStart, weekEnd, userId);
 
     const days: CalendarDay[] = Array.from({ length: 7 }, (_, i) => {
       const date = new Date(weekStart);
@@ -89,6 +83,18 @@ export class CalendarService {
     }
 
     return { weekStart, days };
+  }
+
+  private findEntries(
+    from: Date,
+    before: Date,
+    userId?: number,
+  ): Promise<OutfitCalendar[]> {
+    const owner = userId != null ? { id: userId } : null;
+    return this.calendarRepository.find(
+      { owner, date: { $gte: from, $lt: before } },
+      { populate: ['outfit', 'outfit.garments', 'outfit.garments.photo'] },
+    );
   }
 
   async create(
@@ -132,6 +138,19 @@ export class CalendarService {
     await this.calendarRepository.getEntityManager().removeAndFlush(entry);
   }
 
+  /** Plan the same outfit for another day. */
+  async move(id: number, date: Date, userId?: number): Promise<void> {
+    if (Number.isNaN(date.getTime())) {
+      throw new BadRequestException('Invalid date');
+    }
+    const entry = await this.findOneOwned(id, userId);
+    if (entry.wornAt) {
+      throw new BadRequestException('Already worn on that day');
+    }
+    entry.date = date;
+    await this.calendarRepository.getEntityManager().flush();
+  }
+
   /**
    * Toggles the wornAt field.  If wornAt is null, sets it to the
    * planned day, or to today for an outfit worn ahead of its day.
@@ -149,12 +168,12 @@ export class CalendarService {
     if (userId != null) {
       return this.outfitRepository.find(
         { owner: { id: userId } },
-        { populate: ['garments', 'garments.photo'] },
+        { populate: ['garments', 'garments.photo'], orderBy: { id: 'DESC' } },
       );
     }
     return this.outfitRepository.find(
       { owner: null },
-      { populate: ['garments', 'garments.photo'] },
+      { populate: ['garments', 'garments.photo'], orderBy: { id: 'DESC' } },
     );
   }
 
@@ -170,10 +189,7 @@ export class CalendarService {
     i18n: I18nContext,
   ) {
     const anchor = this.parseWeekParam(weekParam);
-    const [weekSchedule, outfits] = await Promise.all([
-      this.findWeek(anchor, userId),
-      this.findOutfitsForUser(userId),
-    ]);
+    const weekSchedule = await this.findWeek(anchor, userId);
 
     const weekBounds = this.findWeekBounds(weekSchedule);
 
@@ -194,11 +210,11 @@ export class CalendarService {
     } = miniMonthCal;
 
     const days = this.calDays(weekSchedule, i18n, weekBounds);
+    await this.addMonthLooks(calendarWeeks, userId);
 
     return {
       pageTitle: i18n.t('lang.CALENDAR_PAGE_TITLE'),
       days,
-      outfits: outfits.map((o) => ({ id: o.id, name: o.name })),
       weekParam: this.toWeekParam(weekSchedule.weekStart),
       weekLabel: this.formatWeekLabel(
         weekSchedule.weekStart,
@@ -254,21 +270,19 @@ export class CalendarService {
     todayStr: string,
     weekStartStr: string,
     weekEndStr: string,
-  ): { weekParam: string; days: { dayNum: number; calCellClass: string }[] }[] {
+  ): MonthWeek[] {
     const monthFirstDay = new Date(Date.UTC(calYear, calMonth, 1));
     const gridCursor = new Date(monthFirstDay);
     gridCursor.setUTCDate(gridCursor.getUTCDate() - gridCursor.getUTCDay());
-    const weeks: {
-      weekParam: string;
-      days: { dayNum: number; calCellClass: string }[];
-    }[] = [];
+    const weeks: MonthWeek[] = [];
     for (let w = 0; w < 6; w++) {
       const rowSunday = new Date(gridCursor);
-      const days: { dayNum: number; calCellClass: string }[] = [];
+      const days: MonthDay[] = [];
       for (let d = 0; d < 7; d++) {
         const date = new Date(gridCursor);
         const dateStr = this.toWeekParam(date);
         days.push({
+          date: dateStr,
           dayNum: date.getUTCDate(),
           calCellClass: this.calCellClass(
             dateStr,
@@ -285,6 +299,27 @@ export class CalendarService {
         break;
     }
     return weeks;
+  }
+
+  /** Shows on each day of the month what was, or will be, worn. */
+  private async addMonthLooks(
+    weeks: MonthWeek[],
+    userId?: number,
+  ): Promise<void> {
+    const days = weeks.flatMap((week) => week.days);
+    const before = new Date(days[days.length - 1].date);
+    before.setUTCDate(before.getUTCDate() + 1);
+    const entries = await this.findEntries(
+      new Date(days[0].date),
+      before,
+      userId,
+    );
+    const byDate = new Map(days.map((day) => [day.date, day]));
+    for (const { date, outfit } of entries) {
+      const day = byDate.get(this.toWeekParam(date));
+      const garments = toPieces(outfit.unwrap());
+      if (day && !day.look && garments.length) day.look = garments;
+    }
   }
 
   /**
@@ -316,11 +351,7 @@ export class CalendarService {
       isPast: this.toWeekParam(day.date) < weekBounds.todayStr,
       entries: day.entries.map((entry) => {
         const outfit = entry.outfit.unwrap();
-        const garments = outfit.garments.getItems().map((g) => ({
-          name: g.name,
-          category: g.category,
-          photo: g.photo ? { fileName: g.photo.fileName } : null,
-        }));
+        const garments = toPieces(outfit);
         return {
           id: entry.id,
           wornAt: entry.wornAt ?? null,
@@ -443,6 +474,27 @@ export class CalendarService {
     }
     return entry;
   }
+}
+
+export interface MonthDay {
+  date: string;
+  dayNum: number;
+  calCellClass: string;
+  look?: ReturnType<typeof toPieces>;
+}
+
+export interface MonthWeek {
+  weekParam: string;
+  days: MonthDay[];
+}
+
+function toPieces(outfit: Outfit) {
+  return outfit.garments.getItems().map(({ name, category, color, photo }) => ({
+    name,
+    category,
+    color,
+    photo: photo ? { fileName: photo.fileName } : null,
+  }));
 }
 
 // ---------------------------------------------------------------------------

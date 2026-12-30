@@ -4,116 +4,52 @@
   <header class="form-page__header">
     {{> back_link href='/outfits' label=(t 'lang.OUTFITS')}}
     <h1 class="page-title flex-1">{{#if outfit.name}}{{outfit.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</h1>
+    {{> step_through}}
   </header>
 
   <div class="outfit-detail-layout">
-    <div class="outfit-stage">
-      {{#if outfit.garments.length}}
-      {{> look garments=outfit.garments}}
-      {{else}}
-      <p>{{t 'lang.OUTFIT_EMPTY'}}</p>
-      {{/if}}
+    <div class="outfit-stage" data-swipe-stage data-tint="{{lookTint outfit.garments}}">
+      {{#if outfit.garments.length}}{{> look garments=outfit.garments}}{{else}}<p class="look look--empty">{{t 'lang.OUTFIT_EMPTY'}}</p>{{/if}}
     </div>
-    <section>
-      {{#if outfit.notes}}
-      <p class="lede">{{outfit.notes}}</p>
-      {{/if}}
-      <h2 class="outfit-detail__heading">{{t 'lang.GARMENTS_IN_OUTFIT'}}</h2>
-      <div class="outfit-pieces">
-        {{#each outfit.garments}}
-        <a href="/wardrobe/{{this.id}}" class="outfit-piece">
-          <span class="piece-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" data-cloth="center" />{{/if}}</span>
-          <span class="outfit-piece__name">{{garmentName this}}</span>
-        </a>
-        {{/each}}
+    <section class="outfit-detail">
+      {{#if outfit.notes}}<p class="outfit-detail__notes">{{outfit.notes}}</p>{{/if}}
+
+      {{#if wornToday}}
+      <form method="POST" action="/outfits/{{outfit.id}}/wear/undo" class="outfit-detail__wear worn-today">
+        <p role="status">{{icon 'check' class='size-5'}} {{t 'lang.WORN_TODAY'}}</p>
+        {{#if canUndoWear}}<button type="submit" class="btn btn-ghost">{{t 'lang.UNDO'}}</button>{{/if}}
+      </form>
+      {{else}}{{#if outfit.garments.length}}
+      <form method="POST" action="/outfits/{{outfit.id}}/wear" class="outfit-detail__wear">
+        <button type="submit" class="btn btn-primary btn-lg">{{icon 'check' class='size-5'}} {{t 'lang.WORE_THIS_OUTFIT'}}</button>
+      </form>
+      {{/if}}{{/if}}
+
+      <div class="outfit-detail__actions">
+        <a href="/outfits/{{outfit.id}}/edit?returnTo=/outfits/{{outfit.id}}" class="btn btn-outline">{{icon 'edit' class='size-5'}} {{t 'lang.EDIT'}}</a>
+        {{#if outfit.garments.length}}
+        <a href="/look-book/outfits/{{outfit.id}}" class="btn btn-outline">{{icon 'share' class='size-5'}} {{t 'lang.SHARE'}}</a>
+        {{/if}}
+        {{> schedule_outfit outfitId=outfit.id name=outfit.name label=true}}
       </div>
-  <div class="outfit-detail__actions">
-    {{#if wornToday}}
-    <form method="POST" action="/outfits/{{outfit.id}}/wear/undo" class="outfit-detail__wear worn-today">
-      <p role="status">✓ {{t 'lang.WORN_TODAY'}}</p>
-      {{#if canUndoWear}}<button type="submit" class="btn btn-ghost">{{t 'lang.UNDO'}}</button>{{/if}}
-    </form>
-    {{else}}{{#if outfit.garments.length}}
-    <form method="POST" action="/outfits/{{outfit.id}}/wear" class="outfit-detail__wear">
-      <button type="submit" class="btn btn-primary btn-lg">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="1.5"
-          stroke="currentColor"
-          class="size-4"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-          />
-        </svg>
-        {{t 'lang.WORE_THIS_OUTFIT'}}
+
+      {{#if outfit.garments.length}}
+      <h2 class="outfit-detail__heading">{{t 'lang.GARMENTS_IN_OUTFIT'}}</h2>
+      <ul class="piece-grid">
+        {{#each outfit.garments}}
+        <li>
+          <a href="/wardrobe/{{this.id}}" class="piece-card">
+            <span class="piece-card__cloth">{{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" data-cloth="center" />{{else}}{{categoryIcon this.category}}{{/if}}</span>
+            <span class="piece-card__name">{{garmentName this}}</span>
+          </a>
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+
+      <button type="button" class="quiet-delete" hx-delete="/outfits/{{outfit.id}}" hx-confirm="{{t 'lang.CONFIRM_DELETE'}}">
+        {{icon 'trash' class='size-5'}} {{t 'lang.DELETE'}}
       </button>
-    </form>
-    {{/if}}{{/if}}
-    <a href="/outfits/{{outfit.id}}/edit?returnTo=/outfits/{{outfit.id}}" class="btn btn-outline">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke-width="1.5"
-        stroke="currentColor"
-        class="size-4"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125"
-        />
-      </svg>
-      {{t 'lang.EDIT'}}
-    </a>
-
-    {{#if outfit.garments.length}}
-    <a href="/look-book/outfits/{{outfit.id}}" class="btn btn-outline">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke-width="1.5"
-        stroke="currentColor"
-        class="size-4"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.935-2.185 2.25 2.25 0 0 0-3.935 2.185Z"
-        />
-      </svg>
-      {{t 'lang.SHARE'}}
-    </a>
-    {{/if}}
-
-    <button
-      hx-delete="/outfits/{{outfit.id}}"
-      hx-confirm="{{t 'lang.CONFIRM_DELETE'}}"
-      class="btn btn-error btn-outline"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke-width="1.5"
-        stroke="currentColor"
-        class="size-4"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
-        />
-      </svg>
-      {{t 'lang.DELETE'}}
-    </button>
-  </div>
     </section>
   </div>
 </main>

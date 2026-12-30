@@ -1,0 +1,555 @@
+/* Packing lists: clothes lie on the bed until they are tapped into the case. */
+.packing-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 2.25rem clamp(1rem, 2.5vw, 2rem);
+}
+
+.case-card {
+  color: inherit;
+}
+
+.case-card__title {
+  margin-top: 1rem;
+  font-size: 2.4rem;
+}
+
+.packing-dates,
+.packing-hint,
+.case-card__count {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* A suitcase: shell, handle and two straps, all from one box. */
+.case {
+  --shell: color-mix(in oklab, var(--wall-deep) 80%, var(--shade));
+  position: relative;
+  display: block;
+  margin-top: 1.5rem;
+  padding: 0.7rem;
+  border-radius: 1.6rem;
+  background: var(--shell);
+  box-shadow: var(--lift-high);
+  transition: scale 320ms var(--spring);
+}
+
+.case::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 0.2rem);
+  left: 50%;
+  width: 30%;
+  height: 1.5rem;
+  border: 0.45rem solid var(--ink);
+  border-bottom: 0;
+  border-radius: 0.9rem 0.9rem 0 0;
+  translate: -50% 0;
+}
+
+.case__clothes {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-height: 10rem;
+  align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  gap: 0.4rem;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: var(--wall-lit);
+  box-shadow: inset 0 0.35rem 0.9rem
+    color-mix(in srgb, var(--shade) 25%, transparent);
+}
+
+.case__clothes > span {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.case__clothes img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: contain;
+}
+
+.case-card .case__clothes {
+  aspect-ratio: 3 / 2;
+  align-content: center;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@keyframes pack {
+  from {
+    opacity: 0;
+    translate: 0 -2.5rem;
+    rotate: -8deg;
+  }
+}
+
+.case__clothes .is-new {
+  animation: pack 520ms var(--spring);
+}
+
+.case__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  color: color-mix(in srgb, var(--shade) 45%, transparent);
+  place-items: center;
+}
+
+@media (hover: hover) {
+  .case-card:hover .case {
+    scale: 1.02;
+  }
+}
+
+/* ── One list ─────────────────────────────────────────────────────────────── */
+.packing-page {
+  --page-width: 84rem;
+}
+
+.packing-layout {
+  display: grid;
+  gap: 2rem clamp(2rem, 4vw, 4rem);
+  align-items: start;
+}
+
+.packing-main {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+}
+
+.packing-notes {
+  max-width: 60ch;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.packing-progress__count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+.packing-progress__count strong {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 850;
+  line-height: 1;
+}
+
+.packing-progress__bar {
+  width: 100%;
+  height: 0.9rem;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  overflow: hidden;
+}
+
+.packing-progress__bar::-webkit-progress-bar {
+  background: transparent;
+}
+
+.packing-progress__bar::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--tape);
+}
+
+.packing-progress__bar::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--tape);
+}
+
+.packing-unpack {
+  margin-top: 0.75rem;
+}
+
+.packing-unpack summary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.packing-unpack form {
+  margin-top: 0.6rem;
+}
+
+:is(.packing-group, .packing-add, .packing-planned) > h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.9rem;
+}
+
+/* All the clothes lie together; the headings are there for screen readers. */
+.packing-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 1rem 0.75rem;
+}
+
+.packing-group,
+.packing-group > ul {
+  display: contents;
+}
+
+.packing-group > h2 {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.packing-group--extras {
+  display: block;
+  margin-top: 0.75rem;
+  grid-column: 1 / -1;
+}
+
+.packing-group--extras > h2 {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+
+.packing-row {
+  position: relative;
+  min-width: 0;
+}
+
+.packing-row__toggle > button {
+  position: relative;
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: left;
+}
+
+.packing-row__cloth,
+.packing-garment__photo {
+  position: relative;
+  display: grid;
+  aspect-ratio: 1;
+  border: 0.6rem solid transparent;
+  border-radius: 1.1rem;
+  background: var(--paper);
+  box-shadow: var(--lift);
+  color: var(--ink-soft);
+  place-items: center;
+  transition:
+    background-color 200ms,
+    box-shadow 200ms,
+    scale 260ms var(--spring);
+}
+
+:is(.packing-row__cloth, .packing-garment__photo) img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: contain;
+}
+
+:is(.packing-row__cloth, .packing-garment__photo) svg {
+  width: 45%;
+  height: auto;
+}
+
+.packing-row__toggle > button:active .packing-row__cloth {
+  scale: 0.94;
+}
+
+.packing-row__box {
+  position: absolute;
+  z-index: 2;
+  bottom: auto;
+  top: 0.4rem;
+  left: 0.4rem;
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  place-items: center;
+  border: 2px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 50%;
+  background: var(--paper);
+  color: transparent;
+}
+
+.is-packed .packing-row__box {
+  border-color: var(--ink);
+  background: var(--tape);
+  color: var(--ink);
+}
+
+/* Packed: only its outline is left on the bed. */
+.is-packed .packing-row__cloth {
+  background: transparent;
+  box-shadow: inset 0 0 0 0.12rem
+    color-mix(in srgb, var(--shade) 30%, transparent);
+}
+
+.is-packed .packing-row__cloth :is(img, svg) {
+  opacity: 0.25;
+}
+
+.packing-row__name {
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.is-packed .packing-row__name {
+  color: var(--ink-soft);
+}
+
+.packing-row__remove {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+}
+
+/* Things that aren't clothes are a line of text. */
+.packing-group--extras > ul {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
+
+.packing-row--extra {
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+.packing-row--extra .packing-row__toggle {
+  min-width: 0;
+  flex: 1;
+}
+
+.packing-row--extra .packing-row__toggle > button {
+  min-height: 3.25rem;
+  align-items: center;
+  flex-direction: row;
+  gap: 0.75rem;
+  padding-left: 0.75rem;
+}
+
+.packing-row--extra :is(.packing-row__box, .packing-row__remove) {
+  position: static;
+}
+
+.packing-row--extra.is-packed {
+  background: color-mix(in srgb, var(--paper) 45%, transparent);
+}
+
+.packing-planned {
+  padding: 1.25rem;
+  border-radius: var(--radius-box);
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+}
+
+.packing-planned__looks,
+.look-choices--strip {
+  display: grid;
+  overflow-x: auto;
+  grid-auto-columns: 8rem;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  gap: 0.75rem;
+  padding: 0.6rem;
+  margin: -0.6rem -0.6rem 0.6rem;
+  scrollbar-width: thin;
+}
+
+.packing-add__extra {
+  display: grid;
+  max-width: 34rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+.packing-add__extra input {
+  width: 100%;
+}
+
+.packing-add__clothes {
+  margin-top: 1rem;
+}
+
+.packing-choices {
+  border-bottom: 1px solid var(--line);
+}
+
+.packing-choices summary {
+  display: flex;
+  min-height: 3.5rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 650;
+  list-style: none;
+}
+
+.packing-choices summary::-webkit-details-marker {
+  display: none;
+}
+
+.packing-choices summary svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.packing-choices summary > span {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.packing-choices summary::after {
+  content: '';
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-left: auto;
+  background: currentColor;
+  mask: var(--icon-plus) center / contain no-repeat;
+  transition: rotate 260ms var(--spring);
+}
+
+.packing-choices[open] summary::after {
+  rotate: 45deg;
+}
+
+.packing-choices__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-bottom: 1.25rem;
+}
+
+.packing-choices__garments {
+  display: grid;
+  max-height: 27rem;
+  overflow-y: auto;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: 0.85rem 0.6rem;
+  padding: 0.5rem 0.5rem 1.25rem;
+}
+
+.packing-garment {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  cursor: pointer;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.packing-garment__photo {
+  box-shadow: none;
+}
+
+.packing-garment input:checked + .packing-garment__photo {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+.packing-garment input:focus-visible + .packing-garment__photo {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}
+
+.packing-garment__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.packing-add__submit {
+  margin-top: 1.25rem;
+}
+
+/* Waits out of sight until something is chosen, then stays within reach. */
+.packing-add__submit:disabled {
+  display: none;
+}
+
+.packing-add__submit:not(:disabled) {
+  position: sticky;
+  z-index: 30;
+  bottom: calc(
+    var(--app-dock-height) + env(safe-area-inset-bottom, 0px) + 0.25rem
+  );
+  width: 100%;
+}
+
+.packing-manage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.packing-manage .quiet-delete {
+  margin: 0;
+}
+
+.packing-form__dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+@media (min-width: 720px) {
+  .packing-layout {
+    grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.4fr);
+  }
+
+  .packing-progress {
+    position: sticky;
+    top: calc(var(--app-header-height) + 1rem);
+  }
+}
+
+@media (max-width: 719px) {
+  .packing-page .case__clothes {
+    min-height: 7rem;
+    grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+  }
+
+  .packing-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .packing-add__submit:not(:disabled) {
+    bottom: 1rem;
+  }
+}
