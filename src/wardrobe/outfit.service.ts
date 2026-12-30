@@ -146,7 +146,11 @@ export class OutfitService {
       const garments = await this.garmentRepository.find(
         this.garmentService.withVisibility({ id: { $in: garmentIds } }, userId),
       );
-      outfit.garments.set(garments);
+      // Something since sold or donated stays in the outfits it was part of.
+      const gone = outfit.garments
+        .getItems()
+        .filter((g) => g.goneAt && garmentIds.includes(g.id));
+      outfit.garments.set([...garments, ...gone]);
     }
 
     await this.outfitRepository.getEntityManager().flush();

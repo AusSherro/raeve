@@ -29,6 +29,8 @@ import { WardrobeController } from './wardrobe.controller';
 import { ProfileController } from './profile.controller';
 import { OutfitController } from './outfit.controller';
 import { LookBookController } from './look-book.controller';
+import { PileController } from './pile/pile.controller';
+import { PileService } from './pile/pile.service';
 import { PackingController } from './packing.controller';
 import { PackingService } from './packing.service';
 import { ReminderController } from './reminder.controller';
@@ -91,6 +93,7 @@ import { ShopCheckService } from './shop-check/shop-check.service';
     PhotoDetailsController,
     LookBookController,
     PackingController,
+    PileController,
     ReminderController,
     SettingsController,
     TasteController,
@@ -105,6 +108,7 @@ import { ShopCheckService } from './shop-check/shop-check.service';
     CalendarService,
     CollectionService,
     PackingService,
+    PileService,
     ReminderService,
     SettingsService,
     YearInsightsService,

@@ -91,6 +91,8 @@
           {{t 'lang.CHECK_TITLE'}}</a>
         <a href="/wardrobe/stats">{{icon 'chart'}}
           {{t 'lang.STATS_TITLE'}}</a>
+        <a href="/pile">{{icon 'tag'}}
+          {{t 'lang.PILE_TITLE'}}</a>
         <a href="/wardrobe/data">{{icon 'upload'}}
           {{t 'lang.EXPORT_IMPORT'}}</a>
       </div>
@@ -180,6 +182,18 @@
         {{t 'lang.REMOVE_FROM_WISHLIST'}}
       </button>
     </div>
+    {{#unless search.wishlist}}
+    <div class="bulk-bar__group">
+      <button type="button" class="btn btn-sm" disabled hx-post="/wardrobe/bulk"
+        hx-include=".bulk-check:checked" hx-vals='{"action":"pile","value":"sell","returnTo":"/pile"}' hx-swap="none">
+        {{t 'lang.PILE_SELL'}}
+      </button>
+      <button type="button" class="btn btn-sm" disabled hx-post="/wardrobe/bulk"
+        hx-include=".bulk-check:checked" hx-vals='{"action":"pile","value":"donate","returnTo":"/pile"}' hx-swap="none">
+        {{t 'lang.PILE_DONATE'}}
+      </button>
+    </div>
+    {{/unless}}
     <div class="bulk-bar__group">
       <select id="bulk-tag-cat" name="tagCategory" class="select select-bordered select-sm" aria-label="{{t 'lang.TAGS'}}">
         {{#each tagCategories}}
@@ -229,6 +243,8 @@
       page.querySelector('[data-select-none]').addEventListener('click', function () { checkAll(false); });
       page.querySelector('.wardrobe-clothes').addEventListener('change', update);
       update();
+      // "Choose clothes" on the sell or donate page
+      if (location.hash === '#select') toggle.click();
     })();
   </script>
   {{else}}

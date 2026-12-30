@@ -151,6 +151,7 @@ const SCENES: Record<
   collections: ['dress', { made: 'bomber' }, 'coat'],
   packing: ['hat', 'suitcase', 'tee'],
   wishlist: ['bag', 'heart', 'dress'],
+  pile: ['trousers', { made: 'bomber' }, 'bag'],
   search: ['tee', 'lens', 'dress'],
   missing: ['tee', 'sock', 'dress'],
   asleep: ['tee', 'mask', 'trousers'],

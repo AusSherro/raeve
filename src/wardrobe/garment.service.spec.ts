@@ -872,7 +872,10 @@ describe('GarmentService', () => {
       profileService.isEnabled.mockReturnValue(false);
       garmentRepo.findOne.mockResolvedValue(shared);
       await expect(service.findOne(5, 1)).rejects.toThrow(ForbiddenException);
-      expect(service.visibleTo(1)).toEqual({ owner: { id: 1 } });
+      expect(service.visibleTo(1)).toEqual({
+        owner: { id: 1 },
+        goneAt: null,
+      });
     });
 
     it('lets only the owner delete or stop sharing', async () => {
@@ -889,7 +892,7 @@ describe('GarmentService', () => {
     it('limits bulk delete to garments the person owns', async () => {
       await service.bulkAction([5], 'delete', 1);
       expect(garmentRepo.find).toHaveBeenCalledWith(
-        { id: { $in: [5] }, owner: { id: 1 } },
+        { id: { $in: [5] }, owner: { id: 1 }, goneAt: null },
         expect.any(Object),
       );
     });

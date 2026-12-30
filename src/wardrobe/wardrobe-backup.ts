@@ -4,6 +4,13 @@ import { GarmentColor } from './garment-color.enum';
 import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import type { GarmentTags } from './garment-tags';
 import { isDateString, isTimeZone } from './local-date';
+import {
+  type Condition,
+  CONDITIONS,
+  type ListingEdits,
+  PILE_KINDS,
+  type PileKind,
+} from './pile/pile';
 import { type GarmentLookData, lookSchema } from './suggest/garment-look';
 
 export interface BackupGarment {
@@ -20,6 +27,12 @@ export interface BackupGarment {
   purchasedAt?: string;
   status?: GarmentStatus;
   wishlist?: boolean;
+  pile?: PileKind;
+  pilePrice?: number;
+  condition?: Condition;
+  listing?: ListingEdits;
+  keptAt?: string;
+  goneAt?: string;
   shared?: boolean;
   tags?: GarmentTags;
   photoFileName?: string;
@@ -165,6 +178,8 @@ const tags = Joi.object({
   .unknown(false)
   .empty(null);
 
+const moment = Joi.string().isoDate().empty(null);
+
 const garment = Joi.object({
   name: shortText,
   category: Joi.string().min(1).max(10_000).required(),
@@ -188,6 +203,18 @@ const garmentV3 = garment.keys({
   status: Joi.string().valid(...GARMENT_STATUSES),
   wearsSinceWash: removed,
   wishlist: Joi.boolean(),
+  pile: Joi.string()
+    .valid(...PILE_KINDS)
+    .empty(null),
+  pilePrice: Joi.number().min(0).empty(null),
+  condition: Joi.string()
+    .valid(...CONDITIONS)
+    .empty(null),
+  listing: Joi.object({ title: shortText, text: notes })
+    .unknown(false)
+    .empty(null),
+  keptAt: moment,
+  goneAt: moment,
   shared: Joi.boolean(),
   look: lookSchema.empty(null),
 });

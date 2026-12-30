@@ -11,6 +11,7 @@ and response bandwidth/latency. */
 @import './calendar.css';
 @import './collections.css';
 @import './packing.css';
+@import './pile.css';
 @import './photos.css';
 @import './profiles.css';
 @import './bulk-add.css';

@@ -33,6 +33,7 @@ import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import { type GarmentTags, TAG_CATEGORIES, DEFAULT_TAGS } from './garment-tags';
 import type { TagCategory } from './garment-tags';
 import type { MultipartFileStream } from '@proventuslabs/nestjs-multipart-form';
+import { isPileKind } from './pile/pile';
 import { visibleGarments, withVisibility } from './garment-visibility';
 import { SettingsService } from './settings.service';
 import { countWears } from './wears';
@@ -76,6 +77,7 @@ export type BulkAction =
   | 'status'
   | 'wishlist_add'
   | 'wishlist_remove'
+  | 'pile'
   | 'tag_add'
   | 'tag_remove';
 
@@ -801,6 +803,7 @@ export class GarmentService {
     garment.needsDetails = false;
     if (dto.status) garment.status = dto.status;
     if ('wishlist' in dto) garment.wishlist = dto.wishlist ?? false;
+    if (garment.wishlist) garment.pile = null;
     this.applyClearableFields(garment, dto);
   }
 
@@ -1275,11 +1278,13 @@ export class GarmentService {
     if (!ids.length) return { affected: 0 };
 
     const garments = await this.garmentRepository.find(
-      // Shared garments can be edited by anyone but deleted only by their owner
-      action === 'delete'
+      // Shared garments can be edited by anyone, but only their owner deletes,
+      // sells or donates them
+      action === 'delete' || action === 'pile'
         ? {
             id: { $in: ids },
             owner: userId != null ? { id: userId } : null,
+            goneAt: null,
           }
         : this.withVisibility({ id: { $in: ids } }, userId),
       { populate: ['photo', 'photos'] },
@@ -1303,10 +1308,16 @@ export class GarmentService {
         this.bulkSetStatus(garments, options.value);
         break;
       case 'wishlist_add':
-        for (const garment of garments) garment.wishlist = true;
+        for (const garment of garments) {
+          garment.wishlist = true;
+          garment.pile = null;
+        }
         break;
       case 'wishlist_remove':
         for (const garment of garments) garment.wishlist = false;
+        break;
+      case 'pile':
+        this.bulkAddToPile(garments, options.value);
         break;
       case 'tag_add':
         this.bulkTag(garments, options, true);
@@ -1326,6 +1337,14 @@ export class GarmentService {
     }
     for (const garment of garments) {
       garment.status = value as GarmentStatus;
+    }
+  }
+
+  private bulkAddToPile(garments: Garment[], value?: string): void {
+    if (!isPileKind(value)) throw new BadRequestException('Invalid pile');
+    for (const garment of garments) {
+      // A wish isn't owned yet
+      if (!garment.wishlist) garment.pile = value;
     }
   }
 
@@ -1464,6 +1483,12 @@ export class GarmentService {
         purchasedAt: g.purchasedAt,
         status: g.status,
         wishlist: g.wishlist,
+        pile: g.pile ?? undefined,
+        pilePrice: g.pilePrice ?? undefined,
+        condition: g.condition ?? undefined,
+        listing: g.listing ?? undefined,
+        keptAt: g.keptAt?.toISOString(),
+        goneAt: g.goneAt?.toISOString(),
         shared: g.shared,
         tags: g.tags,
         photoFileName: g.photo?.fileName,
@@ -1683,6 +1708,12 @@ export class GarmentService {
         purchasedAt: garmentData.purchasedAt,
         status: garmentData.status ?? GarmentStatus.AVAILABLE,
         wishlist: garmentData.wishlist ?? false,
+        pile: garmentData.pile,
+        pilePrice: garmentData.pilePrice,
+        condition: garmentData.condition,
+        listing: garmentData.listing,
+        keptAt: garmentData.keptAt ? new Date(garmentData.keptAt) : undefined,
+        goneAt: garmentData.goneAt ? new Date(garmentData.goneAt) : undefined,
         shared: garmentData.shared ?? false,
         tags: garmentData.tags,
         owner,

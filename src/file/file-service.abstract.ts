@@ -413,6 +413,21 @@ export abstract class FileService
     return this.readImage(fileName);
   }
 
+  /**
+   * The photo to sell a garment with. An AI service may have changed what it
+   * looks like, so buyers get the cut-out it started from.
+   */
+  async getPhotoToSell(fileName: string): Promise<Buffer | undefined> {
+    await this.tidying.get(fileName)?.catch(() => undefined);
+    if (
+      (await this.getPhotoStyle(fileName)) === 'pressed' &&
+      (await this.cutoutState(fileName)) === 'clean'
+    ) {
+      return this.readImage(this.cutoutFileName(fileName));
+    }
+    return this.getBufferPreferNobg(fileName);
+  }
+
   /** The photo to give an AI service: cut out, but never already pressed. */
   async getPhotoToPress(fileName: string): Promise<Buffer | undefined> {
     return (
