@@ -30,8 +30,12 @@ export function countWears(
   entries: OutfitCalendar[],
   logs: WearLog[],
 ): Map<number, number> {
+  return tally(toWears(entries, logs));
+}
+
+export function tally(wears: Wear[]): Map<number, number> {
   const counts = new Map<number, number>();
-  for (const { garmentId } of toWears(entries, logs)) {
+  for (const { garmentId } of wears) {
     counts.set(garmentId, (counts.get(garmentId) ?? 0) + 1);
   }
   return counts;

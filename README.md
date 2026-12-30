@@ -125,7 +125,9 @@ anything, copy `.env.example` to `.env.local` and set only what you need:
 | `PWA_ENABLED` | Installing, saved pages and notifications | `false` (on in `.env.example`) |
 | `SITE_URL` | The address people open, used in notifications | |
 | `SERVER_BG_REMOVAL_ENABLED` | Cut photos out on this computer. `false` makes phones and browsers do it, which is slower for them | `true` |
-| `SERVER_BG_REMOVAL_MODEL` | `small` finds the garment less reliably and is no faster on most computers | `medium` |
+| `SERVER_BG_REMOVAL_MODEL` | `small` finds the garment less reliably and is no faster on most computers. `best` gives the cleanest cut-outs, but is several times slower, downloads 973 MB once and needs about 9 GB of free memory | `medium` |
+| `MODEL_GPU` | Run the photo models on the graphics chip (Windows only). Falls back to the processor if that fails | `false` |
+| `MODEL_KEEP_MINUTES` | How long photo models stay in memory after the last photo. Longer means the next photo starts sooner | `1` |
 | `PHOTO_SUGGESTIONS_ENABLED` | Suggest a name, category and colour from each photo | `true` |
 | `DATABASE_TYPE` | `sqlite` or `postgres` | `sqlite` |
 | `FILE_STORAGE_TYPE` | `local` or `object` (S3-compatible) | `local` |
