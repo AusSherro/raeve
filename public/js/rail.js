@@ -4,8 +4,8 @@
 //      below its hanger. Each [data-cloth] image is measured once and scaled so
 //      the garment itself, not its canvas, fills the space.
 //   2. Photos that still have a background are shown as clipped-up prints.
-//   3. Garments sway when a pointer brushes past them.
 //
+// How they move is in swing.js.
 // Listeners are delegated from document so they survive htmx body swaps.
 
 const SAMPLE = 96;
@@ -98,14 +98,17 @@ async function measure(img) {
 
 /** Undo an earlier fit, so that the box can be measured afresh. */
 function reset({ img, box, hang, shrinks }) {
+  const { viewTransitionName } = img.style;
   if (img.hasAttribute('style')) img.removeAttribute('style');
-  hang?.classList.remove('is-print');
+  // It may be on its way between pages
+  if (viewTransitionName) img.style.viewTransitionName = viewTransitionName;
+  (hang ?? img.closest('.look__piece'))?.classList.remove('is-print');
   if (shrinks) hang.style.aspectRatio = box.style.flex = box.style.height = '';
 }
 
 function place({ img, box, hang, shrinks, bounds, boxW, boxH }) {
   if (!bounds) {
-    hang?.classList.add('is-print');
+    (hang ?? img.closest('.look__piece'))?.classList.add('is-print');
   } else if (boxW && boxH) {
     const { naturalWidth: nw, naturalHeight: nh } = img;
     const scale = Math.min(boxW / (nw * bounds.w), boxH / (nh * bounds.h));
@@ -175,6 +178,14 @@ async function measureAndFit(img) {
   fitSoon(img);
 }
 
+/** Fit one photo without waiting for a frame, which never comes mid-transition. */
+export async function fitNow(img) {
+  if (!img.complete) await img.decode().catch(() => {});
+  if (!img.naturalWidth) return;
+  if (!isKnown(img)) await measure(img);
+  fit([img]);
+}
+
 function fitAll() {
   document.querySelectorAll('img[data-cloth]').forEach((img) => {
     if (img.complete && img.naturalWidth) void measureAndFit(img);
@@ -226,20 +237,6 @@ document.addEventListener('change', (event) => {
   if (event.target.matches('.bulk-check')) tick();
 });
 
-// ── Sway ────────────────────────────────────────────────────────────────────
-document.addEventListener('pointerover', (event) => {
-  const hang = event.target.closest?.('[data-hang]');
-  if (!hang || hang.contains(event.relatedTarget)) return;
-  if (hang.classList.contains('is-swinging')) return;
-  hang.style.setProperty('--push', event.movementX < 0 ? -1 : 1);
-  hang.classList.add('is-swinging');
-});
-document.addEventListener('animationend', (event) => {
-  if (event.animationName === 'sway') {
-    event.target.classList.remove('is-swinging');
-  }
-});
-
 // ── Take it off the rail ────────────────────────────────────────────────────
 // Names the clicked garment or look so the view transition carries it to its
 // page, where #garment-main-image or .outfit-stage has the same name.
@@ -254,3 +251,14 @@ document.addEventListener(
   },
   true,
 );
+
+// Its page shows a larger picture. Fetched as the finger lands, so that it has
+// usually arrived by the time the page opens.
+document.addEventListener('pointerdown', ({ target }) => {
+  const img = target
+    .closest?.('a[data-lift]')
+    ?.querySelector('img[data-cloth]');
+  if (img?.src.includes('/file/thumb/')) {
+    new Image().src = img.src.replace('/file/thumb/', '/file/nobg/');
+  }
+});

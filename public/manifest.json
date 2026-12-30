@@ -32,7 +32,7 @@
       "url": "/calendar",
       "icons": [
         {
-          "src": "/assets/raeve-icon-192.png",
+          "src": "/assets/shortcut-today.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -44,7 +44,7 @@
       "url": "/bulk-add",
       "icons": [
         {
-          "src": "/assets/raeve-icon-192.png",
+          "src": "/assets/shortcut-add.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -55,7 +55,7 @@
       "url": "/outfits",
       "icons": [
         {
-          "src": "/assets/raeve-icon-192.png",
+          "src": "/assets/shortcut-outfits.png",
           "sizes": "192x192",
           "type": "image/png"
         }
