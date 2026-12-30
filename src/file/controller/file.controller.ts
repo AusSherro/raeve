@@ -61,6 +61,24 @@ export class FileController {
     }
   }
 
+  /**
+   * Label an image with its version. True when the browser already has that
+   * one, and has been told so. To be called before the image is opened: if it
+   * is replaced in between, the label is too old, and it is only fetched again.
+   */
+  private async alreadyHas(
+    storedName: string,
+    response: Response,
+  ): Promise<boolean> {
+    const version = await this.fileService.versionOf(storedName);
+    if (!version) return false;
+    response.setHeader('ETag', `"${version}"`);
+    response.setHeader('Cache-Control', CHANGEABLE_IMAGE);
+    if (!response.req.fresh) return false;
+    response.status(304).end();
+    return true;
+  }
+
   @UseGuards(AuthGuard)
   @Get('files')
   @Render('files')
@@ -119,6 +137,8 @@ export class FileController {
     @Query('mode') mode: 'lazy' | 'eager' = 'lazy',
     @Res() response: Response,
   ) {
+    const storedName = this.fileService.nobgFileName(fileName);
+    if (await this.alreadyHas(storedName, response)) return;
     const stream = await this.fileService.getOrCreateNobgVariant(
       fileName,
       mode,
@@ -135,6 +155,8 @@ export class FileController {
   @Get('thumb/:fileName')
   @Header('content-type', 'image/webp')
   async thumb(@Param('fileName') fileName: string, @Res() response: Response) {
+    const storedName = this.fileService.thumbFileName(fileName);
+    if (await this.alreadyHas(storedName, response)) return;
     const stream = await this.fileService.getOrCreateThumbnail(fileName);
     if (!stream) {
       return response

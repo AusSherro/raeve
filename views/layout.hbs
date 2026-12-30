@@ -40,7 +40,7 @@ https://nestjs-i18n.com/quick-start --}}
     {{!--
     https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html
     https://developer.chrome.com/docs/lighthouse/pwa/apple-touch-icon --}}
-    <link rel="apple-touch-icon" href="/assets/raeve-icon.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 
     {{!-- https://htmx.org/reference/#config --}} {{!--
     https://htmx.org/attributes/hx-swap/#modifiers --}}
@@ -56,14 +56,8 @@ https://nestjs-i18n.com/quick-start --}}
     <script src="/modules/htmx.min.js"></script>
     <script src="/modules/_hyperscript.min.js"></script>
     <script src="/modules/Sortable.min.js"></script>
-    <script type="importmap">
-      {
-        "imports": {
-          "onnxruntime-web": "/modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs",
-          "onnxruntime-web/webgpu": "/modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs"
-        }
-      }
-    </script>
+    {{! Also gives our own scripts their versions, see asset-version.ts }}
+    <script type="importmap">{{importMap}}</script>
     {{#if pwaEnabled}}
     <script type="module" src="/modules/pwa-install.bundle.js"></script>
     {{/if}} {{! Include assets/main.css and build output from
@@ -72,15 +66,19 @@ https://nestjs-i18n.com/quick-start --}}
     fallback fonts. }}
     <link rel="preload" href="/fonts/sofia-sans-extra-condensed/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/onest/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link href="/bundle.css" rel="stylesheet" />
+    <link href="{{asset '/bundle.css'}}" rel="stylesheet" />
     <meta name="theme-color" content="#e8f6dd" />
     <script>
       document.documentElement.classList.add('js');
     </script>
-    <script type="module" src="/js/rail.js"></script>
-    <script type="module" src="/js/photo-refresh.js"></script>
-    <script type="module" src="/js/connection.js"></script>
-    <script type="module" src="/js/phone.js"></script>
+    <script type="module" src="{{asset '/js/rail.js'}}"></script>
+    <script type="module" src="{{asset '/js/swing.js'}}"></script>
+    <script type="module" src="{{asset '/js/opening-rail.js'}}"></script>
+    <script type="module" src="{{asset '/js/page-turns.js'}}"></script>
+    <script type="module" src="{{asset '/js/moments.js'}}"></script>
+    <script type="module" src="{{asset '/js/photo-refresh.js'}}"></script>
+    <script type="module" src="{{asset '/js/connection.js'}}"></script>
+    <script type="module" src="{{asset '/js/phone.js'}}"></script>
   </head>
 
   {{! hx-boost 'automagically' replaces all anchor tags with htmx logic that
@@ -107,8 +105,8 @@ https://nestjs-i18n.com/quick-start --}}
     </div>
     {{! Progressive Share handler for [data-share] buttons — shares the
     generated poster image via the Web Share API with link/clipboard fallbacks. }}
-    <script type="module" src="/js/share.js"></script>
-    <script type="module" src="/js/look-book.js"></script>
+    <script type="module" src="{{asset '/js/share.js'}}"></script>
+    <script type="module" src="{{asset '/js/look-book.js'}}"></script>
     {{#if pwaEnabled}}
     <script type="module">
       // This code sample uses features introduced in Workbox v6.

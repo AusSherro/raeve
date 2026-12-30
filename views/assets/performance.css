@@ -1,0 +1,23 @@
+/* Long lists: garments and outfits far outside the screen are neither laid out
+   nor painted until they come near. It is set on the picture part and not on
+   the whole tile, so that the rail and the menus still reach past it. Swaying
+   and shadows need overflow-clip-margin; browsers without it draw everything. */
+@supports (overflow-clip-margin: 1px) {
+  .garment-tile,
+  .outfit-tile__canvas {
+    content-visibility: auto;
+    overflow-clip-margin: 4rem;
+  }
+
+  .garment-tile {
+    position: relative;
+    z-index: 1; /* hooks go over the rail */
+    contain-intrinsic-size: auto none auto 24rem;
+  }
+
+  /* Just under the real height, so that waiting garments never stretch a rail. */
+  .closet__clothes .garment-tile {
+    contain-intrinsic-height: auto
+      calc(clamp(8.25rem, 13vw, 12.5rem) * 1.44 + 1.5rem);
+  }
+}

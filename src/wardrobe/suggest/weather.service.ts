@@ -6,12 +6,17 @@ export interface Place {
   longitude: number;
 }
 
+export type Sky =
+  'clear' | 'partly' | 'cloud' | 'fog' | 'rain' | 'snow' | 'storm';
+
 /** One day's weather as it feels outside, in °C. */
 export interface DayWeather {
   low: number;
   high: number;
   /** Highest chance of rain that day, 0 to 100. */
   rainChance: number;
+  /** What the sky does, for the picture. Missing if the service didn't say. */
+  sky?: Sky;
 }
 
 /** 'busy' is an error from the service, 'offline' is never reaching it. */
@@ -111,7 +116,7 @@ export class WeatherService {
       latitude: String(place.latitude),
       longitude: String(place.longitude),
       daily:
-        'apparent_temperature_max,apparent_temperature_min,precipitation_probability_max',
+        'apparent_temperature_max,apparent_temperature_min,precipitation_probability_max,weather_code',
       timezone: 'auto',
       forecast_days: String(FORECAST_DAYS),
     });
@@ -130,6 +135,7 @@ export class WeatherService {
         low: Math.round(low),
         high: Math.round(high),
         rainChance: daily?.precipitation_probability_max?.[i] ?? 0,
+        sky: skyFrom(daily?.weather_code?.[i]),
       });
     }
     if (!days.size) throw new ServiceError('No forecast for today');
@@ -187,6 +193,17 @@ export class WeatherService {
     if (!response.ok) throw new ServiceError(`HTTP ${response.status}`);
     return response.json();
   }
+}
+
+/** WMO weather codes, https://open-meteo.com/en/docs#weather_variable_documentation */
+function skyFrom(code?: number | null): Sky | undefined {
+  if (code == null) return undefined;
+  if (code <= 1) return 'clear';
+  if (code === 2) return 'partly';
+  if (code === 3) return 'cloud';
+  if (code <= 48) return 'fog';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+  return code >= 95 ? 'storm' : 'rain';
 }
 
 /** Whether every word of `area`, postcodes aside, fits the place's region. */

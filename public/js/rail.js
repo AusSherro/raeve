@@ -4,19 +4,28 @@
 //      below its hanger. Each [data-cloth] image is measured once and scaled so
 //      the garment itself, not its canvas, fills the space.
 //   2. Photos that still have a background are shown as clipped-up prints.
-//   3. Garments sway when a pointer brushes past them.
 //
+// How they move is in swing.js.
 // Listeners are delegated from document so they survive htmx body swaps.
 
 const SAMPLE = 96;
-const canvas = document.createElement('canvas');
-canvas.width = canvas.height = SAMPLE;
-const ctx = canvas.getContext('2d', { willReadFrequently: true });
+let ctx;
+
+/** Made for the first photo, since pages without any shouldn't wait for it. */
+function sampler() {
+  if (!ctx) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = SAMPLE;
+    ctx = canvas.getContext('2d', { willReadFrequently: true });
+  }
+  return ctx;
+}
 
 /** Bounds of the visible pixels as fractions of the image, or null if opaque. */
-function visibleBounds(img) {
+function visibleBounds(image) {
+  const ctx = sampler();
   ctx.clearRect(0, 0, SAMPLE, SAMPLE);
-  ctx.drawImage(img, 0, 0, SAMPLE, SAMPLE);
+  ctx.drawImage(image, 0, 0, SAMPLE, SAMPLE);
   const { data } = ctx.getImageData(0, 0, SAMPLE, SAMPLE);
   let left = SAMPLE;
   let top = SAMPLE;
@@ -56,27 +65,50 @@ function alignment(img, hang) {
   return img.dataset.cloth === 'center' ? 0.5 : 0;
 }
 
-function fit(img) {
-  if (!img.naturalWidth) return;
-  const box = img.parentElement;
-  const hang = img.closest('[data-hang]');
-  img.removeAttribute('style');
-  hang?.classList.remove('is-print');
+/** What was found per image element, for fitting it again after a resize. */
+const known = new WeakMap();
+
+const isKnown = (img) => known.get(img)?.src === img.currentSrc;
+
+/**
+ * Find an image's bounds. A canvas would unpack a photo while the page waits,
+ * so a small copy is unpacked in the background instead.
+ */
+async function measure(img) {
+  const src = img.currentSrc;
   let bounds = null;
   try {
-    bounds = visibleBounds(img);
+    const blob = await (await fetch(src, { cache: 'force-cache' })).blob();
+    const small = await createImageBitmap(blob, {
+      resizeWidth: SAMPLE,
+      resizeHeight: SAMPLE,
+    });
+    bounds = visibleBounds(small);
+    small.close();
   } catch {
-    // Unreadable pixels: leave the plain contained image in place.
+    try {
+      // Drawings (SVG) can't be unpacked that way.
+      bounds = visibleBounds(img);
+    } catch {
+      // Unreadable pixels: leave the plain contained image in place.
+    }
   }
+  known.set(img, { src, bounds });
+}
 
-  // On its own page a short garment gives back the room it doesn't need.
-  const shrinks = hang && box.closest('.garment-stage');
+/** Undo an earlier fit, so that the box can be measured afresh. */
+function reset({ img, box, hang, shrinks }) {
+  const { viewTransitionName } = img.style;
+  if (img.hasAttribute('style')) img.removeAttribute('style');
+  // It may be on its way between pages
+  if (viewTransitionName) img.style.viewTransitionName = viewTransitionName;
+  (hang ?? img.closest('.look__piece'))?.classList.remove('is-print');
   if (shrinks) hang.style.aspectRatio = box.style.flex = box.style.height = '';
+}
 
-  const boxW = box.clientWidth;
-  const boxH = box.clientHeight;
+function place({ img, box, hang, shrinks, bounds, boxW, boxH }) {
   if (!bounds) {
-    hang?.classList.add('is-print');
+    (hang ?? img.closest('.look__piece'))?.classList.add('is-print');
   } else if (boxW && boxH) {
     const { naturalWidth: nw, naturalHeight: nh } = img;
     const scale = Math.min(boxW / (nw * bounds.w), boxH / (nh * bounds.h));
@@ -105,9 +137,58 @@ function fit(img) {
   img.dataset.fitted = '';
 }
 
+/**
+ * Fit several images at once. All boxes are read before anything is placed:
+ * taking turns would make the browser lay the whole page out for every image.
+ */
+function fit(images) {
+  const jobs = [];
+  for (const img of images) {
+    if (!img.isConnected || !img.naturalWidth) continue;
+    const box = img.parentElement;
+    const hang = img.closest('[data-hang]');
+    // On its own page a short garment gives back the room it doesn't need.
+    const shrinks = hang && box.closest('.garment-stage');
+    jobs.push({ img, box, hang, shrinks, bounds: known.get(img).bounds });
+  }
+  jobs.forEach(reset);
+  for (const job of jobs) {
+    job.boxW = job.box.clientWidth;
+    job.boxH = job.box.clientHeight;
+  }
+  jobs.forEach(place);
+}
+
+// Photos that are ready within the same frame are fitted together.
+const ready = new Set();
+
+function fitSoon(img) {
+  if (!ready.size) {
+    requestAnimationFrame(() => {
+      const images = [...ready].filter(isKnown);
+      ready.clear();
+      fit(images);
+    });
+  }
+  ready.add(img);
+}
+
+async function measureAndFit(img) {
+  if (!isKnown(img)) await measure(img);
+  fitSoon(img);
+}
+
+/** Fit one photo without waiting for a frame, which never comes mid-transition. */
+export async function fitNow(img) {
+  if (!img.complete) await img.decode().catch(() => {});
+  if (!img.naturalWidth) return;
+  if (!isKnown(img)) await measure(img);
+  fit([img]);
+}
+
 function fitAll() {
   document.querySelectorAll('img[data-cloth]').forEach((img) => {
-    if (img.complete) fit(img);
+    if (img.complete && img.naturalWidth) void measureAndFit(img);
   });
 }
 
@@ -115,7 +196,7 @@ const isCloth = (el) => el instanceof HTMLImageElement && 'cloth' in el.dataset;
 
 document.addEventListener(
   'load',
-  (e) => isCloth(e.target) && fit(e.target),
+  (e) => isCloth(e.target) && void measureAndFit(e.target),
   true,
 );
 document.addEventListener(
@@ -143,7 +224,8 @@ function matchStatusBar() {
     ?.setAttribute('content', lit);
 }
 document.addEventListener('htmx:afterSettle', matchStatusBar);
-matchStatusBar();
+// After the first paint: asking any earlier makes the page wait for the answer.
+requestAnimationFrame(() => setTimeout(matchStatusBar));
 
 // ── Touch ───────────────────────────────────────────────────────────────────
 // A small tick under the thumb for logging a wear and for picking garments.
@@ -153,20 +235,6 @@ document.addEventListener('submit', (event) => {
 });
 document.addEventListener('change', (event) => {
   if (event.target.matches('.bulk-check')) tick();
-});
-
-// ── Sway ────────────────────────────────────────────────────────────────────
-document.addEventListener('pointerover', (event) => {
-  const hang = event.target.closest?.('[data-hang]');
-  if (!hang || hang.contains(event.relatedTarget)) return;
-  if (hang.classList.contains('is-swinging')) return;
-  hang.style.setProperty('--push', event.movementX < 0 ? -1 : 1);
-  hang.classList.add('is-swinging');
-});
-document.addEventListener('animationend', (event) => {
-  if (event.animationName === 'sway') {
-    event.target.classList.remove('is-swinging');
-  }
 });
 
 // ── Take it off the rail ────────────────────────────────────────────────────
@@ -183,3 +251,14 @@ document.addEventListener(
   },
   true,
 );
+
+// Its page shows a larger picture. Fetched as the finger lands, so that it has
+// usually arrived by the time the page opens.
+document.addEventListener('pointerdown', ({ target }) => {
+  const img = target
+    .closest?.('a[data-lift]')
+    ?.querySelector('img[data-cloth]');
+  if (img?.src.includes('/file/thumb/')) {
+    new Image().src = img.src.replace('/file/thumb/', '/file/nobg/');
+  }
+});
