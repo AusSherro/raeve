@@ -1,0 +1,13 @@
+{{>navbar}}
+
+<main class="app-page outfit-detail-page suggest-page recreate">
+  <header class="form-page__header">
+    {{> back_link href='/recreate' label=(t 'lang.RECREATE_TITLE')}}
+    <h1 class="page-title flex-1">{{t 'lang.RECREATE_TITLE'}}</h1>
+  </header>
+  <div id="recreate-result" aria-live="polite">
+    {{> recreate_waiting}}
+  </div>
+</main>
+
+{{>dock}}

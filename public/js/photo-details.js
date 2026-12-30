@@ -8,12 +8,12 @@ const LARGEST_SIDE = 1024;
 const SLOW_MS = 6000;
 
 /** Smaller, so that it's quick to send. The whole photo is sent when saving. */
-const shrink = async (photo) => {
+export const shrink = async (photo, largestSide = LARGEST_SIDE) => {
   try {
     const image = await createImageBitmap(photo);
     const scale = Math.min(
       1,
-      LARGEST_SIDE / Math.max(image.width, image.height),
+      largestSide / Math.max(image.width, image.height),
     );
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(image.width * scale);

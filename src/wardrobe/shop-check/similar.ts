@@ -103,7 +103,7 @@ function likeness(a: Likeness, b: Likeness): number {
   return ALIKE;
 }
 
-function isSameKind(a?: string, b?: string): boolean {
+export function isSameKind(a?: string, b?: string): boolean {
   if (!a || !b) return false;
   return (
     a === b || SAME_KIND.some((kinds) => kinds.includes(a) && kinds.includes(b))
@@ -128,7 +128,7 @@ function isSameShade(a: Likeness, b: Likeness): boolean | undefined {
 }
 
 /** How far apart two colours are, leaving out how light they are. */
-function colorDistance(a: Oklch, b: Oklch): number {
+export function colorDistance(a: Oklch, b: Oklch): number {
   const turn = ((a.h - b.h) * Math.PI) / 180;
   return Math.sqrt(a.c ** 2 + b.c ** 2 - 2 * a.c * b.c * Math.cos(turn));
 }

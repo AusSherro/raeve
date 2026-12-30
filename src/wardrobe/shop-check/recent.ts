@@ -22,6 +22,11 @@ export class Recent<T> {
     value.catch(() => {
       if (this.entries.get(key)?.value === value) this.entries.delete(key);
     });
+    if (Number.isFinite(this.keepMs)) {
+      setTimeout(() => {
+        if (this.entries.get(key)?.value === value) this.entries.delete(key);
+      }, this.keepMs).unref();
+    }
     // A Map lists its oldest entry first.
     const [oldest] = this.entries.keys();
     if (this.entries.size > this.size) this.entries.delete(oldest);

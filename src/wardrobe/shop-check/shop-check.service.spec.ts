@@ -10,6 +10,7 @@ import {
   type ShopLinkService,
 } from '../shop-link/shop-link.service';
 import { describePiece } from '../suggest/describe-piece';
+import { SeenPhotosService } from '../seen-photos.service';
 import type { OutfitSuggestionService } from '../suggest/outfit-suggestion.service';
 import { ShopCheckService } from './shop-check.service';
 
@@ -39,6 +40,7 @@ describe('ShopCheckService', () => {
       garment(3, 'Chinos', BOTTOMS, BEIGE),
       garment(4, 'Oxford shirt', TOPS, BLUE),
     ];
+    const fileService = { cutOut } as unknown as FileService;
     service = new ShopCheckService(
       { findOne } as unknown as GarmentService,
       {
@@ -49,8 +51,8 @@ describe('ShopCheckService', () => {
           }),
       } as unknown as OutfitSuggestionService,
       { read, readPhoto } as unknown as ShopLinkService,
-      { cutOut } as unknown as FileService,
-      { enabled: false } as PhotoReader,
+      fileService,
+      new SeenPhotosService(fileService, { enabled: false } as PhotoReader),
     );
   });
 

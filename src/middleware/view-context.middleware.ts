@@ -18,6 +18,7 @@ const SECTION_OF: Record<string, string> = {
   events: 'calendar',
   packing: 'collections',
   pile: 'wardrobe',
+  recreate: 'outfits',
 };
 
 /** Pages painted differently from their section; see "rooms" in main.css. */

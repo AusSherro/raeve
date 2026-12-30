@@ -1,0 +1,99 @@
+{{!-- A look from a photo, put together from the wardrobe. Fills #recreate-result. --}}
+{{#if forgotten}}
+<div class="wardrobe-empty">
+  <p>{{t 'lang.RECREATE_FORGOTTEN'}}</p>
+  <a href="/recreate" class="btn btn-primary btn-lg">{{t 'lang.RECREATE_CHOOSE'}}</a>
+</div>
+{{else if waiting}}
+{{> recreate_waiting}}
+{{else if empty}}
+<div class="recreate__nothing">
+  <span class="recreate__photo"><img src="/recreate/{{id}}/photo" alt="{{t 'lang.RECREATE_THEIRS'}}" /></span>
+  <div>
+    <h2 class="recreate__verdict">{{t 'lang.RECREATE_EMPTY'}}</h2>
+    <p>{{t 'lang.RECREATE_EMPTY_HINT'}}</p>
+    <a href="/recreate" class="btn btn-primary">{{t 'lang.RECREATE_ANOTHER'}}</a>
+    {{> recreate_ask}}
+  </div>
+</div>
+{{else}}
+<div class="recreate__layout">
+  <div class="recreate__pair">
+    <figure>
+      <span class="recreate__photo"><img src="/recreate/{{id}}/photo" alt="{{t 'lang.RECREATE_THEIRS'}}" /></span>
+      <figcaption>{{t 'lang.RECREATE_THEIRS'}}</figcaption>
+    </figure>
+    <figure>
+      <div class="outfit-stage" data-tint="{{lookTint pieces}}">
+        {{#if pieces.length}}{{> look garments=pieces}}{{else}}<span class="look look--empty">{{t 'lang.RECREATE_NO_PIECES'}}</span>{{/if}}
+      </div>
+      <figcaption>{{t 'lang.RECREATE_YOURS'}}</figcaption>
+    </figure>
+  </div>
+
+  <section class="recreate__side">
+    <div>
+      <h2 class="recreate__verdict">{{verdict}}</h2>
+      {{#if missing}}<p class="recreate__missing">{{t 'lang.RECREATE_MISSING'}} <strong>{{missing}}</strong></p>{{/if}}
+    </div>
+
+    <ol class="recreate__rows">
+      {{#each rows}}
+      <li class="recreate-row" data-level="{{this.level}}">
+        <span class="recreate-row__worn">
+          {{#if this.image}}<img src="{{this.image}}" alt="" data-cloth="center" />{{else}}{{categoryIcon this.category}}{{/if}}
+        </span>
+        <div class="recreate-row__text">
+          <h3>{{this.name}}</h3>
+          <p>{{this.levelLabel}}</p>
+        </div>
+        {{#if this.options.length}}
+        <div class="recreate-row__options" role="group" aria-label="{{t 'lang.RECREATE_SWAP'}}: {{this.name}}">
+          {{#each this.options}}
+          <a href="{{this.href.page}}" hx-boost="false" hx-get="{{this.href.part}}" hx-target="#recreate-result" hx-push-url="{{this.href.page}}"
+            class="recreate-option" {{#if this.active}}aria-current="true"{{/if}} title="{{garmentName this}}">
+            {{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="{{garmentName this}}" data-cloth="center" />{{else}}{{categoryIcon this.category}}<span class="sr-only">{{garmentName this}}</span>{{/if}}
+          </a>
+          {{/each}}
+          {{#if this.without}}
+          <a href="{{this.without.page}}" hx-boost="false" hx-get="{{this.without.part}}" hx-target="#recreate-result" hx-push-url="{{this.without.page}}"
+            class="recreate-option recreate-option--none" aria-label="{{t 'lang.RECREATE_LEAVE_OUT'}}: {{this.name}}" title="{{t 'lang.RECREATE_LEAVE_OUT'}}">{{icon 'close' class='size-5'}}</a>
+          {{/if}}
+        </div>
+        {{/if}}
+        {{#if this.wishHref}}
+        <a href="{{this.wishHref}}" class="recreate-row__wish">{{icon 'heart' class='size-5'}} {{t 'lang.CHECK_ADD_WISH'}}</a>
+        {{/if}}
+      </li>
+      {{/each}}
+      {{#each extra}}
+      <li class="recreate-row">
+        <span class="recreate-row__worn">{{categoryIcon this.category}}</span>
+        <div class="recreate-row__text">
+          <h3><a href="/wardrobe/{{this.id}}">{{garmentName this}}</a></h3>
+          <p>{{t 'lang.RECREATE_EXTRA'}}</p>
+        </div>
+      </li>
+      {{/each}}
+    </ol>
+
+    {{> recreate_ask}}
+
+    {{#if pieces.length}}
+    <form method="POST" action="/outfits" id="recreate-save" class="suggest-save" data-done="{{t 'lang.OUTFIT_SAVED'}}" data-cheer>
+      <label class="sr-only" for="recreate-name">{{t 'lang.NAME'}}</label>
+      <input id="recreate-name" type="text" name="name" class="input" placeholder="{{t 'lang.OUTFIT_NAME_PLACEHOLDER'}}" />
+      {{#each pieces}}
+      <input type="hidden" name="category" value="{{this.category}}" />
+      <input type="hidden" name="garmentId" value="{{this.id}}" />
+      {{/each}}
+      <a href="{{builderHref}}" class="btn btn-ghost">{{icon 'edit' class='size-5'}} {{t 'lang.CHANGE_BY_HAND'}}</a>
+    </form>
+    {{/if}}
+    <div class="suggest-bar">
+      <a href="/recreate" class="btn btn-neutral btn-lg">{{t 'lang.RECREATE_ANOTHER'}}</a>
+      {{#if pieces.length}}<button type="submit" form="recreate-save" class="btn btn-primary btn-lg">{{t 'lang.SAVE_AS_OUTFIT'}}</button>{{/if}}
+    </div>
+  </section>
+</div>
+{{/if}}
