@@ -10,6 +10,7 @@ import {
 } from './public-fetch';
 import { readPage } from './page-data';
 import { readProduct, type ShopProduct } from './read-product';
+import { unpackSentPage } from './sent-page';
 import { shopifyDataUrl } from './shopify';
 
 export type ShopLinkProblem =
@@ -75,7 +76,16 @@ export class ShopLinkService {
       if (isEmptyPage(html)) throw new ShopLinkError('emptyPage');
       throw new ShopLinkError(BOT_CHECK.test(html) ? 'blocked' : 'noProduct');
     }
-    return { ...product, shop: page.url.hostname.replace(/^www\./, '') };
+    return { ...product, shop: shopOf(page.url) };
+  }
+
+  /** The same from a page someone sent from their browser. Asks no shop. */
+  async readSent(packed: Buffer): Promise<ShopLinkResult & { link: string }> {
+    const sent = await unpackSentPage(packed);
+    if (!sent) throw new ShopLinkError('invalid');
+    const product = readProduct(sent.html, sent.url, undefined, sent);
+    if (!product) throw new ShopLinkError('noProduct');
+    return { ...product, shop: shopOf(sent.url), link: sent.url.href };
   }
 
   /** Shopify pages leave out most photos, but the shop publishes them. */
@@ -161,6 +171,8 @@ export function findLink(input: string): URL {
     throw new ShopLinkError('invalid');
   return url;
 }
+
+const shopOf = (url: URL) => url.hostname.replace(/^www\./, '');
 
 /** Some shops send a page without words, which scripts in a browser fill. */
 const isEmptyPage = (html: string) =>

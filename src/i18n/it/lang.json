@@ -786,5 +786,22 @@
   "EVENT_REPEAT": "Già indossato per {event}: {garments}",
   "EVENT_NOT_READY": "Non nell'armadio al momento: {garments}",
   "EVENT_NOT_OWNED": "Ancora nella lista dei desideri: {garments}",
-  "EVENT_LAST_TIME": "Cosa hai indossato l'ultima volta"
+  "EVENT_LAST_TIME": "Cosa hai indossato l'ultima volta",
+  "SEND_TITLE": "Invia a Raeve",
+  "SEND_INSTEAD": "Invia invece la pagina dal tuo browser",
+  "SEND_INTRO": "Alcuni negozi respingono Raeve o mostrano i prodotti solo in un browser. Questo preferito invia a Raeve la pagina del prodotto che hai aperto, quindi funziona anche con quei negozi. Si configura una volta per dispositivo.",
+  "SEND_COMPUTER": "Su un computer",
+  "SEND_COMPUTER_ADD": "Trascina questo pulsante nella barra dei preferiti del browser.",
+  "SEND_COMPUTER_USE": "Nella pagina di un prodotto scegli il colore, poi fai clic sul preferito.",
+  "SEND_APPLE": "Su iPhone o iPad, in Safari",
+  "SEND_ANDROID": "Su un telefono Android, in Chrome",
+  "SEND_STEP_COPY": "Premi qui sotto Copia il preferito.",
+  "SEND_APPLE_ADD": "Aggiungi questa pagina ai segnalibri: Condividi, poi Aggiungi segnalibro.",
+  "SEND_ANDROID_ADD": "Aggiungi questa pagina ai preferiti: apri il menu di Chrome e premi la stella.",
+  "SEND_STEP_EDIT": "Modifica quel preferito: chiamalo Raeve e sostituisci l'indirizzo con ciò che hai copiato.",
+  "SEND_APPLE_USE": "Nella pagina di un prodotto scegli il colore, apri i segnalibri e premi Raeve.",
+  "SEND_ANDROID_USE": "Nella pagina di un prodotto scegli il colore, scrivi Raeve nella barra degli indirizzi e premi il preferito nell'elenco.",
+  "SEND_COPY": "Copia il preferito",
+  "SEND_COPY_FAILED": "Copia non riuscita. Seleziona il testo qui sotto e copialo.",
+  "SEND_NOTE": "La pagina arriva solo al tuo Raeve, che compila il modulo e non conserva nulla finché non salvi. Ricrea il preferito se l'indirizzo di Raeve cambia."
 }

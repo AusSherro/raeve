@@ -689,6 +689,23 @@ export type I18nTranslations = {
         "EVENT_NOT_READY": string;
         "EVENT_NOT_OWNED": string;
         "EVENT_LAST_TIME": string;
+        "SEND_TITLE": string;
+        "SEND_INSTEAD": string;
+        "SEND_INTRO": string;
+        "SEND_COMPUTER": string;
+        "SEND_COMPUTER_ADD": string;
+        "SEND_COMPUTER_USE": string;
+        "SEND_APPLE": string;
+        "SEND_ANDROID": string;
+        "SEND_STEP_COPY": string;
+        "SEND_APPLE_ADD": string;
+        "SEND_ANDROID_ADD": string;
+        "SEND_STEP_EDIT": string;
+        "SEND_APPLE_USE": string;
+        "SEND_ANDROID_USE": string;
+        "SEND_COPY": string;
+        "SEND_COPY_FAILED": string;
+        "SEND_NOTE": string;
     };
 };
 /* prettier-ignore */

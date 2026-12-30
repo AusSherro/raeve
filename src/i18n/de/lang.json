@@ -786,5 +786,22 @@
   "EVENT_REPEAT": "Schon getragen bei {event}: {garments}",
   "EVENT_NOT_READY": "Gerade nicht im Schrank: {garments}",
   "EVENT_NOT_OWNED": "Noch auf deiner Wunschliste: {garments}",
-  "EVENT_LAST_TIME": "Was du letztes Mal getragen hast"
+  "EVENT_LAST_TIME": "Was du letztes Mal getragen hast",
+  "SEND_TITLE": "An Raeve senden",
+  "SEND_INSTEAD": "Seite stattdessen aus dem Browser senden",
+  "SEND_INTRO": "Manche Shops weisen Raeve ab oder zeigen ihre Produkte nur im Browser. Dieses Lesezeichen sendet Raeve die Produktseite, die du gerade offen hast, und funktioniert deshalb auch bei solchen Shops. Du richtest es auf jedem Gerät einmal ein.",
+  "SEND_COMPUTER": "Am Computer",
+  "SEND_COMPUTER_ADD": "Ziehe diese Schaltfläche in die Lesezeichenleiste deines Browsers.",
+  "SEND_COMPUTER_USE": "Wähle auf einer Produktseite deine Farbe und klicke dann auf das Lesezeichen.",
+  "SEND_APPLE": "Auf iPhone oder iPad, in Safari",
+  "SEND_ANDROID": "Auf einem Android-Handy, in Chrome",
+  "SEND_STEP_COPY": "Tippe unten auf „Lesezeichen kopieren“.",
+  "SEND_APPLE_ADD": "Setze ein Lesezeichen für diese Seite: Teilen, dann Lesezeichen hinzufügen.",
+  "SEND_ANDROID_ADD": "Setze ein Lesezeichen für diese Seite: Öffne das Chrome-Menü und tippe auf den Stern.",
+  "SEND_STEP_EDIT": "Bearbeite das Lesezeichen: Nenne es Raeve und ersetze die Adresse durch das Kopierte.",
+  "SEND_APPLE_USE": "Wähle auf einer Produktseite deine Farbe, öffne die Lesezeichen und tippe auf Raeve.",
+  "SEND_ANDROID_USE": "Wähle auf einer Produktseite deine Farbe, tippe Raeve in die Adressleiste und wähle das Lesezeichen aus der Liste.",
+  "SEND_COPY": "Lesezeichen kopieren",
+  "SEND_COPY_FAILED": "Das Kopieren hat nicht geklappt. Markiere den Text unten und kopiere ihn selbst.",
+  "SEND_NOTE": "Die Seite geht nur an dein Raeve. Es füllt das Formular aus und behält nichts, bis du speicherst. Richte das Lesezeichen neu ein, wenn sich die Adresse von Raeve ändert."
 }

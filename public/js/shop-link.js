@@ -15,16 +15,33 @@ const FIELDS = [
   'purchasePrice',
 ];
 
-const post = async (path, link) => {
+/** Problems that sending the page from the browser gets around. */
+const SENDING_HELPS = ['blocked', 'emptyPage', 'noProduct'];
+
+const post = async (path, body, type = 'application/json') => {
   const response = await fetch(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ link }),
+    headers: { 'Content-Type': type },
+    body,
   });
   if (response.ok) return response;
-  const { message } =
-    response.status === 422 ? await response.json() : { message: undefined };
-  throw Object.assign(new Error('Shop link'), { shown: message });
+  const { message, problem } =
+    response.status === 422 ? await response.json() : {};
+  throw Object.assign(new Error('Shop link'), { shown: message, problem });
+};
+
+const postLink = (path, link) => post(path, JSON.stringify({ link }));
+
+/**
+ * A page sent with the "Send to Raeve" bookmark. It's taken out of the
+ * address, so that reloading or going back doesn't fill the form in again.
+ */
+const takeSentPage = () => {
+  const [, packed] = /^#shop=([\w-]+=*)$/.exec(location.hash) ?? [];
+  if (!packed) return undefined;
+  history.replaceState(history.state, '', location.pathname + location.search);
+  const text = atob(packed.replaceAll('-', '+').replaceAll('_', '/'));
+  return Uint8Array.from(text, (character) => character.charCodeAt(0));
 };
 
 export const wireUpShopLink = (photoPicker) => {
@@ -32,13 +49,14 @@ export const wireUpShopLink = (photoPicker) => {
   const input = document.getElementById('shop-link-input');
   const button = document.getElementById('shop-link-fill');
   const status = document.getElementById('shop-link-status');
+  const help = document.getElementById('shop-link-help');
   const form = root.closest('form');
   const text = root.dataset;
   const shopPhotos = wireUpShopPhotos(
     document.getElementById('shop-link-photos'),
     photoPicker,
     async (image) => {
-      const response = await post('/shop-link/photo', image);
+      const response = await postLink('/shop-link/photo', image);
       return response.blob();
     },
     text.textShopPhoto,
@@ -63,10 +81,11 @@ export const wireUpShopLink = (photoPicker) => {
 
   let showFilledIn;
 
-  const fill = async () => {
-    const { message, price, images, ...details } = await (
-      await post('/shop-link', input.value)
+  const fill = async (answer) => {
+    const { message, price, images, link, ...details } = await (
+      await answer
     ).json();
+    if (link) input.value = link;
     suggestFields(
       form,
       { ...details, purchasePrice: price?.toFixed(2) },
@@ -92,18 +111,24 @@ export const wireUpShopLink = (photoPicker) => {
     });
   }
 
-  const start = async () => {
-    if (button.disabled) return;
-    if (!input.value.trim()) return input.focus();
+  const read = async (ask) => {
     button.disabled = true;
+    help.hidden = true;
     show('reading', text.textReading);
     try {
-      await photoPicker.hold(fill());
+      await photoPicker.hold(fill(ask()));
     } catch (err) {
       show('failed', err.shown ?? text.textFailed, text.textFallback);
+      help.hidden = !SENDING_HELPS.includes(err.problem);
     } finally {
       button.disabled = false;
     }
+  };
+
+  const start = async () => {
+    if (button.disabled) return;
+    if (!input.value.trim()) return input.focus();
+    await read(() => postLink('/shop-link', input.value));
   };
 
   root.addEventListener('toggle', () => {
@@ -118,4 +143,10 @@ export const wireUpShopLink = (photoPicker) => {
   });
   // Sent here with a link that is known to work.
   if ('start' in text) void start();
+
+  const sentPage = takeSentPage();
+  if (sentPage) {
+    root.open = true;
+    void read(() => post('/shop-link/sent', sentPage, 'application/gzip'));
+  }
 };
