@@ -72,3 +72,30 @@ test('finishing a look keeps the pieces already on', async ({ page }) => {
   await expect(page).toHaveURL(/\/outfits\/shuffle\?keep=\d+$/);
   await expect(page.locator('main')).toContainText(shirt);
 });
+
+test('shows jeans below a top, whatever their category is called', async ({
+  page,
+}) => {
+  const [jeansName, teeName] = [randomUUID(), randomUUID()];
+  await addGarment(page, jeansName, 'Pants');
+  const jeans = page.url().split('/').pop()!;
+  await addGarment(page, teeName, 'tops');
+  const tee = page.url().split('/').pop()!;
+  const topOf = async (name: string) =>
+    (await page
+      .locator('.outfit-stage .look__piece')
+      .filter({ hasText: name })
+      .boundingBox())!.y;
+  const isRightWayUp = async () =>
+    expect(await topOf(jeansName)).toBeGreaterThan(await topOf(teeName));
+
+  // The builder draws the look by itself, and the outfit's page on the server
+  await page.goto(`/outfits/new?pieces=${jeans},${tee}`);
+  await isRightWayUp();
+  await page.getByRole('button', { name: teeName }).click();
+  await page.getByRole('button', { name: teeName }).click();
+  await isRightWayUp();
+  await page.click('.outfit-builder [type="submit"]');
+  await page.waitForURL(/\/outfits\/\d+$/);
+  await isRightWayUp();
+});

@@ -58,25 +58,30 @@
   object-fit: contain;
 }
 
-/* Worn order, whatever order the pieces were added in. */
-.look__piece--tops {
+/* Worn order, whatever order the pieces were added in. Without a place of its
+   own, a piece goes between top and bottom. */
+.look__piece--top {
   z-index: 1;
   order: 1;
 }
 
-.look__piece--dresses {
+.look__piece--other {
+  order: 2;
+}
+
+.look__piece--dress {
   order: 2;
   flex-grow: 1.8;
 }
 
-.look__piece--bottoms {
+.look__piece--bottom {
   order: 3;
   flex-grow: 1.45;
 }
 
 /* The top is worn over the waistband, never floating above it. */
-.look__piece--tops ~ .look__piece--bottoms,
-.look__piece--bottoms:has(~ .look__piece--tops) {
+.look__piece--top ~ .look__piece--bottom,
+.look__piece--bottom:has(~ .look__piece--top) {
   margin-top: -7%;
 }
 
@@ -85,11 +90,11 @@
   flex-grow: 2;
 }
 
-.look__piece--accessories {
+.look__piece--accessory {
   order: 2;
 }
 
-.look__piece--bags {
+.look__piece--bag {
   order: 3;
 }
 

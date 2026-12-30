@@ -45,10 +45,9 @@ function putOn(root, button) {
   root.querySelector('[data-picked]').append(pick);
 }
 
-function lookPiece({ garment, category, name, photo }) {
+function lookPiece({ garment, wornAs, name, photo }) {
   const piece = document.createElement('span');
-  piece.className = 'look__piece is-new';
-  piece.classList.add(`look__piece--${category.replace(/\s+/g, '-')}`);
+  piece.className = `look__piece look__piece--${wornAs} is-new`;
   piece.dataset.piece = garment;
   if (photo) {
     const img = document.createElement('img');

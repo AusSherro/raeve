@@ -1,4 +1,6 @@
 import { GarmentCategory } from './garment-category.enum';
+import { garmentSlot } from './suggest/describe-piece';
+import type { Slot } from './suggest/garment-look';
 
 /** How a garment is displayed on the rail. */
 export type HangKind = 'hanger' | 'clips' | 'hook' | 'floor';
@@ -15,12 +17,7 @@ const HANG_KINDS: Record<string, HangKind> = {
   [GarmentCategory.FOOTWEAR]: 'floor',
 };
 
-const SIDE_CATEGORIES = new Set<string>([
-  GarmentCategory.OUTERWEAR,
-  GarmentCategory.BAGS,
-  GarmentCategory.ACCESSORIES,
-  GarmentCategory.FOOTWEAR,
-]);
+const SIDE = new Set<Slot>(['outerwear', 'bag', 'accessory', 'footwear']);
 
 /** Clip hangers hold anything, so custom categories fall back to them. */
 export function hangKind(category?: string | null): HangKind {
@@ -44,8 +41,18 @@ export function byWearingOrder(categories: string[]): string[] {
   return [...categories].sort((a, b) => place(a) - place(b));
 }
 
-export function lookSlot(category?: string | null): LookSlot {
-  return SIDE_CATEGORIES.has(category ?? '') ? 'side' : 'body';
+export interface Named {
+  category?: string | null;
+  name?: string | null;
+}
+
+/** Where a garment is worn, also for categories of your own such as "Jeans". */
+export function wornAs(garment: Named): Slot {
+  return garmentSlot(garment) ?? 'other';
+}
+
+export function lookSlot(garment: Named): LookSlot {
+  return SIDE.has(wornAs(garment)) ? 'side' : 'body';
 }
 
 const NEUTRAL = new Set([

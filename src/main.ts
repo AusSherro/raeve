@@ -23,7 +23,13 @@ import { categoryIconName, iconSvg } from './graphics/icons';
 import { weatherArt } from './graphics/weather-art';
 import { emptyArt, standIn } from './graphics/empty-art';
 import type { DayWeather } from './wardrobe/suggest/weather.service';
-import { hangKind, lookSlot, lookTint } from './wardrobe/garment-presentation';
+import {
+  hangKind,
+  lookSlot,
+  lookTint,
+  type Named,
+  wornAs,
+} from './wardrobe/garment-presentation';
 import { timeAgo } from './wardrobe/time-ago';
 
 interface BlockHelperOptions {
@@ -300,15 +306,16 @@ async function bootstrap() {
     (items: Iterable<unknown> | undefined, count: number) =>
       [...(items ?? [])].slice(0, count),
   );
+  hbs.registerHelper('wornAs', (garment: Named) => wornAs(garment));
   hbs.registerHelper(
     'inSlot',
     function (
       this: unknown,
-      category: string,
+      garment: Named,
       slot: string,
       options: BlockHelperOptions,
     ) {
-      return lookSlot(category) === slot
+      return lookSlot(garment) === slot
         ? options.fn(this)
         : options.inverse(this);
     },

@@ -29,8 +29,8 @@
         {{!-- Paper patterns where the clothes will go --}}
         <span class="fitting-stage__patterns look" aria-hidden="true">
           <span class="look__body">
-            <span class="look__piece look__piece--tops">{{standIn 'tops'}}</span>
-            <span class="look__piece look__piece--bottoms">{{standIn 'bottoms'}}</span>
+            <span class="look__piece look__piece--top">{{standIn 'tops'}}</span>
+            <span class="look__piece look__piece--bottom">{{standIn 'bottoms'}}</span>
           </span>
           <span class="look__side">
             <span class="look__piece look__piece--outerwear">{{standIn 'outerwear'}}</span>
@@ -59,7 +59,7 @@
       <div class="fitting-tray" role="tabpanel" id="tray-{{@index}}" aria-labelledby="tab-{{@index}}" data-tray="{{this.category}}" {{#unless @first}}hidden{{/unless}}>
         {{#each this.garments}}
         <button type="button" class="tray-piece" aria-pressed="false" data-garment="{{this.id}}" data-category="{{../category}}" data-color="{{this.color}}"
-          {{#inSlot ../category 'side'}}data-side{{/inSlot}} data-name="{{garmentName this}}" {{#if this.photo}}data-photo="{{this.photo.fileName}}"{{/if}}>
+          data-worn-as="{{wornAs this}}" {{#inSlot this 'side'}}data-side{{/inSlot}} data-name="{{garmentName this}}" {{#if this.photo}}data-photo="{{this.photo.fileName}}"{{/if}}>
           <span class="tray-piece__cloth">{{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" loading="lazy" data-cloth="center" />{{else}}{{categoryIcon ../category}}{{/if}}</span>
           <span class="tray-piece__name">{{garmentName this}}</span>
         </button>

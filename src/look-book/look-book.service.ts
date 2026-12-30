@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { Garment } from '../dal/entity/garment.entity';
 import type { Outfit } from '../dal/entity/outfit.entity';
 import { FileService } from '../file/file-service.abstract';
-import { categorySlot } from '../wardrobe/suggest/describe-piece';
+import { garmentSlot } from '../wardrobe/suggest/describe-piece';
 import type { Slot } from '../wardrobe/suggest/garment-look';
 import { composeCover, composeLook, type LookStyle } from './compose-look';
 import type { LookGarment } from './pieces';
@@ -35,8 +35,7 @@ const LISTED: Slot[] = [
 /** What to show of an outfit on the cover, best first. */
 const COVER_SLOTS: Slot[] = ['dress', 'top', 'outerwear', 'bottom'];
 
-const slotOf = (garment: Garment): Slot =>
-  categorySlot(garment.category) ?? 'other';
+const slotOf = (garment: Garment): Slot => garmentSlot(garment) ?? 'other';
 
 /**
  * Draws look book pages from the garments' cut-outs. Everything happens on
