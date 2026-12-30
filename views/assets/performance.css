@@ -14,4 +14,10 @@
     z-index: 1; /* hooks go over the rail */
     contain-intrinsic-size: auto none auto 24rem;
   }
+
+  /* Just under the real height, so that waiting garments never stretch a rail. */
+  .closet__clothes .garment-tile {
+    contain-intrinsic-height: auto
+      calc(clamp(8.25rem, 13vw, 12.5rem) * 1.44 + 1.5rem);
+  }
 }

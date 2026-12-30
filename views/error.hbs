@@ -2,6 +2,7 @@
 
 <main class="tag-page">
   <div class="on-rail">
+  {{#ifEquals statusCode 404}}{{> empty_art name='missing'}}{{/ifEquals}}
   <div class="swing-tag swing-tag--strung">
   <div class="swing-tag__card">
   {{#ifEquals statusCode 404}}

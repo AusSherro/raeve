@@ -27,6 +27,13 @@ import { byWearingOrder } from './garment-presentation';
 import { GarmentService } from './garment.service';
 import { isDateString } from './local-date';
 import { OutfitService } from './outfit.service';
+import {
+  costCurve,
+  LAST_WORN,
+  lastWornGroup,
+  layOutRail,
+  measureWears,
+} from './insights-view';
 import { YearInsightsService } from './year-insights.service';
 import { TAG_CATEGORIES } from './garment-tags';
 import type { GarmentTags } from './garment-tags';
@@ -249,11 +256,37 @@ export class WardrobeController {
       this.garmentService.getStatistics(this.userId(req)),
       this.yearInsightsService.getPastYear(this.userId(req), i18n.lang),
     ]);
-    const categoryBreakdown = stats.categoryBreakdown.map((item) => ({
-      ...item,
-      label: this.garmentService.resolveCategoryLabel(item.category, i18n),
-    }));
-    return { ...stats, categoryBreakdown, year };
+    const rail = layOutRail(year.garments, [
+      { key: (garment) => garment.category },
+      { key: (garment) => garment.color },
+      {
+        key: (garment) => lastWornGroup(garment.lastWornAt),
+        order: LAST_WORN,
+      },
+    ]);
+    const [byCategory, byColor, byLastWorn] = rail.groups;
+    return {
+      ...stats,
+      year,
+      tapes: measureWears(stats.mostWorn, year.garments),
+      waiting: [
+        ...year.garments.filter((garment) => !garment.lastWornAt),
+        ...year.unworn.filter((garment) => garment.lastWornAt),
+      ],
+      rail: {
+        ...rail,
+        byCategory: byCategory.map((group) => ({
+          ...group,
+          label: this.garmentService.resolveCategoryLabel(group.key, i18n),
+        })),
+        byColor,
+        byLastWorn,
+      },
+      costPerWearItems: stats.costPerWearItems.slice(0, 4).map((item) => ({
+        ...item,
+        curve: costCurve(item.purchasePrice, item.wearCount),
+      })),
+    };
   }
 
   @Get('export')
@@ -469,7 +502,7 @@ export class WardrobeController {
       ownerId: garment.owner?.id,
       gallery,
       wearCount,
-      tape: measureWears(wearCount),
+      tape: wearTape(wearCount),
       outfits,
       canStyle: !garment.wishlist && garment.status === GarmentStatus.AVAILABLE,
       lastWornAt,
@@ -623,9 +656,12 @@ export class WardrobeController {
     @Param('id', ParseIntPipe) id: number,
     @Req() req: Request,
     @Res() res: Response,
+    @Body('from') from?: string,
   ) {
     await this.garmentService.logWear(id, this.userId(req));
-    return res.redirect(`/wardrobe/${id}`);
+    return res.redirect(
+      from === 'insights' ? '/wardrobe/stats' : `/wardrobe/${id}`,
+    );
   }
 
   @Post(':id/wear/undo')
@@ -642,7 +678,7 @@ export class WardrobeController {
 const TAPE_MARKS = 10;
 
 /** A tape measure with ten numbered marks, always a little longer than needed. */
-function measureWears(count: number) {
+function wearTape(count: number) {
   const step = Math.floor(count / TAPE_MARKS) + 1;
   return {
     length: step * TAPE_MARKS,

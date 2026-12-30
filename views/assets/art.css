@@ -62,7 +62,7 @@
    Sewing patterns on the rail, from src/graphics/empty-art.ts:
    {{> empty_art name='outfits'}} inside .wardrobe-empty.on-rail */
 .empty-art {
-  --unit: clamp(0.042rem, 0.3vw, 0.075rem);
+  --unit: clamp(0.042rem, 0.24vw, 0.075rem);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -207,4 +207,18 @@ body .empty-art .hang__box {
 }
 .js img[data-cloth]:not([data-fitted]) {
   animation: show-anyway 0s 4s forwards;
+}
+
+/* The page's tag is tied to the middle piece */
+.tag-page .empty-art {
+  --unit: clamp(0.038rem, 0.2vw, 0.058rem);
+}
+body .tag-page .empty-art > .hang {
+  height: max-content;
+  aspect-ratio: auto;
+}
+.tag-page .empty-art + .swing-tag {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.9rem;
 }

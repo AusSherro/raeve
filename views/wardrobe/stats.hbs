@@ -7,96 +7,147 @@
   </header>
 
   {{#if totalGarments}}
-  {{!-- Overview cards --}}
-  <section class="insight-summary">
-    <div class="insight-summary__item">
-      <div class="insight-summary__label">{{t 'lang.STATS_TOTAL_GARMENTS'}}</div>
-      <div class="insight-summary__value">{{totalGarments}}</div>
+  {{!-- Most worn: each garment hangs beside a tape measure as long as its wears --}}
+  <section class="insights-hero">
+    <div class="insights-hero__head">
+      <h2>{{#if totalWears}}{{t 'lang.STATS_MOST_WORN'}}{{else}}{{t 'lang.STATS_NONE_WORN'}}{{/if}}</h2>
+      {{#unless totalWears}}<p class="insights-note">{{t 'lang.STATS_NONE_WORN_HINT'}}</p>{{/unless}}
     </div>
-    <div class="insight-summary__item">
-      <div class="insight-summary__label">{{t 'lang.STATS_TOTAL_VALUE'}}</div>
-      <div class="insight-summary__value">{{formatPrice totalValue}}</div>
-    </div>
-    <div class="insight-summary__item">
-      <div class="insight-summary__label">{{t 'lang.STATS_WEARS_THIS_MONTH'}}</div>
-      <div class="insight-summary__value">{{wearsThisMonth}}</div>
-    </div>
-    <div class="insight-summary__item">
-      <div class="insight-summary__label">{{t 'lang.STATS_NEVER_WORN'}}</div>
-      <div class="insight-summary__value">{{neverWorn}}</div>
-    </div>
-  </section>
-
-  {{!-- Category breakdown: one tick of the tape per garment --}}
-  {{#if categoryBreakdown.length}}
-  <section class="insight-section">
-    <h2>{{t 'lang.STATS_BY_CATEGORY'}}</h2>
-    <dl class="tape-chart" style="--max: {{categoryBreakdown.0.count}}">
-      {{#each categoryBreakdown}}
-      <div class="tape-chart__row">
-        <dt class="tape-chart__label">{{this.label}}</dt>
-        <dd class="tape-chart__track" style="--n: {{this.count}}">
-          <span class="tape-chart__tape" aria-hidden="true"></span>
-          <span class="tape-chart__count">{{this.count}}</span>
-        </dd>
+    <div class="insights-hero__rail">
+      <div class="tapes-scroll">
+        <ol class="tapes on-rail{{#unless totalWears}} tapes--blank{{/unless}}" style="--count: {{tapes.garments.length}}; --scale: {{tapes.scale}}; --unit: {{tapes.unit}}">
+          {{#each tapes.garments}}
+          <li style="--n: {{this.wearCount}}; --i: {{@index}}">
+            <a class="tapes__garment" href="/wardrobe/{{this.id}}" data-lift>
+              {{> hang category=this.category photo=this.photo name=this.name}}
+              <span class="tapes__name">{{garmentName this}}</span>
+            </a>
+            {{#if ../totalWears}}
+            <span class="tapes__lane">
+              <span class="tapes__run">
+                <span class="tapes__tape" aria-hidden="true">{{#each this.marks}}<i style="--at: {{this}}">{{this}}</i>{{/each}}</span>
+                <span class="tapes__count">{{this.wearCount}}<span class="sr-only"> {{t 'lang.YEAR_WEARS'}}</span></span>
+              </span>
+            </span>
+            {{/if}}
+            {{#if ../tapes.showsAll}}
+            {{#if this.wornToday}}
+            <p class="tapes__log tapes__log--done">✓ {{t 'lang.WORN_TODAY'}}</p>
+            {{else}}
+            <form method="POST" action="/wardrobe/{{this.id}}/wear" class="tapes__log">
+              <input type="hidden" name="from" value="insights" />
+              <button type="submit" class="btn" aria-label="{{t 'lang.WORE_TODAY'}}: {{garmentName this}}">{{t 'lang.WORE_TODAY'}}</button>
+            </form>
+            {{/if}}
+            {{/if}}
+          </li>
+          {{/each}}
+        </ol>
       </div>
-      {{/each}}
-    </dl>
-  </section>
-  {{/if}}
-
-  {{!-- Color distribution --}}
-  {{#if colorDistribution.length}}
-  <section class="insight-section">
-    <h2>{{t 'lang.STATS_BY_COLOR'}}</h2>
-    <div class="swatch-strip" aria-hidden="true">
-      {{#each colorDistribution}}
-      <span data-swatch="{{this.color}}" style="--n: {{this.count}}" title="{{t (concat 'lang.COLOR_' (toUpper this.color))}}: {{this.count}}"></span>
-      {{/each}}
     </div>
-    <ul class="swatch-key">
-      {{#each colorDistribution}}
-      <li data-swatch="{{this.color}}"><i aria-hidden="true"></i>{{t (concat 'lang.COLOR_' (toUpper this.color))}} <strong>{{this.count}}</strong></li>
-      {{/each}}
-    </ul>
-  </section>
-  {{/if}}
 
-  <div class="insight-columns">
-  {{!-- Most worn --}}
-  {{#if mostWorn.length}}
-  <section class="insight-section">
-    <h2>{{t 'lang.STATS_MOST_WORN'}}</h2>
-    <div class="outfit-pieces">
-      {{#each mostWorn}}
-      <a href="/wardrobe/{{this.id}}" class="outfit-piece">
-        <span class="piece-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="" data-cloth="center" />{{/if}}</span>
-        <span class="outfit-piece__name">{{garmentName this}}</span>
-        <span class="outfit-piece__figure">{{this.wearCount}}×</span>
-      </a>
-      {{/each}}
+    <div class="swing-tag swing-tag--strung insights-tag">
+      <dl class="swing-tag__card">
+        <div><dt>{{t 'lang.STATS_TOTAL_GARMENTS'}}</dt><dd>{{totalGarments}}</dd></div>
+        <div><dt>{{t 'lang.STATS_TOTAL_VALUE'}}</dt><dd>{{formatPrice totalValue}}</dd></div>
+        <div><dt>{{t 'lang.STATS_WEARS_THIS_MONTH'}}</dt><dd>{{wearsThisMonth}}</dd></div>
+        <div><dt>{{t 'lang.STATS_NEVER_WORN'}}</dt><dd>{{#if tapes.showsAll}}{{neverWorn}}{{else}}{{#if neverWorn}}<a href="#waiting" hx-boost="false">{{neverWorn}}</a>{{else}}0{{/if}}{{/if}}</dd></div>
+      </dl>
     </div>
   </section>
-  {{/if}}
 
-  {{!-- Best cost per wear --}}
+  {{> year_insights year}}
+
+  {{#unless tapes.showsAll}}
+  {{!-- The whole wardrobe on one rail; the choices slide it into another order --}}
+  <section class="insights-section crowd" data-reveal style="--width: {{rail.width}}; --item: {{rail.item}}">
+    <div class="insights-section__head">
+      <h2>{{t 'lang.STATS_ON_ONE_RAIL'}}</h2>
+      <fieldset class="choice-list">
+        <legend class="sr-only">{{t 'lang.STATS_SORT_RAIL'}}</legend>
+        <label class="filter-choice"><input type="radio" name="rail-order" value="category" class="sr-only" checked autocomplete="off" /><span>{{t 'lang.STATS_BY_CATEGORY'}}</span></label>
+        <label class="filter-choice"><input type="radio" name="rail-order" value="color" class="sr-only" autocomplete="off" /><span>{{t 'lang.STATS_BY_COLOR'}}</span></label>
+        <label class="filter-choice"><input type="radio" name="rail-order" value="worn" class="sr-only" autocomplete="off" /><span>{{t 'lang.STATS_BY_LAST_WORN'}}</span></label>
+      </fieldset>
+    </div>
+    <div class="crowd__scroll" tabindex="0" role="group" aria-label="{{t 'lang.STATS_ON_ONE_RAIL'}}">
+      <div class="crowd__rail on-rail">
+        <ul class="crowd__clothes">
+          {{#each rail.items}}
+          <li style="--category: {{this.at.[0]}}; --color: {{this.at.[1]}}; --worn: {{this.at.[2]}}; --i: {{@index}}">
+            <a href="/wardrobe/{{this.id}}" title="{{garmentName this}}" data-lift>{{> hang category=this.category photo=this.photo name=this.name}}</a>
+          </li>
+          {{/each}}
+        </ul>
+        <ul class="crowd__labels crowd__labels--category">
+          {{#each rail.byCategory}}
+          <li style="--at: {{this.at}}"><a href="/wardrobe?category={{uri this.key}}">{{this.label}}</a> <strong>{{this.count}}</strong></li>
+          {{/each}}
+        </ul>
+        <ul class="crowd__labels crowd__labels--color">
+          {{#each rail.byColor}}
+          <li style="--at: {{this.at}}">{{#if this.key}}<i data-swatch="{{this.key}}" aria-hidden="true"></i><a href="/wardrobe?color={{uri this.key}}">{{t (concat 'lang.COLOR_' (toUpper this.key))}}</a>{{else}}{{t 'lang.STATS_NO_COLOR'}}{{/if}} <strong>{{this.count}}</strong></li>
+          {{/each}}
+        </ul>
+        <ul class="crowd__labels crowd__labels--worn">
+          {{#each rail.byLastWorn}}
+          <li style="--at: {{this.at}}">{{#ifEquals this.key 'never'}}{{t 'lang.STATS_NEVER_WORN'}}{{else}}{{t (concat 'lang.STATS_WORN_' (toUpper this.key))}}{{/ifEquals}} <strong>{{this.count}}</strong></li>
+          {{/each}}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {{!-- Never worn, or not for a year: each can start an outfit --}}
+  {{#if waiting.length}}
+  <section class="insights-section" id="waiting" data-reveal>
+    <h2>{{t 'lang.STATS_WAITING'}} <span class="insights-section__count">{{waiting.length}}</span></h2>
+    <div class="waiting-scroll">
+      <ul class="waiting on-rail">
+        {{#each waiting}}
+        <li>
+          <a class="waiting__garment" href="/wardrobe/{{this.id}}" data-lift>
+            {{> hang category=this.category photo=this.photo name=this.name}}
+            <span class="waiting__name">{{garmentName this}}</span>
+            <span class="waiting__since">{{#if this.lastWornAt}}{{t 'lang.LAST_WORN'}} {{formatDate this.lastWornAt}}{{else}}{{t 'lang.NEVER_WORN'}}{{/if}}</span>
+          </a>
+          <a class="btn" href="/outfits/shuffle?keep={{this.id}}" aria-label="{{t 'lang.BUILD_OUTFIT'}}: {{garmentName this}}">{{t 'lang.BUILD_OUTFIT'}}</a>
+        </li>
+        {{/each}}
+      </ul>
+    </div>
+  </section>
+  {{/if}}
+  {{/unless}}
+
+  {{!-- Cost per wear: the price falls along a curve, with a dot at today --}}
   {{#if costPerWearItems.length}}
-  <section class="insight-section">
+  <section class="insights-section" data-reveal>
     <h2>{{t 'lang.STATS_BEST_VALUE'}}</h2>
-    <div class="outfit-pieces">
+    <ol class="falls">
       {{#each costPerWearItems}}
-      <a href="/wardrobe/{{this.id}}" class="outfit-piece">
-        <span class="piece-thumb">{{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="" data-cloth="center" />{{/if}}</span>
-        <span class="outfit-piece__name">{{garmentName this}}</span>
-        <span class="outfit-piece__detail">{{formatPrice this.purchasePrice}} ÷ {{this.wearCount}}</span>
-        <span class="outfit-piece__figure">{{formatPrice this.costPerWear}}</span>
-      </a>
+      <li style="--i: {{@index}}">
+        <a href="/wardrobe/{{this.id}}" class="fall" data-lift>
+          <span class="fall__photo">{{#if this.photo}}<img src="/file/thumb/{{this.photo}}" alt="" loading="lazy" data-cloth="center" />{{/if}}</span>
+          <span class="fall__name">{{garmentName this}}</span>
+          <span class="fall__cost">{{formatPrice this.costPerWear}}</span>
+          <span class="fall__sum">{{formatPrice this.purchasePrice}} ÷ {{this.wearCount}}</span>
+          <span class="fall__plot" aria-hidden="true" style="--x: {{this.curve.x}}%; --y: {{this.curve.y}}%">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+              <polyline class="fall__future" points="{{this.curve.future}}" vector-effect="non-scaling-stroke" />
+              <polyline class="fall__past" points="{{this.curve.past}}" vector-effect="non-scaling-stroke" />
+            </svg>
+            <i></i>
+          </span>
+          <span class="fall__next">{{t 'lang.STATS_NEXT_WEAR'}} <strong>{{formatPrice this.curve.nextCost}}</strong></span>
+        </a>
+      </li>
       {{/each}}
-    </div>
+    </ol>
   </section>
   {{/if}}
-  {{>year_insights year}}
-  </div>
+
+  <script type="module" src="/js/insights.js"></script>
   {{else}}
   <div class="wardrobe-empty on-rail">
     <span class="hang hang--hanger" data-hang aria-hidden="true"><span class="hang__hook"></span></span>

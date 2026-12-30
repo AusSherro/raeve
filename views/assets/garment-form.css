@@ -189,7 +189,7 @@
 
 /* The picks above already say it, but keyboards, screen readers and the
    browser's own "fill this in" still reach the field. */
-.garment-form .is-picked:not(:focus) {
+.garment-form .is-picked {
   position: absolute;
   width: 1px;
   height: 1px;

@@ -15,7 +15,10 @@ declare const self: ServiceWorkerGlobalScope;
 
 // Optional: use the injectManifest mode of one of the Workbox
 // build tools to precache a list of URLs, including fallbacks.
-precacheAndRoute(self.__WB_MANIFEST);
+// Pages ask for our scripts and styles with a version, "?v=".
+precacheAndRoute(self.__WB_MANIFEST, {
+  ignoreURLParametersMatching: [/^v$/],
+});
 
 const PAGES = 'saved-pages-v1';
 const PHOTOS = 'saved-photos-v1';

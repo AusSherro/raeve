@@ -25,7 +25,7 @@ export const wireUpGarmentForm = () => {
       // A category of one's own belongs to "Other".
       const value = known ? typed : 'other';
       // The plain field only shows when the picks can't say it.
-      field.classList.toggle('is-picked', value !== 'other');
+      if (value === 'other') field.classList.remove('is-picked');
       for (const pick of root.children) {
         const chosen = pick.dataset.value.toLowerCase() === value;
         pick.setAttribute('aria-pressed', chosen);
@@ -42,6 +42,10 @@ export const wireUpGarmentForm = () => {
   };
 
   for (const { root, field } of groups) {
+    field.classList.add('is-picked');
+    // Once reached it stays. Folding it away again as someone taps elsewhere
+    // would move what they are tapping.
+    field.addEventListener('focus', () => field.classList.remove('is-picked'));
     root.addEventListener('click', ({ target }) => {
       const pick = target.closest('button');
       if (!pick) return;
@@ -52,6 +56,7 @@ export const wireUpGarmentForm = () => {
       }
       // Tapping a colour again clears it. A category is always needed.
       field.value = chosen ? '' : pick.dataset.value;
+      field.classList.add('is-picked');
       field.dispatchEvent(new Event('input', { bubbles: true }));
       field.dispatchEvent(new Event('change', { bubbles: true }));
     });

@@ -157,9 +157,12 @@ import { SameOriginMiddleware } from './middleware/same-origin.middleware';
         }),
         SERVER_BG_REMOVAL_ENABLED: Joi.boolean().default(true),
         SERVER_BG_REMOVAL_MODEL: Joi.string()
-          .valid('small', 'medium', 'large')
+          .valid('small', 'medium', 'large', 'best')
           .default('medium'),
         PHOTO_SUGGESTIONS_ENABLED: Joi.boolean().default(true),
+        MODEL_GPU: Joi.boolean().default(false),
+        // Timers can't be longer than 24 days.
+        MODEL_KEEP_MINUTES: Joi.number().min(1).max(1440).default(1),
       }),
       validationOptions: {
         abortEarly: true,

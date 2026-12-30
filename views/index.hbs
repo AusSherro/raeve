@@ -13,17 +13,7 @@
 {{!-- Seen once: with a profile, or signed in, "/" goes straight to the wardrobe --}}
 <main class="start" data-room="wardrobe">
   <p class="start__brand">{{appName}}</p>
-  <div class="home-rail on-rail" aria-hidden="true">
-    <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/coat.svg" alt="" /></span></span>
-    <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/tee.svg" alt="" /></span></span>
-    <span class="hang hang--clips" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/jeans.svg" alt="" /></span></span>
-    <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/dress.svg" alt="" /></span></span>
-    <span class="hang hang--hook" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/bag.svg" alt="" /></span></span>
-    <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/blazer.svg" alt="" /></span></span>
-    <span class="hang hang--clips" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/skirt.svg" alt="" /></span></span>
-    <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/knit.svg" alt="" /></span></span>
-    <span class="hang hang--clips" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/trousers.svg" alt="" /></span></span>
-  </div>
+  {{> opening_rail}}
   <div class="swing-tag start__tag">
     <div class="swing-tag__card">
       {{#if authEnabled}}
@@ -34,7 +24,7 @@
       </div>
       {{else}}
       <h1><label for="start-name">{{t 'lang.START_TITLE'}}</label></h1>
-      <form method="POST" action="/profiles" data-done>
+      <form method="POST" action="/profiles" data-done="{{t 'lang.START_DONE'}}" data-cheer>
         <input id="start-name" name="name" class="start__name" maxlength="40" required autocomplete="given-name" autocapitalize="words" placeholder="{{t 'lang.NAME'}}" aria-describedby="start-hint" />
         <p id="start-hint">{{t 'lang.START_HINT'}}</p>
         <button type="submit" class="btn btn-primary btn-lg">{{t 'lang.START_OPEN'}}</button>

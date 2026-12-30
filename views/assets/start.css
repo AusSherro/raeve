@@ -18,27 +18,10 @@
   line-height: 1;
 }
 
-/* Wider than the screen, so the rail reads as going on past it. */
-.home-rail {
-  display: flex;
+.start .opening-rail {
+  --opening-height: clamp(12.5rem, 36vh, 28rem);
   align-self: stretch;
-  justify-content: center;
-}
-
-.home-rail .hang {
-  width: clamp(9.5rem, 15vw, 16rem);
-  flex: 0 0 auto;
-  margin-inline: clamp(-1.6rem, -1.2vw, -0.5rem);
-}
-
-.home-rail .hang:nth-child(even) {
-  --from: 8deg;
-  animation-delay: 90ms;
-}
-
-.home-rail .hang:nth-child(3n) {
-  --from: 4deg;
-  animation-delay: 160ms;
+  margin-inline: -1rem;
 }
 
 /* In front of the clothes. */

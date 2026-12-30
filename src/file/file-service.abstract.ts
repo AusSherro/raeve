@@ -85,6 +85,7 @@ export abstract class FileService
         ? configService.get('SERVER_BG_REMOVAL_MODEL', 'medium')
         : 'off',
       join(configService.get<string>('DATA_PATH', 'data'), 'models'),
+      configService.get<number>('MODEL_KEEP_MINUTES', 1),
     );
   }
 
@@ -712,6 +713,11 @@ export abstract class FileService
 
   abstract deleteById(fileId: number, userId: number): Promise<void>;
   abstract get(fileName: string): Promise<Readable | undefined>;
+  /** Changes when the stored image does. Undefined where that isn't known. */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  versionOf(fileName: string): Promise<string | undefined> {
+    return Promise.resolve(undefined);
+  }
   abstract getByShareableId(shareableId: string): Promise<Readable | undefined>;
   protected abstract store(fileName: string, stream: Readable): Promise<void>;
 
