@@ -224,8 +224,10 @@ function matchStatusBar() {
     ?.setAttribute('content', lit);
 }
 document.addEventListener('htmx:afterSettle', matchStatusBar);
-// After the first paint: asking any earlier makes the page wait for the answer.
-requestAnimationFrame(() => setTimeout(matchStatusBar));
+// Left until the page has been shown, when the browser has worked its styles out
+// anyway. Asking earlier makes the page wait for the answer.
+if (document.readyState === 'complete') matchStatusBar();
+else addEventListener('load', () => setTimeout(matchStatusBar, 300));
 
 // ── Touch ───────────────────────────────────────────────────────────────────
 // A small tick under the thumb for logging a wear and for picking garments.

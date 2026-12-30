@@ -185,6 +185,19 @@ body .empty-art .hang__box {
   will-change: transform;
 }
 
+/* If the page shows before opening-rail.js runs, the clothes would jump from
+   standing in a row to their place on the rail. The rail waits empty instead. */
+@keyframes hang-anyway {
+  to {
+    visibility: visible;
+  }
+}
+
+.js .opening-rail:not(.is-riding) > .hang {
+  visibility: hidden;
+  animation: hang-anyway 0s 4s forwards;
+}
+
 .opening-rail > .hang .hang__hook {
   width: calc(172px * var(--scale));
   max-width: none;
