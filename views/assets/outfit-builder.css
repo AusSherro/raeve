@@ -50,17 +50,18 @@
   position: relative;
 }
 
-.fitting-stage__patterns {
+.fitting-stage .fitting-stage__patterns {
   position: absolute;
   inset: 3% 4% 3.75rem;
   display: none;
   width: auto;
+  height: auto;
   aspect-ratio: auto;
   gap: 6%;
   opacity: 0.75;
 }
 
-[data-empty] .fitting-stage__patterns {
+[data-empty] .fitting-stage .fitting-stage__patterns {
   display: flex;
 }
 
@@ -225,10 +226,6 @@
 @media (max-width: 1023px) {
   [data-empty] .fitting-save {
     display: none;
-  }
-
-  .fitting-stage__patterns {
-    bottom: 6.75rem;
   }
 }
 

@@ -9,20 +9,11 @@ import { I18nContext } from 'nestjs-i18n';
 import { Garment } from '../dal/entity/garment.entity';
 import { Outfit, OutfitSlot } from '../dal/entity/outfit.entity';
 import { User } from '../dal/entity/user.entity';
-import { GarmentCategory, normalizeCategory } from './garment-category.enum';
+import { normalizeCategory } from './garment-category.enum';
+import { byWearingOrder } from './garment-presentation';
 import { GarmentService } from './garment.service';
 import { CreateOutfitDto } from './dto/create-outfit.dto';
 import { UpdateOutfitDto } from './dto/update-outfit.dto';
-
-const TRAY_ORDER: string[] = [
-  GarmentCategory.TOPS,
-  GarmentCategory.BOTTOMS,
-  GarmentCategory.DRESSES,
-  GarmentCategory.OUTERWEAR,
-  GarmentCategory.FOOTWEAR,
-  GarmentCategory.BAGS,
-  GarmentCategory.ACCESSORIES,
-];
 
 @Injectable()
 export class OutfitService {
@@ -174,17 +165,11 @@ export class OutfitService {
       const category = normalizeCategory(garment.category);
       trays.set(category, [...(trays.get(category) ?? []), garment]);
     }
-    const rank = (category: string) => {
-      const index = TRAY_ORDER.indexOf(category);
-      return index < 0 ? TRAY_ORDER.length : index;
-    };
-    return [...trays]
-      .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
-      .map(([category, items]) => ({
-        category,
-        label: this.garmentService.resolveCategoryLabel(category, i18n),
-        garments: items,
-      }));
+    return byWearingOrder([...trays.keys()]).map((category) => ({
+      category,
+      label: this.garmentService.resolveCategoryLabel(category, i18n),
+      garments: trays.get(category)!,
+    }));
   }
 
   /** An outfit's pieces in the order they were picked. */

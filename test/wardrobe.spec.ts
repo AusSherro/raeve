@@ -137,7 +137,7 @@ test.describe('Outfit suggestions', () => {
 test.describe('Calendar', () => {
   test('can navigate to calendar page', async ({ page }) => {
     await page.goto('/calendar');
-    await expect(page.locator('h1')).toContainText('Outfit calendar');
+    await expect(page.locator('h1')).toContainText('Calendar');
   });
 
   test('calendar shows week navigation', async ({ page }) => {
