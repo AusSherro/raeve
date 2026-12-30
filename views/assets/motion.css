@@ -73,10 +73,10 @@
 
 :root:is([data-going='next'], [data-going='previous']) {
   &::view-transition-old(root) {
-    animation: room-leave 480ms cubic-bezier(0.65, 0, 0.15, 1) both;
+    animation: room-leave 300ms cubic-bezier(0.4, 0, 0.1, 1) both;
   }
   &::view-transition-new(root) {
-    animation: room-enter 480ms cubic-bezier(0.65, 0, 0.15, 1) both;
+    animation: room-enter 300ms cubic-bezier(0.4, 0, 0.1, 1) both;
   }
 }
 
@@ -107,8 +107,8 @@
 }
 
 ::view-transition-group(dock-tab) {
-  animation-duration: 480ms;
-  animation-timing-function: cubic-bezier(0.5, 0, 0.15, 1.12);
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.15, 1.12);
 }
 
 /* ── Waiting ──────────────────────────────────────────────────────────────────
@@ -133,6 +133,17 @@
 @keyframes tag-drop {
   from {
     translate: -50% -110%;
+  }
+}
+@keyframes tick-pop {
+  from {
+    scale: 0.2;
+  }
+}
+@keyframes tick-go {
+  to {
+    opacity: 0;
+    translate: 0 -1.5rem;
   }
 }
 @keyframes tick-sew {
@@ -230,6 +241,31 @@
 }
 .done-tag__tick path {
   animation: tick-sew 380ms 420ms var(--glide) backwards;
+  stroke-dasharray: 1;
+}
+
+.done-tick {
+  position: fixed;
+  z-index: 90;
+  width: 3rem;
+  margin: -1.5rem 0 0 -1.5rem;
+  animation:
+    tick-pop 260ms var(--spring) both,
+    tick-go 260ms 640ms ease-in forwards;
+  fill: none;
+  pointer-events: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.6;
+}
+.done-tick circle {
+  fill: var(--tape);
+  stroke-dasharray: 2.6 2.4;
+  stroke-width: 1.2;
+}
+.done-tick path {
+  animation: tick-sew 220ms 120ms var(--glide) backwards;
   stroke-dasharray: 1;
 }
 

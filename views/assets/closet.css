@@ -4,6 +4,10 @@
   margin-top: 1.5rem;
 }
 
+.closet {
+  --cloth: clamp(8.25rem, 13vw, 12.5rem);
+}
+
 .closet__title a {
   display: inline-flex;
   min-height: 2.75rem;
@@ -50,6 +54,7 @@
 }
 
 .closet__clothes {
+  position: relative;
   display: flex;
   padding: 0 var(--side) 1.25rem;
   overflow-x: auto;
@@ -60,7 +65,7 @@
 }
 
 .closet__clothes .garment-tile-wrap {
-  width: clamp(8.25rem, 13vw, 12.5rem);
+  width: var(--cloth);
   flex: none;
 }
 
@@ -71,8 +76,7 @@
 .closet__clothes .garment-tile {
   gap: 0.75rem;
   /* As tall as a drawn one, so the rail below doesn't jump. */
-  contain-intrinsic-height: auto
-    calc(clamp(8.25rem, 13vw, 12.5rem) * 1.44 + 2.5rem);
+  contain-intrinsic-height: auto calc(var(--cloth) * 1.44 + 2.5rem);
 }
 
 .closet__clothes .garment-tile__meta {
@@ -91,15 +95,17 @@
   aspect-ratio: 5 / 7.2;
 }
 
-/* With room beside it, a short rail shares its row with the next one. */
+/* With room beside it, a short rail shares its row with the next one, and its
+   clothes grow into the space. */
 @media (min-width: 640px) {
   .wardrobe-clothes--rails {
     display: flex;
     flex-wrap: wrap;
-    gap: 2rem 3rem;
+    gap: 2rem 2.5rem;
   }
 
   .closet {
+    --cloth: clamp(8.25rem, 14vw, 14rem);
     min-width: 0;
     flex: 1 1 100%;
   }
@@ -108,16 +114,16 @@
     margin-top: 0;
   }
 
-  .closet:is([data-count='1'], [data-count='2']) {
-    flex: 1 1 calc(clamp(8.25rem, 13vw, 12.5rem) * 2);
+  .closet:not(.closet--floor):is([data-count='1'], [data-count='2']) {
+    flex-basis: calc(var(--cloth) * 2);
   }
 
-  .closet[data-count='3'] {
-    flex: 1 1 calc(clamp(8.25rem, 13vw, 12.5rem) * 3 + 0.7rem);
+  .closet[data-count='3']:not(.closet--floor) {
+    flex-basis: calc(var(--cloth) * 3 + 0.7rem);
   }
 
-  .closet[data-count='4'] {
-    flex: 1 1 calc(clamp(8.25rem, 13vw, 12.5rem) * 4);
+  .closet[data-count='4']:not(.closet--floor) {
+    flex-basis: calc(var(--cloth) * 4 + 1.05rem);
   }
 
   .closet:is(
@@ -125,25 +131,28 @@
       [data-count='2'],
       [data-count='3'],
       [data-count='4']
-    )
+    ):not(.closet--floor)
     .closet__rail {
     margin-inline: 0;
 
+    /* Rails side by side join into one, from edge to edge. */
     &::before {
-      border-radius: 1rem;
+      right: -100vw;
+      left: -100vw;
     }
 
     .closet__clothes {
       padding-inline: 0;
     }
+
+    .garment-tile-wrap {
+      max-width: calc(var(--cloth) * 1.3);
+      flex: 1 1 var(--cloth);
+    }
   }
 }
 
 /* Shoes stand on a shelf. */
-.closet--floor .closet__rail::before {
-  display: none;
-}
-
 .closet--floor .closet__clothes {
   gap: 1rem;
 }
@@ -172,30 +181,32 @@
   gap: 1.6rem;
 }
 
-/* Overlapping boards read as one that runs past both sides of the screen. */
-:is(.closet--floor, .wardrobe-grid--shelf) .garment-tile__meta::before {
+/* One board under the lot, as high up as the shoes are tall. */
+.closet--floor .closet__rail::before {
+  top: calc(var(--cloth) * 0.88 + 0.05rem);
+}
+
+:is(
+  .closet--floor .closet__rail,
+  .wardrobe-grid--shelf .garment-tile__meta
+)::before {
+  height: 0.7rem;
+  background: linear-gradient(var(--paper) 62%, var(--wall-deep) 62%);
+  box-shadow: 0 0.5rem 0.6rem color-mix(in srgb, var(--shade) 16%, transparent);
+}
+
+/* In the grid each pair brings its own piece of board, past both edges. */
+.wardrobe-grid--shelf .garment-tile__meta::before {
   content: '';
   position: absolute;
   z-index: -1;
   right: -100vw;
   left: -100vw;
-  height: 0.7rem;
   margin-top: -1.55rem;
-  background: linear-gradient(var(--paper) 62%, var(--wall-deep) 62%);
-  box-shadow: 0 0.5rem 0.6rem color-mix(in srgb, var(--shade) 16%, transparent);
 }
 
-.closet--floor .garment-tile__meta::before {
-  right: -0.5rem;
-  left: -0.5rem;
-}
-
-.closet--floor .garment-tile-wrap:first-child .garment-tile__meta::before {
-  left: calc(var(--side) * -1);
-}
-
-.closet--floor .garment-tile-wrap:last-child .garment-tile__meta::before {
-  right: -100vw;
+.wardrobe-grid--shelf .garment-tile {
+  content-visibility: visible;
 }
 
 .wardrobe-grid--shelf .on-rail::before {
@@ -205,6 +216,17 @@
 /* ── A few ────────────────────────────────────────────────────────────────── */
 .wardrobe-grid--few {
   max-width: 88rem;
+}
+
+/* A little shorter on a phone, so the empty hanger clears the dock. */
+@media (max-width: 639px) {
+  .wardrobe-grid--few {
+    row-gap: 1rem;
+  }
+
+  .wardrobe-grid--few .hang {
+    aspect-ratio: 5 / 6.1;
+  }
 }
 
 @media (min-width: 640px) {

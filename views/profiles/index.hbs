@@ -20,20 +20,22 @@
       </form>
     </li>
     {{/each}}
+    {{!-- A blank tag for the next person --}}
+    <li class="profile-new">
+      <form method="POST" action="/profiles">
+        <div class="profile-choice">
+          <label for="profile-name">{{t 'lang.PROFILES_ADD'}}</label>
+          <input id="profile-name" name="name" maxlength="40" required autocomplete="off" autocapitalize="words" placeholder="{{t 'lang.NAME'}}" />
+          <button type="submit" class="btn btn-neutral">{{t 'lang.SAVE'}}</button>
+        </div>
+      </form>
+    </li>
   </ul>
 
-  <details class="profile-panel">
-    <summary>{{t 'lang.PROFILES_ADD'}}</summary>
-    <p class="profiles-intro">{{t 'lang.PROFILES_INTRO'}}</p>
-    <form method="POST" action="/profiles" class="profile-form">
-      <label class="field-label" for="profile-name">{{t 'lang.NAME'}}</label>
-      <input id="profile-name" name="name" class="input input-bordered" maxlength="40" required autocomplete="off" />
-      <button type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
-    </form>
-  </details>
+  <p class="profiles-intro">{{t 'lang.PROFILES_INTRO'}}</p>
 
   <details class="profile-panel">
-    <summary>{{t 'lang.PROFILES_MANAGE'}}</summary>
+    <summary class="btn btn-outline">{{t 'lang.PROFILES_MANAGE'}}</summary>
     {{#each profiles as |person|}}
     <section class="profile-manage" aria-label="{{this.name}}">
       <form method="POST" action="/profiles/{{this.id}}" class="profile-form">
