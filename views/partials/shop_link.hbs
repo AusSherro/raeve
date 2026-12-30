@@ -1,5 +1,5 @@
 {{!-- Fill in the add form from a shop's product page. --}}
-<div class="shop-link shop-link--card" id="shopLink" {{#if readShopLink}}data-start{{/if}}
+<details class="shop-link shop-link--card" id="shopLink" {{#if values.shopLink}}open{{/if}} {{#if readShopLink}}data-start{{/if}}
   data-text-reading="{{t 'lang.SHOP_LINK_READING'}}"
   data-text-missing="{{t 'lang.SHOP_LINK_MISSING'}}"
   data-text-photo="{{t 'lang.PHOTOS'}}"
@@ -7,11 +7,11 @@
   data-text-no-photo="{{t 'lang.SHOP_LINK_NO_PHOTO'}}"
   data-text-failed="{{t 'lang.SHOP_LINK_FAILED'}}"
   data-text-fallback="{{t 'lang.SHOP_LINK_FALLBACK'}}">
-  <label class="shop-link__title" for="shop-link-input">{{t 'lang.SHOP_LINK_START'}}</label>
+  <summary class="shop-link__title">{{t 'lang.SHOP_LINK_START'}}</summary>
   <div class="shop-link__row">
     <input id="shop-link-input" type="text" name="shopLink" inputmode="url" autocomplete="off" autocapitalize="none"
       spellcheck="false" enterkeyhint="go" class="input input-bordered" value="{{values.shopLink}}"
-      placeholder="https://" aria-describedby="shop-link-status" />
+      placeholder="https://" aria-label="{{t 'lang.SHOP_LINK'}}" aria-describedby="shop-link-status" />
     <button type="button" id="shop-link-fill" class="btn btn-neutral">{{t 'lang.SHOP_LINK_FILL'}}</button>
   </div>
   <p id="shop-link-status" class="shop-link__status" role="status">{{t 'lang.SHOP_LINK_HINT'}}</p>
@@ -19,4 +19,4 @@
     <legend>{{t 'lang.SHOP_LINK_PHOTOS'}}</legend>
     <div class="shop-link__choices"></div>
   </fieldset>
-</div>
+</details>

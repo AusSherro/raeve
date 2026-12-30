@@ -21,8 +21,13 @@
         <span class="settings-forecast__art" aria-hidden="true">{{weatherArt weather}}</span>
         <div>
           <h2>{{t 'lang.WEATHER_TITLE'}}</h2>
-          <p class="settings-forecast__figures" aria-hidden="true">{{weather.low}}° <span>{{weather.high}}°</span></p>
-          <p class="settings-weather">{{placeName}}: {{t 'lang.WEATHER_TODAY' weather}}</p>
+          <p class="settings-forecast__town">{{placeName}}</p>
+          <p class="sr-only">{{t 'lang.WEATHER_TODAY' weather}}</p>
+        </div>
+        <div class="settings-forecast__figures" aria-hidden="true">
+          <p><strong>{{weather.low}}°</strong> {{t 'lang.WEATHER_LOW'}}</p>
+          <p><strong>{{weather.high}}°</strong> {{t 'lang.WEATHER_HIGH'}}</p>
+          <p><strong>{{weather.rainChance}}%</strong> {{t 'lang.WEATHER_RAIN'}}</p>
         </div>
       </div>
       {{else}}
@@ -131,7 +136,7 @@
         </div>
 
         <div class="settings-form__actions">
-          <button type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
+          <button type="submit" class="btn btn-primary" id="ai-save">{{t 'lang.SAVE'}}</button>
         </div>
       </form>
       {{>photo_reading}}
@@ -175,6 +180,16 @@
     };
     form.provider.addEventListener('change', showProvider);
     showProvider();
+
+    // Off needs no further choices, so it saves itself.
+    const wasOn = form.aiEnabled.checked;
+    const save = document.getElementById('ai-save');
+    save.hidden = !wasOn;
+    form.aiEnabled.addEventListener('change', () => {
+      const on = form.aiEnabled.checked;
+      save.hidden = !on;
+      if (wasOn && !on) form.requestSubmit();
+    });
 
     // Browsers only share a location with secure pages.
     const button = document.getElementById('use-location');

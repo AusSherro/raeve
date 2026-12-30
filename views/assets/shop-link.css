@@ -7,19 +7,50 @@
 
 /* A strip of ink, so it reads as another way in and not as one more field. */
 .shop-link--card {
+  display: block;
   max-width: none;
-  padding: clamp(1rem, 3vw, 1.5rem);
+  padding-inline: clamp(1.25rem, 4vw, 1.75rem);
   border-radius: var(--radius-box);
   background: var(--ink);
   color: var(--paper);
 }
 
 .shop-link__title {
-  margin-bottom: 0.25rem;
+  display: flex;
+  min-height: 3.75rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: space-between;
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: 1.6rem;
   font-weight: 800;
   line-height: 1;
+  list-style: none;
+}
+
+.shop-link__title::-webkit-details-marker {
+  display: none;
+}
+
+.shop-link__title::after {
+  content: '';
+  width: 1.5rem;
+  height: 1.5rem;
+  background: currentColor;
+  mask: var(--icon-plus) center / contain no-repeat;
+  transition: rotate 300ms var(--spring);
+}
+
+.shop-link--card[open] {
+  padding-bottom: 1.25rem;
+}
+
+.shop-link--card[open] > .shop-link__title::after {
+  rotate: 45deg;
+}
+
+.shop-link--card .shop-link__status {
+  margin-top: 0.5rem;
 }
 
 .shop-link--card .btn-neutral {

@@ -22,6 +22,9 @@ async function mockShop(page: Page, product: object) {
 }
 
 async function fillIn(page: Page, address = link) {
+  if (!(await page.locator('#shop-link-input').isVisible())) {
+    await page.click('#shopLink summary');
+  }
   await page.fill('#shop-link-input', address);
   await page.press('#shop-link-input', 'Enter');
   await expect(page.locator('#shop-link-status')).not.toHaveAttribute(

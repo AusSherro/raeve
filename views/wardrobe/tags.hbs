@@ -4,11 +4,12 @@
   <header class="form-page__header">
     {{> back_link href='/wardrobe' label=(t 'lang.WARDROBE')}}
     <h1 class="page-title">{{t 'lang.MANAGE_TAGS'}}</h1>
+    <button type="button" class="btn btn-outline" id="tags-edit" aria-pressed="false" hidden>{{icon 'edit' class='size-5'}} {{t 'lang.EDIT'}}</button>
   </header>
 
   <p class="lede">{{t 'lang.MANAGE_TAGS_DESC'}}</p>
 
-  <form method="POST" action="/wardrobe/tags" class="tag-editor" data-remove-label="{{t 'lang.DELETE'}}">
+  <form method="POST" action="/wardrobe/tags" class="tag-editor is-editing" data-remove-label="{{t 'lang.DELETE'}}">
     {{#each tagCategories}}
     <section class="tag-editor__group">
       <h2>
@@ -43,6 +44,16 @@
   </form>
 
   <script>
+    // Removing is out of the way until it's asked for
+    (function() {
+      var editor = document.querySelector('.tag-editor');
+      var edit = document.getElementById('tags-edit');
+      editor.classList.remove('is-editing');
+      edit.hidden = false;
+      edit.addEventListener('click', function() {
+        edit.setAttribute('aria-pressed', editor.classList.toggle('is-editing'));
+      });
+    })();
     // Enter adds the tag being typed instead of saving the whole form
     document.querySelectorAll('[data-custom-tag-input]').forEach(function(input) {
       input.addEventListener('keydown', function(event) {
@@ -74,6 +85,7 @@
         text.textContent = val;
         var remove = document.createElement('button');
         remove.type = 'button';
+        remove.dataset.removeTag = cat + '-' + val;
         remove.className = 'app-icon-button';
         remove.setAttribute('aria-label', document.querySelector('.tag-editor').dataset.removeLabel + ' ' + val);
         remove.textContent = '×';

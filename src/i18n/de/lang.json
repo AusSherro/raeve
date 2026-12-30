@@ -620,5 +620,8 @@
   "SETTINGS_ALSO": "Dein Kleiderschrank",
   "DROP_PHOTOS": "Oder Fotos hierher ziehen",
   "EDIT_PHOTOS": "Fotos bearbeiten",
-  "SETTINGS_HOW": "So funktioniert es"
+  "SETTINGS_HOW": "So funktioniert es",
+  "WEATHER_LOW": "Tiefstwert",
+  "WEATHER_HIGH": "Höchstwert",
+  "WEATHER_RAIN": "Regenrisiko"
 }

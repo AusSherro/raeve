@@ -620,5 +620,8 @@
   "SETTINGS_ALSO": "Tu armario",
   "DROP_PHOTOS": "O suelta las fotos aquí",
   "EDIT_PHOTOS": "Editar fotos",
-  "SETTINGS_HOW": "Cómo funciona"
+  "SETTINGS_HOW": "Cómo funciona",
+  "WEATHER_LOW": "Mínima",
+  "WEATHER_HIGH": "Máxima",
+  "WEATHER_RAIN": "Prob. de lluvia"
 }

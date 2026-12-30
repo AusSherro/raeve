@@ -187,6 +187,22 @@
   font-weight: 750;
 }
 
+/* The picks above already say it, but keyboards, screen readers and the
+   browser's own "fill this in" still reach the field. */
+.garment-form .is-picked:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+.form-field:has(> .is-picked) {
+  position: relative;
+}
+
 #garment-category {
   text-transform: capitalize;
 }
@@ -311,17 +327,27 @@
   min-width: 9rem;
 }
 
-/* Within reach however far down the form is. */
+/* The form ends with it until something has changed. Then it stays within
+   reach however far down the form is. */
 .garment-form__save {
-  position: sticky;
-  z-index: 10;
-  bottom: calc(
+  --save-bottom: calc(
     var(--app-dock-height) + env(safe-area-inset-bottom, 0px) + 0.75rem
   );
   padding: 0.5rem;
   border-radius: 999px;
+}
+
+.garment-form.is-changed .garment-form__save {
+  position: sticky;
+  z-index: 10;
+  bottom: var(--save-bottom);
   background: var(--paper);
   box-shadow: var(--lift-high);
+}
+
+/* Tabbing to a field never leaves it behind the bar. */
+.garment-form :is(input, select, textarea, summary, button) {
+  scroll-margin-block: 6rem 12rem;
 }
 
 .garment-form__save .btn {
@@ -330,7 +356,7 @@
 
 @media (min-width: 1024px) {
   .garment-form__save {
-    bottom: 1rem;
+    --save-bottom: 1rem;
   }
 }
 

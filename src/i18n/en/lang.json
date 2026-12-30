@@ -620,5 +620,8 @@
   "SETTINGS_ALSO": "Your wardrobe",
   "DROP_PHOTOS": "Or drop photos here",
   "EDIT_PHOTOS": "Edit photos",
-  "SETTINGS_HOW": "How it works"
+  "SETTINGS_HOW": "How it works",
+  "WEATHER_LOW": "Low",
+  "WEATHER_HIGH": "High",
+  "WEATHER_RAIN": "Chance of rain"
 }

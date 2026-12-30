@@ -620,5 +620,8 @@
   "SETTINGS_ALSO": "Il tuo guardaroba",
   "DROP_PHOTOS": "Oppure trascina qui le foto",
   "EDIT_PHOTOS": "Modifica foto",
-  "SETTINGS_HOW": "Come funziona"
+  "SETTINGS_HOW": "Come funziona",
+  "WEATHER_LOW": "Minima",
+  "WEATHER_HIGH": "Massima",
+  "WEATHER_RAIN": "Prob. di pioggia"
 }

@@ -67,8 +67,9 @@
 .settings-forecast {
   display: flex;
   width: 100%;
+  flex-wrap: wrap;
   align-items: center;
-  gap: clamp(1rem, 4vw, 2rem);
+  gap: 1rem clamp(1rem, 4vw, 2rem);
 }
 
 .settings-forecast h2 {
@@ -76,8 +77,13 @@
 }
 
 .settings-forecast__art {
-  width: clamp(6rem, 24vw, 9rem);
+  width: clamp(5rem, 22vw, 8rem);
   flex: none;
+}
+
+.settings-forecast__art + div {
+  min-width: 0;
+  flex: 1;
 }
 
 .settings-forecast__art svg {
@@ -85,17 +91,29 @@
   height: auto;
 }
 
+.settings-forecast__town {
+  margin-top: 0.35rem;
+  font-weight: 650;
+}
+
 .settings-forecast__figures {
-  margin-block: 0.35rem;
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 0.75rem clamp(1.5rem, 6vw, 3rem);
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.settings-forecast__figures strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--ink);
   font-family: var(--font-display);
-  font-size: clamp(3.5rem, 13vw, 5rem);
+  font-size: clamp(3rem, 12vw, 4.25rem);
   font-weight: 850;
   letter-spacing: -0.02em;
   line-height: 0.85;
-}
-
-.settings-forecast__figures span {
-  color: var(--ink-soft);
 }
 
 .settings-count strong {
@@ -115,6 +133,20 @@
 /* Nothing to choose until it's switched on. */
 .settings-form:not(:has([name='aiEnabled']:checked)) > .settings-ai {
   display: none;
+}
+
+/* ── Tags ─────────────────────────────────────────────────────────────────── */
+.tag-editor:not(.is-editing) [data-remove-tag] {
+  display: none;
+}
+
+#tags-edit[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.tag-editor:not(.is-editing) .tag-editor__token {
+  padding-right: 1rem;
 }
 
 /* ── Elsewhere ────────────────────────────────────────────────────────────── */
@@ -143,6 +175,10 @@
 }
 
 @media (min-width: 640px) {
+  .settings-forecast__figures {
+    width: auto;
+  }
+
   .data-sections {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

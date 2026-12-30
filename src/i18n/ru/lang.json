@@ -620,5 +620,8 @@
   "SETTINGS_ALSO": "Ваш гардероб",
   "DROP_PHOTOS": "Или перетащите фото сюда",
   "EDIT_PHOTOS": "Изменить фото",
-  "SETTINGS_HOW": "Как это работает"
+  "SETTINGS_HOW": "Как это работает",
+  "WEATHER_LOW": "Минимум",
+  "WEATHER_HIGH": "Максимум",
+  "WEATHER_RAIN": "Вероятность дождя"
 }

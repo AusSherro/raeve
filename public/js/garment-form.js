@@ -18,7 +18,14 @@ export const wireUpGarmentForm = () => {
 
   const show = () => {
     for (const { root, field } of groups) {
-      const value = field.value.trim().toLowerCase();
+      const typed = field.value.trim().toLowerCase();
+      const picks = [...root.children].map((pick) => pick.dataset.value);
+      const known =
+        !typed || picks.some((pick) => pick.toLowerCase() === typed);
+      // A category of one's own belongs to "Other".
+      const value = known ? typed : 'other';
+      // The plain field only shows when the picks can't say it.
+      field.classList.toggle('is-picked', value !== 'other');
       for (const pick of root.children) {
         const chosen = pick.dataset.value.toLowerCase() === value;
         pick.setAttribute('aria-pressed', chosen);
@@ -39,14 +46,23 @@ export const wireUpGarmentForm = () => {
       const pick = target.closest('button');
       if (!pick) return;
       const chosen = pick.getAttribute('aria-pressed') === 'true';
+      if (chosen && field.required) {
+        if (pick.dataset.value === 'other') field.select();
+        return;
+      }
       // Tapping a colour again clears it. A category is always needed.
-      field.value = chosen && !field.required ? '' : pick.dataset.value;
+      field.value = chosen ? '' : pick.dataset.value;
       field.dispatchEvent(new Event('input', { bubbles: true }));
       field.dispatchEvent(new Event('change', { bubbles: true }));
     });
   }
+  // Saving follows along once there is something to save.
+  const changed = () => form.classList.add('is-changed');
   for (const event of ['input', 'change', 'fieldssuggested']) {
-    form.addEventListener(event, show);
+    form.addEventListener(event, ({ target }) => {
+      show();
+      if (target.id !== 'shop-link-input') changed();
+    });
   }
 
   // Something was filled in for the person, or is wrong, so let them see it.
@@ -66,6 +82,7 @@ export const wireUpGarmentForm = () => {
     ?.addEventListener('photoschange', ({ detail }) => {
       if (url) URL.revokeObjectURL(url);
       const [photo] = detail.files;
+      if (photo) changed();
       url = photo && URL.createObjectURL(photo);
       hang.classList.toggle('hang--bagged', !photo);
       hang.classList.remove('is-print');

@@ -15,7 +15,7 @@
   </header>
 
   <form method="POST" action="{{#if garment}}/wardrobe/{{garment.id}}{{else}}/wardrobe{{/if}}"
-    enctype="{{#unless garment}}multipart/form-data{{/unless}}" class="garment-form"
+    enctype="{{#unless garment}}multipart/form-data{{/unless}}" class="garment-form{{#if duplicateName}} is-changed{{/if}}"
     data-from-photo="{{t 'lang.FROM_PHOTO'}}" data-from-link="{{t 'lang.FROM_LINK'}}">
 
     {{#unless garment}}

@@ -620,5 +620,8 @@
   "SETTINGS_ALSO": "Votre garde-robe",
   "DROP_PHOTOS": "Ou déposez des photos ici",
   "EDIT_PHOTOS": "Modifier les photos",
-  "SETTINGS_HOW": "Comment ça marche"
+  "SETTINGS_HOW": "Comment ça marche",
+  "WEATHER_LOW": "Mini",
+  "WEATHER_HIGH": "Maxi",
+  "WEATHER_RAIN": "Risque de pluie"
 }
