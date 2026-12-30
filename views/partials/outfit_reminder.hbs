@@ -15,7 +15,7 @@
     <button type="submit" class="btn btn-primary">{{t 'lang.SAVE'}}</button>
     <p id="reminder-error" class="outfit-reminder__error" role="alert" hidden>{{t 'lang.REMINDER_ERROR'}}</p>
   </form>
-  <script type="module" src="/js/reminder.js"></script>
+  <script type="module" src="{{asset '/js/reminder.js'}}"></script>
   {{else}}
   <p class="packing-hint">{{t 'lang.REMINDER_UNAVAILABLE'}}</p>
   {{/if}}

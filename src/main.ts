@@ -5,6 +5,13 @@ import hbs from 'hbs';
 import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { join } from 'path';
 import { AppModule } from './app.module';
+import {
+  assetUrl,
+  keepForADay,
+  keepForAYear,
+  keepVersioned,
+  scriptVersions,
+} from './asset-version';
 import { ValidationError } from '@nestjs/common';
 import { ErrorViewFilter } from './error-view.filter';
 import compression from 'compression';
@@ -66,7 +73,9 @@ async function bootstrap() {
   app.use(compression());
 
   // Setup MVC https://docs.nestjs.com/techniques/mvc
-  app.useStaticAssets(join(__dirname, '..', 'public'));
+  app.useStaticAssets(join(__dirname, '..', 'public'), {
+    setHeaders: keepVersioned,
+  });
   app.setBaseViewsDir(join(__dirname, '..', 'views'));
   app.setViewEngine('hbs');
   app.set('view cache', process.env.NODE_ENV === 'production');
@@ -83,6 +92,21 @@ async function bootstrap() {
         .flatMap((e) => Object.values(e.constraints || {}));
     },
   );
+  // Unescaped, since "=" would be written in a way connection.js can't match
+  hbs.registerHelper(
+    'asset',
+    (path: string) => new hbs.handlebars.SafeString(assetUrl(path)),
+  );
+  // JSON for the page's import map; the names come from our own folder
+  hbs.registerHelper('importMap', () => {
+    const ort = '/modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs';
+    const imports = {
+      'onnxruntime-web': ort,
+      'onnxruntime-web/webgpu': ort,
+      ...scriptVersions(),
+    };
+    return new hbs.handlebars.SafeString(JSON.stringify({ imports }));
+  });
   hbs.registerHelper('uri', (str: string) =>
     encodeURIComponent(String(str ?? '')),
   );
@@ -230,32 +254,38 @@ async function bootstrap() {
    * https://blog.wesleyac.com/posts/why-not-javascript-cdn */
   app.useStaticAssets(join(__dirname, '..', 'node_modules/htmx.org/dist'), {
     prefix: '/modules/',
+    setHeaders: keepForADay,
   });
   app.useStaticAssets(
     join(__dirname, '..', 'node_modules/hyperscript.org/dist'),
     {
       prefix: '/modules/',
+      setHeaders: keepForADay,
     },
   );
   app.useStaticAssets(
     join(__dirname, '..', 'node_modules/@khmyznikov/pwa-install/dist'),
     {
       prefix: '/modules/',
+      setHeaders: keepForADay,
     },
   );
   app.useStaticAssets(
     join(__dirname, '..', 'node_modules/workbox-window/build'),
     {
       prefix: '/modules/',
+      setHeaders: keepForADay,
     },
   );
   app.useStaticAssets(join(__dirname, '..', 'node_modules/sortablejs'), {
     prefix: '/modules/',
+    setHeaders: keepForADay,
   });
   app.useStaticAssets(
     join(__dirname, '..', 'node_modules/pulltorefreshjs/dist'),
     {
       prefix: '/modules/pulltorefresh',
+      setHeaders: keepForADay,
     },
   );
   app.useStaticAssets(
@@ -271,7 +301,7 @@ async function bootstrap() {
   );
   app.useStaticAssets(
     join(__dirname, '..', 'node_modules/@fontsource-variable/onest/files'),
-    { prefix: '/fonts/onest' },
+    { prefix: '/fonts/onest', setHeaders: keepForAYear },
   );
   app.useStaticAssets(
     join(
@@ -279,7 +309,7 @@ async function bootstrap() {
       '..',
       'node_modules/@fontsource-variable/sofia-sans-extra-condensed/files',
     ),
-    { prefix: '/fonts/sofia-sans-extra-condensed' },
+    { prefix: '/fonts/sofia-sans-extra-condensed', setHeaders: keepForAYear },
   );
 
   app.useGlobalFilters(new ErrorViewFilter());

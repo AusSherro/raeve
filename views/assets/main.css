@@ -16,6 +16,7 @@ and response bandwidth/latency. */
 @import './shop-check.css';
 @import './start.css';
 @import './closet.css';
+@import './performance.css';
 @plugin "daisyui";
 
 @font-face {
