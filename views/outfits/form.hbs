@@ -23,7 +23,20 @@
 
     <section class="fitting-stage outfit-stage" data-tint="{{lookTint picked}}" data-swipe>
       <button type="button" class="fitting-stage__step app-icon-button" data-step="-1" data-swipe-prev data-label="{{t 'lang.PREVIOUS_GARMENT'}}">{{icon 'previous' class='size-6'}}</button>
-      <div class="fitting-stage__look" data-swipe-track>{{> look garments=picked}}</div>
+      <div class="fitting-stage__look" data-swipe-track>
+        {{> look garments=picked}}
+        {{!-- Paper patterns where the clothes will go --}}
+        <span class="fitting-stage__patterns look" aria-hidden="true">
+          <span class="look__body">
+            <span class="look__piece look__piece--tops">{{standIn 'tops'}}</span>
+            <span class="look__piece look__piece--bottoms">{{standIn 'bottoms'}}</span>
+          </span>
+          <span class="look__side">
+            <span class="look__piece look__piece--outerwear">{{standIn 'outerwear'}}</span>
+            <span class="look__piece look__piece--footwear">{{standIn 'footwear'}}</span>
+          </span>
+        </span>
+      </div>
       <button type="button" class="fitting-stage__step app-icon-button" data-step="1" data-swipe-next data-label="{{t 'lang.NEXT_GARMENT'}}">{{icon 'next' class='size-6'}}</button>
       <p class="fitting-stage__hint">{{t 'lang.FITTING_START'}}</p>
       <div class="fitting-stage__tools">

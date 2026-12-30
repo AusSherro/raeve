@@ -79,6 +79,8 @@
 }
 
 .case-card .case__clothes {
+  aspect-ratio: 3 / 2;
+  align-content: center;
   grid-template-columns: repeat(3, 1fr);
 }
 

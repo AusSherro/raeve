@@ -244,6 +244,7 @@ function start() {
   root.dataset.ready = '';
   // The server's look has no ids on its pieces, so draw it afresh.
   root
+    .querySelector('.look')
     .querySelectorAll('.look__body, .look__side')
     .forEach((column) => column.replaceChildren());
   draw(root);

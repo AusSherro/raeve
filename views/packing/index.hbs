@@ -14,7 +14,7 @@
     <a href="/packing/{{this.id}}" class="case-card">
       <span class="case" aria-hidden="true">
         <span class="case__clothes">
-          {{#each (first this.photos 6)}}<span><img src="/file/thumb/{{this.photo}}" alt="" loading="lazy" data-cloth="center" /></span>{{/each}}
+          {{#each (first this.photos 6)}}<span><img src="/file/thumb/{{this.photo}}" alt="" loading="lazy" data-cloth="center" /></span>{{else}}<span>{{standIn 'tops'}}</span><span>{{standIn 'bottoms'}}</span><span>{{standIn 'footwear'}}</span>{{/each}}
         </span>
       </span>
       <h2 class="case-card__title">{{this.name}}</h2>

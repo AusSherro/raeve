@@ -46,14 +46,33 @@
   animation: put-on 420ms var(--spring);
 }
 
+.fitting-stage__look {
+  position: relative;
+}
+
+.fitting-stage__patterns {
+  position: absolute;
+  inset: 3% 4% 3.75rem;
+  display: none;
+  width: auto;
+  aspect-ratio: auto;
+  gap: 6%;
+  opacity: 0.75;
+}
+
+[data-empty] .fitting-stage__patterns {
+  display: flex;
+}
+
 .fitting-stage__hint {
   position: absolute;
-  inset: 0 3.5rem;
+  right: 1rem;
+  bottom: 4.75rem;
+  left: 1rem;
   display: none;
-  align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-size: clamp(2rem, 3.4vw, 3rem);
   font-weight: 800;
   line-height: 0.9;
   pointer-events: none;
@@ -189,7 +208,7 @@
 
 .outfit-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: 1rem;
 }
 
@@ -200,6 +219,13 @@
 .fitting-save {
   display: grid;
   gap: 0.5rem;
+}
+
+/* Nothing to save yet, so on a phone it doesn't cover the clothes. */
+@media (max-width: 1023px) {
+  [data-empty] .fitting-save {
+    display: none;
+  }
 }
 
 .fitting-save .btn {
