@@ -24,6 +24,7 @@ import { GarmentCategory } from './garment-category.enum';
 import { GarmentColor } from './garment-color.enum';
 import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
 import { byWearingOrder, hangKind } from './garment-presentation';
+import { garmentCare } from './garment-care';
 import { GarmentService } from './garment.service';
 import { isDateString } from './local-date';
 import { OutfitService } from './outfit.service';
@@ -505,6 +506,7 @@ export class WardrobeController {
       isOwner: garment.owner?.id === this.userId(req),
       ownerId: garment.owner?.id,
       gallery,
+      careTips: garmentCare(garment),
       wearCount,
       tape: wearTape(wearCount),
       outfits,

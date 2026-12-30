@@ -40,6 +40,7 @@ export interface Find {
   category?: string;
   color?: GarmentColor;
   brand?: string;
+  fabric?: string;
   price?: number;
   currency?: string;
   /** The shop's page. What was pasted may have more around the address. */
@@ -154,7 +155,7 @@ export class ShopCheckService {
 
   private async savedFind(id: number, userId?: number) {
     const garment = await this.garmentService.findOne(id, userId);
-    const { name, category, color, brand, purchasePrice } = garment;
+    const { name, category, color, brand, fabric, purchasePrice } = garment;
     const photo = garment.photo && {
       fileName: garment.photo.fileName,
     };
@@ -163,6 +164,7 @@ export class ShopCheckService {
       category,
       color,
       brand,
+      fabric,
       price: purchasePrice,
       photo,
     };
@@ -183,6 +185,7 @@ export class ShopCheckService {
       category: category ?? page?.category,
       color: color ?? page?.color,
       brand: page?.brand,
+      fabric: page?.fabric,
       price: page?.price,
       currency: page?.currency,
       url: link && findLink(link).href,
