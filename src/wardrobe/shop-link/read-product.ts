@@ -7,6 +7,7 @@ import { readState } from './read-state';
 import { readCategory, readColor, readColorFromName } from './product-words';
 import { readCare, readFabric, readLabelled } from './read-fabric';
 import { readShopify } from './shopify';
+import { readUniqlo } from './uniqlo';
 
 export interface ShopProduct {
   name?: string;
@@ -37,7 +38,8 @@ const COLOR_LABEL = /^(?:colou?r|farbe|couleur|color|colore|цвет)$/i;
  * Read the product a shop page describes in its published data: schema.org
  * JSON-LD first, then what Shopify shops publish separately (`shopifyData`),
  * schema.org attributes and Open Graph tags. Returns null when the page isn't
- * about one product. Amazon publishes no such data, so its page is read as is.
+ * about one product. Amazon and Uniqlo publish no such data, so they are read
+ * their own way.
  */
 export function readProduct(
   html: string,
@@ -45,11 +47,11 @@ export function readProduct(
   shopifyData?: unknown,
 ): ShopProduct | null {
   const page = readPage(html);
-  const amazon = readAmazon(html, pageUrl);
-  // Reviews and other products take up most of an Amazon page.
-  const lines = amazon ? [] : page.lines;
+  const ownWay = readAmazon(html, pageUrl) ?? readUniqlo(page.state, pageUrl);
+  // The rest of these pages is mostly reviews and other products.
+  const lines = ownWay ? [] : page.lines;
   const found = [
-    amazon,
+    ownWay,
     readListed(page.jsonLd, pageUrl),
     readShopify(shopifyData, html, pageUrl),
     readListed([page.microdata], pageUrl),

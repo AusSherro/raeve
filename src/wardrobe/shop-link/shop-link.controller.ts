@@ -25,6 +25,7 @@ export const SHOP_LINK_MESSAGES: Record<ShopLinkProblem, string> = {
   tooLarge: 'SHOP_LINK_TOO_LARGE',
   blocked: 'SHOP_LINK_BLOCKED',
   notFound: 'SHOP_LINK_NOT_FOUND',
+  emptyPage: 'SHOP_LINK_EMPTY_PAGE',
   noProduct: 'SHOP_LINK_NO_PRODUCT',
   noPhoto: 'SHOP_LINK_NO_PHOTO',
 };
