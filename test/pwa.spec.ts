@@ -444,6 +444,34 @@ test.describe('PWA: service worker caching (requires PWA_ENABLED=true)', () => {
     await page.reload();
     await expect(page.locator('#bulk-add-progress')).toBeHidden();
   });
+
+  test('a shop page shared from another app opens the add form', async ({
+    page,
+  }) => {
+    await openControlled(page, '/collections');
+    let asked: unknown;
+    await page.route('**/shop-link', (route) => {
+      asked = route.request().postDataJSON();
+      return route.fulfill({ status: 422, json: { message: 'Not today' } });
+    });
+    const link = 'https://shop.example/dress?colour=red&size=8';
+    await page.evaluate((text) => {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.enctype = 'multipart/form-data';
+      form.action = '/bulk-add/shared';
+      // Android puts the link after the page's name, all in one text.
+      const input = document.createElement('textarea');
+      input.name = 'text';
+      input.value = `Red dress ${text}`;
+      form.append(input);
+      document.body.append(form);
+      HTMLFormElement.prototype.submit.call(form);
+    }, link);
+    await expect(page.locator('#shop-link-input')).toHaveValue(link);
+    await expect(page.locator('#shop-link-status')).toContainText('Not today');
+    expect(asked).toEqual({ link });
+  });
 });
 
 // ---------------------------------------------------------------------------

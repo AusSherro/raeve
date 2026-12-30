@@ -138,13 +138,17 @@ export class NotificationService {
     }
   }
 
+  /** Who sends the notifications. Push services only take https or mailto. */
+  private contact(): string {
+    const siteUrl = this.configService.get<string>('SITE_URL');
+    return siteUrl?.startsWith('https://')
+      ? siteUrl
+      : 'https://github.com/AusSherro/raeve';
+  }
+
   private useKeys(keys: webpush.VapidKeys): boolean {
     try {
-      webpush.setVapidDetails(
-        this.configService.get<string>('SITE_URL') || '',
-        keys.publicKey,
-        keys.privateKey,
-      );
+      webpush.setVapidDetails(this.contact(), keys.publicKey, keys.privateKey);
       return true;
     } catch (error) {
       // For example the placeholder keys from .env.example.

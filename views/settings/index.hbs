@@ -154,7 +154,14 @@
         <button type="button" class="btn btn-primary" onclick="pwaInstall.showDialog(true)">{{t 'lang.INSTALL_APP'}}</button>
       </div>
       <p data-install="done" hidden>{{t 'lang.PHONE_INSTALLED'}}</p>
-      <p data-install="insecure" hidden>{{t 'lang.PHONE_INSECURE'}}</p>
+      <div data-install="insecure" class="grid justify-items-start gap-4" hidden>
+        {{#if secureUrl}}
+        <p>{{t 'lang.PHONE_SECURE_ADDRESS'}}</p>
+        <a href="{{secureUrl}}" hx-boost="false" class="btn btn-primary">{{t 'lang.PHONE_OPEN_SECURE'}}</a>
+        {{else}}
+        <p>{{t 'lang.PHONE_INSECURE'}}</p>
+        {{/if}}
+      </div>
     </section>
     {{/if}}
 

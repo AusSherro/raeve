@@ -86,7 +86,10 @@ import { SameOriginMiddleware } from './middleware/same-origin.middleware';
         ACCESS_TOKEN_COOKIE_SECURE: Joi.boolean().default(false),
         PUBLIC_VAPID_KEY: Joi.string().allow('').default(''),
         PRIVATE_VAPID_KEY: Joi.string().allow('').default(''),
-        SITE_URL: Joi.string().default('https://mysite.com'),
+        SITE_URL: Joi.string()
+          .uri({ scheme: ['http', 'https'] })
+          .allow('')
+          .default(''),
         ICON_NAME: Joi.string().default('raeve-icon.webp'),
         DATA_PATH: Joi.string().default(path.join(process.cwd(), 'data')),
         BACKUP_PATH: Joi.string().empty(''),

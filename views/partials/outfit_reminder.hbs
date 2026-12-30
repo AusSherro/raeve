@@ -2,6 +2,7 @@
   <summary>{{t 'lang.REMINDER_HEADING'}}</summary>
   {{#if available}}
   <p class="packing-hint">{{t 'lang.REMINDER_HINT'}}</p>
+  <p class="packing-hint" data-needs-install hidden>{{t 'lang.REMINDER_INSTALL_FIRST'}}</p>
   <form id="reminder-form" method="post" action="/reminder" class="outfit-reminder__form" hx-boost="false">
     <input type="hidden" name="timeZone" />
     <label class="outfit-reminder__toggle">

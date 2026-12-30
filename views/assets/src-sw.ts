@@ -202,15 +202,34 @@ registerRoute(
   },
 );
 
-// Photos shared to Raeve from another app (share_target in manifest.json). They
-// wait here for the Add many page, which uploads them like any others.
+/** The first link in what was shared. Android puts it in the text. */
+const sharedLink = (form: FormData) =>
+  ['url', 'text', 'title']
+    .map((name) => {
+      const value = form.get(name);
+      return typeof value === 'string'
+        ? /https?:\/\/\S+/.exec(value)?.[0]
+        : undefined;
+    })
+    .find(Boolean);
+
+// Things shared to Raeve from another app (share_target in manifest.json).
+// Photos wait here for the Add many page, which uploads them like any others. A
+// shop's page opens the add form, which reads it.
 registerRoute(
   ({ url, sameOrigin }) => sameOrigin && url.pathname === '/bulk-add/shared',
   async ({ request }) => {
     const form = await request.formData();
     const photos = form
       .getAll('photos')
-      .filter((entry): entry is File => entry instanceof File);
+      .filter(
+        (entry): entry is File => entry instanceof File && entry.size > 0,
+      );
+    if (!photos.length) {
+      const link = sharedLink(form);
+      const query = link ? `?${new URLSearchParams({ shopLink: link })}` : '';
+      return Response.redirect(`/wardrobe/new${query}`, 303);
+    }
     const cache = await caches.open(SHARED_PHOTOS);
     await Promise.all(
       photos.map((photo, index) =>
