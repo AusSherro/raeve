@@ -7,6 +7,8 @@ This changelog starts with Raeve.
 - A garment's page measures its wears on a tape, shows the outfits it's in and builds one around it with "Style it". Photo tools are behind "Edit photos", and Delete is out of the way.
 - Adding a garment takes a photo and a category: tap a category or colour and the garment on the rail follows along, drop photos in from another window, and open "More details" for the rest. Save stays in reach.
 - Settings lead with what is on, and the AI choices appear once AI is. "Should I buy it?" measures what a find goes with.
+- Raeve opens straight into your wardrobe. The home page is now only a start page for writing your name on the first visit; with several profiles, each device remembers its own.
+- A full wardrobe hangs on one rail per category, with shoes on a shelf, and a new one hangs large with an empty hanger for the next piece.
 - Painted rooms: every section has its own fresh wall colour, phones lose the header bar so titles and clothes start at the top, and a plus beside the dock holds every way to add something.
 - Raeve's own graphics: an icon set drawn from the wardrobe, a new app icon, weather patches, and sewing patterns for empty pages and garments without a photo.
 - Clothes hang by real hooks: they swing when you brush them, scroll or fling the opening rail, and fly to their page and back. Dock pages slide past like rooms, and a tag drops in when something is saved. All of it stays still with reduced motion.

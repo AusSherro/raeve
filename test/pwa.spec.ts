@@ -138,8 +138,7 @@ test.describe('PWA: install prompt (requires PWA_ENABLED=true)', () => {
   }) => {
     test.skip(!PWA_ENABLED, 'Requires PWA_ENABLED=true');
 
-    await page.goto('/');
-    await page.locator('main a[href="/settings#phone"]').click();
+    await page.goto('/settings#phone');
     const phone = page.locator('#phone');
     await expect(phone.locator('[data-install="ready"] button')).toBeVisible();
     await expect(phone.locator('[data-install="insecure"]')).toBeHidden();

@@ -1,0 +1,26 @@
+{{!-- One garment in the wardrobe. Params: garment, hideCategory, level (heading level) --}}
+<div class="garment-tile-wrap on-rail">
+  <a href="/wardrobe/{{garment.id}}" class="garment-tile" data-lift>
+    {{> hang category=garment.category photo=garment.photo.fileName name=garment.name}}
+    <div class="garment-tile__meta">
+      <h{{#if level}}{{level}}{{else}}2{{/if}} class="garment-tile__title">{{#if garment.name}}{{garment.name}}{{else}}<span class="capitalize">{{categoryName garment.category}}</span>{{/if}}</h{{#if level}}{{level}}{{else}}2{{/if}}>
+      <p class="garment-tile__sub">
+        {{#if garment.name}}{{#unless hideCategory}}<span class="capitalize">{{categoryName garment.category}}</span>{{/unless}}{{/if}}
+        {{#each (allTags garment.tags)}}
+        <span>{{this}}</span>
+        {{/each}}
+      </p>
+      {{#if garment.shared}}
+      <div class="garment-tile__badges">{{> shared_badge garment=garment}}</div>
+      {{/if}}
+      {{#ifEquals garment.status 'available'}}{{else}}
+      <div class="garment-tile__badges">
+        <span class="garment-badge garment-badge--{{garment.status}}">{{t (concat 'lang.STATUS_' (toUpper garment.status))}}</span>
+      </div>
+      {{/ifEquals}}
+    </div>
+  </a>
+  <label class="garment-tile__check">
+    <input type="checkbox" class="bulk-check" name="ids" value="{{garment.id}}" aria-label="{{t 'lang.SELECT'}}: {{garmentName garment}}" />
+  </label>
+</div>

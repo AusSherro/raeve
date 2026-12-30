@@ -10,79 +10,42 @@
   }
 </script>
 
-{{>navbar}}
-
-<main>
-  <section class="home-hero">
-    <div class="home-rail on-rail" aria-hidden="true">
-      <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/coat.svg" alt="" /></span></span>
-      <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/tee.svg" alt="" /></span></span>
-      <span class="hang hang--clips" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/jeans.svg" alt="" /></span></span>
-      <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/dress.svg" alt="" /></span></span>
-      <span class="hang hang--hook" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/bag.svg" alt="" /></span></span>
-      <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/blazer.svg" alt="" /></span></span>
-      <span class="hang hang--clips" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/skirt.svg" alt="" /></span></span>
-      <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/knit.svg" alt="" /></span></span>
-      <span class="hang hang--clips" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/trousers.svg" alt="" /></span></span>
-    </div>
-    <div class="home-hero__copy">
+{{!-- Seen once: with a profile, or signed in, "/" goes straight to the wardrobe --}}
+<main class="start" data-room="wardrobe">
+  <p class="start__brand">{{appName}}</p>
+  <div class="home-rail on-rail" aria-hidden="true">
+    <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/coat.svg" alt="" /></span></span>
+    <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/tee.svg" alt="" /></span></span>
+    <span class="hang hang--clips" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/jeans.svg" alt="" /></span></span>
+    <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/dress.svg" alt="" /></span></span>
+    <span class="hang hang--hook" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/bag.svg" alt="" /></span></span>
+    <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/blazer.svg" alt="" /></span></span>
+    <span class="hang hang--clips" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/skirt.svg" alt="" /></span></span>
+    <span class="hang hang--hanger" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/knit.svg" alt="" /></span></span>
+    <span class="hang hang--clips" data-hang><span class="hang__hook"></span><span class="hang__box"><img src="/assets/garments/trousers.svg" alt="" /></span></span>
+  </div>
+  <div class="swing-tag start__tag">
+    <div class="swing-tag__card">
+      {{#if authEnabled}}
       <h1>{{t 'lang.TAGLINE'}}</h1>
-      <div>
-        <p class="home-hero__description">{{t 'lang.HERO_DESCRIPTION'}}</p>
-        <div class="home-hero__actions">
-          <a href="/wardrobe" class="btn btn-primary btn-lg"
-            >{{t 'lang.GET_STARTED'}}</a
-          >
-          {{#if pwaEnabled}}
-          <a href="/settings#phone" class="btn btn-outline btn-lg" data-hide-installed>{{t 'lang.PHONE_TITLE'}}</a>
-          {{/if}}
-          {{#if authEnabled}} {{#unless user}}
-          <a href="/auth/register" class="btn btn-outline btn-lg"
-            >{{t 'lang.REGISTER'}}</a
-          >
-          {{/unless}} {{/if}}
-        </div>
+      <div class="start__actions">
+        <a href="/auth/register" class="btn btn-primary btn-lg">{{t 'lang.REGISTER'}}</a>
+        <a href="/auth/login" class="btn btn-outline btn-lg">{{t 'lang.LOGIN'}}</a>
       </div>
+      {{else}}
+      <h1><label for="start-name">{{t 'lang.START_TITLE'}}</label></h1>
+      <form method="POST" action="/profiles" data-done>
+        <input id="start-name" name="name" class="start__name" maxlength="40" required autocomplete="given-name" autocapitalize="words" placeholder="{{t 'lang.NAME'}}" aria-describedby="start-hint" />
+        <p id="start-hint">{{t 'lang.START_HINT'}}</p>
+        <button type="submit" class="btn btn-primary btn-lg">{{t 'lang.START_OPEN'}}</button>
+      </form>
+      {{/if}}
     </div>
-  </section>
-
-  <section class="home-features">
-    <h2>{{t 'lang.FEATURES_TITLE'}}</h2>
-    <div class="home-features__list">
-      <div>
-        <h3>{{t 'lang.FEATURE_OUTFITS_TITLE'}}</h3>
-        <p>{{t 'lang.FEATURE_OUTFITS_DESC'}}</p>
-      </div>
-      <div>
-        <h3>{{t 'lang.FEATURE_SCHEDULING_TITLE'}}</h3>
-        <p>{{t 'lang.FEATURE_SCHEDULING_DESC'}}</p>
-      </div>
-      <div>
-        <h3>{{t 'lang.FEATURE_BG_REMOVAL_TITLE'}}</h3>
-        <p>{{t 'lang.FEATURE_BG_REMOVAL_DESC'}}</p>
-      </div>
-      <div>
-        <h3>{{t 'lang.FEATURE_CATEGORIES_TITLE'}}</h3>
-        <p>{{t 'lang.FEATURE_CATEGORIES_DESC'}}</p>
-      </div>
-      <div>
-        <h3>{{t 'lang.FEATURE_PRIVACY_TITLE'}}</h3>
-        <p>{{t 'lang.FEATURE_PRIVACY_DESC'}}</p>
-      </div>
-      <div>
-        <h3>{{t 'lang.FEATURE_PWA_TITLE'}}</h3>
-        <p>{{t 'lang.FEATURE_PWA_DESC'}}</p>
-      </div>
-      <div>
-        <h3>{{t 'lang.FEATURE_HOME_TITLE'}}</h3>
-        <p>{{t 'lang.FEATURE_HOME_DESC'}}</p>
-      </div>
-      <div>
-        <h3>{{t 'lang.FEATURE_I18N_TITLE'}}</h3>
-        <p>{{t 'lang.FEATURE_I18N_DESC'}}</p>
-      </div>
-    </div>
-  </section>
+  </div>
+  {{#unless authEnabled}}
+  <nav class="start__links">
+    <a href="/wardrobe">{{t 'lang.START_SKIP'}}</a>
+    <a href="/wardrobe/data">{{t 'lang.BACKUP_RESTORE'}}</a>
+  </nav>
+  {{/unless}}
 </main>
-
-{{>dock}}

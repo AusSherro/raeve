@@ -23,6 +23,7 @@ import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import { GarmentCategory } from './garment-category.enum';
 import { GarmentColor } from './garment-color.enum';
 import { GarmentStatus, GARMENT_STATUSES } from './garment-status.enum';
+import { byWearingOrder } from './garment-presentation';
 import { GarmentService } from './garment.service';
 import { isDateString } from './local-date';
 import { OutfitService } from './outfit.service';
@@ -39,6 +40,11 @@ import {
   MultipartInterceptor,
 } from '@proventuslabs/nestjs-multipart-form';
 import { firstValueFrom, Observable, toArray } from 'rxjs';
+
+/** Up to this many garments hang large, with an empty hanger after them. */
+const FEW_GARMENTS = 7;
+/** Beyond this many, the wardrobe opens as one rail per category. */
+const MOST_ON_ONE_GRID = 11;
 
 @UseGuards(ConditionalAuthGuard)
 @Controller('wardrobe')
@@ -145,12 +151,28 @@ export class WardrobeController {
       this.garmentService.findAvailableFilters(this.userId(req)),
       this.garmentService.countOtherList(this.userId(req), query),
     ]);
-    const availableCategories = filters.categories.map((value) => ({
-      value,
-      label: this.garmentService.resolveCategoryLabel(value, i18n),
-    }));
+    const availableCategories = byWearingOrder(filters.categories).map(
+      (value) => ({
+        value,
+        label: this.garmentService.resolveCategoryLabel(value, i18n),
+      }),
+    );
+    const filtered = this.isFiltered(query);
+    const plain = !filtered && (query.sort ?? 'newest') === 'newest';
     return {
       garments,
+      // A handful hangs larger; a full wardrobe gets one rail per category.
+      hasClothes: filtered || garments.length > 0,
+      few: garments.length <= FEW_GARMENTS,
+      rails:
+        plain && garments.length > MOST_ON_ONE_GRID
+          ? availableCategories
+              .map((category) => ({
+                ...category,
+                garments: garments.filter((g) => g.category === category.value),
+              }))
+              .filter((rail) => rail.garments.length)
+          : undefined,
       otherCount,
       availableCategories,
       colors: Object.values(GarmentColor),
@@ -161,7 +183,7 @@ export class WardrobeController {
       search: query,
       returnTo: req.originalUrl,
       activeFilters: this.activeFilters(query, i18n),
-      filtered: this.isFiltered(query),
+      filtered,
     };
   }
 
@@ -174,9 +196,12 @@ export class WardrobeController {
     );
   }
 
-  /** Active filters, each with a link that removes it and keeps the rest. */
+  /**
+   * Active filters, each with a link that removes it and keeps the rest.
+   * The category isn't one of them: the row of categories already shows it.
+   */
   private activeFilters(query: SearchGarmentDto, i18n: I18nContext) {
-    const keys = ['category', 'color', 'size', 'tag', 'status'] as const;
+    const keys = ['color', 'size', 'tag', 'status'] as const;
     return keys.flatMap((key) => {
       const value = query[key];
       if (typeof value !== 'string' || !value) return [];
@@ -185,9 +210,7 @@ export class WardrobeController {
           entry[0] !== key && typeof entry[1] === 'string' && entry[1] !== '',
       );
       let label: string = value;
-      if (key === 'category') {
-        label = this.garmentService.resolveCategoryLabel(value, i18n);
-      } else if (key === 'color') {
+      if (key === 'color') {
         label = i18n.t(`lang.COLOR_${value.toUpperCase()}`);
       } else if (key === 'status') {
         label = i18n.t(`lang.STATUS_${value.toUpperCase()}`);
