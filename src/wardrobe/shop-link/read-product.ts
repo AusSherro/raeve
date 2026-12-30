@@ -6,6 +6,7 @@ import { type Json, type PageData, readLines, readPage } from './page-data';
 import { readState } from './read-state';
 import { readCategory, readColor, readColorFromName } from './product-words';
 import { readCare, readFabric, readLabelled } from './read-fabric';
+import { readSeen, type SeenPage } from './read-seen';
 import { readShopify } from './shopify';
 import { readUniqlo } from './uniqlo';
 
@@ -39,12 +40,13 @@ const COLOR_LABEL = /^(?:colou?r|farbe|couleur|color|colore|цвет)$/i;
  * JSON-LD first, then what Shopify shops publish separately (`shopifyData`),
  * schema.org attributes and Open Graph tags. Returns null when the page isn't
  * about one product. Amazon and Uniqlo publish no such data, so they are read
- * their own way.
+ * their own way. `seen` adds what someone's own browser showed.
  */
 export function readProduct(
   html: string,
   pageUrl: URL,
   shopifyData?: unknown,
+  seen?: SeenPage,
 ): ShopProduct | null {
   const page = readPage(html);
   const ownWay = readAmazon(html, pageUrl) ?? readUniqlo(page.state, pageUrl);
@@ -56,6 +58,7 @@ export function readProduct(
     readShopify(shopifyData, html, pageUrl),
     readListed([page.microdata], pageUrl),
     readTags(page.meta),
+    seen ? readSeen(seen, page) : null,
   ].reduce(merge, null);
   if (!found) return null;
 
@@ -73,7 +76,12 @@ export function readProduct(
     fabric: readFabric(text(found.material), description, lines),
     notes: readCare(description, lines),
     images: pickImages(
-      [...found.images, ...(shown?.images ?? []), ...page.gallery],
+      [
+        ...found.images,
+        ...(shown?.images ?? []),
+        ...page.gallery,
+        ...(seen?.photos ?? []),
+      ],
       pageUrl,
     ),
   };

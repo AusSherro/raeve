@@ -1,19 +1,25 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   Logger,
   Post,
+  Render,
+  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
 import { seconds, Throttle } from '@nestjs/throttler';
-import { type Response } from 'express';
+import type { Request, Response } from 'express';
 import { I18n, I18nContext } from 'nestjs-i18n';
+import { buffer } from 'node:stream/consumers';
 import { ConditionalAuthGuard } from '../../auth/conditional-auth.guard';
+import { MAX_SENT } from './sent-page';
 import {
   ShopLinkError,
   type ShopLinkProblem,
+  type ShopLinkResult,
   ShopLinkService,
 } from './shop-link.service';
 
@@ -52,14 +58,34 @@ export class ShopLinkController {
   ) {
     return this.answer(res, i18n, async () => {
       const product = await this.shopLinkService.read(asText(body?.link));
-      const { shop, currency } = product;
-      const message = [
-        i18n.t('lang.SHOP_LINK_DONE', { args: { shop } }),
-        ...(currency
-          ? [i18n.t('lang.SHOP_LINK_CURRENCY', { args: { currency } })]
-          : []),
-      ].join(' ');
-      return res.json({ ...product, message });
+      return res.json({ ...product, message: filledIn(product, i18n) });
+    });
+  }
+
+  /** How to add the "Send to Raeve" bookmark to a browser. */
+  @Get('bookmark')
+  @Render('shop-link/bookmark')
+  bookmark() {
+    return {};
+  }
+
+  /** The same details from a page sent with that bookmark. */
+  @Post('sent')
+  @Throttle(LIMIT)
+  @HttpCode(200)
+  async sent(
+    @Req() req: Request,
+    @Res() res: Response,
+    @I18n() i18n: I18nContext,
+  ) {
+    return this.answer(res, i18n, async () => {
+      const size = Number(req.headers['content-length']);
+      if (!req.is('application/gzip') || !(size > 0 && size <= MAX_SENT)) {
+        req.resume();
+        throw new ShopLinkError(size > MAX_SENT ? 'tooLarge' : 'invalid');
+      }
+      const product = await this.shopLinkService.readSent(await buffer(req));
+      return res.json({ ...product, message: filledIn(product, i18n) });
     });
   }
 
@@ -96,5 +122,13 @@ export class ShopLinkController {
     }
   }
 }
+
+const filledIn = ({ shop, currency }: ShopLinkResult, i18n: I18nContext) =>
+  [
+    i18n.t('lang.SHOP_LINK_DONE', { args: { shop } }),
+    ...(currency
+      ? [i18n.t('lang.SHOP_LINK_CURRENCY', { args: { currency } })]
+      : []),
+  ].join(' ');
 
 const asText = (value: unknown) => (typeof value === 'string' ? value : '');

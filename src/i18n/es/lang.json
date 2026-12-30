@@ -783,5 +783,22 @@
   "EVENT_REPEAT": "Ya lo llevaste a {event}: {garments}",
   "EVENT_NOT_READY": "Ahora no está en el armario: {garments}",
   "EVENT_NOT_OWNED": "Aún en tu lista de deseos: {garments}",
-  "EVENT_LAST_TIME": "Lo que llevaste la última vez"
+  "EVENT_LAST_TIME": "Lo que llevaste la última vez",
+  "SEND_TITLE": "Enviar a Raeve",
+  "SEND_INSTEAD": "Enviar la página desde tu navegador",
+  "SEND_INTRO": "Algunas tiendas rechazan a Raeve o solo muestran sus productos dentro de un navegador. Este marcador envía a Raeve la página del producto que tienes abierta, así que también funciona con esas tiendas. Se configura una vez en cada dispositivo.",
+  "SEND_COMPUTER": "En un ordenador",
+  "SEND_COMPUTER_ADD": "Arrastra este botón a la barra de marcadores de tu navegador.",
+  "SEND_COMPUTER_USE": "En la página de un producto, elige el color y haz clic en el marcador.",
+  "SEND_APPLE": "En un iPhone o iPad, con Safari",
+  "SEND_ANDROID": "En un móvil Android, con Chrome",
+  "SEND_STEP_COPY": "Pulsa abajo Copiar el marcador.",
+  "SEND_APPLE_ADD": "Añade esta página a marcadores: Compartir y luego Añadir marcador.",
+  "SEND_ANDROID_ADD": "Añade esta página a marcadores: abre el menú de Chrome y pulsa la estrella.",
+  "SEND_STEP_EDIT": "Edita ese marcador: llámalo Raeve y sustituye la dirección por lo que copiaste.",
+  "SEND_APPLE_USE": "En la página de un producto, elige el color, abre los marcadores y pulsa Raeve.",
+  "SEND_ANDROID_USE": "En la página de un producto, elige el color, escribe Raeve en la barra de direcciones y pulsa el marcador de la lista.",
+  "SEND_COPY": "Copiar el marcador",
+  "SEND_COPY_FAILED": "No se pudo copiar. Selecciona el texto de abajo y cópialo.",
+  "SEND_NOTE": "La página solo llega a tu Raeve, que rellena el formulario y no guarda nada hasta que tú lo hagas. Vuelve a crear el marcador si cambia la dirección de Raeve."
 }
