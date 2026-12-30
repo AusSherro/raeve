@@ -855,6 +855,13 @@ document.addEventListener('htmx:beforeHistorySave', () => {
   document
     .querySelectorAll('[data-sheet=ready]')
     .forEach((el) => (el.dataset.sheet = ''));
+  // What was swiped away has to be back in place when you return to it.
+  document
+    .querySelectorAll('[data-swipe-track], [data-swipe-stage] > *')
+    .forEach((el) => {
+      el.style.transform = '';
+      el.style.opacity = '';
+    });
 });
 
 function wire() {
