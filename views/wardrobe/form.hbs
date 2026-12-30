@@ -16,7 +16,7 @@
 
   <form method="POST" action="{{#if garment}}/wardrobe/{{garment.id}}{{else}}/wardrobe{{/if}}"
     enctype="{{#unless garment}}multipart/form-data{{/unless}}" class="garment-form{{#if duplicateName}} is-changed{{/if}}"
-    data-from-photo="{{t 'lang.FROM_PHOTO'}}" data-from-link="{{t 'lang.FROM_LINK'}}">
+    data-from-photo="{{t 'lang.FROM_PHOTO'}}" data-from-link="{{t 'lang.FROM_LINK'}}"{{#unless garment}} data-done="{{t 'lang.GARMENT_SAVED'}}"{{/unless}}>
 
     {{#unless garment}}
     <input type="hidden" name="confirmDuplicate" value="{{#if duplicateName}}true{{else}}false{{/if}}" />

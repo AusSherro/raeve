@@ -134,7 +134,7 @@
           <button type="submit" class="btn btn-ghost">{{t 'lang.UNDO'}}</button>
         </form>
         {{else}}
-        <form method="POST" action="/wardrobe/{{garment.id}}/wear" class="garment-wear__log">
+        <form method="POST" action="/wardrobe/{{garment.id}}/wear" class="garment-wear__log" data-tick>
           <button type="submit" class="btn btn-primary btn-lg">{{t 'lang.WORE_TODAY'}}</button>
         </form>
         {{/if}}

@@ -32,9 +32,9 @@
             {{/if}}
             {{#if ../tapes.showsAll}}
             {{#if this.wornToday}}
-            <p class="tapes__log tapes__log--done">✓ {{t 'lang.WORN_TODAY'}}</p>
+            <p class="tapes__log tapes__log--done">{{icon 'check' class='size-4'}} {{t 'lang.WORN_TODAY'}}</p>
             {{else}}
-            <form method="POST" action="/wardrobe/{{this.id}}/wear" class="tapes__log">
+            <form method="POST" action="/wardrobe/{{this.id}}/wear" class="tapes__log" data-tick>
               <input type="hidden" name="from" value="insights" />
               <button type="submit" class="btn" aria-label="{{t 'lang.WORE_TODAY'}}: {{garmentName this}}">{{t 'lang.WORE_TODAY'}}</button>
             </form>
