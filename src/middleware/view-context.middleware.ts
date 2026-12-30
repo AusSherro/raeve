@@ -48,8 +48,12 @@ export class ViewContextMiddleware implements NestMiddleware {
     res.locals.locale = lang;
     // req.path is always "/" here because the middleware is mounted on a wildcard
     const path = req.originalUrl.split('?')[0];
-    const firstPart = path.split('/')[1];
-    res.locals.section = SECTION_OF[firstPart] ?? firstPart;
+    const [, firstPart, secondPart] = path.split('/');
+    // A look book belongs with the outfit or collection it shows.
+    res.locals.section =
+      firstPart === 'look-book'
+        ? secondPart
+        : (SECTION_OF[firstPart] ?? firstPart);
     res.locals.room = ROOM_OF[firstPart] ?? res.locals.section;
     // Canonical URL for SEO (protocol + host + path, no query string)
     const canonicalUrl = `${req.protocol}://${req.get('host')}${path}`;

@@ -58,7 +58,9 @@ test.describe('Shop links', () => {
     await expect(page.locator('#photoPreviews li')).toHaveCount(1);
     const status = page.locator('#shop-link-status');
     await expect(status).toContainText('Filled in.');
-    await expect(status).toContainText('Not found on the page: Color, Fabric.');
+    await expect(status).toContainText(
+      'Not found on the page: Colour, Fabric.',
+    );
 
     await page.click('#photoBtn');
     await page.waitForURL(/\/wardrobe\/\d+$/);
@@ -111,7 +113,7 @@ test.describe('Shop links', () => {
     await page.goto('/wardrobe/new');
     await fillIn(page);
     const status = page.locator('#shop-link-status');
-    await expect(status).toContainText('page: Color, Fabric, Purchase price');
+    await expect(status).toContainText('page: Colour, Fabric, Purchase price');
 
     sendDetails();
     await expect(status).toContainText('page: Fabric, Purchase price');

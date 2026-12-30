@@ -83,7 +83,8 @@
   {{!-- Opens by itself while a new photo is being cleaned up, and on return from fixing one --}}
   <details class="photo-tray__tools" id="photos" {{#unless garment.photo}}open{{/unless}}
     _="on load if window.location.hash is '#photos' set my.open to true end
-      on htmx:afterSettle if my.querySelector('.photo-look [hx-trigger^=load]') set my.open to true">
+      on htmx:afterSettle if my.querySelector('.photo-look [hx-trigger^=load]') set my.open to true end
+      on click wait 60ms then if my.open and event.target.closest('summary') then call my.parentElement.scrollIntoView({block: 'start'})">
   <summary class="btn btn-ghost">{{icon 'photos' class='size-5'}} {{t 'lang.EDIT_PHOTOS'}}</summary>
   <div class="photo-tray__body">
   {{!-- Which version of the photo is shown --}}

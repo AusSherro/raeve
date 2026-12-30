@@ -486,6 +486,21 @@
   line-height: 1;
 }
 
+.day-weather__rain {
+  margin-left: 0.35rem;
+}
+
+.day-weather__rain::before {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.3em;
+  border: 0.13em solid currentColor;
+  border-radius: 0 50% 50% 50%;
+  rotate: 45deg;
+}
+
 .day-weather__place {
   color: var(--ink-soft);
 }

@@ -60,3 +60,15 @@ test('dresses a look by tapping clothes, then plans it for a free day', async ({
     .click();
   await expect(page.locator('.calendar-entry__name')).toHaveText(`Look ${id}`);
 });
+
+test('finishing a look keeps the pieces already on', async ({ page }) => {
+  const shirt = `Shirt ${randomUUID()}`;
+  await addGarment(page, shirt, 'tops');
+  await addGarment(page, `Jeans ${randomUUID()}`, 'bottoms');
+
+  await page.goto('/outfits/new');
+  await page.getByRole('button', { name: shirt }).click();
+  await page.locator('[data-finish]').click();
+  await expect(page).toHaveURL(/\/outfits\/shuffle\?keep=\d+$/);
+  await expect(page.locator('main')).toContainText(shirt);
+});

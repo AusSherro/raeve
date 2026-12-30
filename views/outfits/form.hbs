@@ -40,7 +40,8 @@
       <button type="button" class="fitting-stage__step app-icon-button" data-step="1" data-swipe-next data-label="{{t 'lang.NEXT_GARMENT'}}">{{icon 'next' class='size-6'}}</button>
       <p class="fitting-stage__hint">{{t 'lang.FITTING_START'}}</p>
       <div class="fitting-stage__tools">
-        <a href="/outfits/shuffle" class="btn btn-ghost" data-finish>{{icon 'shuffle' class='size-5'}} {{t 'lang.FITTING_FINISH'}}</a>
+        {{!-- Not boosted: htmx would go to the address it first saw, without the chosen pieces --}}
+        <a href="/outfits/shuffle" hx-boost="false" class="btn btn-ghost" data-finish>{{icon 'shuffle' class='size-5'}} {{t 'lang.FITTING_FINISH'}}</a>
         <button type="button" class="btn btn-ghost" data-clear>{{t 'lang.START_OVER'}}</button>
       </div>
       <p class="sr-only" role="status" data-now></p>
