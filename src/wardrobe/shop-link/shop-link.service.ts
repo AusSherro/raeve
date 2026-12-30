@@ -70,6 +70,8 @@ export class ShopLinkService {
         ? readProduct(html, page.url, await this.readShopifyData(html, page))
         : null;
     if (!product) {
+      // The shop's name says enough to find out why, without the link itself.
+      this.logger.log(`No product found on a page of ${page.url.hostname}`);
       if (isEmptyPage(html)) throw new ShopLinkError('emptyPage');
       throw new ShopLinkError(BOT_CHECK.test(html) ? 'blocked' : 'noProduct');
     }
