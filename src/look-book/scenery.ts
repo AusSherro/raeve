@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import type { Size } from './arrange';
+import type { Box, Size } from './arrange';
 import { oklchToHex } from './look-colors';
 
 /** Portrait 4:5, the tallest shape every photo app shows without cropping. */
@@ -134,60 +134,84 @@ function branch(
   return result + leaf(x, y, turn, size * 0.8);
 }
 
-/** Sun through a window with a plant outside, to multiply the page with. */
-export async function windowLight(): Promise<sharp.OverlayOptions> {
-  const input = await once('window', async () => {
-    const { width, height } = PAGE;
-    let panes = '';
-    for (let row = 0; row < 3; row++) {
-      for (let column = 0; column < 2; column++) {
-        panes += `<rect x="${column * 640}" y="${row * 760}" width="585" height="700"/>`;
-      }
-    }
-    const small = {
-      width: width / LIGHT_SCALE,
-      height: height / LIGHT_SCALE,
-    };
-    const draw = (content: string, blur: number, background: string) =>
-      sharp(
-        Buffer.from(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="${small.width}" height="${small.height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${background}"/>${content}</svg>`,
-        ),
-      )
-        .removeAlpha()
-        .blur(blur)
-        .toColourspace('b-w')
-        .raw()
-        .toBuffer();
-    const [glass, near, far] = await Promise.all([
-      draw(
-        `<g fill="#fff" transform="translate(330 -240) skewX(-9) rotate(11)">${panes}</g>`,
-        5,
-        '#000',
-      ),
-      draw(branch([1720, 60], 152, 1150, 250, 3), 3.4, '#fff'),
-      draw(
-        branch([1700, 900], 170, 900, 300, 8) +
-          branch([-80, 1500], -28, 760, 260, 5),
-        8,
-        '#fff',
-      ),
-    ]);
-    const data = Buffer.alloc(glass.length * 3);
-    for (let i = 0; i < glass.length; i++) {
-      const leaves = (near[i] / 255) * (0.35 + (0.65 * far[i]) / 255);
-      const sun = (glass[i] / 255) * (0.12 + 0.88 * leaves);
-      // Shade is a little blue and sunlight a little yellow.
-      data[i * 3] = 160 + 95 * sun;
-      data[i * 3 + 1] = 162 + 90 * sun;
-      data[i * 3 + 2] = 178 + 62 * sun;
-    }
-    return sharp(data, { raw: { ...small, channels: 3 } })
-      .resize({ ...PAGE, fit: 'fill', kernel: 'cubic' })
-      .png({ compressionLevel: 1 })
-      .toBuffer();
-  });
+/** Over how many pixels the shade fades out towards the lettering. */
+const FADE = 260;
+/** How much of the shade is left behind the lettering. */
+const SHADE_LEFT = 0.22;
+
+/**
+ * Sun through a window with a plant outside, to multiply the page with. The
+ * shade thins out over the lettering, which would be hard to read in it.
+ */
+export async function windowLight(
+  lettering?: Pick<Box, 'y' | 'height'>,
+): Promise<sharp.OverlayOptions> {
+  const small = {
+    width: PAGE.width / LIGHT_SCALE,
+    height: PAGE.height / LIGHT_SCALE,
+  };
+  const sun = await once('window', () => sunThroughWindow(small));
+  const data = Buffer.alloc(sun.length * 3);
+  for (let i = 0; i < sun.length; i++) {
+    const y = Math.floor(i / small.width) * LIGHT_SCALE;
+    const away = lettering
+      ? Math.max(lettering.y - y, y - lettering.y - lettering.height, 0)
+      : FADE;
+    const near = Math.max(1 - away / FADE, 0);
+    const kept = 1 - (1 - SHADE_LEFT) * near * near * (3 - 2 * near);
+    const light = 1 - (1 - sun[i] / 255) * kept;
+    // Shade is a little blue and sunlight a little yellow.
+    data[i * 3] = 160 + 95 * light;
+    data[i * 3 + 1] = 162 + 90 * light;
+    data[i * 3 + 2] = 178 + 62 * light;
+  }
+  const input = await sharp(data, { raw: { ...small, channels: 3 } })
+    .resize({ ...PAGE, fit: 'fill', kernel: 'cubic' })
+    .png({ compressionLevel: 1 })
+    .toBuffer();
   return { input, left: 0, top: 0, blend: 'multiply' };
+}
+
+/** How much sun reaches each spot, from 0 to 255. */
+async function sunThroughWindow(small: Size): Promise<Buffer> {
+  const { width, height } = PAGE;
+  let panes = '';
+  for (let row = 0; row < 3; row++) {
+    for (let column = 0; column < 2; column++) {
+      panes += `<rect x="${column * 640}" y="${row * 760}" width="585" height="700"/>`;
+    }
+  }
+  const draw = (content: string, blur: number, background: string) =>
+    sharp(
+      Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${small.width}" height="${small.height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${background}"/>${content}</svg>`,
+      ),
+    )
+      .removeAlpha()
+      .blur(blur)
+      .toColourspace('b-w')
+      .raw()
+      .toBuffer();
+  const [glass, near, far] = await Promise.all([
+    draw(
+      `<g fill="#fff" transform="translate(330 -240) skewX(-9) rotate(11)">${panes}</g>`,
+      5,
+      '#000',
+    ),
+    draw(branch([1720, 60], 152, 1150, 250, 3), 3.4, '#fff'),
+    draw(
+      branch([1700, 900], 170, 900, 300, 8) +
+        branch([-80, 1500], -28, 760, 260, 5),
+      8,
+      '#fff',
+    ),
+  ]);
+  const sun = Buffer.alloc(glass.length);
+  for (let i = 0; i < glass.length; i++) {
+    const leaves = (near[i] / 255) * (0.35 + (0.65 * far[i]) / 255);
+    sun[i] = glass[i] * (0.12 + 0.88 * leaves);
+  }
+  return sun;
 }
 
 /** Fine grain over a finished page, which also keeps gradients smooth. */

@@ -25,7 +25,7 @@ const LINENS = [
   { ground: '#9db3c6', ink: '#101c28' },
 ];
 const EDGE = 84;
-const MAX_HUNG = 4;
+const MAX_HUNG = 3;
 const SUN_SHADOW = { blur: 13, offset: 24, opacity: 0.42, slant: -0.8 };
 const LIST = { face: 'body', size: 46, width: PAGE.width - EDGE * 2 } as const;
 
@@ -67,7 +67,9 @@ async function look(scene: Scene) {
     await texture('linen'),
     svgLayer(under),
     ...layers,
-    await windowLight(),
+    await windowLight(
+      textHeight ? { y: textTop, height: textHeight } : undefined,
+    ),
     svgLayer(
       drawLines(title, {
         x: EDGE - title.size * 0.03,
@@ -133,7 +135,7 @@ async function cover(scene: Scene) {
       await texture('plaster'),
       svgLayer(under),
       ...layers,
-      await windowLight(),
+      await windowLight({ y: top, height: base - top }),
       lettering(),
     ];
   }
@@ -163,7 +165,7 @@ async function cover(scene: Scene) {
         hangers,
     ),
     ...layers,
-    await windowLight(),
+    await windowLight({ y: top, height: base - top }),
     lettering(),
   ];
 }

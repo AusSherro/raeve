@@ -51,7 +51,7 @@ async function draw(scene: Scene, isCover: boolean) {
   const titleHeight = blockHeight(title, leading);
   // The clothes cover the foot of the masthead, but never enough to hide it.
   const top = title.lines.length
-    ? EDGE + titleHeight + title.size * (isPhotoLook(scene) ? 0.3 : -0.2)
+    ? EDGE + titleHeight + title.size * (isPhotoLook(scene) ? 0.3 : -0.06)
     : 50;
   const subtitle = shorten(scene.subtitle ?? '', 'italic', 72, INNER);
   const bottom = PAGE.height - (subtitle ? 190 : 50);

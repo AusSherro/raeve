@@ -19,6 +19,20 @@ function loadNext() {
   image.removeAttribute('data-src');
 }
 
-loadNext();
-document.addEventListener('htmx:load', loadNext);
-document.addEventListener('htmx:historyRestore', loadNext);
+// On a phone the styles are a strip that scrolls: keep the chosen one in view.
+function showChosen() {
+  const chosen = document.querySelector('.look-style:has(input:checked)');
+  if (!chosen) return;
+  const strip = chosen.parentElement;
+  strip.scrollLeft =
+    chosen.offsetLeft - (strip.clientWidth - chosen.offsetWidth) / 2;
+}
+
+function start() {
+  showChosen();
+  loadNext();
+}
+
+start();
+document.addEventListener('htmx:load', start);
+document.addEventListener('htmx:historyRestore', start);

@@ -43,8 +43,10 @@
 .look-book__tools,
 .look-book__tools form {
   display: grid;
+  min-width: 0;
   align-content: start;
   gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .look-book__styles {
@@ -58,6 +60,8 @@
 }
 
 .look-style {
+  /* Holds the hidden radio button, which would widen the page on a phone. */
+  position: relative;
   cursor: pointer;
   font-size: 0.85rem;
   line-height: 1.2;
