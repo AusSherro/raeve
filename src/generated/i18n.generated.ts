@@ -162,6 +162,7 @@ export type I18nTranslations = {
         "SHOP_LINK_UNREACHABLE": string;
         "SHOP_LINK_SLOW": string;
         "SHOP_LINK_TOO_LARGE": string;
+        "SHOP_LINK_EMPTY_PAGE": string;
         "SHOP_LINK_NO_PRODUCT": string;
         "SHOP_LINK_NO_PHOTO": string;
         "CHECK_TITLE": string;

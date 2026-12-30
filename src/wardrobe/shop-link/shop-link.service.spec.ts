@@ -71,6 +71,14 @@ describe('ShopLinkService', () => {
     ['notFound', { status: 404, body: product }],
     ['unreachable', { status: 500 }],
     ['noProduct', { body: '<h1>Hello</h1>' }],
+    [
+      'noProduct',
+      { body: `<script src="/a.js"></script><p>${'Shirts '.repeat(50)}</p>` },
+    ],
+    [
+      'emptyPage',
+      { body: '<title>Shop</title><div></div><script src="/a.js"></script>' },
+    ],
     ['private', new PublicFetchError('private', '')],
   ])('says when a page is %s', async (problem, answer) => {
     await expect(new TestService(answer).read(link)).rejects.toMatchObject({

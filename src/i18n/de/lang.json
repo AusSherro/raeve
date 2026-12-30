@@ -155,6 +155,7 @@
   "SHOP_LINK_UNREACHABLE": "Raeve konnte den Shop nicht erreichen.",
   "SHOP_LINK_SLOW": "Der Shop hat zu lange nicht geantwortet.",
   "SHOP_LINK_TOO_LARGE": "Die Shopseite ist zu groß zum Lesen.",
+  "SHOP_LINK_EMPTY_PAGE": "Dieser Shop zeigt seine Produkte nur im Browser an, deshalb kann Raeve sie nicht lesen.",
   "SHOP_LINK_NO_PRODUCT": "Raeve hat auf dieser Seite keine Produktangaben gefunden. Verlinke ein einzelnes Produkt, keine Liste.",
   "SHOP_LINK_NO_PHOTO": "Raeve konnte das Foto des Shops nicht verwenden.",
   "CHECK_TITLE": "Soll ich es kaufen?",
