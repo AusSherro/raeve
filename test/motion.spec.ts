@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { test, expect, type Page } from '@playwright/test';
 
 const swinging = (page: Page) =>
@@ -83,7 +84,7 @@ test('a new garment gets the tag, and wearing it only a tick', async ({
   page,
 }) => {
   await page.goto('/wardrobe/new');
-  await page.locator('input[name="name"]').fill('Celebrated shirt');
+  await page.locator('input[name="name"]').fill(`Shirt ${randomUUID()}`);
   await page.locator('input[name="category"]').fill('tops');
   await page.locator('.garment-form button[type="submit"]').last().click();
   await page.waitForURL(/\/wardrobe\/\d+$/);
