@@ -31,7 +31,7 @@ and response bandwidth/latency. */
 @import './start.css';
 @import './closet.css';
 @import './performance.css';
-@plugin "daisyui";
+@plugin "./daisyui.mjs";
 
 @font-face {
   font-family: 'Onest Variable';
@@ -2018,11 +2018,14 @@ img[data-cloth] {
     pointer-events: none;
   }
 
-  body:has(> .app-page) .app-navbar__bar > * {
+  body:has(> .app-page)
+    .app-navbar__bar
+    > :is(.app-navbar__menu, .app-brand, .app-navbar__account) {
     pointer-events: auto;
   }
 
-  body:has(> .app-page) :is(.app-brand, .app-navbar__account > a) {
+  body:has(> .app-page)
+    :is(.app-brand, .app-navbar__settings, .app-navbar__auth) {
     display: none;
   }
 
@@ -2048,7 +2051,7 @@ img[data-cloth] {
 
   .app-page:not(:has(.back-link))
     :is(.page-header, .form-page__header)
-    > :first-child {
+    > :is(.page-title, .page-header__title, .wardrobe-switch):first-child {
     flex: 0 0 calc(100% - var(--corner));
   }
 }

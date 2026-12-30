@@ -27,8 +27,7 @@ function pickDay(patch, { focus = false } = {}) {
   );
   quilt.querySelector('.quilt-day').hidden = false;
   const patches = [...quilt.querySelectorAll('button.patch')];
-  quilt.querySelector('[data-quilt-step="-1"]').disabled =
-    patch === patches[0];
+  quilt.querySelector('[data-quilt-step="-1"]').disabled = patch === patches[0];
   quilt.querySelector('[data-quilt-step="1"]').disabled =
     patch === patches.at(-1);
   // The clothes are new links, so htmx has to be told about them.
@@ -101,12 +100,15 @@ document.addEventListener('keydown', (event) => {
 });
 
 // ── Entrances ───────────────────────────────────────────────────────────────
+// The first answer tells what is still below the fold: only that waits, the
+// rest is already playing. Nothing is measured here, since that would lay out
+// the whole page before any of it is shown.
 const seen = new IntersectionObserver(
   (entries) => {
-    for (const { isIntersecting, target } of entries) {
-      if (!isIntersecting) continue;
-      target.classList.remove('is-waiting');
-      seen.unobserve(target);
+    for (const { isIntersecting, target, boundingClientRect } of entries) {
+      const isBelow = !isIntersecting && boundingClientRect.top > 0;
+      target.classList.toggle('is-waiting', isBelow);
+      if (!isBelow) seen.unobserve(target);
     }
   },
   { rootMargin: '0px 0px -15% 0px' },
@@ -117,11 +119,7 @@ function start() {
     .querySelectorAll('.insights-page [data-reveal]:not([data-ready])')
     .forEach((section) => {
       section.dataset.ready = '';
-      // Only what is still below the fold waits; the rest is already playing.
-      if (section.getBoundingClientRect().top > window.innerHeight * 0.85) {
-        section.classList.add('is-waiting');
-        seen.observe(section);
-      }
+      seen.observe(section);
     });
   document.querySelectorAll('[data-quilt]').forEach((quilt) => {
     if (quilt.querySelector('.patch[aria-current]')) return;

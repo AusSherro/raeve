@@ -755,9 +755,12 @@ button.patch::after {
   }
 }
 
-/* A section below the fold holds its entrance until it is scrolled to. */
+/* A section below the fold holds its entrance until it is scrolled to. The
+   animations are off rather than paused: a paused one keeps a layer of its own,
+   and a year has hundreds of patches. */
 .is-waiting :is(.patch, .fall__past, .fall__plot > i) {
-  animation-play-state: paused;
+  animation: none;
+  opacity: 0;
 }
 
 /* ── Wider screens ────────────────────────────────────────────────────────── */
