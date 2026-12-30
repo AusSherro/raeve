@@ -128,5 +128,5 @@ function findCare(lines: string[]): string[] {
   return care;
 }
 
-const isCare = (line: string) =>
+export const isCare = (line: string) =>
   line.length <= MAX_CARE_LINE && CARE.test(line);

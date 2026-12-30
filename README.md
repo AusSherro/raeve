@@ -4,71 +4,89 @@
 
 # Raeve
 
-*Your wardrobe. Your data.*
+**Your whole wardrobe on a rail, on your own computer.**
 
-A private digital wardrobe that runs on your own computer. Photograph your clothes, put outfits together, and plan what to wear.
+Photograph your clothes, find out what goes together, and stop standing in front of the wardrobe wondering what to wear.
 
 <img src="docs/images/wardrobe.webp" alt="The Raeve wardrobe: cut-out clothes hanging on a rail for each category, with search and filters above" width="820" />
 
-[What it does](#what-it-does) · [Quick start](#quick-start) · [User guide](docs/guide.md) · [Configuration](#configuration) · [Changelog](CHANGELOG.md)
+[Tour](#tour) · [Quick start](#quick-start) · [User guide](docs/guide.md) · [Settings](docs/setup.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
-## What it does
+## Tour
 
-### Photograph it once
+### Throw it on the floor and take a photo
 
-Take a photo on the floor, on a hanger, or being worn. Raeve cuts the garment out, straightens it, eases the creases and suggests a name, category and colour, all on your own computer. Add a whole pile at once with **Add many**, or paste a shop link.
+Raeve cuts the garment out, straightens it, eases the creases and suggests a name, category and colour. It works on clothes someone is wearing too: one photo can give you the top, the jeans, the shoes, the bag and the hat.
 
 <div align="center">
 <img src="docs/images/photo-clean-up.webp" alt="Before and after: a denim shirt photographed on a wooden floor, and the same shirt cut out" width="720" />
 </div>
 
-### Know what you own
+Got a lot to add? Upload a pile of photos at once. Bought it online? Paste the shop link and Raeve fills in what the page says.
 
-Every garment has its own page with photos, price, wear count and cost per wear. Search by colour, size, brand or tag. Insights show what you wear most, and what you never touch.
+### Get your money's worth
 
-<div align="center">
-<img src="docs/images/garment.webp" alt="A garment page: a red roll neck on a hanger beside a tag with its wear count, cost per wear and details" width="820" />
-</div>
-
-### Put outfits together
-
-Build looks yourself, or press **Surprise me** for one that matches in colour, suits today's weather and uses clothes you haven't worn lately. Give it a thumbs up or down and it learns your taste.
+Each garment has a tag with its wear count on a tape measure and what it has cost you per wear. Insights show your favourites, a year of outfits as a patchwork quilt, and the things still waiting for an outing.
 
 <div align="center">
-<img src="docs/images/outfits.webp" alt="Saved outfits, each laid out as it would be worn" width="820" />
+<img src="docs/images/garment.webp" alt="A garment page: a red roll neck on a hanger beside a tag with its wear count on a tape measure and its cost per wear" width="820" />
 </div>
 
-### Plan the week
+### Ask what to wear
 
-**Plan my week** suggests an outfit for each of the next seven days from the forecast. Swap what you don't like, then save it to the calendar. Packing lists pull in the outfits planned for a trip.
+**Surprise me** picks an outfit that works in colour, suits today's weather and gives neglected clothes a turn. Keep the pieces you like and shuffle the rest. Thumbs up and down teach it your taste. If you'd rather do it yourself, the builder dresses the look as you tap.
+
+<div align="center">
+<img src="docs/images/suggestion.webp" alt="Today's suggestion: a yellow tee, mustard pleated skirt, biker jacket, lace-ups and beanie, with the reason for the choice" width="820" />
+</div>
+
+### Sort out the whole week
+
+**Plan my week** does the same for the next seven days, following the forecast and giving clothes a rest between wears. Going away? A packing list collects the outfits planned for the trip and fills a suitcase as you tick them off.
 
 <div align="center">
 <img src="docs/images/plan-my-week.webp" alt="Seven days of suggested outfits, each with its forecast and a button to swap it" width="820" />
 </div>
 
-### Share a look
+### Think before you buy
 
-Turn an outfit into a picture in one of six styles, or a collection into a look book saved as a PDF.
+Paste a shop link into **Should I buy it?** and Raeve tells you whether you already own something like it, how much of your wardrobe it goes with, and which outfits it would make. Not sure yet? Put it on the wishlist.
+
+### Show off a look
+
+Turn an outfit into a picture in one of six styles, or a collection into a look book as a PDF. The pictures carry no logo or watermark.
 
 <div align="center">
 <img src="docs/images/look-book-styles.webp" alt="One outfit in the six look book styles: sunlight, magazine cover, scrapbook, studio, close-ups and pop" width="820" />
 </div>
 
-### Keep it at home
+### Share the house, not the wardrobe
 
-Everything stays on your computer, with daily backups. People you live with can each have a profile and share garments. Raeve works on phones and computers, in English, German, Spanish, French, Italian and Russian.
+Everyone at home gets their own profile, with their own clothes, outfits, calendar and taste, and can share single garments with the rest. Raeve fits phones, tablets and computers, and speaks English, German, Spanish, French, Italian and Russian.
 
 <div align="center">
 <img src="docs/images/phone.webp" alt="Raeve on a phone: wardrobe, garment, outfits and calendar" width="820" />
 </div>
 
-The [user guide](docs/guide.md) covers all of this in more detail.
+## Your clothes stay your business
+
+There is no cloud account and no subscription. Your photos and wardrobe live in a folder on your computer, copied every day, and photos are cut out and read there too.
+
+Raeve goes online for only a few things: downloading its photo models once, the forecast if you add your town (sent rounded to about 10 km), shop pages you paste, and morning notifications if you turn them on. AI services such as Claude, ChatGPT, Gemini or your own Ollama are optional and off until you switch one on.
 
 ## Quick start
 
-Requires Node.js 22.
+With [Docker](https://docs.docker.com/get-docker/):
+
+```bash
+git clone https://github.com/AusSherro/raeve.git
+cd raeve
+docker compose up -d --build
+```
+
+Or with Node.js 22, from the same folder:
 
 ```bash
 npm install
@@ -77,114 +95,26 @@ npm run build
 npm run start:prod
 ```
 
-Open <http://localhost:3000>. For live reload, use `npm run start:dev`.
+Then open <http://localhost:3000>, write your name on the tag and hang up your first garment. No configuration needed.
 
-The first photos need an internet connection: Raeve downloads an image model (352 MB) to suggest details, and a clothes model (176 MB) the first time someone is wearing the garment. Each is downloaded once, to `DATA_PATH/models`.
+The first photo takes longer, because Raeve downloads a model to read it (352 MB). The first photo of someone wearing the clothes fetches another (176 MB).
 
-### With Docker
+## Going further
 
-No Node.js needed:
+- **[User guide](docs/guide.md):** how everything works, and tips for good photos.
+- **[Setup and settings](docs/setup.md):** every setting, moving data in and out of Docker, better cut-outs on a powerful computer, accounts, and Postgres or S3.
+- **[On your phone](docs/setup.md#phones-and-tablets):** install Raeve like an app, get the day's outfit each morning, and see your wardrobe while the computer sleeps. This needs a secure address.
+- **[Backups](docs/guide.md#backups):** what is copied, and how to go back.
+- **[Design notes](docs/DESIGN.md)** and **[development](docs/setup.md#development):** for changing the code.
 
-```bash
-docker compose up -d --build
-```
+If you run Raeve without logins, keep it on your home network and never open it to the internet.
 
-Open <http://localhost:3000>. Run the same command after an update. Settings
-come from `.env.local` if you have one, and are never stored in the image. If
-port 3000 is taken, set `RAEVE_PORT`.
+## Under the hood
 
-The database and photos live in a Docker volume called `raeve-data`.
-`docker compose down` keeps it; `docker compose down -v` deletes it.
-
-To bring in a wardrobe you already have in `data/`, stop Raeve, then copy it
-before the first start:
-
-```bash
-docker compose create --build
-docker compose cp data/. raeve:/app/data
-docker compose up -d
-```
-
-To copy it back out, run `docker compose stop`, then
-`docker compose cp raeve:/app/data/. backup`.
-
-## Configuration
-
-Raeve runs without any configuration, using SQLite and local storage. To change
-anything, copy `.env.example` to `.env.local` and set only what you need:
-
-| Setting | Purpose | If not set |
-| --- | --- | --- |
-| `APP_NAME` | Name shown in the interface | `Raeve` |
-| `PORT` | Port Raeve listens on | `3000` |
-| `DATA_PATH` | Folder for the database, photos, models and backups | `./data` |
-| `BACKUP_PATH` | Folder for the daily copies, ideally on another drive | `DATA_PATH/backups` |
-| `DAILY_BACKUP_ENABLED` | Copy the SQLite database and photos every day | `true` |
-| `AUTH_ENABLED` | Require user accounts. Household profiles only work while this is off | `false` |
-| `ACCESS_TOKEN_SECRET` | Secret that signs logins. Set your own if accounts are on | An insecure placeholder |
-| `PWA_ENABLED` | Installing, saved pages and notifications | `false` (on in `.env.example`) |
-| `SITE_URL` | The address people open, used in notifications | |
-| `SERVER_BG_REMOVAL_ENABLED` | Cut photos out on this computer. `false` makes phones and browsers do it, which is slower for them | `true` |
-| `SERVER_BG_REMOVAL_MODEL` | `small` finds the garment less reliably and is no faster on most computers. `best` gives the cleanest cut-outs, but is several times slower, downloads 973 MB once and needs about 9 GB of free memory | `medium` |
-| `MODEL_GPU` | Run the photo models on the graphics chip (Windows only). Mostly helps the `best` model, which was three times as fast on an Intel Arc laptop chip but then takes up to 29 GB of memory. The very first photo can take over a minute. Falls back to the processor if it fails | `false` |
-| `MODEL_KEEP_MINUTES` | How long photo models stay in memory after the last photo. Longer means the next photo starts sooner | `1` |
-| `PHOTO_SUGGESTIONS_ENABLED` | Suggest a name, category and colour from each photo | `true` |
-| `DATABASE_TYPE` | `sqlite` or `postgres` | `sqlite` |
-| `FILE_STORAGE_TYPE` | `local` or `object` (S3-compatible) | `local` |
-
-[`.env.example`](.env.example) also lists the settings for Postgres, object storage, email and your own notification keys.
-
-### On your phone
-
-With `PWA_ENABLED=true`, Raeve can be installed on a phone or tablet from **Settings → Phone and tablet**.
-The installed app opens full screen, takes photos shared from your gallery, can
-send the day's planned outfit each morning (set it up on the calendar page), and
-shows saved copies of pages you have opened when the computer Raeve runs on is
-asleep.
-
-Browsers only allow this on secure (`https`) addresses and on `localhost`. At a
-plain address such as `http://192.168.1.20:3000` you can still add a shortcut to
-the home screen; on an iPhone or iPad, tap Share in Safari, then **Add to Home
-Screen**. Raeve needs iOS or iPadOS 16.4 or later. If Raeve has no login, never make it reachable from the
-internet to get https: use something private, such as
-[Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) (not
-Funnel, which is public).
-
-The keys for notifications are made on first start and kept in
-`DATA_PATH/push-keys.json`. If they are lost, turn the reminder on again on each
-device.
-
-## Backups
-
-With SQLite, Raeve copies the database and photos every day and keeps seven days. You can also download everything as one file from **Export / Import**. [Backups in the user guide](docs/guide.md#backups) explains how to restore, and what each kind leaves out.
-
-## Tech stack
-
-NestJS 11 · TypeScript · Handlebars + htmx · Tailwind CSS + daisyUI · MikroORM (SQLite/PostgreSQL) · sharp · Workbox PWA
-
-## Development
-
-```bash
-npm run format:check
-npx eslint "{src,apps,libs,test}/**/*.ts" --quiet
-npx tsc --noEmit -p tsconfig.build.json
-npm test -- --runInBand
-npm run build
-npm run test:e2e
-```
-
-Browser tests write records — point `DATA_PATH` at a disposable directory when running them by hand.
-
-Create migrations (keep all MikroORM packages on the same exact version):
-
-```bash
-npm run build
-npx mikro-orm migration:create --config mikro-orm.sqlite.cli-config.ts
-npx mikro-orm migration:create --config mikro-orm.postgres.cli-config.ts
-```
+NestJS 11 · TypeScript · Handlebars + htmx · Tailwind CSS + daisyUI · MikroORM (SQLite/PostgreSQL) · ONNX Runtime · sharp · Workbox
 
 ## License
 
-AGPL-3.0, see [`LICENSE`](LICENSE). Design notes and the code's layout are in [`docs/DESIGN.md`](docs/DESIGN.md).
+AGPL-3.0, see [`LICENSE`](LICENSE).
 
-The clothes in the screenshots are public domain (CC0) photos from the [clothing dataset](https://github.com/alexeygrigorev/clothing-dataset-small).
+The clothes in the pictures are public domain (CC0) photos from the [clothing dataset](https://github.com/alexeygrigorev/clothing-dataset-small).

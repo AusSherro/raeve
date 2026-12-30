@@ -215,6 +215,16 @@
         <div class="garment-facts__wide"><dt>{{t 'lang.FABRIC'}}</dt><dd>{{garment.fabric}}</dd></div>
         {{/if}}
       </dl>
+      {{#if careTips.length}}
+      <div class="care-tips">
+        <ul aria-label="{{t 'lang.CARE_TITLE'}}">
+          {{#each careTips}}
+          <li>{{icon this.icon class='size-6'}} {{t (concat 'lang.CARE_' this.key)}}</li>
+          {{/each}}
+        </ul>
+        <p>{{t 'lang.CARE_NOTE'}}</p>
+      </div>
+      {{/if}}
       {{#if garment.notes}}
       <p class="garment-notes">{{garment.notes}}</p>
       {{/if}}

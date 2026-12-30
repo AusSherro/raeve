@@ -124,6 +124,48 @@ describe('suggestOutfit', () => {
     }
   });
 
+  it('picks linen for the heat and wool for the cold, and says so', () => {
+    const wardrobe = [
+      piece(1, 'top', { warmth: 1.3, breathes: true, fabric: 'linen' }),
+      piece(2, 'top', { warmth: 4.2, fabric: 'wool' }),
+      piece(3, 'top', { breathes: false, fabric: 'synthetic' }),
+      piece(4, 'bottom'),
+    ];
+    const on = (low: number, high: number) =>
+      Array.from({ length: 400 }, () =>
+        suggestOutfit(wardrobe, { weather: { low, high, rainChance: 0 } }),
+      );
+    const share = (results: ReturnType<typeof on>, id: number) =>
+      results.filter((result) => ids(result?.pieces)?.includes(id)).length /
+      results.length;
+    const hot = on(22, 34);
+    const cold = on(-20, -8);
+    expect(share(hot, 1)).toBeGreaterThan(0.6);
+    expect(share(hot, 2)).toBe(0);
+    expect(share(cold, 2)).toBeGreaterThan(0.8);
+    expect(share(cold, 1)).toBe(0);
+    expect(hot.flatMap((result) => result!.reasons)).toContainEqual({
+      kind: 'fabric_hot',
+      fabric: 'linen',
+    });
+    expect(cold.flatMap((result) => result!.reasons)).toContainEqual({
+      kind: 'fabric_cold',
+      fabric: 'wool',
+    });
+  });
+
+  it('leaves suede shoes at home in the rain', () => {
+    const wardrobe = [
+      piece(1, 'dress'),
+      piece(2, 'footwear', { rainShy: true }),
+      piece(3, 'footwear'),
+    ];
+    const weather = { low: 14, high: 19, rainChance: 90 };
+    for (const result of repeat(() => suggestOutfit(wardrobe, { weather }))) {
+      expect(ids(result?.pieces)).toEqual([1, 3]);
+    }
+  });
+
   it('prefers clothes that have been resting', () => {
     const wardrobe = [
       piece(1, 'dress', { daysSinceWorn: 1 }),
