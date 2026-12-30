@@ -14,6 +14,12 @@ const render = () => {
   for (const part of document.querySelectorAll('[data-needs-secure]')) {
     part.hidden = !isSecureContext;
   }
+  // Safari on iPhone and iPad has notifications only in the installed app.
+  const canNotify = 'PushManager' in window;
+  for (const part of document.querySelectorAll('[data-needs-install]')) {
+    part.hidden = canNotify;
+    part.nextElementSibling.hidden = !canNotify;
+  }
 };
 render();
 document.addEventListener('htmx:afterSwap', render);

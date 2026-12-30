@@ -38,6 +38,21 @@ export class ViewContextMiddleware implements NestMiddleware {
     private fileService: FileService,
   ) {}
 
+  /**
+   * Where to go from a plain http address to install the app. A new address
+   * doesn't know whose device this is, so ask that on the way.
+   */
+  private secureUrl(res: Response): string | undefined {
+    const siteUrl = this.configService.get<string>('SITE_URL');
+    if (!siteUrl?.startsWith('https://')) return undefined;
+    const { profiles } = res.locals as { profiles?: unknown[] };
+    const path =
+      profiles && profiles.length > 1
+        ? '/profiles?next=/settings%23phone'
+        : '/settings#phone';
+    return new URL(path, siteUrl).href;
+  }
+
   async use(req: Request, res: Response, next: NextFunction) {
     const appName = this.configService.get<string>('APP_NAME') ?? 'Raeve';
     res.locals.appName = appName;
@@ -83,6 +98,7 @@ export class ViewContextMiddleware implements NestMiddleware {
       res.locals.profiles = profiles;
       res.locals.currentProfile = current;
     }
+    res.locals.secureUrl = this.secureUrl(res);
     try {
       const token = accessTokenFromRequest(req);
       if (!token) throw new Error('Access token unavailable');

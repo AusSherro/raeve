@@ -247,6 +247,8 @@ export type I18nTranslations = {
         "PHONE_DESC": string;
         "PHONE_INSTALLED": string;
         "PHONE_INSECURE": string;
+        "PHONE_SECURE_ADDRESS": string;
+        "PHONE_OPEN_SECURE": string;
         "SHARED_BY": string;
         "UNTITLED_OUTFIT": string;
         "MONTH_JAN": string;
@@ -428,6 +430,7 @@ export type I18nTranslations = {
         "REMINDER_ENABLE": string;
         "REMINDER_TIME": string;
         "REMINDER_ERROR": string;
+        "REMINDER_INSTALL_FIRST": string;
         "REMINDER_UNAVAILABLE": string;
         "SETTINGS": string;
         "DRESS_LABEL": string;

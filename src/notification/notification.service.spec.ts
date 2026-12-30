@@ -96,6 +96,18 @@ describe('web push keys', () => {
     expect(start(settings).publicKey).toBe(first.publicKey);
   });
 
+  it.each(['', 'http://192.168.1.20:3000'])(
+    'works when the address is %p, which push services refuse',
+    (address) => {
+      const settings = {
+        PWA_ENABLED: true,
+        DATA_PATH: folder,
+        SITE_URL: address,
+      };
+      expect(start(settings).isEnabled()).toBe(true);
+    },
+  );
+
   it('prefers keys from the settings, unless they are placeholders', () => {
     const own = webpush.generateVAPIDKeys();
     const settings = {
