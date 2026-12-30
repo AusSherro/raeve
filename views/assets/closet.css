@@ -141,8 +141,11 @@
       left: -100vw;
     }
 
+    /* Room at the ends, so a wide coat or a swing isn't cut off. */
     .closet__clothes {
-      padding-inline: 0;
+      margin-inline: -1.25rem;
+      padding-inline: 1.25rem;
+      scroll-padding-inline: 1.25rem;
     }
 
     .garment-tile-wrap {
