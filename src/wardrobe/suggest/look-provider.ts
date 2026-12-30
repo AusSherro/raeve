@@ -47,8 +47,9 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
   local: {
     id: 'local',
     name: 'Ollama',
-    defaultModel: 'qwen3-vl:8b',
-    models: ['qwen3-vl:8b', 'gemma4'],
+    // Plain qwen3-vl:8b thinks for minutes before it answers.
+    defaultModel: 'qwen3-vl:8b-instruct',
+    models: ['qwen3-vl:8b-instruct', 'gemma4'],
     needsKey: false,
   },
 };
