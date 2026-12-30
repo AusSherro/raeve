@@ -8,6 +8,7 @@ and response bandwidth/latency. */
 @import './profiles.css';
 @import './bulk-add.css';
 @import './extras.css';
+@import './insights.css';
 @import './look-book.css';
 @import './phone.css';
 @import './suggest-fields.css';
@@ -2915,128 +2916,11 @@ button.outfit-row__selection {
   margin-top: 3.5rem;
 }
 
-/* ── Insights ─────────────────────────────────────────────────────────────── */
-.insight-summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.75rem 1.5rem;
-  margin-bottom: 3.5rem;
-}
-
-.insight-summary__item {
-  display: flex;
-  min-width: 0;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-}
-
-.insight-summary__value {
-  font-family: var(--font-display);
-  font-size: clamp(3.5rem, 6.4vw, 6rem);
-  font-weight: 850;
-  letter-spacing: -0.01em;
-  line-height: 0.85;
-}
-
-.insight-summary__label {
-  margin-top: 0.4rem;
-  font-size: 0.95rem;
-}
-
-.insight-section {
-  margin-bottom: 3.5rem;
-}
-
-.insight-section > h2,
+/* ── Color swatches ───────────────────────────────────────────────────────── */
 .data-section > h2,
 .tag-editor__group > h2 {
   margin-bottom: 1rem;
   font-size: 2.25rem;
-}
-
-.tape-chart {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 0.7rem 1.25rem;
-  align-items: center;
-}
-
-.tape-chart__row {
-  display: contents;
-}
-
-.tape-chart__label {
-  max-width: 11rem;
-  overflow-wrap: anywhere;
-  text-transform: capitalize;
-}
-
-.tape-chart__track {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-/* One tick per garment, so the tape literally measures the count. */
-.tape-chart__tape {
-  width: calc((100% - 3rem) * var(--n) / var(--max));
-  height: 1.5rem;
-  border-right: 0.3rem solid var(--ink);
-  border-radius: 0 3px 3px 0;
-  background:
-    linear-gradient(90deg, transparent calc(100% - 1.5px), var(--ink) 0) 0 0 /
-      calc(100% / var(--n)) 0.8rem repeat-x,
-    linear-gradient(90deg, transparent calc(100% - 1px), var(--ink-soft) 0) 0
-      0 / calc(100% / var(--n) / 2) 0.45rem repeat-x,
-    var(--tape);
-}
-
-.tape-chart__count {
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.swatch-strip {
-  display: flex;
-  height: 5rem;
-  overflow: hidden;
-  border-radius: 1rem;
-  gap: 2px;
-}
-
-.swatch-strip span {
-  min-width: 0.4rem;
-  flex: var(--n) 1 0;
-  background: var(--swatch);
-}
-
-.swatch-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  margin-top: 1rem;
-}
-
-.swatch-key li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  text-transform: capitalize;
-}
-
-.swatch-key i {
-  border-radius: 50%;
-  width: 1.1rem;
-  height: 1.1rem;
-  background: var(--swatch);
-  box-shadow: 0 0 0 1px var(--line);
-}
-
-.swatch-key strong {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
 }
 
 [data-swatch='red'] {
@@ -3086,11 +2970,6 @@ button.outfit-row__selection {
 }
 [data-swatch='other'] {
   --swatch: repeating-linear-gradient(135deg, #7d9281 0 2px, #dfe8dc 2px 7px);
-}
-
-.insight-columns {
-  display: grid;
-  gap: 0 clamp(2rem, 5vw, 5rem);
 }
 
 /* ── Data, tags, files ──────────────────────────────────────────────── */
@@ -3338,10 +3217,6 @@ button.outfit-row__selection {
     gap: 3.5rem 1.75rem;
   }
 
-  .insight-summary {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .data-sections {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3369,10 +3244,6 @@ button.outfit-row__selection {
   }
 
   .public-share {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .insight-columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
