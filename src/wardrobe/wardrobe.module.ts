@@ -6,6 +6,7 @@ import { Outfit } from '../dal/entity/outfit.entity';
 import { OutfitCalendar } from '../dal/entity/outfit-calendar.entity';
 import { PackingItem } from '../dal/entity/packing-item.entity';
 import { PackingList } from '../dal/entity/packing-list.entity';
+import { PlannedEvent } from '../dal/entity/planned-event.entity';
 import { TagConfig } from '../dal/entity/tag-config.entity';
 import { User } from '../dal/entity/user.entity';
 import { WardrobeSettings } from '../dal/entity/wardrobe-settings.entity';
@@ -22,6 +23,8 @@ import { BulkAddService } from './bulk-add.service';
 import { GarmentService } from './garment.service';
 import { OutfitService } from './outfit.service';
 import { CalendarService } from './calendar.service';
+import { EventController } from './event.controller';
+import { EventService } from './event.service';
 import { CollectionService } from './collection.service';
 import { CalendarController } from './calendar.controller';
 import { CollectionController } from './collection.controller';
@@ -75,6 +78,7 @@ import { ShopCheckService } from './shop-check/shop-check.service';
       WearLog,
       PackingItem,
       PackingList,
+      PlannedEvent,
       WardrobeSettings,
       GarmentLook,
       SuggestionSettings,
@@ -87,6 +91,7 @@ import { ShopCheckService } from './shop-check/shop-check.service';
     BulkAddController,
     OutfitController,
     CalendarController,
+    EventController,
     WeekPlanController,
     CollectionController,
     PhotoLookController,
@@ -106,6 +111,7 @@ import { ShopCheckService } from './shop-check/shop-check.service';
     BulkAddService,
     OutfitService,
     CalendarService,
+    EventService,
     CollectionService,
     PackingService,
     PileService,

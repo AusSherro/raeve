@@ -1,0 +1,14 @@
+{{!-- An event as an invitation on the calendar page. Param: an event card (see event-view.ts) --}}
+<a href="/events/{{id}}" class="event-card">
+  <span class="event-card__day"><strong>{{dayNum}}</strong> <span>{{shortMonth date}}</span></span>
+  <span class="event-card__words">
+    <span class="event-card__name">{{name}}</span>
+    <span class="event-card__when">{{countdown date}}{{#if place}} · {{place}}{{/if}}</span>
+    {{#unless decided}}<span class="event-card__undecided">{{t 'lang.EVENT_UNDECIDED'}}</span>{{/unless}}
+  </span>
+  {{#if looks.length}}
+  <span class="event-card__looks{{#unless decided}} event-card__looks--open{{/unless}}">
+    {{#each looks}}<span class="look-choice__card" data-tint="{{lookTint this.garments}}">{{> look garments=this.garments}}</span>{{/each}}
+  </span>
+  {{/if}}
+</a>

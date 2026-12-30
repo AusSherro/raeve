@@ -93,6 +93,15 @@ export interface BackupPackingList {
   items: BackupPackingItem[];
 }
 
+export interface BackupEvent {
+  name: string;
+  date: string;
+  kind: string;
+  place?: string;
+  notes?: string;
+  outfitIndexes: number[];
+}
+
 export interface BackupRatedPiece {
   garmentIndex: number | null;
   /** Set instead of an index when the garment is shared by someone else. */
@@ -124,6 +133,8 @@ export interface WardrobeBackup {
   wearLogs?: BackupWearLog[];
   /** Absent from backups made before packing lists were added. */
   packingLists?: BackupPackingList[];
+  /** Absent from backups made before events were added. */
+  events?: BackupEvent[];
   /** Absent from backups made before suggestions could be rated. */
   ratings?: BackupRating[];
   settings?: BackupSettings;
@@ -319,6 +330,21 @@ const v3Schema = Joi.object({
       }).unknown(false),
     )
     .max(10_000),
+  events: Joi.array()
+    .items(
+      Joi.object({
+        name: Joi.string().max(10_000).required(),
+        date: day.required(),
+        kind: Joi.string().max(255).required(),
+        place: shortText,
+        notes,
+        outfitIndexes: Joi.array()
+          .items(Joi.number().integer().min(0))
+          .max(10_000)
+          .required(),
+      }).unknown(false),
+    )
+    .max(10_000),
   ratings: Joi.array()
     .items(
       Joi.object({
@@ -412,6 +438,11 @@ function assertReferencesExist(backup: WardrobeBackup): void {
   }
   for (const collection of backup.collections ?? []) {
     for (const index of collection.outfitIndexes) {
+      check(index, backup.outfits, 'outfit');
+    }
+  }
+  for (const event of backup.events ?? []) {
+    for (const index of event.outfitIndexes) {
       check(index, backup.outfits, 'outfit');
     }
   }

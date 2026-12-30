@@ -17,13 +17,14 @@ export function buildWeekPlanView(
     from: string;
     today: string;
     choices: PlanChoices;
+    events: { id: number; name: string; date: string }[];
     /** Days ticked for saving. Undefined ticks them all. */
     ticked?: string[];
     missed: boolean;
   },
   i18n: I18nContext,
 ) {
-  const { from, today, choices, ticked, missed } = page;
+  const { from, today, choices, events, ticked, missed } = page;
   return {
     from,
     missed,
@@ -36,12 +37,14 @@ export function buildWeekPlanView(
       const { date, garments } = day;
       const utc = new Date(date);
       const dress = choices.dress.get(date);
+      const eventsOnDay = events.filter((event) => event.date === date);
       return {
         date,
         dayName: i18n.t(`lang.CALENDAR_DAY_${WEEKDAYS[utc.getUTCDay()]}`),
         dayNum: utc.getUTCDate(),
         isToday: date === today,
         weather: day.weather,
+        events: eventsOnDay,
         planned: day.planned.map((outfit) => ({
           ...outfit,
           garments: outfit.garments.map(toPiece),
@@ -58,7 +61,10 @@ export function buildWeekPlanView(
         ),
         seen: pair(date, seenFor(day, choices)),
         // A swapped day is wanted, even if it was unticked before.
-        ticked: !ticked || ticked.includes(date) || date === choices.swap,
+        // A day with an event has its own outfit to choose, so it starts empty.
+        ticked:
+          (ticked ? ticked.includes(date) : !eventsOnDay.length) ||
+          date === choices.swap,
         notes: notesFor(day, i18n),
         dressOptions: [undefined, ...DRESS_LEVELS].map((level) => ({
           value: `${date}:${level ?? ''}`,

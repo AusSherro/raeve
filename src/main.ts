@@ -171,6 +171,39 @@ async function bootstrap() {
     },
   );
   hbs.registerHelper(
+    'formatLongDay',
+    function (day: string, options: HelperOptions) {
+      if (!day) return '';
+      return new Date(`${day}T00:00:00Z`).toLocaleDateString(
+        dateLocale(options),
+        {
+          timeZone: 'UTC',
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        },
+      );
+    },
+  );
+  // "in 12 days", "tomorrow" or "3 weeks ago"
+  hbs.registerHelper(
+    'countdown',
+    function (day: string, options: HelperOptions) {
+      if (!day) return '';
+      return timeAgo(new Date(`${day}T00:00:00`), dateLocale(options));
+    },
+  );
+  hbs.registerHelper(
+    'shortMonth',
+    function (day: string, options: HelperOptions) {
+      return new Date(`${day}T00:00:00Z`).toLocaleDateString(
+        dateLocale(options),
+        { timeZone: 'UTC', month: 'short' },
+      );
+    },
+  );
+  hbs.registerHelper(
     'hasTag',
     function (
       tags: Record<string, string[]> | undefined,

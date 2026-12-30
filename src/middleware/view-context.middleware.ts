@@ -15,6 +15,7 @@ import { Payload } from '../auth/dto/payload.dto';
 const SECTION_OF: Record<string, string> = {
   'bulk-add': 'wardrobe',
   'shop-check': 'wardrobe',
+  events: 'calendar',
   packing: 'collections',
   pile: 'wardrobe',
 };

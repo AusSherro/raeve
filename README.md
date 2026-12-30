@@ -44,7 +44,7 @@ Each garment has a tag with its wear count on a tape measure and what it has cos
 
 ### Sort out the whole week
 
-**Plan my week** does the same for the next seven days, following the forecast and giving clothes a rest between wears. Going away? A packing list collects the outfits planned for the trip and fills a suitcase as you tick them off.
+**Plan my week** does the same for the next seven days, following the forecast and giving clothes a rest between wears. Going away? A packing list collects the outfits planned for the trip and fills a suitcase as you tick them off. Wedding coming up? Save a few outfits for it, compare them side by side, and check you're not repeating the last one.
 
 <div align="center">
 <img src="docs/images/plan-my-week.webp" alt="Seven days of suggested outfits, each with its forecast and a button to swap it" width="820" />
