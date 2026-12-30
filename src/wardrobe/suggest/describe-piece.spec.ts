@@ -59,6 +59,19 @@ describe('describePiece', () => {
     expect(piece.colors).toEqual([]);
   });
 
+  it('takes warmth from the fabric, and lets a season tag win', () => {
+    const warmth = (extra: Partial<Parameters<typeof describePiece>[0]>) =>
+      describePiece({ id: 1, category: 'tops', ...extra }, {}, null).warmth!;
+    expect(warmth({ fabric: 'linen' })).toBeLessThan(2);
+    expect(warmth({ fabric: 'merino' })).toBeGreaterThan(4);
+    expect(warmth({ name: 'Jumper', fabric: 'linen' })).toBeLessThan(
+      warmth({ name: 'Jumper', fabric: 'wool' }),
+    );
+    expect(
+      warmth({ fabric: 'wool', tags: { season: ['summer'] } }),
+    ).toBeLessThan(2.5);
+  });
+
   it.each([
     ['Jeans', 'bottom'],
     ['Dress shirts', 'top'],
