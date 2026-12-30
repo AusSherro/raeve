@@ -26,6 +26,11 @@ function pickDay(patch, { focus = false } = {}) {
     }),
   );
   quilt.querySelector('.quilt-day').hidden = false;
+  const patches = [...quilt.querySelectorAll('button.patch')];
+  quilt.querySelector('[data-quilt-step="-1"]').disabled =
+    patch === patches[0];
+  quilt.querySelector('[data-quilt-step="1"]').disabled =
+    patch === patches.at(-1);
   // The clothes are new links, so htmx has to be told about them.
   window.htmx?.process(quilt.querySelector('[data-quilt-clothes]'));
 }
@@ -53,6 +58,21 @@ document.addEventListener('pointerover', (event) => {
 });
 
 document.addEventListener('click', (event) => {
+  const quilt = event.target.closest?.('.quilt');
+  if (quilt) pickDay(patchNear(quilt, event.clientX, event.clientY));
+
+  const step = event.target.closest?.('[data-quilt-step]');
+  if (!step) return;
+  const patches = [
+    ...step.closest('[data-quilt]').querySelectorAll('button.patch'),
+  ];
+  const now = patches.findIndex((patch) => patch.hasAttribute('aria-current'));
+  pickDay(patches[now + Number(step.dataset.quiltStep)]);
+});
+
+// A finger can slide along the days. Up and down still scrolls the page.
+document.addEventListener('pointermove', (event) => {
+  if (event.pointerType === 'mouse') return;
   const quilt = event.target.closest?.('.quilt');
   if (quilt) pickDay(patchNear(quilt, event.clientX, event.clientY));
 });

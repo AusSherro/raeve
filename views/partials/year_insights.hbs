@@ -23,8 +23,12 @@
       </li>
       {{/each}}
     </ol>
-    <div class="quilt-day" aria-live="polite" hidden>
-      <h3 data-quilt-date></h3>
+    <div class="quilt-day" hidden>
+      <div class="quilt-day__head">
+        <h3 data-quilt-date aria-live="polite"></h3>
+        <button type="button" class="app-icon-button" data-quilt-step="-1" aria-label="{{t 'lang.YEAR_EARLIER_DAY'}}"></button>
+        <button type="button" class="app-icon-button" data-quilt-step="1" aria-label="{{t 'lang.YEAR_LATER_DAY'}}"></button>
+      </div>
       <div class="quilt-day__clothes" data-quilt-clothes></div>
     </div>
     <template>

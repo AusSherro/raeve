@@ -405,6 +405,8 @@
   "YEAR_BOUGHT": "Articles achetés",
   "YEAR_SPENT": "Dépensé",
   "YEAR_QUILT_HINT": "Une pièce par jour, aux couleurs que vous avez portées. Choisissez un jour pour voir les vêtements.",
+  "YEAR_EARLIER_DAY": "Jour précédent",
+  "YEAR_LATER_DAY": "Jour suivant",
   "REMINDER_TITLE": "La tenue du jour",
   "REMINDER_HEADING": "Rappel du matin",
   "REMINDER_HINT": "Recevez une notification avec la tenue prévue. Enregistrez sur chaque appareil concerné.",

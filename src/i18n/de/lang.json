@@ -405,6 +405,8 @@
   "YEAR_BOUGHT": "Gekaufte Teile",
   "YEAR_SPENT": "Ausgegeben",
   "YEAR_QUILT_HINT": "Ein Flicken pro Tag, in den Farben, die du getragen hast. Wähle einen Tag, um die Kleidung zu sehen.",
+  "YEAR_EARLIER_DAY": "Früherer Tag",
+  "YEAR_LATER_DAY": "Späterer Tag",
   "REMINDER_TITLE": "Outfit für heute",
   "REMINDER_HEADING": "Erinnerung am Morgen",
   "REMINDER_HINT": "Erhalte eine Mitteilung mit dem geplanten Outfit. Auf jedem Gerät speichern, das sie erhalten soll.",

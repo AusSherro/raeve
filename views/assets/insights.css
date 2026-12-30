@@ -39,16 +39,22 @@
   line-height: 1.5;
 }
 
-/* Rails that are wider than the page scroll edge to edge. The padding keeps
-   shadows and swinging hangers from being cut off. */
+/* Rails reach both edges of the screen, however wide it is, while the clothes
+   start and stop in line with the rest of the page. */
 .tapes-scroll,
 .waiting-scroll,
 .crowd__scroll {
-  margin-inline: calc(var(--side) * -1);
-  padding: 0 var(--side) 1.5rem;
+  margin-inline: -50vw;
+  padding: 0 50vw 1.5rem;
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+}
+
+/* A longer rail would let the clothes scroll on past the last one. */
+:is(.tapes-scroll, .waiting-scroll, .crowd__scroll) .on-rail::before {
+  right: -50vw;
+  left: -50vw;
 }
 
 .insights-page .btn:not(.btn-primary) {
@@ -267,6 +273,7 @@
 
 .quilt {
   display: grid;
+  touch-action: pan-y;
   align-content: start;
   gap: 0.75rem;
 }
@@ -340,6 +347,15 @@ button.patch::after {
   background: var(--swatch);
 }
 
+/* A pattern is too small to read here, so it gets a colour of its own. */
+.patch > [data-swatch='pattern'] {
+  --swatch: #2b8f8c;
+}
+
+.patch > [data-swatch='other'] {
+  --swatch: #a9b8ab;
+}
+
 /* Two colours meet on the diagonal, three or four are pieced from squares. */
 .patch--2 > i {
   grid-area: 1 / 1;
@@ -375,8 +391,36 @@ button.patch::after {
   min-height: 11.5rem;
 }
 
+.quilt-day__head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 .quilt-day h3 {
+  flex: 1;
   font-size: 1.75rem;
+}
+
+.quilt-day .app-icon-button {
+  background: rgb(252 253 249 / 0.7);
+}
+
+.quilt-day .app-icon-button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.quilt-day .app-icon-button::before {
+  content: '';
+  width: 1.35rem;
+  height: 1.35rem;
+  background: currentColor;
+  mask: var(--icon-previous) center / contain no-repeat;
+}
+
+.quilt-day .app-icon-button ~ .app-icon-button::before {
+  mask-image: var(--icon-next);
 }
 
 .quilt-day h3::first-letter {
@@ -774,6 +818,11 @@ button.patch::after {
 
   .insights-hero .tapes {
     min-width: 0;
+  }
+
+  .insights-hero .tapes::before {
+    right: -100vw;
+    left: -100vw;
   }
 
   .insights-tag {

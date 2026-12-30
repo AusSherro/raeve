@@ -405,6 +405,8 @@
   "YEAR_BOUGHT": "Items bought",
   "YEAR_SPENT": "Spent",
   "YEAR_QUILT_HINT": "One patch for each day, in the colors you wore. Pick a day to see the clothes.",
+  "YEAR_EARLIER_DAY": "Earlier day",
+  "YEAR_LATER_DAY": "Later day",
   "REMINDER_TITLE": "Today’s outfit",
   "REMINDER_HEADING": "Morning reminder",
   "REMINDER_HINT": "Get a notification with the outfit you planned for the day. Save this on each device that should get it.",

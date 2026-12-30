@@ -28,6 +28,7 @@ test('insights show what was worn and sort the whole wardrobe', async ({
   await expect(page.locator('[data-quilt-clothes]')).toContainText(names[0]);
   const today = page.locator('.patch[aria-current]');
   await expect(today).toHaveCount(1);
+  await expect(page.locator('[data-quilt-step="1"]')).toBeDisabled();
 
   const byCategory = page.locator('.crowd__labels--category');
   const byColor = page.locator('.crowd__labels--color');
