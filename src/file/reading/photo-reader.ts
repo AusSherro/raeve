@@ -22,8 +22,6 @@ interface Job {
   reject: (err: Error) => void;
 }
 
-/** The process is closed when idle, which gives its memory back. */
-const IDLE_MS = 60_000;
 /** It reports in every 20 seconds while it has work. */
 const SILENCE_MS = 2 * 60_000;
 
@@ -113,13 +111,15 @@ export class PhotoReader implements OnModuleDestroy {
   private restartTimer(child: ChildProcess): void {
     clearTimeout(this.timer);
     if (this.closed || this.child !== child) return;
+    // The process is closed when idle, which gives its memory back.
+    const idle = this.configService.get<number>('MODEL_KEEP_MINUTES', 1);
     this.timer = setTimeout(
       () => {
         // Forgotten first, so that a new photo starts a new process.
         this.lost(child);
         child.kill('SIGKILL');
       },
-      this.jobs.size ? SILENCE_MS : IDLE_MS,
+      this.jobs.size ? SILENCE_MS : idle * 60_000,
     );
     this.timer.unref();
   }
