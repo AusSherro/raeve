@@ -25,6 +25,7 @@ export type I18nTranslations = {
         "START_HINT": string;
         "START_OPEN": string;
         "START_SKIP": string;
+        "START_DONE": string;
         "ADD_NEXT": string;
         "PRIVATE_WARDROBE_BADGE": string;
         "PROFILE": string;

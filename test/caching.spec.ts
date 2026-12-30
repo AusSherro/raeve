@@ -47,7 +47,7 @@ test.describe('after an update', () => {
         body: html.replace(/bundle\.css\?v=\w+/, 'bundle.css?v=newer'),
       });
     });
-    await page.locator('a[href="/outfits"]:visible').first().click();
+    await page.locator('.app-dock a[href="/outfits"]').click();
     await expect(page).toHaveURL(/\/outfits$/);
     await expect(page.locator('html[data-old-page]')).toHaveCount(0);
     await expect(page.locator('link[href$="?v=newer"]')).toHaveCount(1);
