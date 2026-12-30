@@ -23,11 +23,11 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
         {{> profile_switcher}}
         <a href="/settings" class="app-navbar__settings">{{t 'lang.SETTINGS'}}</a>
         {{#if authEnabled}} {{#if user}}
-        <a href="/auth/profile" class="hidden sm:inline-flex">{{user.email}}</a>
-        <a href="/auth/logout" class="hidden lg:inline-flex">{{t 'lang.LOGOUT'}}</a>
+        <a href="/auth/profile" class="app-navbar__auth hidden sm:inline-flex">{{user.email}}</a>
+        <a href="/auth/logout" class="app-navbar__auth hidden lg:inline-flex">{{t 'lang.LOGOUT'}}</a>
         {{else}}
-        <a href="/auth/register" class="hidden sm:inline-flex">{{t 'lang.REGISTER'}}</a>
-        <a href="/auth/login">{{t 'lang.LOGIN'}}</a>
+        <a href="/auth/register" class="app-navbar__auth hidden sm:inline-flex">{{t 'lang.REGISTER'}}</a>
+        <a href="/auth/login" class="app-navbar__auth">{{t 'lang.LOGIN'}}</a>
         {{/if}} {{/if}}
       </div>
     </div>

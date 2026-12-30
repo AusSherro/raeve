@@ -467,7 +467,9 @@
   text-align: center;
 }
 
-.plan-actions .outfit-rating:not(:has([aria-pressed='true'])) p {
+.plan-actions
+  .outfit-rating:not(:has([aria-pressed='true']))
+  .outfit-rating__text {
   position: absolute;
   overflow: hidden;
   width: 1px;

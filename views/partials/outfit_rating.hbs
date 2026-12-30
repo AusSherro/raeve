@@ -1,5 +1,5 @@
 <div class="outfit-rating" role="group" aria-label="{{t 'lang.RATE_LABEL'}}">
-  <p>{{#if up}}{{t 'lang.RATE_LIKED'}}{{else}}{{#if down}}{{t 'lang.RATE_DISLIKED'}}{{else}}{{t 'lang.RATE_PROMPT'}}{{/if}}{{/if}}</p>
+  <p class="outfit-rating__text">{{#if up}}{{t 'lang.RATE_LIKED'}}{{else}}{{#if down}}{{t 'lang.RATE_DISLIKED'}}{{else}}{{t 'lang.RATE_PROMPT'}}{{/if}}{{/if}}</p>
   <button type="button" id="rate-up-{{place}}" class="btn btn-circle" aria-pressed="{{#if up}}true{{else}}false{{/if}}" aria-label="{{t 'lang.RATE_UP'}}"
     hx-post="/taste/rate" hx-params="garments,rating,place" hx-vals='{"garments": "{{garments}}", "rating": "{{#if up}}none{{else}}up{{/if}}", "place": "{{place}}"}'
     hx-target="closest .outfit-rating" hx-swap="outerHTML transition:false">

@@ -20,4 +20,25 @@
     contain-intrinsic-height: auto
       calc(clamp(8.25rem, 13vw, 12.5rem) * 1.44 + 1.5rem);
   }
+
+  /* Insights, a section at a time: its rails run on past both edges. */
+  .insights-section {
+    content-visibility: auto;
+    overflow-clip-margin: 50vw;
+    contain-intrinsic-size: auto none auto 36rem;
+  }
+
+  .waiting__garment,
+  .crowd__clothes > li {
+    content-visibility: auto;
+    overflow-clip-margin: 4rem;
+  }
+
+  .waiting__garment {
+    contain-intrinsic-size: auto none auto 18rem;
+  }
+
+  .crowd__clothes > li {
+    contain-intrinsic-size: auto none auto calc(var(--item) * 1.54em);
+  }
 }
