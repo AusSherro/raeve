@@ -1,6 +1,6 @@
 {{!-- A day's forecast at a glance. Params: weather, place --}}
 <p class="day-weather">
   {{weatherArt weather}}
-  <span aria-hidden="true"><strong>{{weather.low}}–{{weather.high}}°</strong>{{#if weather.rainChance}} {{weather.rainChance}}%{{/if}}{{#if place}} <span class="day-weather__place">{{place}}</span>{{/if}}</span>
+  <span aria-hidden="true"><strong>{{weather.low}}–{{weather.high}}°</strong>{{#if weather.rainChance}} <span class="day-weather__rain">{{weather.rainChance}}%</span>{{/if}}{{#if place}} <span class="day-weather__place">{{place}}</span>{{/if}}</span>
   <span class="sr-only">{{place}} {{t 'lang.WEATHER_TODAY' weather}}</span>
 </p>

@@ -34,7 +34,7 @@ test('insights show what was worn and sort the whole wardrobe', async ({
   const byColor = page.locator('.crowd__labels--color');
   await expect(byCategory).toBeVisible();
   await expect(byColor).toBeHidden();
-  await page.locator('.filter-choice', { hasText: 'By color' }).click();
+  await page.locator('.filter-choice', { hasText: 'By colour' }).click();
   await expect(byColor).toBeVisible();
   await expect(byCategory).toBeHidden();
   await expect(byColor).toContainText(/red/i);

@@ -35,6 +35,11 @@ describe('icons', () => {
 describe('weather pictures', () => {
   it('shows the sky the forecast gives', () => {
     expect(skyOf({ ...day, rainChance: 90, sky: 'cloud' })).toBe('cloud');
+    expect(skyOf({ ...day, rainChance: 60, sky: 'rain' })).toBe('rain');
+  });
+
+  it('draws no rain on a day that will most likely stay dry', () => {
+    expect(skyOf({ ...day, rainChance: 8, sky: 'rain' })).toBe('cloud');
   });
 
   it('goes by rain and warmth without one', () => {

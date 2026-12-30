@@ -14,7 +14,7 @@
     {{#each collections}}
     <a href="/collections/{{this.id}}" class="cover" data-tint="{{#each (first this.outfits 1)}}{{lookTint this.garments}}{{/each}}">
       <h2 class="cover__title">{{this.name}}</h2>
-      <p class="cover__about">{{this.outfits.length}} {{t 'lang.OUTFITS'}}{{#if this.description}}<span>{{this.description}}</span>{{/if}}</p>
+      <p class="cover__about"><strong>{{icon 'outfit' class='size-5'}} {{this.outfits.length}}<span class="sr-only"> {{t 'lang.OUTFITS'}}</span></strong>{{#if this.description}}<span>{{this.description}}</span>{{/if}}</p>
       <span class="cover__looks" aria-hidden="true">
         {{#each (first this.outfits 5)}}{{#if this.garments.length}}{{> look garments=this.garments}}{{/if}}{{/each}}
       </span>

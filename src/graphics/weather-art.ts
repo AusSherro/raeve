@@ -44,9 +44,18 @@ const ART: Record<Sky, string> = {
 const WET = 50;
 const HOT = 28;
 
+/** Below this the day is worth no more than a cloud, whatever the code says. */
+const UNLIKELY = 25;
+const FALLING: Sky[] = ['rain', 'snow', 'storm'];
+
 /** Forecasts without a sky, such as saved ones, go by rain and warmth. */
 export function skyOf(weather: DayWeather): Sky {
-  if (weather.sky) return weather.sky;
+  if (weather.sky) {
+    // The code is for the day's worst hour, even when that is a long shot.
+    return FALLING.includes(weather.sky) && weather.rainChance < UNLIKELY
+      ? 'cloud'
+      : weather.sky;
+  }
   if (weather.rainChance >= WET) return weather.high <= 1 ? 'snow' : 'rain';
   return weather.high >= HOT ? 'clear' : 'partly';
 }

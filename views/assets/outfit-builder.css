@@ -224,7 +224,8 @@
 
 /* Nothing to save yet, so on a phone it doesn't float over the clothes. */
 @media (max-width: 1023px) {
-  [data-empty] .fitting-save {
+  [data-empty] .fitting-save,
+  .garment-form:has(.look-choice):not(:has(.look-choice :checked)) .thumb-bar {
     position: static;
     padding: 0;
     background: none;

@@ -53,6 +53,7 @@ export class SettingsController {
       ratedCount: await this.tasteService.count(this.userId(req)),
       aiEnabled: settings.aiEnabled,
       placeName,
+      townName: placeName?.split(',')[0],
       placeProblem,
       // After a failed search, keep what was typed so it can be corrected.
       town: placeProblem && typeof town === 'string' ? town : placeName,
