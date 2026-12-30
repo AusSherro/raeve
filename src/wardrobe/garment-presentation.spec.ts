@@ -1,4 +1,9 @@
-import { hangKind, lookSlot, lookTint } from './garment-presentation';
+import {
+  byWearingOrder,
+  hangKind,
+  lookSlot,
+  lookTint,
+} from './garment-presentation';
 
 describe('garment presentation', () => {
   it.each([
@@ -36,5 +41,13 @@ describe('garment presentation', () => {
     expect(lookTint([{ category: 'tops', color: 'white' }])).toBe('white');
     expect(lookTint([{ category: 'tops' }])).toBe('');
     expect(lookTint(undefined)).toBe('');
+  });
+});
+
+describe('byWearingOrder', () => {
+  it('goes from head to toe and keeps your own categories last', () => {
+    expect(
+      byWearingOrder(['accessories', 'capes', 'footwear', 'swimwear', 'tops']),
+    ).toEqual(['tops', 'footwear', 'accessories', 'capes', 'swimwear']);
   });
 });

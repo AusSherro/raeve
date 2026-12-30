@@ -146,6 +146,29 @@ addEventListener(
   { passive: true },
 );
 
+// Clothes sliding along a rail of their own trail behind their hooks.
+const slides = new WeakMap();
+document.addEventListener(
+  'scroll',
+  ({ target }) => {
+    if (!(target instanceof Element) || !target.scrollWidth) return;
+    const now = performance.now();
+    const before = slides.get(target) ?? { left: 0, at: 0, speed: 0 };
+    const elapsed = now - before.at;
+    const speed =
+      elapsed > 250
+        ? 0
+        : clamp((target.scrollLeft - before.left) / (elapsed || 16), 6);
+    slides.set(target, { left: target.scrollLeft, at: now, speed });
+    const change = clamp(speed - before.speed, 2);
+    if (Math.abs(change) < 0.05 || isDragging()) return;
+    for (const el of inView) {
+      if (target.contains(el)) swing(el, change * -0.55);
+    }
+  },
+  { passive: true, capture: true },
+);
+
 // Something was dragged (touch.js) and let go of; speed in pixels per ms.
 document.addEventListener('raeve:let-go', ({ target, detail }) => {
   const speed = -clamp((detail?.velocity ?? 0) * 1.2, 2.5);

@@ -109,7 +109,18 @@
   transform-box: view-box;
   transform-origin: center;
 }
-.icon:is(.icon--hanger, .icon--tag, .icon--bell, .icon--shop, .icon--tops, .icon--dresses, .icon--outerwear, .icon--bags, .icon--bottoms, .icon--outfit) {
+.icon:is(
+  .icon--hanger,
+  .icon--tag,
+  .icon--bell,
+  .icon--shop,
+  .icon--tops,
+  .icon--dresses,
+  .icon--outerwear,
+  .icon--bags,
+  .icon--bottoms,
+  .icon--outfit
+) {
   --whole: icon-swing;
   transform-origin: 50% 12%;
 }
@@ -131,13 +142,25 @@
 .icon:is(.icon--calendar, .icon--select, .icon--check, .icon--needle) {
   --piece: icon-draw;
 }
-.icon:is(.icon--trash, .icon--suitcase, .icon--collection, .icon--accessories, .icon--lock) {
+.icon:is(
+  .icon--trash,
+  .icon--suitcase,
+  .icon--collection,
+  .icon--accessories,
+  .icon--lock
+) {
   --piece: icon-lid;
 }
 .icon:is(.icon--camera, .icon--pin, .icon--tape) {
   --piece: icon-beat;
 }
-.icon:is(.icon--shuffle, .icon--filter, .icon--photos, .icon--next, .icon--link) {
+.icon:is(
+  .icon--shuffle,
+  .icon--filter,
+  .icon--photos,
+  .icon--next,
+  .icon--link
+) {
   --piece: icon-aside;
 }
 .icon--scissors {
@@ -164,7 +187,12 @@
   }
 }
 
-:is(.dock-active, [aria-current='true'], [aria-pressed='true'], .filter-choice:has(:checked))
+:is(
+    .dock-active,
+    [aria-current='true'],
+    [aria-pressed='true'],
+    .filter-choice:has(:checked)
+  )
   > .icon
   > .icon__fill {
   fill-opacity: 0.3;

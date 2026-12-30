@@ -89,7 +89,7 @@
 
 /* ── Who's dressing? ──────────────────────────────────────────────────────── */
 .profiles-page {
-  max-width: 60rem;
+  --page-width: 60rem;
 }
 
 .profiles-intro {
@@ -98,39 +98,86 @@
   line-height: 1.55;
 }
 
+/* Everyone has a tag on the rail. */
 .profile-choices {
-  display: grid;
-  max-width: 44rem;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
-  margin-bottom: 2.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem clamp(1rem, 4vw, 2.5rem);
+  margin-bottom: 3rem;
+}
+
+.profile-choices li {
+  position: relative;
+  width: clamp(9rem, 24vw, 13rem);
+  padding-top: 4rem;
+  transform-origin: 50% 0.6rem;
+}
+
+/* The string, looped over the rail. */
+.profile-choices li::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: 0.2rem;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 5.2rem;
+  background: var(--thread);
+}
+
+/* Its eyelet. */
+.profile-choices li::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 4.75rem;
+  left: calc(50% - 0.55rem);
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 0.18rem solid var(--ink);
+  border-radius: 50%;
 }
 
 .profile-choice {
   display: grid;
   width: 100%;
-  height: 100%;
-  gap: 0.75rem;
-  align-content: start;
+  min-height: 14rem;
+  gap: 1rem;
+  align-content: center;
   justify-items: center;
-  padding: 1.5rem 1rem 1.1rem;
-  border-radius: var(--radius-box);
+  padding: 3rem 0.9rem 1.5rem;
   background: var(--paper);
+  clip-path: polygon(
+    2rem 0,
+    calc(100% - 2rem) 0,
+    100% 2rem,
+    100% 100%,
+    0 100%,
+    0 2rem
+  );
   cursor: pointer;
   font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 750;
+  font-size: 2rem;
+  font-weight: 800;
   line-height: 1;
   overflow-wrap: anywhere;
 }
 
-.profile-choices li,
 .profile-choices form {
-  height: 100%;
+  filter: drop-shadow(
+    3px 7px 8px color-mix(in srgb, var(--shade) 26%, transparent)
+  );
+  transition: translate 260ms var(--spring);
 }
 
-.profile-choice:hover {
-  box-shadow: 4px 8px 12px color-mix(in srgb, var(--shade) 20%, transparent);
+@media (hover: hover) {
+  .profile-choices form:hover {
+    translate: 0 0.3rem;
+  }
+}
+
+.profile-choice:focus-visible {
+  outline-offset: -0.5rem;
 }
 
 .profile-choice[aria-current] {
@@ -138,9 +185,9 @@
 }
 
 .profile-choice .profile-avatar {
-  width: 5rem;
-  height: 5rem;
-  font-size: 3.25rem;
+  width: 5.5rem;
+  height: 5.5rem;
+  font-size: 3.6rem;
 }
 
 /* ── Add and edit ─────────────────────────────────────────────────────────── */
