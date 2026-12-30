@@ -36,11 +36,11 @@
             <span class="calendar-entry__name">{{#if this.outfit.name}}{{this.outfit.name}}{{else}}{{t 'lang.UNTITLED_OUTFIT'}}{{/if}}</span>
           </a>
           <div class="calendar-entry__actions">
-            <form method="post" action="/calendar/{{this.id}}/worn" class="calendar-worn-form"
+            <form method="post" action="/calendar/{{this.id}}/worn" class="calendar-worn-form"{{#unless this.wornAt}} data-tick{{/unless}}
               hx-post="/calendar/{{this.id}}/worn" hx-target="this" hx-swap="outerHTML transition:false">
               <input type="hidden" name="week" value="{{../dateParam}}" />
               <button type="submit" class="calendar-worn-toggle {{#if this.wornAt}}is-worn{{/if}}">
-                {{#if this.wornAt}}✓ {{t 'lang.CALENDAR_WORN'}}{{else}}{{t 'lang.CALENDAR_MARK_WORN_PROMPT'}}{{/if}}
+                {{#if this.wornAt}}{{icon 'check' class='size-4'}} {{t 'lang.CALENDAR_WORN'}}{{else}}{{t 'lang.CALENDAR_MARK_WORN_PROMPT'}}{{/if}}
               </button>
             </form>
             <button type="button" class="app-icon-button" data-move="/calendar/{{this.id}}/move" data-close="{{t 'lang.CLOSE'}}" aria-label="{{t 'lang.MOVE_TO_DAY'}}">{{icon 'drag' class='size-5'}}</button>

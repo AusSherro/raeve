@@ -9,7 +9,7 @@
   {{#if trays.length}}
   {{!-- public/js/fitting.js dresses the stage. The hidden fields in
         [data-picked] are the outfit; everything else is drawn from them. --}}
-  <form method="POST" action="/outfits{{#if outfit}}/{{outfit.id}}{{/if}}" class="outfit-builder" data-fitting>
+  <form method="POST" action="/outfits{{#if outfit}}/{{outfit.id}}{{/if}}" class="outfit-builder" data-fitting{{#unless outfit}} data-done="{{t 'lang.OUTFIT_SAVED'}}" data-cheer{{/unless}}>
     <input type="hidden" name="returnTo" value="{{returnTo}}" />
     {{#if returnToWeek}}<input type="hidden" name="returnToWeek" value="{{returnToWeek}}" />{{/if}}
     <div data-picked hidden>

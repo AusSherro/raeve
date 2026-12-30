@@ -119,6 +119,7 @@
   min-height: 2.75rem;
   cursor: pointer;
   align-items: center;
+  gap: 0.35rem;
   padding-inline: 1rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--paper) 75%, transparent);

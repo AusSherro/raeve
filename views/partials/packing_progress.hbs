@@ -1,5 +1,5 @@
 {{!-- The suitcase fills up as things are ticked --}}
-<section id="packing-progress" class="packing-progress" {{#if oob}}hx-swap-oob="true"{{/if}}>
+<section id="packing-progress" class="packing-progress"{{#if allPacked}}{{#if justPacked}} data-celebrate="{{t 'lang.PACKING_ALL_PACKED'}}"{{/if}}{{/if}} {{#if oob}}hx-swap-oob="true"{{/if}}>
   <div class="case case--open{{#if allPacked}} is-full{{/if}}" aria-hidden="true">
     <span class="case__clothes">
       {{#each inCase}}<span {{#ifEquals this.id ../justPacked}}class="is-new"{{/ifEquals}}><img src="/file/thumb/{{this.photo}}" alt="" data-cloth="center" /></span>{{/each}}
