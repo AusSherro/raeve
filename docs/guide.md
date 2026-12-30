@@ -52,6 +52,8 @@ The settings for all of this are in the [README](../README.md#configuration).
 
 Search matches every word against names, notes, brands, colours, categories, sizes, fabrics and tags, so "white cotton" works. Filters narrow the wardrobe by colour, size, tag or status. A garment can be available, in the wash, packed or lent out, and only available ones are suggested in outfits.
 
+Write down a garment's **fabric**, such as "linen" or "80% wool, 20% nylon", and its page shows a few words on washing, drying and ironing. A blend is treated like its most delicate fibre. They are a guide, so the label sewn inside wins, and washing instructions saved in the notes replace them.
+
 Press **Wore it today** on a garment or an outfit to count a wear. **Undo** takes it back. Outfits ticked as worn in the calendar count too, and the same outfit counts once a day. A garment's page also shows the outfits it is in, and **Style it** builds a new one around it.
 
 To change several garments at once, choose **Select** in the **⋯** menu.
@@ -70,7 +72,7 @@ To change several garments at once, choose **Select** in the **⋯** menu.
 
 **Build outfit** dresses a look in front of you: tap a piece to put it on, tap it again to take it off, or use the arrows to try the next one. A second top takes the first one's place unless you tick **Wear more than one of these**, and **Finish it for me** fills in the rest. Saved outfits are laid out as they would be worn, on a card that picks up a colour from the clothes.
 
-**Surprise me** builds a complete outfit from the clothes you have available. It matches colours, keeps the pieces about equally dressy, prefers clothes you haven't worn lately, and dresses for today's weather once you add your town in **Settings**. Tap a piece to keep it when you shuffle again, or choose **Change it myself** to carry on in the builder.
+**Surprise me** builds a complete outfit from the clothes you have available. It matches colours, keeps the pieces about equally dressy, prefers clothes you haven't worn lately, and dresses for today's weather once you add your town in **Settings**. Fabrics count too: linen for hot days, wool for cold ones, and no suede or silk in the rain. Tap a piece to keep it when you shuffle again, or choose **Change it myself** to carry on in the builder.
 
 Give a suggestion a thumbs up or down, here or in **Plan my week**, and Raeve learns which clothes and colours you like together. An outfit you turn down rarely comes back, and one you like comes up a little more often. Press the same thumb again to take it back. Everyone's taste is their own, it works without AI, and **Settings** has a button to start over.
 

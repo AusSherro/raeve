@@ -4,6 +4,7 @@ This changelog starts with Raeve.
 
 ## Unreleased
 
+- Fabric smarts: a garment's page gives short washing, drying and ironing tips from its fabric, and suggested outfits favour linen in the heat and wool in the cold, and keep suede and silk out of the rain.
 - The redesigned screens agree with each other: look books sit in the room of their outfit or collection, a cloud stands for a day that is unlikely to be wet, and English says "colour" throughout. "Finish it for me" keeps the pieces already on, and "Edit photos" opens clear of the dock.
 - A garment's page measures its wears on a tape, shows the outfits it's in and builds one around it with "Style it". Photo tools are behind "Edit photos", and Delete is out of the way.
 - Adding a garment takes a photo and a category: tap a category or colour and the garment on the rail follows along, drop photos in from another window, and open "More details" for the rest. Save stays in reach.

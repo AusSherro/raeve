@@ -250,6 +250,32 @@
   overflow-wrap: anywhere;
 }
 
+/* What the fabric says about washing, in the symbols of a care label. */
+.care-tips {
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.care-tips ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.4rem;
+}
+
+.care-tips li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.care-tips p {
+  margin-top: 0.6rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
 .garment-notes {
   max-width: 60ch;
   margin-top: 1.1rem;
