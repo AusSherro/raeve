@@ -65,6 +65,50 @@ function alignment(img, hang) {
   return img.dataset.cloth === 'center' ? 0.5 : 0;
 }
 
+// ── Shorts and skirts in a look ─────────────────────────────────────────────
+// Photos have no scale: a pair of shorts would fill its space from side to side
+// and come out far wider than the shirt above. What is worn on top says how
+// large it may be.
+
+/** Wider than this for its height, and it is short rather than long. */
+const SHORT = 1.05;
+
+const shapeOf = (img) => {
+  const bounds = known.get(img)?.bounds;
+  return bounds
+    ? (img.naturalWidth * bounds.w) / (img.naturalHeight * bounds.h)
+    : null;
+};
+
+const isBottom = (img) => !!img.closest('.look__piece--bottom');
+
+/** The cut-outs worn in the middle of the same look, this one among them. */
+const wornTogether = (img) =>
+  [
+    ...(img.closest('.look__body')?.querySelectorAll('img[data-cloth]') ?? []),
+  ].filter((one) => one.naturalWidth && isKnown(one) && shapeOf(one));
+
+/** Give short bottoms less of the height, and the clothes above them more. */
+function shareHeight(img) {
+  if (!isBottom(img)) return;
+  const above = wornTogether(img).some((one) => !isBottom(one));
+  img
+    .closest('.look__piece')
+    .classList.toggle('look__piece--short', above && shapeOf(img) > SHORT);
+}
+
+/** The widest the bottoms may be drawn. Trousers are longer, so get more. */
+function widest({ img, shape }, jobs) {
+  const body = isBottom(img) && img.closest('.look__body');
+  if (!body) return Infinity;
+  const above = jobs
+    .filter((job) => job.drawn && !isBottom(job.img) && body.contains(job.img))
+    .map(({ drawn }) => Math.max(drawn.width, drawn.height * 0.9));
+  if (!above.length) return Infinity;
+  const long = Math.max(0, Math.min(1, (1.1 - shape) / 0.3));
+  return Math.max(...above) * (0.95 + 0.4 * long);
+}
+
 /** What was found per image element, for fitting it again after a resize. */
 const known = new WeakMap();
 
@@ -106,14 +150,19 @@ function reset({ img, box, hang, shrinks }) {
   if (shrinks) hang.style.aspectRatio = box.style.flex = box.style.height = '';
 }
 
-function place({ img, box, hang, shrinks, bounds, boxW, boxH }) {
+function place(job, _, jobs) {
+  const { img, box, hang, shrinks, bounds, boxW, boxH } = job;
   if (!bounds) {
     (hang ?? img.closest('.look__piece'))?.classList.add('is-print');
   } else if (boxW && boxH) {
     const { naturalWidth: nw, naturalHeight: nh } = img;
-    const scale = Math.min(boxW / (nw * bounds.w), boxH / (nh * bounds.h));
+    const scale = Math.min(
+      Math.min(boxW, widest(job, jobs)) / (nw * bounds.w),
+      boxH / (nh * bounds.h),
+    );
     const width = nw * scale;
     const height = nh * scale;
+    job.drawn = { width: width * bounds.w, height: height * bounds.h };
     const spare = boxH - height * bounds.h;
     const align = alignment(img, hang);
     const left = (boxW - width * bounds.w) / 2 - width * bounds.x;
@@ -124,7 +173,8 @@ function place({ img, box, hang, shrinks, bounds, boxW, boxH }) {
       height: `${(height / boxH) * 100}%`,
       left: `${(left / boxW) * 100}%`,
       top: `${(top / boxH) * 100}%`,
-      objectFit: 'fill',
+      // Never stretched, even if its box does change before the next fit
+      objectFit: 'contain',
     });
     if (shrinks && !align) {
       hang.style.aspectRatio = 'auto';
@@ -143,15 +193,22 @@ function place({ img, box, hang, shrinks, bounds, boxW, boxH }) {
  */
 function fit(images) {
   const jobs = [];
-  for (const img of images) {
+  // Clothes worn together are sized by each other, bottoms last.
+  const together = new Set(
+    images.flatMap((img) => [img, ...wornTogether(img)]),
+  );
+  const inOrder = [...together].sort((a, b) => isBottom(a) - isBottom(b));
+  for (const img of inOrder) {
     if (!img.isConnected || !img.naturalWidth) continue;
     const box = img.parentElement;
     const hang = img.closest('[data-hang]');
     // On its own page a short garment gives back the room it doesn't need.
     const shrinks = hang && box.closest('.garment-stage');
-    jobs.push({ img, box, hang, shrinks, bounds: known.get(img).bounds });
+    const { bounds } = known.get(img);
+    jobs.push({ img, box, hang, shrinks, bounds, shape: shapeOf(img) });
   }
   jobs.forEach(reset);
+  jobs.forEach(({ img }) => shareHeight(img));
   for (const job of jobs) {
     job.boxW = job.box.clientWidth;
     job.boxH = job.box.clientHeight;
