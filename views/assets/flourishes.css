@@ -1,0 +1,167 @@
+/* Small movements that answer something you did. Each has its script:
+   lettering.js, reel.js, sheen.js and, for the tag that tears, moments.js. */
+
+/* ── Titles, hung up letter by letter ─────────────────────────────────────── */
+@keyframes letter-hang {
+  from {
+    opacity: 0;
+    rotate: -32deg;
+    translate: 0 -0.7em;
+  }
+  45% {
+    opacity: 1;
+    rotate: 11deg;
+    translate: 0 0;
+  }
+  72% {
+    rotate: -5deg;
+  }
+}
+
+.letters__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.letters__word > i {
+  display: inline-block;
+  animation: letter-hang 760ms calc(var(--i) * 32ms) ease-out backwards;
+  font-style: normal;
+  transform-origin: 50% 0;
+}
+
+/* ── Numbers that roll ────────────────────────────────────────────────────── */
+.rolling {
+  display: inline-flex;
+  line-height: 1;
+}
+
+.rolling__digit {
+  display: inline-block;
+  height: 1em;
+  overflow: clip;
+  overflow-clip-margin: 0.04em;
+}
+
+.rolling__digit > span {
+  display: block;
+}
+
+.rolling__digit > span > i {
+  display: block;
+  height: 1em;
+  font-style: normal;
+}
+
+/* ── Surprise me: each piece spins past its neighbours ────────────────────── */
+.reel {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  overflow: clip;
+  inset: 0;
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+
+.reel__strip {
+  display: block;
+  height: 100%;
+  will-change: transform;
+}
+
+.look__piece .reel img {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding-block: 6%;
+}
+
+.look__piece.is-spinning > :is(img, .look__blank) {
+  opacity: 0 !important;
+}
+
+/* Registered, so that the light can be animated */
+@property --sheen-x {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+@property --sheen-y {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 30%;
+}
+
+/* ── Light on the cloth ───────────────────────────────────────────────────── */
+.sheen {
+  position: absolute;
+  background: radial-gradient(
+    circle at var(--sheen-x) var(--sheen-y),
+    rgb(255 255 255 / 0.5),
+    rgb(255 255 255 / 0.12) 32%,
+    rgb(18 41 31 / 0.14) 78%
+  );
+  mask-size: 100% 100%;
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms;
+}
+
+.sheen.is-lit {
+  opacity: 1;
+}
+
+/* ── A tag that tears ─────────────────────────────────────────────────────── */
+.done-tag__stub {
+  position: relative;
+  display: block;
+  height: 2.4rem;
+  background: var(--paper);
+  clip-path: polygon(
+    1.4rem 0,
+    calc(100% - 1.4rem) 0,
+    100% 1.4rem,
+    100% 100%,
+    0 100%,
+    0 1.4rem
+  );
+}
+
+.done-tag__stub::before {
+  content: '';
+  position: absolute;
+  top: 0.6rem;
+  left: calc(50% - 0.4rem);
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 0.18rem solid var(--tape-deep);
+  border-radius: 50%;
+  background: var(--ink-soft);
+}
+
+/* Half a row of holes on each side of the tear */
+.done-tag__stub,
+.done-tag--tears .done-tag__paper {
+  --hole: radial-gradient(
+    circle at 50% var(--edge),
+    transparent 0.16rem,
+    #000 0.19rem
+  );
+  mask: var(--hole) 50% 0 / 0.75rem 100% repeat-x;
+}
+
+.done-tag__stub {
+  --edge: 100%;
+}
+
+.done-tag--tears .done-tag__paper {
+  --edge: 0%;
+  padding-top: 0.8rem;
+  clip-path: none;
+}
+
+.done-tag--tears .done-tag__paper::before {
+  display: none;
+}

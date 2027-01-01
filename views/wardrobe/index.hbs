@@ -75,6 +75,12 @@
       </select>
       </div>
     </form>
+    {{#if garments.length}}
+    <a href="{{roundHref}}" class="tool-button wardrobe-round" title="{{t 'lang.ROUND_TITLE'}}">
+      {{icon 'spin'}}
+      <span>{{t 'lang.ROUND_TITLE'}}</span>
+    </a>
+    {{/if}}
     <details class="more-menu" _="on click from elsewhere remove @open from me
       on keyup[key is 'Escape'] remove @open from me then call (first <summary/> in me).focus()">
       <summary class="app-icon-button" title="{{t 'lang.MORE'}}" aria-label="{{t 'lang.MORE'}}">

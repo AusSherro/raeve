@@ -48,9 +48,9 @@
 
     <div class="swing-tag swing-tag--strung insights-tag">
       <dl class="swing-tag__card">
-        <div><dt>{{t 'lang.STATS_TOTAL_GARMENTS'}}</dt><dd>{{totalGarments}}</dd></div>
-        <div><dt>{{t 'lang.STATS_TOTAL_VALUE'}}</dt><dd>{{formatPrice totalValue}}</dd></div>
-        <div><dt>{{t 'lang.STATS_WEARS_THIS_MONTH'}}</dt><dd>{{wearsThisMonth}}</dd></div>
+        <div><dt>{{t 'lang.STATS_TOTAL_GARMENTS'}}</dt><dd data-roll>{{totalGarments}}</dd></div>
+        <div><dt>{{t 'lang.STATS_TOTAL_VALUE'}}</dt><dd data-roll>{{formatPrice totalValue}}</dd></div>
+        <div><dt>{{t 'lang.STATS_WEARS_THIS_MONTH'}}</dt><dd data-roll>{{wearsThisMonth}}</dd></div>
         <div><dt>{{t 'lang.STATS_NEVER_WORN'}}</dt><dd>{{#if tapes.showsAll}}{{neverWorn}}{{else}}{{#if neverWorn}}<a href="#waiting" hx-boost="false">{{neverWorn}}</a>{{else}}0{{/if}}{{/if}}</dd></div>
       </dl>
     </div>

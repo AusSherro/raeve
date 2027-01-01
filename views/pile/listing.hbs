@@ -93,7 +93,7 @@
         {{#if garment.goneAt}}
         <p>{{t 'lang.PILE_SOLD'}} · {{formatDate garment.goneAt}}</p>
         {{else}}
-        <form method="post" action="/pile/{{garment.id}}/gone" data-done="{{t 'lang.PILE_SOLD'}}" data-cheer>
+        <form method="post" action="/pile/{{garment.id}}/gone" data-done="{{t 'lang.PILE_SOLD'}}" data-cheer data-tear>
           <button type="submit" class="btn btn-neutral btn-lg">{{icon 'check' class='size-5'}} {{#ifEquals garment.pile 'sell'}}{{t 'lang.PILE_SOLD_IT'}}{{else}}{{t 'lang.PILE_DONATED_IT'}}{{/ifEquals}}</button>
         </form>
         {{/if}}

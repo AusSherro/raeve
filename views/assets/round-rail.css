@@ -1,0 +1,118 @@
+/* The wardrobe on a round rail, seen from a little above. round-rail.js turns
+   it, and sets --step (degrees between garments) and --sin (of that angle). */
+.round {
+  --cloth: min(19rem, 50vw, 25dvh);
+  --radius: calc(var(--cloth) * 0.85 / var(--sin, 0.434));
+  --tube: 0.7rem;
+}
+
+.round__stage {
+  margin-inline: calc(var(--side) * -1);
+  padding-block: calc(var(--cloth) * 0.45) calc(var(--cloth) * 0.2);
+  overflow: clip;
+  cursor: grab;
+  perspective: 75rem;
+  perspective-origin: 50% 20%;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.round__stage:active {
+  cursor: grabbing;
+}
+
+/* Pushed back by its radius, so the garment at the front is its real size. */
+.round__world {
+  position: relative;
+  width: var(--cloth);
+  height: calc(var(--cloth) * 1.54);
+  margin-inline: auto;
+  transform: translateZ(calc(var(--radius) * -1)) rotateX(-9deg);
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+
+.round__ring,
+.round__tube {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* Without the script, a plain row that scrolls */
+.round:not([data-ready]) .round__stage {
+  overflow-x: auto;
+}
+.round:not([data-ready]) .round__ring {
+  display: flex;
+}
+
+.round__item {
+  flex: 0 0 100%;
+}
+
+[data-ready] .round__item {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(var(--turn)) translateZ(var(--radius));
+}
+
+.round__item[hidden] {
+  display: none;
+}
+
+.round__item a {
+  display: block;
+  color: inherit;
+  -webkit-user-drag: none;
+}
+
+/* Shadows on moving clothes are costly, and only seen up close. */
+.round__item:not([data-front]) .hang__box {
+  filter: none;
+}
+
+/* The tube is a ring of short straight pieces. */
+.round__tube i {
+  position: absolute;
+  top: 0.3rem;
+  left: 50%;
+  width: calc(var(--radius) * 0.1763);
+  height: var(--tube);
+  margin-left: calc(var(--radius) * -0.08815);
+  background: var(--rail-tube);
+  transform: rotateY(calc(var(--i) * 10deg)) translateZ(var(--radius));
+}
+
+.round__caption {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.round__name {
+  display: grid;
+  width: min(24rem, 60vw);
+  min-height: 2.75rem;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 0.95;
+  place-items: center;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Two lines' room, so the buttons don't jump as names go past. */
+.round__name {
+  height: 2.1em;
+  overflow: hidden;
+}
+
+.round__actions {
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}

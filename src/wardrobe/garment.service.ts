@@ -225,7 +225,7 @@ export class GarmentService {
     return this.applyGarmentSort(garments, sort, userId);
   }
 
-  private isWishlist(dto: SearchGarmentDto): boolean {
+  isWishlist(dto: SearchGarmentDto): boolean {
     return dto.wishlist === 'true' || dto.wishlist === '1';
   }
 

@@ -75,7 +75,7 @@
           <span class="pile-item__name">{{garmentName this}}</span>
         </a>
         <div class="pile-item__actions">
-          <form method="post" action="/pile/{{this.id}}/gone" data-done="{{t 'lang.PILE_DONATED'}}">
+          <form method="post" action="/pile/{{this.id}}/gone" data-done="{{t 'lang.PILE_DONATED'}}" data-tear>
             <button type="submit" class="btn" aria-label="{{t 'lang.PILE_DONATED_IT'}}: {{garmentName this}}">{{t 'lang.PILE_DONATED_IT'}}</button>
           </form>
         </div>

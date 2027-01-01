@@ -53,6 +53,8 @@ The settings for all of this are in [Setup and settings](setup.md#settings).
 
 Search matches every word against names, notes, brands, colours, categories, sizes, fabrics and tags, so "white cotton" works. Filters narrow the wardrobe by colour, size, tag or status. A garment can be available, in the wash, packed or lent out, and only available ones are suggested in outfits.
 
+**Round rail**, beside the sort order, hangs the clothes you are looking at on a ring, like the racks in a shop. Drag it, use the arrows, or press **Spin it** and see what stops at the front. Tap the garment at the front to open it, or **Style it** to build an outfit around it.
+
 Write down a garment's **fabric**, such as "linen" or "80% wool, 20% nylon", and its page shows a few words on washing, drying and ironing. A blend is treated like its most delicate fibre. They are a guide, so the label sewn inside wins, and washing instructions saved in the notes replace them.
 
 Press **Wore it today** on a garment or an outfit to count a wear. **Undo** takes it back. Outfits ticked as worn in the calendar count too, and the same outfit counts once a day. A garment's page also shows the outfits it is in, and **Style it** builds a new one around it.

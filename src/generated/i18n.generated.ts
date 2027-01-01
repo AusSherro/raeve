@@ -339,6 +339,8 @@ export type I18nTranslations = {
         "ADD_TO_WISHLIST": string;
         "SURPRISE_ME": string;
         "SHUFFLE_TITLE": string;
+        "ROUND_TITLE": string;
+        "ROUND_SPIN": string;
         "SHUFFLE_AGAIN": string;
         "SAVE_AS_OUTFIT": string;
         "SHUFFLE_EMPTY": string;
