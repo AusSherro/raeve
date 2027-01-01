@@ -1,5 +1,5 @@
 import { GarmentCategory } from './garment-category.enum';
-import { garmentSlot } from './suggest/describe-piece';
+import { categorySlot, garmentSlot } from './suggest/describe-piece';
 import type { Slot } from './suggest/garment-look';
 
 /** How a garment is displayed on the rail. */
@@ -8,20 +8,21 @@ export type HangKind = 'hanger' | 'clips' | 'hook' | 'floor';
 /** Which side of a composed look a garment belongs to. */
 export type LookSlot = 'body' | 'side';
 
-const HANG_KINDS: Record<string, HangKind> = {
-  [GarmentCategory.TOPS]: 'hanger',
-  [GarmentCategory.DRESSES]: 'hanger',
-  [GarmentCategory.OUTERWEAR]: 'hanger',
-  [GarmentCategory.BAGS]: 'hook',
-  [GarmentCategory.ACCESSORIES]: 'hook',
-  [GarmentCategory.FOOTWEAR]: 'floor',
+const HANG_KINDS: Partial<Record<Slot, HangKind>> = {
+  top: 'hanger',
+  dress: 'hanger',
+  outerwear: 'hanger',
+  bag: 'hook',
+  accessory: 'hook',
+  footwear: 'floor',
 };
 
 const SIDE = new Set<Slot>(['outerwear', 'bag', 'accessory', 'footwear']);
 
-/** Clip hangers hold anything, so custom categories fall back to them. */
+/** Clip hangers hold anything, so categories that say nothing get them. */
 export function hangKind(category?: string | null): HangKind {
-  return HANG_KINDS[category ?? ''] ?? 'clips';
+  const slot = categorySlot(category ?? '');
+  return (slot && HANG_KINDS[slot]) ?? 'clips';
 }
 
 /** Head to toe, then what you carry; categories of your own come last. */

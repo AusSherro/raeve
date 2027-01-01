@@ -15,11 +15,14 @@ describe('garment presentation', () => {
     ['bags', 'hook'],
     ['accessories', 'hook'],
     ['footwear', 'floor'],
+    ['Jumpers', 'hanger'],
+    ['Jeans', 'clips'],
+    ['Sneakers', 'floor'],
   ])('displays %s on a %s', (category, kind) => {
     expect(hangKind(category)).toBe(kind);
   });
 
-  it('clips custom and missing categories', () => {
+  it('clips missing categories and those that say nothing', () => {
     expect(hangKind('kimonos')).toBe('clips');
     expect(hangKind(undefined)).toBe('clips');
   });
