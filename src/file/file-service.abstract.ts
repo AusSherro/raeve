@@ -13,6 +13,7 @@ import sharp from 'sharp';
 import { File } from 'src/dal/entity/file.entity';
 import Stream, { Readable, type Duplex } from 'stream';
 import { pipeline } from 'stream/promises';
+import { cropToGarment } from './cleanup/crop-to-garment';
 import { PhotoCleaner } from './cleanup/photo-cleaner';
 import {
   applyMask,
@@ -590,6 +591,7 @@ export abstract class FileService
       fileName,
       this.nobgFileName(fileName),
       this.thumbFileName(fileName),
+      this.oldThumbFileName(fileName),
       this.cutoutFileName(fileName),
       this.pressedFileName(fileName),
       this.piecesFileName(fileName),
@@ -602,6 +604,11 @@ export abstract class FileService
   }
 
   public thumbFileName(fileName: string): string {
+    return this.withSuffix(fileName, 'small');
+  }
+
+  /** Thumbnails from before they were cropped to the garment. */
+  private oldThumbFileName(fileName: string): string {
     return this.withSuffix(fileName, 'thumb');
   }
 
@@ -635,21 +642,38 @@ export abstract class FileService
     const shown = await this.getOrCreateNobgVariant(fileName, 'lazy');
     // Don't make a thumbnail that is out of date a moment later.
     if (!shown && this.isTidying(fileName)) return null;
-    const source = shown ?? (await this.get(fileName).catch(() => undefined));
-    if (!source) return null;
-
-    const transformer = sharp()
-      .resize(640, 640, { fit: sharp.fit.inside })
-      .webp({ quality: 75 });
-
     try {
-      await this.storeTransformed(source, transformer, thumbName);
+      const image = shown
+        ? await this.sharpestShown(fileName, shown)
+        : await this.readImage(fileName);
+      if (!image) return null;
+      const thumb = await (
+        await cropToGarment(image)
+      )
+        .resize(640, 640, { fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 75 })
+        .toBuffer();
+      await this.save(thumbName, thumb);
+      await this.delete(this.oldThumbFileName(fileName));
     } catch (err) {
       this.logger.warn(`Failed to create thumbnail for ${fileName}`, err);
       return null;
     }
 
     return (await this.get(thumbName).catch(() => undefined)) ?? null;
+  }
+
+  /**
+   * The shown photo with as much detail as there is. A plain cut-out is stored
+   * larger than it is shown, which counts when the garment is far away.
+   */
+  private async sharpestShown(
+    fileName: string,
+    shown: Readable,
+  ): Promise<Buffer> {
+    const image = await this.streamToBuffer(shown);
+    if ((await this.describeShown(fileName))?.style !== 'cutout') return image;
+    return (await this.readImage(this.cutoutFileName(fileName))) ?? image;
   }
 
   async getOrCreateNobgVariant(

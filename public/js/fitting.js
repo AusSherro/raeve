@@ -64,6 +64,19 @@ function lookPiece({ garment, wornAs, name, photo }) {
   return piece;
 }
 
+/** Two or more tops go over each other, as lookBody does on the server. */
+function layered(root, pieces) {
+  const isTop = (piece) => piece.classList.contains('look__piece--top');
+  const tops = pieces.filter(isTop);
+  if (tops.length < 2) return pieces;
+  const depth = (piece) =>
+    Number(pieceButton(root, piece.dataset.piece).dataset.depth);
+  const layers = document.createElement('span');
+  layers.className = 'look__layers';
+  layers.append(...tops.sort((a, b) => depth(a) - depth(b)));
+  return [layers, ...pieces.filter((piece) => !isTop(piece))];
+}
+
 function draw(root) {
   const ids = pickedIds(root);
   const look = root.querySelector('.look');
@@ -84,7 +97,7 @@ function draw(root) {
       drawn.get(id) ?? lookPiece(button.dataset),
     );
   }
-  body.replaceChildren(...kept.body);
+  body.replaceChildren(...layered(root, kept.body));
   side.replaceChildren(...kept.side);
 
   root.querySelectorAll('[data-garment]').forEach((button) => {

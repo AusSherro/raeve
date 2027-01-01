@@ -176,3 +176,46 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     expect(trousers.height).toBeGreaterThan(shirt.height * 1.2);
   });
 }
+
+test('two tops overlap like layers, with the outer one in front', async ({
+  page,
+}) => {
+  await page.goto('/outfits');
+  const [tee, jumper, jeans, inFront] = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 400;
+    canvas.getContext('2d')!.fillRect(50, 50, 300, 300);
+    const piece = (kind: string) =>
+      `<span class="look__piece look__piece--${kind}"><img data-cloth="center" src="${canvas.toDataURL()}"></span>`;
+    const look = document.createElement('div');
+    look.innerHTML = `<span class="look" style="width: 500px"><span class="look__body"><span class="look__layers">${piece('top')}${piece('top')}</span>${piece('bottom')}</span></span>`;
+    document.querySelector('main')!.prepend(look);
+    const images = [...look.querySelectorAll('img')];
+    while (!images.every((img) => 'fitted' in img.dataset))
+      await new Promise(requestAnimationFrame);
+    look.scrollIntoView();
+    // The middle three quarters of each picture is its garment
+    const boxes = images.map((img) => {
+      const { left, top, width, height } = img.getBoundingClientRect();
+      return {
+        left: left + width / 8,
+        top: top + height / 8,
+        right: left + (width * 7) / 8,
+        bottom: top + (height * 7) / 8,
+      };
+    });
+    const [under, over] = boxes;
+    const shared = [
+      (Math.max(under.left, over.left) + Math.min(under.right, over.right)) / 2,
+      (Math.max(under.top, over.top) + Math.min(under.bottom, over.bottom)) / 2,
+    ] as const;
+    const hit = document.elementFromPoint(...shared);
+    return [...boxes, images.indexOf(hit as HTMLImageElement)] as const;
+  });
+  // Most of the tee is behind the jumper, but its collar and sleeve show
+  expect(tee.left).toBeLessThan(jumper.left);
+  expect(tee.top).toBeLessThan(jumper.top);
+  expect(jumper.top).toBeLessThan((tee.top + tee.bottom) / 2);
+  expect(inFront).toBe(1);
+  expect(jeans.top).toBeLessThan(jumper.bottom + 5);
+});

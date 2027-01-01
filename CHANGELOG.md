@@ -4,6 +4,8 @@ This changelog starts with Raeve.
 
 ## Unreleased
 
+- Two tops in one outfit are layered: the tee looks out from behind the jumper instead of floating above it. Raeve tells from their names which one goes underneath.
+- Clothes photographed from far away are sharper in outfit pictures and lists. Small pictures are now cropped to the garment before they are shrunk, and are made again by themselves after updating. Your photos stay as they are.
 - Shorts and short skirts are drawn in proportion to the top above them in every outfit picture, instead of as wide as there is room for.
 - Round rail: turn the whole wardrobe, or any filtered part of it, on a ring like the racks in a shop. Drag it, step through it or spin it and see what stops at the front. It opens from the wardrobe's search row.
 - Surprise me spins each piece past others of its kind before it lands, and pieces you keep stay put. A garment's photo turns towards the mouse and catches the light, the tag for sold or donated clothes tears off, wears and totals roll like a counter, and a section's title is hung up letter by letter the first time you walk in. All of it keeps still with reduced motion. The ideas came from looking through [React Bits](https://github.com/DavidHDev/react-bits); the code is Raeve's own.

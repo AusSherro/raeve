@@ -25,6 +25,8 @@ import { emptyArt, standIn } from './graphics/empty-art';
 import type { DayWeather } from './wardrobe/suggest/weather.service';
 import {
   hangKind,
+  layerDepth,
+  lookBody,
   lookSlot,
   lookTint,
   type Named,
@@ -307,6 +309,10 @@ async function bootstrap() {
       [...(items ?? [])].slice(0, count),
   );
   hbs.registerHelper('wornAs', (garment: Named) => wornAs(garment));
+  hbs.registerHelper('layerDepth', (garment: Named) => layerDepth(garment));
+  hbs.registerHelper('lookBody', (garments?: Iterable<Named>) =>
+    lookBody(garments),
+  );
   hbs.registerHelper(
     'inSlot',
     function (

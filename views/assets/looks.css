@@ -91,9 +91,44 @@
 }
 
 /* The top is worn over the waistband, never floating above it. */
-.look__piece--top ~ .look__piece--bottom,
+:is(.look__piece--top, .look__layers) ~ .look__piece--bottom,
 .look__piece--bottom:has(~ .look__piece--top) {
   margin-top: -7%;
+}
+
+/* Two tops or more: the one underneath looks out from behind the one worn over
+   it. They share a hem, so the waistband still meets them both. */
+.look__layers {
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-height: 0;
+  flex: 1.2 1 0;
+  order: 1;
+}
+
+.look__layers .look__piece {
+  position: absolute;
+  inset: 0 26% 17% 0;
+}
+
+.look__layers .look__piece:nth-child(n + 2) {
+  inset: 0 14% 9% 9%;
+}
+
+.look__layers .look__piece:last-child {
+  inset: 8% 0 0 8%;
+}
+
+/* A name instead of a photo can't be read from underneath. */
+.look__layers:has(.look__blank) {
+  display: flex;
+  flex-direction: column;
+}
+
+.look__layers:has(.look__blank) .look__piece {
+  position: relative;
+  inset: 0;
 }
 
 .look__piece--outerwear {
@@ -143,6 +178,18 @@
 
 .look:has(.is-print) .look__piece {
   margin-top: 0;
+}
+
+.look:has(.is-print) .look__layers {
+  display: flex;
+  flex: 2;
+  flex-direction: column;
+  gap: 3%;
+}
+
+.look:has(.is-print) .look__layers .look__piece {
+  position: relative;
+  inset: 0;
 }
 
 .look__piece.is-print {

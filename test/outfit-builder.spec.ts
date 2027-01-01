@@ -99,3 +99,22 @@ test('shows jeans below a top, whatever their category is called', async ({
   await page.waitForURL(/\/outfits\/\d+$/);
   await isRightWayUp();
 });
+
+test('layers a tee under a jumper, whichever went on first', async ({
+  page,
+}) => {
+  const [jumperName, teeName] = ['Jumper', 'Tee'].map(
+    (name) => `${name} ${randomUUID()}`,
+  );
+  await addGarment(page, jumperName, 'tops');
+  const jumper = page.url().split('/').pop()!;
+  await addGarment(page, teeName, 'tops');
+  const tee = page.url().split('/').pop()!;
+  const layers = page.locator('.outfit-stage .look__layers .look__piece');
+
+  await page.goto(`/outfits/new?pieces=${jumper},${tee}`);
+  await expect(layers).toHaveText([teeName, jumperName]);
+  await page.click('.outfit-builder [type="submit"]');
+  await page.waitForURL(/\/outfits\/\d+$/);
+  await expect(layers).toHaveText([teeName, jumperName]);
+});
