@@ -159,12 +159,12 @@
         </div>
         <div class="garment-wear__figures">
           <div>
-            <strong>{{wearCount}}</strong>
+            <strong data-roll="wears-{{garment.id}}">{{wearCount}}</strong>
             <span>{{t 'lang.TIMES_WORN'}}</span>
           </div>
           {{#if garment.purchasePrice}}{{#if costPerWear}}
           <div>
-            <strong>{{formatPrice costPerWear}}</strong>
+            <strong data-roll="cost-{{garment.id}}">{{formatPrice costPerWear}}</strong>
             <span>{{t 'lang.COST_PER_WEAR'}}</span>
           </div>
           {{/if}}{{/if}}
@@ -263,6 +263,7 @@
   </section>
   {{/if}}
   </div>
+<script type="module" src="{{asset '/js/sheen.js'}}"></script>
 </main>
 
 {{>dock}}

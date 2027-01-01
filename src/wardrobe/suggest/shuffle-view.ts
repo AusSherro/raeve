@@ -41,6 +41,7 @@ export function buildShuffleView(
       color: garment.color,
       photo: garment.photo,
       kept: kept.includes(garment.id),
+      reel: suggestion.passing.get(garment.id)?.join(','),
     })),
     reasons: suggestion.reasons
       .filter(({ kind }) => !chosen.event || !TODAY_ONLY.includes(kind))

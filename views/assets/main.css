@@ -33,6 +33,8 @@ and response bandwidth/latency. */
 @import './settings.css';
 @import './start.css';
 @import './closet.css';
+@import './round-rail.css';
+@import './flourishes.css';
 @import './performance.css';
 @plugin "./daisyui.mjs";
 

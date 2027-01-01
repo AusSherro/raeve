@@ -3,6 +3,7 @@
 //
 //   <form data-done="Saved">              after the form goes through
 //   <form data-done="Added" data-cheer>   the same, with a burst of buttons
+//   <form data-done="Sold" data-tear>      the tag tears off instead
 //   <form data-tick>                      only a tick where you pressed, for
 //                                         things done many times a day
 //
@@ -17,19 +18,22 @@ import { stillness, swing } from './swing.js';
 
 const KEPT = 'raeve-done';
 const SHOWN_MS = 2400;
+const TEAR_MS = 1500;
 
 const TICK =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path pathLength="1" d="m7 12.6 3.500 3.6L17.200 8.5"/></svg>';
 
 let hideTimer;
 
-function show({ text, cheer }) {
+function show({ text, cheer, tear }) {
   document.querySelector('.done-tag')?.remove();
   clearTimeout(hideTimer);
   const tag = document.createElement('div');
   tag.className = 'done-tag';
   tag.setAttribute('role', 'status');
-  tag.innerHTML = `<span class="done-tag__swing"><span class="done-tag__paper">${TICK}<span></span></span></span>`;
+  const stub = tear ? '<span class="done-tag__stub"></span>' : '';
+  if (tear) tag.classList.add('done-tag--tears');
+  tag.innerHTML = `<span class="done-tag__swing">${stub}<span class="done-tag__paper">${TICK}<span></span></span></span>`;
   tag.querySelector('svg').classList.add('done-tag__tick');
   document.body.append(tag);
   // Filled in after it exists, so that screen readers announce it
@@ -39,10 +43,29 @@ function show({ text, cheer }) {
   setTimeout(swing, 160, tag.firstElementChild, 1.7);
   if (cheer) setTimeout(burst, 380, tag);
   navigator.vibrate?.(cheer ? [12, 60, 18] : 12);
+  if (tear) setTimeout(tearOff, TEAR_MS, tag);
   hideTimer = setTimeout(() => {
     tag.classList.add('is-leaving');
     setTimeout(() => tag.remove(), 400);
   }, SHOWN_MS);
+}
+
+/** One corner gives way first, then the rest, and it flutters down. */
+function tearOff(tag) {
+  const paper = tag.querySelector('.done-tag__paper');
+  if (!paper.isConnected || stillness.matches) return;
+  swing(tag.firstElementChild, -1.3);
+  paper.style.transformOrigin = '100% 0';
+  const torn = { rotate: '-9deg', translate: '0 0' };
+  paper.animate(
+    [
+      { rotate: '0deg', translate: '0 0', easing: 'ease-out' },
+      { ...torn, offset: 0.16 },
+      { ...torn, offset: 0.24, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' },
+      { rotate: '38deg', translate: '-3rem 105vh' },
+    ],
+    { duration: 1100, fill: 'forwards' },
+  );
 }
 
 const announce = (done) => void pageIsStill().then(() => show(done));
@@ -100,6 +123,7 @@ document.addEventListener('htmx:beforeOnLoad', ({ detail }) => {
   const done = {
     text: form.dataset.done,
     cheer: 'cheer' in form.dataset,
+    tear: 'tear' in form.dataset,
   };
   const leaves = ['HX-Redirect', 'HX-Location', 'HX-Refresh'].some((name) =>
     xhr.getResponseHeader(name),

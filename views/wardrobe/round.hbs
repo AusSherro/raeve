@@ -1,0 +1,47 @@
+{{>navbar}}
+
+<main class="app-page utility-page round-page">
+  <header class="form-page__header">
+    {{> back_link href=backHref label=(t 'lang.WARDROBE')}}
+    <h1 class="page-title">{{t 'lang.ROUND_TITLE'}}</h1>
+  </header>
+
+  {{#if garments.length}}
+  <section class="round" data-round role="group" aria-label="{{t 'lang.ROUND_TITLE'}}">
+    <div class="round__stage" data-round-stage>
+      <div class="round__world">
+        <div class="round__tube" aria-hidden="true">{{#each tube}}<i style="--i: {{this}}"></i>{{/each}}</div>
+        <ul class="round__ring" data-round-ring>
+          {{#each garments}}
+          <li class="round__item" data-round-item="{{this.id}}" data-name="{{garmentName this}}">
+            <a href="/wardrobe/{{this.id}}" data-lift draggable="false">{{> hang category=this.category photo=this.photo.fileName name=this.name}}</a>
+          </li>
+          {{/each}}
+        </ul>
+      </div>
+    </div>
+
+    <div class="round__caption">
+      <button type="button" class="app-icon-button" data-round-by="-1" aria-label="{{t 'lang.STEP_PREVIOUS'}}" title="{{t 'lang.STEP_PREVIOUS'}}">{{icon 'previous' class='size-6'}}</button>
+      <a class="round__name" data-round-open href="/wardrobe/{{garments.[0].id}}"><span data-round-name>{{garmentName garments.[0]}}</span></a>
+      <button type="button" class="app-icon-button" data-round-by="1" aria-label="{{t 'lang.STEP_NEXT'}}" title="{{t 'lang.STEP_NEXT'}}">{{icon 'next' class='size-6'}}</button>
+    </div>
+    <p class="sr-only" role="status" data-round-say></p>
+    <div class="round__actions round__caption">
+      {{#if canStyle}}
+      <a class="btn btn-neutral btn-lg" data-round-style href="/outfits/shuffle?keep={{garments.[0].id}}">{{icon 'outfit' class='size-5'}} {{t 'lang.GARMENT_STYLE'}}</a>
+      {{/if}}
+      <button type="button" class="btn btn-primary btn-lg" data-round-spin>{{icon 'spin' class='size-5'}} {{t 'lang.ROUND_SPIN'}}</button>
+    </div>
+  </section>
+  <script type="module" src="{{asset '/js/round-rail.js'}}"></script>
+  {{else}}
+  <div class="wardrobe-empty on-rail">
+    {{> empty_art name='wardrobe'}}
+    <p>{{t 'lang.NO_GARMENTS'}}</p>
+    <a href="/wardrobe/new" class="btn btn-primary btn-lg">{{t 'lang.NEW_GARMENT'}}</a>
+  </div>
+  {{/if}}
+</main>
+
+{{>dock}}

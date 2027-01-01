@@ -1,3 +1,4 @@
+import { shuffle } from 'lodash';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { Garment } from '../../dal/entity/garment.entity';
 import type { SearchGarmentDto } from '../dto/search-garment.dto';
@@ -31,8 +32,21 @@ export interface OutfitSuggestion {
   placeName?: string;
   /** Photos the switched-on AI service hasn't described. 0 while it's off. */
   unread: number;
+  /** Photos of other clothes like each piece, to spin past it. By garment id. */
+  passing: Map<number, string[]>;
   /** This person's earlier opinion of the same outfit. */
   liked?: boolean;
+}
+
+/** Enough for a spin to look full, and few enough to load in a blink. */
+const MOST_PASSING = 4;
+
+function passingBy(garment: Garment, all: Garment[]): string[] {
+  return shuffle(
+    all.filter((g) => g !== garment && g.category === garment.category),
+  )
+    .flatMap(({ photo }) => (photo ? [photo.fileName] : []))
+    .slice(0, MOST_PASSING);
 }
 
 @Injectable()
@@ -82,8 +96,11 @@ export class OutfitSuggestionService {
     const suggestion = suggestOutfit(pieces, { ...options, weather, taste });
     const byId = new Map(garments.map((garment) => [garment.id, garment]));
 
+    const chosen = (suggestion?.pieces ?? []).map(({ id }) => byId.get(id)!);
+
     return {
-      garments: (suggestion?.pieces ?? []).map(({ id }) => byId.get(id)!),
+      garments: chosen,
+      passing: new Map(chosen.map((g) => [g.id, passingBy(g, garments)])),
       reasons: suggestion?.reasons ?? [],
       weather,
       weatherProblem: forecast?.problem,

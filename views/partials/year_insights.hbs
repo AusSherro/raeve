@@ -3,11 +3,11 @@
 <section class="insights-section year" data-reveal>
   <h2>{{t 'lang.YEAR_TITLE'}}</h2>
   <dl class="year__figures">
-    <div><dt>{{t 'lang.YEAR_WEARS'}}</dt><dd>{{wearCount}}</dd></div>
-    <div><dt>{{t 'lang.YEAR_GARMENTS_WORN'}}</dt><dd>{{garmentsWorn}}<small>/{{garmentCount}}</small></dd></div>
+    <div><dt>{{t 'lang.YEAR_WEARS'}}</dt><dd data-roll>{{wearCount}}</dd></div>
+    <div><dt>{{t 'lang.YEAR_GARMENTS_WORN'}}</dt><dd data-roll>{{garmentsWorn}}<small>/{{garmentCount}}</small></dd></div>
     {{#if boughtSome}}
-    <div><dt>{{t 'lang.YEAR_BOUGHT'}}</dt><dd>{{boughtCount}}</dd></div>
-    {{#if spent}}<div><dt>{{t 'lang.YEAR_SPENT'}}</dt><dd>{{formatPrice spent}}</dd></div>{{/if}}
+    <div><dt>{{t 'lang.YEAR_BOUGHT'}}</dt><dd data-roll>{{boughtCount}}</dd></div>
+    {{#if spent}}<div><dt>{{t 'lang.YEAR_SPENT'}}</dt><dd data-roll>{{formatPrice spent}}</dd></div>{{/if}}
     {{/if}}
   </dl>
   <p class="insights-note">{{t 'lang.YEAR_QUILT_HINT'}}</p>

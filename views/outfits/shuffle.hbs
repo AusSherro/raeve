@@ -42,13 +42,13 @@
       </ul>
       {{/if}}
 
-      <fieldset class="suggest-pieces">
+      <fieldset class="suggest-pieces" data-reels>
         <legend class="field-label">{{t 'lang.KEEP_HINT'}}</legend>
         <div class="piece-grid">
           {{#each pieces}}
           <div class="piece-card">
             <label class="piece-card__cloth">
-              <input type="checkbox" class="sr-only" data-keep value="{{this.id}}" aria-label="{{t 'lang.KEEP_PIECE'}}: {{garmentName this}}" {{#if this.kept}}checked{{/if}} />
+              <input type="checkbox" class="sr-only" data-keep data-reel="{{this.reel}}" value="{{this.id}}" aria-label="{{t 'lang.KEEP_PIECE'}}: {{garmentName this}}" {{#if this.kept}}checked{{/if}} />
               {{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" data-cloth="center" />{{else}}{{categoryIcon this.category}}{{/if}}
               <span class="piece-card__mark">{{icon 'lock' class='size-4'}}</span>
             </label>

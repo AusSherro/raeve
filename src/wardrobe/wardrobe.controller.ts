@@ -194,8 +194,22 @@ export class WardrobeController {
       availableTags: filters.tags,
       search: query,
       returnTo: req.originalUrl,
+      roundHref: `/wardrobe/round${new URL(req.originalUrl, 'http://raeve').search}`,
       activeFilters: this.activeFilters(query, i18n),
       filtered,
+    };
+  }
+
+  /** The same clothes as the list it was opened from, on a round rail. */
+  @Get('round')
+  @Render('wardrobe/round')
+  async round(@Req() req: Request, @Query() query: SearchGarmentDto) {
+    const { search } = new URL(req.originalUrl, 'http://raeve');
+    return {
+      garments: await this.garmentService.findAll(this.userId(req), query),
+      canStyle: !this.garmentService.isWishlist(query),
+      backHref: `/wardrobe${search}`,
+      tube: Array.from({ length: 36 }, (_, i) => i),
     };
   }
 
