@@ -29,12 +29,21 @@ const CATEGORY_SLOTS: Record<string, Slot> = {
 /** Words that place a custom category such as "Jeans". First match wins. */
 const SLOT_WORDS: [RegExp, Slot][] = [
   [/dress(?!\s*(shirt|shoe|pant))|jumpsuit|romper|gown/i, 'dress'],
-  [/shoe|boot|sneaker|trainer|sandal|heel|loafer/i, 'footwear'],
+  [/shoe|boot|sneaker|trainer|sandal|heel|loafer|slipper/i, 'footwear'],
   [/jacket|coat|blazer|parka|outer/i, 'outerwear'],
-  [/jean|pant|trouser|skirt|legging|chino|\bshorts\b/i, 'bottom'],
-  [/shirt|tee|blouse|knit|jumper|sweater|hoodie|cardigan|\btop\b/i, 'top'],
+  [
+    /jean|pant|trouser|skirt|legging|chino|jogger|culotte|tights|\bshorts\b/i,
+    'bottom',
+  ],
+  [
+    /shirt|tee|blouse|knit|jumper|sweater|pullover|hoodie|cardigan|polo|henley|singlet|\btanks?\b|\bcami|bodysuit|\btops?\b/i,
+    'top',
+  ],
   [/bag|purse|tote|backpack/i, 'bag'],
-  [/hat|cap|scarf|belt|jewel|watch|necklace|earring|glove|tie\b/i, 'accessory'],
+  [
+    /hat|cap|beanie|scarf|belt|jewel|watch|necklace|earring|glove|tie\b/i,
+    'accessory',
+  ],
 ];
 
 const COLOR_HEX: Partial<Record<GarmentColor, string>> = {

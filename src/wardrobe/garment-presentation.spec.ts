@@ -16,6 +16,11 @@ describe('garment presentation', () => {
     ['accessories', 'hook'],
     ['footwear', 'floor'],
     ['Jumpers', 'hanger'],
+    ['Polos', 'hanger'],
+    ['Singlets', 'hanger'],
+    ['Tank tops', 'hanger'],
+    ['Camis', 'hanger'],
+    ['Joggers', 'clips'],
     ['Jeans', 'clips'],
     ['Sneakers', 'floor'],
   ])('displays %s on a %s', (category, kind) => {
