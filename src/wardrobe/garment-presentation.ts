@@ -59,7 +59,10 @@ export function lookSlot(garment: Named): LookSlot {
 /** Worn over (high) or under (low) other tops. First match wins. */
 const LAYER_WORDS: [RegExp, number][] = [
   [/cardigan|hoodie|hooded|zip[- ]?up|shacket|overshirt|\bvest\b/i, 4],
-  [/jumper|sweat|pullover|knit|fleece|cashmere|(crew|roll|turtle|polo)[- ]?neck/i, 3],
+  [
+    /jumper|sweat|pullover|knit|fleece|cashmere|(crew|roll|turtle|polo)[- ]?neck/i,
+    3,
+  ],
   [/singlet|\btanks?\b|\bcami|bodysuit|thermal|under/i, 0],
   [/t-?shirt|\btees?\b/i, 1],
 ];
