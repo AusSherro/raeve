@@ -126,3 +126,53 @@ test('the tag for something sold tears off', async ({ page }) => {
   await expect(page.locator('.done-tag')).toContainText('Sold');
   await expect(page.locator('.done-tag')).toHaveCount(0, { timeout: 8000 });
 });
+
+/** Draws a look of plain shapes, [width, height] each, and measures them. */
+const drawLook = (page: Page, top: number[], bottom: number[]) =>
+  page.evaluate(
+    async (shapes) => {
+      const photo = ([width, height]: number[]) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 400;
+        const at = [(400 - width) / 2, (400 - height) / 2] as const;
+        canvas.getContext('2d')!.fillRect(...at, width, height);
+        return canvas.toDataURL();
+      };
+      const look = document.createElement('div');
+      look.innerHTML = `<span class="look" style="width: 500px"><span class="look__body">${[
+        'top',
+        'bottom',
+      ]
+        .map(
+          (kind, i) =>
+            `<span class="look__piece look__piece--${kind}"><img data-cloth="center" src="${photo(shapes[i])}"></span>`,
+        )
+        .join('')}</span><span class="look__side"></span></span>`;
+      document.querySelector('main')!.prepend(look);
+      const images = [...look.querySelectorAll('img')];
+      const fitted = () => images.every((img) => 'fitted' in img.dataset);
+      while (!fitted()) await new Promise(requestAnimationFrame);
+      return images.map((img, i) => {
+        const { width, height } = img.getBoundingClientRect();
+        // The picture is square, so this is as large as it is really drawn.
+        const scale = Math.min(width, height) / 400;
+        return { width: shapes[i][0] * scale, height: shapes[i][1] * scale };
+      });
+    },
+    [top, bottom],
+  );
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test(`shorts are no wider than the shirt above them (${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/outfits');
+    const [polo, shorts] = await drawLook(page, [180, 340], [360, 260]);
+    expect(shorts.width).toBeLessThanOrEqual(
+      Math.max(polo.width, polo.height * 0.9),
+    );
+    const [shirt, trousers] = await drawLook(page, [300, 300], [170, 380]);
+    expect(trousers.height).toBeGreaterThan(shirt.height * 1.2);
+  });
+}

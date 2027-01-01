@@ -79,6 +79,17 @@
   flex-grow: 1.45;
 }
 
+/* rail.js measures these right after changing them, and reduced motion gives
+   everything a very short transition. */
+.look__piece {
+  transition: none !important;
+}
+
+/* Shorts and short skirts: rail.js tells them by their shape. */
+.look__piece--short {
+  flex-grow: 0.7;
+}
+
 /* The top is worn over the waistband, never floating above it. */
 .look__piece--top ~ .look__piece--bottom,
 .look__piece--bottom:has(~ .look__piece--top) {
