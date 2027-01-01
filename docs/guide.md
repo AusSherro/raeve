@@ -83,7 +83,7 @@ Raeve also asks **Still want these?** about clothes that have gone unworn for si
 
 ## Outfits
 
-**Build outfit** dresses a look in front of you: tap a piece to put it on, tap it again to take it off, or use the arrows to try the next one. A second top takes the first one's place unless you tick **Wear more than one of these**, and **Finish it for me** fills in the rest. Saved outfits are laid out as they would be worn, on a card that picks up a colour from the clothes.
+**Build outfit** dresses a look in front of you: tap a piece to put it on, tap it again to take it off, or use the arrows to try the next one. A second top takes the first one's place unless you tick **Wear more than one of these**, and **Finish it for me** fills in the rest. With two tops on, a tee goes under a shirt and a shirt under a jumper, going by their names. Saved outfits are laid out as they would be worn, on a card that picks up a colour from the clothes.
 
 **Surprise me** builds a complete outfit from the clothes you have available. It matches colours, keeps the pieces about equally dressy, prefers clothes you haven't worn lately, and dresses for today's weather once you add your town in **Settings**. Fabrics count too: linen for hot days, wool for cold ones, and no suede or silk in the rain. Tap a piece to keep it when you shuffle again, or choose **Change it myself** to carry on in the builder.
 

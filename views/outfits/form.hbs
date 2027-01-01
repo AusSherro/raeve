@@ -59,7 +59,7 @@
       <div class="fitting-tray" role="tabpanel" id="tray-{{@index}}" aria-labelledby="tab-{{@index}}" data-tray="{{this.category}}" {{#unless @first}}hidden{{/unless}}>
         {{#each this.garments}}
         <button type="button" class="tray-piece" aria-pressed="false" data-garment="{{this.id}}" data-category="{{../category}}" data-color="{{this.color}}"
-          data-worn-as="{{wornAs this}}" {{#inSlot this 'side'}}data-side{{/inSlot}} data-name="{{garmentName this}}" {{#if this.photo}}data-photo="{{this.photo.fileName}}"{{/if}}>
+          data-worn-as="{{wornAs this}}" data-depth="{{layerDepth this}}" {{#inSlot this 'side'}}data-side{{/inSlot}} data-name="{{garmentName this}}" {{#if this.photo}}data-photo="{{this.photo.fileName}}"{{/if}}>
           <span class="tray-piece__cloth">{{#if this.photo}}<img src="/file/thumb/{{this.photo.fileName}}" alt="" loading="lazy" data-cloth="center" />{{else}}{{categoryIcon ../category}}{{/if}}</span>
           <span class="tray-piece__name">{{garmentName this}}</span>
         </button>

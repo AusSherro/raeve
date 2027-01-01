@@ -56,6 +56,39 @@ export function lookSlot(garment: Named): LookSlot {
   return SIDE.has(wornAs(garment)) ? 'side' : 'body';
 }
 
+/** Worn over (high) or under (low) other tops. First match wins. */
+const LAYER_WORDS: [RegExp, number][] = [
+  [/cardigan|hoodie|hooded|zip[- ]?up|shacket|overshirt|\bvest\b/i, 4],
+  [
+    /jumper|sweat|pullover|knit|fleece|cashmere|(crew|roll|turtle|polo)[- ]?neck/i,
+    3,
+  ],
+  [/singlet|\btanks?\b|\bcami|bodysuit|thermal|under/i, 0],
+  [/t-?shirt|\btees?\b/i, 1],
+];
+
+/** How far out a top is worn: a tee goes under a jumper, never over it. */
+export function layerDepth({ category, name }: Named): number {
+  const words = `${name ?? ''} ${category ?? ''}`;
+  return LAYER_WORDS.find(([pattern]) => pattern.test(words))?.[1] ?? 2;
+}
+
+/**
+ * What goes in the middle of a composed look. Two or more tops are layered,
+ * the innermost first; equal ones stay in the order they were added.
+ */
+export function lookBody<T extends Named>(
+  garments: Iterable<T> = [],
+): { layers?: T[]; pieces: T[] } {
+  const pieces = [...garments].filter((one) => lookSlot(one) === 'body');
+  const tops = pieces.filter((one) => wornAs(one) === 'top');
+  if (tops.length < 2) return { pieces };
+  return {
+    layers: tops.sort((a, b) => layerDepth(a) - layerDepth(b)),
+    pieces: pieces.filter((one) => wornAs(one) !== 'top'),
+  };
+}
+
 const NEUTRAL = new Set([
   'white',
   'beige',

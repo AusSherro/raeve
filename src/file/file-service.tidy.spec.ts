@@ -71,13 +71,13 @@ describe('FileService photo versions', () => {
   };
 
   it('shows the freshened photo and keeps the original', async () => {
-    service.files.set('a-thumb.webp', images.photo);
+    service.files.set('a-small.webp', images.photo);
     await service.tidy('a.webp');
 
     expect(await shown()).toEqual([0, 0, 1]);
     expect(await service.getPhotoStyle('a.webp')).toBe('fresh');
     expect(service.files.get('a.webp')).toBe(images.photo);
-    expect(service.files.has('a-thumb.webp')).toBe(false);
+    expect(service.files.has('a-small.webp')).toBe(false);
   });
 
   it('switches between versions and back', async () => {
@@ -282,5 +282,58 @@ describe('FileService photo versions', () => {
     await expect(
       service.applyDrawnMask('a.webp', Buffer.from('not a picture')),
     ).rejects.toThrow('could not be read');
+  });
+
+  it('crops the thumbnail to the garment and keeps its detail', async () => {
+    const far = (size: number) =>
+      sharp({
+        create: {
+          width: size,
+          height: size,
+          channels: 4,
+          background: { r: 0, g: 0, b: 0, alpha: 0 },
+        },
+      })
+        .composite([
+          {
+            input: {
+              create: {
+                width: size / 5,
+                height: size / 10,
+                channels: 4,
+                background: 'lime',
+              },
+            },
+            left: size / 2,
+            top: size / 4,
+          },
+        ])
+        .webp({ lossless: true })
+        .toBuffer();
+    cleaner.clean.mockResolvedValue({ cutout: await far(2000), fresh: null });
+    await service.tidy('a.webp');
+    await service.setPhotoStyle('a.webp', 'cutout');
+    service.files.set('a-thumb.webp', images.photo);
+    const kept = ['a.webp', 'a-cutout.webp', 'a-nobg.webp'];
+    const before = kept.map((name) => service.files.get(name));
+
+    const thumb = await service.getOrCreateThumbnail('a.webp');
+    const { width, height } = await sharp(await buffer(thumb!)).metadata();
+    // 400 x 200 in the stored cut-out, with a little room around it
+    expect(width).toBeGreaterThanOrEqual(400);
+    expect(width).toBeLessThan(450);
+    expect(height).toBeGreaterThanOrEqual(200);
+    expect(height).toBeLessThan(250);
+    expect(kept.map((name) => service.files.get(name))).toEqual(before);
+    // The one from before this was done goes
+    expect(service.files.has('a-thumb.webp')).toBe(false);
+  });
+
+  it('keeps a photo with its background whole in the thumbnail', async () => {
+    await service.tidy('a.webp');
+    await service.setPhotoStyle('a.webp', 'original');
+    const thumb = await service.getOrCreateThumbnail('a.webp');
+    const { width, height } = await sharp(await buffer(thumb!)).metadata();
+    expect([width, height]).toEqual([8, 8]);
   });
 });

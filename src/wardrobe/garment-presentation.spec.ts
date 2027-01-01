@@ -1,6 +1,7 @@
 import {
   byWearingOrder,
   hangKind,
+  lookBody,
   lookSlot,
   lookTint,
   wornAs,
@@ -58,6 +59,39 @@ describe('garment presentation', () => {
     expect(lookTint([{ category: 'tops', color: 'white' }])).toBe('white');
     expect(lookTint([{ category: 'tops' }])).toBe('');
     expect(lookTint(undefined)).toBe('');
+  });
+});
+
+describe('lookBody', () => {
+  const named = (name: string, category = 'tops') => ({ name, category });
+
+  it('layers several tops, the innermost first', () => {
+    const jumper = named('Red jumper');
+    const tee = named('White Tee');
+    const jeans = named('Jeans', 'bottoms');
+    const shoes = named('Runners', 'footwear');
+    expect(lookBody([jumper, jeans, tee, shoes])).toEqual({
+      layers: [tee, jumper],
+      pieces: [jeans],
+    });
+    const layers = ['Zip hoodie', 'Sweatshirt', 'Oxford', 'T-shirt', 'Tank'];
+    expect(
+      lookBody(layers.map((name) => named(name))).layers?.map(
+        (one) => one.name,
+      ),
+    ).toEqual(layers.reverse());
+    // A category of your own says it too
+    expect(
+      lookBody([named('Red', 'Jumpers'), named('White', 'Tees')]).layers?.map(
+        (one) => one.name,
+      ),
+    ).toEqual(['White', 'Red']);
+  });
+
+  it('leaves one top where it was', () => {
+    const look = [named('Jeans', 'bottoms'), named('Red jumper')];
+    expect(lookBody(look)).toEqual({ pieces: look });
+    expect(lookBody(undefined)).toEqual({ pieces: [] });
   });
 });
 

@@ -1,13 +1,12 @@
 {{!-- A composed outfit: clothes stacked as worn, everything else beside them. Param: garments --}}
 <span class="look">
   <span class="look__body">
-    {{#each garments}}{{#inSlot this 'body'}}
-    <span class="look__piece look__piece--{{wornAs this}}">{{#if this.photo}}<img src="{{#if this.photo.src}}{{this.photo.src}}{{else}}/file/thumb/{{this.photo.fileName}}{{/if}}" alt="{{garmentName this}}" loading="lazy" data-cloth="center" />{{else}}<span class="look__blank">{{garmentName this}}</span>{{/if}}</span>
-    {{/inSlot}}{{/each}}
+    {{#with (lookBody garments)}}
+    {{#if layers}}<span class="look__layers">{{#each layers}}{{> look_piece}}{{/each}}</span>{{/if}}
+    {{#each pieces}}{{> look_piece}}{{/each}}
+    {{/with}}
   </span>
   <span class="look__side">
-    {{#each garments}}{{#inSlot this 'side'}}
-    <span class="look__piece look__piece--{{wornAs this}}">{{#if this.photo}}<img src="{{#if this.photo.src}}{{this.photo.src}}{{else}}/file/thumb/{{this.photo.fileName}}{{/if}}" alt="{{garmentName this}}" loading="lazy" data-cloth="center" />{{else}}<span class="look__blank">{{garmentName this}}</span>{{/if}}</span>
-    {{/inSlot}}{{/each}}
+    {{#each garments}}{{#inSlot this 'side'}}{{> look_piece}}{{/inSlot}}{{/each}}
   </span>
 </span>
