@@ -93,16 +93,19 @@ function paint(rail) {
 }
 
 /** Only the garment at the front is a link you can tab to. */
+function markFront(item, isFront) {
+  item.toggleAttribute('data-front', isFront);
+  item.setAttribute('aria-hidden', String(!isFront));
+  item.querySelector('a').tabIndex = isFront ? 0 : -1;
+}
+
 function bringForward(rail, front) {
   const { root, items } = rail;
   const spinning = rail.front >= 0 && (rail.spin || Math.abs(rail.speed) > 3);
+  // Only these two, or a full wardrobe would be gone through at every step
+  if (rail.front >= 0) markFront(items[rail.front], false);
+  markFront(items[front], true);
   rail.front = front;
-  items.forEach((item, index) => {
-    const isFront = index === front;
-    item.toggleAttribute('data-front', isFront);
-    item.setAttribute('aria-hidden', String(!isFront));
-    item.querySelector('a').tabIndex = isFront ? 0 : -1;
-  });
   if (spinning) navigator.vibrate?.(4);
   const { roundItem: id, name } = items[front].dataset;
   root.querySelector('[data-round-name]').textContent = name;
@@ -354,7 +357,10 @@ function start() {
   if (rail?.root === root) return;
   drag = null;
   rail = setUp(root);
-  for (const item of rail.items) item.hidden = true;
+  for (const item of rail.items) {
+    item.hidden = true;
+    markFront(item, false);
+  }
   root.dataset.ready = '';
   if (stillness.matches) {
     paint(rail);
